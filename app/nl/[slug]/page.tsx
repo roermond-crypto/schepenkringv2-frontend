@@ -1,0 +1,195 @@
+import { Anchor, ArrowRight, ArrowUpRight, BadgeCheck, Mail, MapPin, Phone, Plus } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PublicHero } from "../../components/public-hero";
+import { VideoWalkthrough } from "../../components/video-walkthrough";
+import { liveSite, questions, routes } from "../../content";
+import { discoveryPages, servicePages } from "../../interior-content";
+import "../../reference-home.css";
+import "../../reference-interior.css";
+
+const pages = {
+  ...servicePages,
+  ...discoveryPages,
+  contact: { label: "Contact" },
+  faq: { label: "Veelgestelde vragen" },
+};
+
+type PageProps = { params: Promise<{ slug: string }> };
+type Action = { label: string; href: string };
+type DirectoryIntroProps = {
+  label: string;
+  title: string;
+  description: string;
+  action?: Action;
+};
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Object.keys(pages).map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  if (!Object.hasOwn(pages, slug)) notFound();
+  const page = pages[slug as keyof typeof pages];
+  return {
+    title: `${page.label} | NauticSecure`,
+    description: "description" in page ? page.description : undefined,
+  };
+}
+
+function DirectoryIntro({ label, title, description, action }: DirectoryIntroProps) {
+  return (
+    <section className="reference-directory-intro">
+      <div className="reference-width">
+        <p className="reference-directory-label"><Anchor size={16} aria-hidden="true" />{label}</p>
+        <h1>{title}</h1>
+        <p>{description}</p>
+        {action && <Link className="button button-dark" href={action.href}>{action.label} <ArrowUpRight size={17} aria-hidden="true" /></Link>}
+      </div>
+    </section>
+  );
+}
+
+function QuestionList() {
+  return (
+    <div className="faq-list reference-questions">
+      {questions.map(({ question, answer }) => (
+        <details key={question} name="vragen">
+          <summary>{question}<Plus size={22} aria-hidden="true" /></summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+export default async function InteriorPage({ params }: PageProps) {
+  const { slug } = await params;
+  if (slug === "aankopen" || slug === "verkopen") {
+    const page = servicePages[slug];
+    return (
+      <main id="inhoud" className="reference-home reference-interior">
+        <PublicHero {...page} variant="reference" photoFirst={slug === "aankopen"} />
+        <section className="reference-width reference-service-overview" aria-labelledby="overview-title">
+          <div className="reference-service-heading">
+            <p className="eyebrow">Begeleiding</p>
+            <h2 id="overview-title">{page.overviewTitle}</h2>
+            <p>{page.overview}</p>
+          </div>
+          <div className="reference-service-benefits">
+            {page.highlights.map(({ title, text }) => (
+              <article key={title}><BadgeCheck size={23} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></article>
+            ))}
+          </div>
+        </section>
+        <section className="reference-services reference-interior-steps" id="stappen" aria-labelledby="steps-title">
+          <div className="reference-width">
+            <div className="reference-service-heading">
+              <p className="eyebrow">De werkwijze</p>
+              <h2 id="steps-title">{page.sectionTitle}</h2>
+            </div>
+            <ol className="reference-service-grid">
+              {page.steps.map(({ title, text }, index) => (
+                <li key={title}><article><span>{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{text}</p></article></li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section className="reference-width reference-split reference-safety" aria-labelledby="guidance-title">
+          <figure className="reference-image reference-image-dark">
+            <Image src={page.guidanceImage} alt="" fill sizes="(max-width: 760px) 100vw, 50vw" />
+            <figcaption><strong>{page.notes[1].title}</strong><p>{page.notes[1].text}</p></figcaption>
+          </figure>
+          <div>
+            <p className="eyebrow">Zekerheid en veiligheid</p>
+            <h2 id="guidance-title">{page.guidanceTitle}</h2>
+            <p>{page.guidanceText}</p>
+          </div>
+        </section>
+        <VideoWalkthrough initialAudience={slug === "aankopen" ? 1 : 2} />
+        <section className="reference-width reference-service-faq" aria-labelledby="answers-title">
+          <h2 id="answers-title">Veelgestelde vragen</h2>
+          <QuestionList />
+        </section>
+        <section className="reference-closing" aria-labelledby="next-step-title">
+          <div><p className="eyebrow">{page.label}</p><h2 id="next-step-title">Zet de volgende stap.</h2></div>
+          <div className="button-group">
+            <Link className="button button-primary" href={page.action.href}>{page.action.label}<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className="button button-outline" href={routes.contact}>Neem contact op</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (slug === "yachts" || slug === "harbors") {
+    const page = discoveryPages[slug];
+    return (
+      <main id="inhoud" className="reference-home reference-interior">
+        <DirectoryIntro {...page} />
+        <section className="reference-width reference-directory-body" aria-labelledby="explore-title">
+          <h2 id="explore-title">{page.sectionTitle}</h2>
+          <div className="reference-directory-grid">
+            {page.items.map(({ title, text, image }) => (
+              <article className="discovery-card" key={title}>
+                <div className="journey-image"><Image src={image} alt="" width={768} height={512} sizes="(max-width: 760px) 100vw, 33vw" /></div>
+                <div className="journey-content"><div><h3>{title}</h3><p>{text}</p></div></div>
+              </article>
+            ))}
+          </div>
+          <Link className="text-link" href={page.followUp.href}>{page.followUp.label} <ArrowRight size={17} aria-hidden="true" /></Link>
+        </section>
+      </main>
+    );
+  }
+
+  if (slug === "contact") {
+    return (
+      <main id="inhoud" className="reference-home reference-interior">
+        <section className="reference-contact-hero" aria-labelledby="contact-page-title">
+          <Image src="/images/hero-harbor.webp" alt="" fill sizes="100vw" preload />
+          <div className="reference-width">
+            <p className="eyebrow">Contact</p>
+            <h1 id="contact-page-title">Vandaag informeren</h1>
+            <p>Neem contact op over de aankoop of verkoop van een boot, of over samenwerken met NauticSecure.</p>
+          </div>
+        </section>
+        <section className="reference-width reference-contact-grid" aria-labelledby="contact-title">
+          <div className="reference-contact-card">
+            <h2 id="contact-title">Een aanvraag sturen</h2>
+            <p>Stel je vraag via e-mail, bel ons of gebruik het contactformulier.</p>
+            <Link className="button button-dark" href={liveSite + routes.contact}>Open het contactformulier <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <div className="reference-contact-card">
+            <h2>Contactgegevens</h2>
+            <ul className="contact-list">
+              <li><Mail size={22} aria-hidden="true" /><div><h3>E-mail</h3><a href="mailto:info@nauticsecure.nl">info@nauticsecure.nl</a></div></li>
+              <li><Phone size={22} aria-hidden="true" /><div><h3>Telefoon</h3><a href="tel:+31320711340">+31 320 711 340</a></div></li>
+              <li><MapPin size={22} aria-hidden="true" /><div><h3>Adres</h3><address>Hertenerweg 2<br />6049 AA Herten</address></div></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (slug === "faq") {
+    return (
+      <main id="inhoud" className="reference-home reference-interior">
+        <DirectoryIntro label="FAQ" title="Veelgestelde vragen" description="Lees meer over begeleiding, betalen en het kopen of verkopen van een boot." />
+        <section className="reference-width reference-service-faq" aria-labelledby="answers-title">
+          <h2 id="answers-title">Kopen en verkopen</h2>
+          <QuestionList />
+          <Link className="text-link" href={routes.contact}>Stel een andere vraag <ArrowRight size={17} aria-hidden="true" /></Link>
+        </section>
+      </main>
+    );
+  }
+
+  notFound();
+}
