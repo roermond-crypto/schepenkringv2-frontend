@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { DashboardPreview } from "../../components/dashboard-preview";
-import "../../account.css";
+import { DashboardHome } from "../../components/dashboard-pages";
 
 export const metadata: Metadata = {
-  title: "Dashboardvoorbeeld | NauticSecure",
+  title: "Overzicht | NauticSecure",
   robots: { index: false, follow: false },
 };
 
 export default function DashboardPage() {
-  return <DashboardPreview />;
+  return <DashboardHome locale="nl" />;
 }

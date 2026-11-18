@@ -1,0 +1,27 @@
+.yacht-market.reference-width { width: min(calc(100% - 2rem), 74rem); margin-inline: auto; padding-block: clamp(2rem, 6vw, 5rem); }
+.yacht-market h1 { max-width: 26ch; overflow-wrap: anywhere; }
+.yacht-market > .text-link + .eyebrow { margin-top: 1.25rem; }
+.yacht-market section + section { margin-top: 1.5rem; }
+.yacht-market-filters, .yacht-market-grid, .yacht-market-gallery { display: grid; gap: 1rem; }
+.yacht-market-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-block: 1.5rem; }
+.yacht-market-filters label, .yacht-market-saved label { display: grid; gap: .35rem; font-weight: 600; }
+.yacht-market-filters input:not([type=checkbox]), .yacht-market-filters select, .yacht-market-saved input { font: inherit; min-width: 0; width: 100%; padding: .65rem; border-radius: .4rem; border: 1px solid #889aa4; color: #162734; background: #fff; }
+.yacht-market-more, .yacht-market-filters .yacht-market-actions { grid-column: 1 / -1; }
+.yacht-market-more summary { cursor: pointer; }
+.yacht-market-filters .yacht-market-check { display: flex; align-items: center; }
+.yacht-market-actions, .yacht-market-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 1rem; }
+.yacht-market-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); margin-block: 1.5rem; }
+.yacht-market-card { min-width: 0; overflow: hidden; }
+.yacht-market-card img { aspect-ratio: 16 / 10; width: 100%; height: auto; object-fit: cover; display: block; }
+.yacht-market-card .journey-content { display: grid; gap: .45rem; }
+.yacht-market-card h2 { font-size: clamp(1.15rem, 2vw, 1.55rem); overflow-wrap: anywhere; }
+.yacht-market-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1.5rem; }
+.yacht-market-gallery figure { margin: 0; }
+.yacht-market-gallery figure:first-child { grid-column: 1 / -1; }
+.yacht-market-gallery img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: #edf2f5; border-radius: .5rem; }
+.yacht-market-price { font-size: 1.35rem; font-weight: 700; }
+.yacht-market-description { white-space: pre-line; overflow-wrap: anywhere; }
+.yacht-market-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
+.yacht-market-specs dt { font-weight: 700; }
+.yacht-market-specs dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+@media (max-width: 680px) { .yacht-market-gallery { grid-template-columns: minmax(0, 1fr); } }

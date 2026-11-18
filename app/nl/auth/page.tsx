@@ -1,7 +1,7 @@
 import { Fingerprint, Network, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { SignInPreview } from "../../components/sign-in-preview";
+import { SignIn } from "../../components/sign-in";
 import "../../account.css";
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ export default function LoginPage() {
             <address>Hertenerweg 2, 6049 AA Herten</address>
           </div>
         </section>
-        <SignInPreview />
+        <SignIn />
       </div>
     </main>
   );

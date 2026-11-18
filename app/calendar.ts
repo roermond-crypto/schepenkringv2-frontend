@@ -1,0 +1,59 @@
+export type ScheduleLocale = "en" | "nl";
+export const scheduleZone = "Europe/Amsterdam";
+export const calendarHref = (locale: ScheduleLocale) => `/${locale}/dashboard/admin/schedule`;
+export const isRecordId = (value: string | null): value is string => !!value && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(value);
+export function calendarReturn(input: string | URLSearchParams, forLogin = true) {
+  const source = new URLSearchParams(input);
+  const output = new URLSearchParams(forLogin ? { return: "calendar" } : undefined);
+  for (const key of ["listing", "appointment", "case", "request"]) {
+    const value = source.get(key);
+    if (isRecordId(value)) output.set(key, value);
+  }
+  return output.size ? "?" + output : "";
+}
+export const dayIn = (value: string | Date, timeZone = scheduleZone) => new Intl.DateTimeFormat("sv-SE", {
+  timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+}).format(new Date(value));
+export const shiftDay = (value: string, days: number) => {
+  const date = new Date(value + "T00:00:00Z");
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+export const localFormat = (locale: ScheduleLocale, timeZone = scheduleZone) =>
+  new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium", timeStyle: "short" });
+export function timeIn(value: string, timeZone: string) {
+  const format = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit",
+    second: "2-digit", timeZoneName: "longOffset" });
+  const parts = Object.fromEntries(format.formatToParts(new Date(value)).map(({ type, value }) => [type, value]));
+  return dayIn(value, timeZone) + "T" + parts.hour + ":" + parts.minute + ":" + parts.second + (parts.timeZoneName.slice(3) || "+00:00");
+}
+
+export type CalendarAppointment = {
+  id: string; appointment_type: string; status: string; starts_at_utc: string; ends_at_utc: string;
+  timezone: string; location_id: string; case_id: string | null; yacht_id: string | null;
+  organizer_id: string | number; version: number; notes_private: string | null; needs_assignment: boolean;
+  dimension_review: boolean; hold_expires_at: string | null;
+  participants: { id: string; role: string; user_id: number | string; attendance: string }[];
+  resources: { resource_id: string; status: string }[];
+};
+export type BusyBlock = Pick<CalendarAppointment, "starts_at_utc" | "ends_at_utc">;
+export type CalendarEvents = { events: CalendarAppointment[]; busy: BusyBlock[] };
+export type AppointmentCase = {
+  id: string; listing_id: string | null; yacht_id: string; location_id: string | null;
+  buyer_id: number | null; seller_id: number | null; broker_id: number | null; version: number; status: string;
+};
+export type SlotData = {
+  available_slots: { starts_at: string; starts_at_utc: string; resource_ids: string[] }[];
+  first_available_at: string | null; timezone: string;
+};
+export const appointmentLabels = {
+  viewing: ["Viewing", "Bezichtiging"], call: ["Call", "Gesprek"], sea_trial: ["Sea trial", "Proefvaart"],
+  inspection: ["Inspection", "Inspectie"], handover: ["Handover", "Overdracht"], harbour_service: ["Harbour service", "Havendienst"],
+  confirmed: ["Confirmed", "Bevestigd"], pending_approval: ["Awaiting approval", "Wacht op goedkeuring"],
+  hold: ["Held", "Gereserveerd"], cancelled: ["Cancelled", "Geannuleerd"], declined: ["Declined", "Afgewezen"],
+  completed: ["Completed", "Voltooid"], no_show: ["No show", "Niet verschenen"], busy: ["Busy", "Bezet"],
+  new: ["Requested", "Aangevraagd"], proposed: ["Proposed", "Voorgesteld"], converted: ["Booked", "Ingepland"],
+  todo: ["To do", "Te doen"], in_progress: ["In progress", "Bezig"], blocked: ["Blocked", "Geblokkeerd"], done: ["Done", "Afgerond"],
+} as const;
+export const appointmentLabel = (value: string, locale: ScheduleLocale) =>
+  appointmentLabels[value as keyof typeof appointmentLabels]?.[locale === "nl" ? 1 : 0] ?? value.replaceAll("_", " ");

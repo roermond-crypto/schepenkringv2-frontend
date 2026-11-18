@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { AdminShell } from "../../components/admin-shell";
-import "../../admin-preview.css";
+import { SessionWorkspace } from "../../components/session-workspace";
+import "../../workspace.css";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  return <AdminShell>{children}</AdminShell>;
+  return <SessionWorkspace>{children}</SessionWorkspace>;
 }

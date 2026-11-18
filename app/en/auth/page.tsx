@@ -2,8 +2,10 @@ import { ArrowRight, Fingerprint, LogIn, Network, ShieldCheck } from "lucide-rea
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { SignInPreview } from "../../components/sign-in-preview";
+import { SignIn } from "../../components/sign-in";
 import { liveSite, routes } from "../../content";
+import { primaryLogo } from "../../cms-public";
+import { BrandLogo } from "../../components/brand-logo";
 import "../../account.css";
 
 export const metadata: Metadata = {
@@ -17,21 +19,22 @@ const benefits = [
   { icon: Network, title: "Broker-guided handover", text: "Keep track of contracts, approvals, and the next steps." },
 ];
 
-export default function EnglishSignIn() {
+export default async function EnglishSignIn() {
+  const logo = await primaryLogo();
   return (
     <div lang="en">
     <a className="skip-link" href="#inhoud">Skip to content</a>
     <header className="site-header">
       <div className="container header-inner">
         <Link className="brand" href={routes.home} aria-label="NauticSecure home">
-          <Image src="/brand/nauticsecure-logo.png" alt="NauticSecure" width={160} height={52} unoptimized />
+          <BrandLogo url={logo} />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href={`${liveSite}/en/verkopen`}>Sell</a><a href={`${liveSite}/en/aankopen`}>Buy</a>
         </nav>
         <div className="header-actions">
-          <Link className="english-locale-link" href={routes.login} hrefLang="nl" aria-label="Open Dutch sign-in preview">EN</Link>
-          <a className="button header-login" href={`${liveSite}/en/auth`}><LogIn size={14} aria-hidden="true" /> Sign in <ArrowRight size={14} aria-hidden="true" /></a>
+          <Link className="english-locale-link" href={routes.login} hrefLang="nl" aria-label="Open Dutch sign-in">NL</Link>
+          <a className="button header-login" href="#login-title"><LogIn size={14} aria-hidden="true" /> Sign in <ArrowRight size={14} aria-hidden="true" /></a>
         </div>
       </div>
     </header>
@@ -49,7 +52,7 @@ export default function EnglishSignIn() {
             <address>Hertenerweg 2, 6049 AA Herten</address>
           </div>
         </section>
-        <SignInPreview locale="en" />
+        <SignIn locale="en" />
       </div>
     </main>
     </div>

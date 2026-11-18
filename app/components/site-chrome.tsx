@@ -1,27 +1,27 @@
 import { ArrowRight, ArrowUp, LogIn, MessageCircle } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { liveSite, navigation, routes } from "../content";
 import { LanguagePicker } from "./language-picker";
 import { MobileMenu } from "./mobile-menu";
+import { BrandLogo } from "./brand-logo";
 
 const signIn = { label: "Inloggen", href: routes.login };
 
-function Brand() {
+function Brand({ logo }: {logo?: string}) {
   return (
     <Link className="brand" href={routes.home} aria-label="NauticSecure, homepage">
-      <Image src="/brand/nauticsecure-logo.png" alt="NauticSecure" width={160} height={52} unoptimized />
+      <BrandLogo url={logo} />
     </Link>
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ logo }: {logo?: string}) {
   return (
     <>
       <a className="skip-link" href="#inhoud">Naar inhoud</a>
       <header className="site-header" id="boven">
         <div className="container header-inner">
-          <Brand />
+          <Brand logo={logo} />
           <nav className="desktop-nav" aria-label="Hoofdnavigatie">
             <Link href={routes.sell}>Verkopen</Link>
             <Link href={routes.buy}>Aankopen</Link>
@@ -39,12 +39,12 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ logo }: {logo?: string}) {
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
-          <div><Brand /><p>Begeleiding bij de aan- en verkoop<br />van pleziervaartuigen.</p></div>
+          <div><Brand logo={logo} /><p>Begeleiding bij de aan- en verkoop<br />van pleziervaartuigen.</p></div>
           <nav aria-label="Footernavigatie">
             <h2>Snelle links</h2>
             {navigation.map(({ label, href }) => <Link key={href} href={href}>{label}</Link>)}

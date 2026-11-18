@@ -2,6 +2,8 @@ import { Anchor, ArrowRight, BadgeCheck, Compass, FileCheck, Sparkles, Users } f
 import Image from "next/image";
 import Link from "next/link";
 import { PublicHero } from "./components/public-hero";
+import { InlineCms, InlineSections, InlineText } from "./components/inline-cms";
+import { publishedPage } from "./cms-public";
 import { VideoWalkthrough } from "./components/video-walkthrough";
 import { liveSite, routes } from "./content";
 import "./reference-home.css";
@@ -25,15 +27,25 @@ const services = [
   { title: "Zekerheid bij de overdracht", text: "NauticSecure helpt bij de afspraken, de betaling en de overdracht van de boot." },
 ];
 
-export function HomePage() {
+const binding = {path: "/", key: "home", fields: {
+  "hero.title": "Koop en verkoop als particulier met de zekerheid van een professional.",
+  "hero.description": "Met een HISWA-contract, een onafhankelijke derdenrekening en NBMS-begeleiding houd je zelf de regie. Je krijgt professionele ondersteuning zonder de volledige makelaarskosten.",
+  "cta.label": "Start met kopen", "cta.href": routes.buy,
+  "body.title": "Een duidelijk proces voor koper en verkoper.",
+  "body.description": "Een complete bootpresentatie en heldere vervolgstappen helpen beide partijen beslissen. NauticSecure ondersteunt het traject vanaf de eerste interesse.",
+}};
+
+export async function HomePage() {
+  const published = await publishedPage("/nl");
   return (
+    <InlineCms binding={binding} published={published}>
     <main id="inhoud" className="reference-home">
       <PublicHero
         label="Veilige aankoop en verkoopbegeleiding"
-        title="Koop en verkoop als particulier met de zekerheid van een professional."
-        description="Met een HISWA-contract, een onafhankelijke derdenrekening en NBMS-begeleiding houd je zelf de regie. Je krijgt professionele ondersteuning zonder de volledige makelaarskosten."
-        action={{ label: "Start met kopen", href: routes.buy }}
-        secondary={{ label: "Verkoop mijn boot", href: routes.sell }}
+        title={binding.fields["hero.title"]}
+        description={binding.fields["hero.description"]}
+        action={{ label: binding.fields["cta.label"], href: routes.buy }}
+        secondary={{ label: "Verkoop mijn boot", href: "/nl/verkopen/start" }}
         image="/brand/home-hero.png"
         imageAlt="Begeleiding bij een jachtoverdracht"
         highlights={[
@@ -64,8 +76,8 @@ export function HomePage() {
         </figure>
         <div>
           <p className="eyebrow">Waarom dit werkt</p>
-          <h2 id="process-title">Een duidelijk proces voor koper en verkoper.</h2>
-          <p>Een complete bootpresentatie en heldere vervolgstappen helpen beide partijen beslissen. NauticSecure ondersteunt het traject vanaf de eerste interesse.</p>
+          <h2 id="process-title"><InlineText name="body.title" label="Sectiekop" fallback={binding.fields["body.title"]} /></h2>
+          <p><InlineText name="body.description" label="Sectietekst" fallback={binding.fields["body.description"]} /></p>
           <ul className="reference-checklist">
             {advantages.map(text => <li key={text}><Sparkles size={19} aria-hidden="true" />{text}</li>)}
           </ul>
@@ -102,6 +114,7 @@ export function HomePage() {
         </figure>
       </section>
 
+      <InlineSections />
       <VideoWalkthrough />
 
       <section className="reference-closing" aria-labelledby="closing-title">
@@ -112,5 +125,6 @@ export function HomePage() {
         </div>
       </section>
     </main>
+    </InlineCms>
   );
 }

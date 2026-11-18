@@ -1,0 +1,37 @@
+.workspace { width: min(100% - 2rem, 76rem); margin: 0 auto; padding-bottom: 3rem; color: #08263d; }
+.workspace-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #d3e2ea; }
+.workspace-header nav, .workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.workspace a { color: #0b5971; text-underline-offset: .2em; }
+.workspace-panel { padding: clamp(1rem, 3vw, 1.75rem); margin-block: 1rem; border: 1px solid #d3e2ea; border-radius: .75rem; background: #fff; overflow-wrap: anywhere; }
+.workspace-panel h1, .workspace-panel h2, .workspace-panel h3 { margin: 0 0 .65rem; }
+.workspace-panel h1 { font-size: clamp(1.65rem, 4vw, 2.3rem); }
+.workspace-panel p, .workspace-panel form, .workspace-panel dl { margin-block: .65rem; }
+.workspace-panel dt { font-weight: 600; }
+.workspace-panel dd { margin: 0 0 .55rem; }
+.workspace-fields { display: grid; gap: .8rem; justify-items: start; }
+.workspace-fields label { display: grid; gap: .25rem; width: min(100%, 43rem); }
+.workspace input:not([type="checkbox"]), .workspace select, .workspace textarea { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid #839ba9; border-radius: .4rem; background: white; color: inherit; font: inherit; }
+.workspace textarea { min-height: 5rem; }
+.workspace textarea.workspace-schema { min-height: 22rem; font-family: ui-monospace, monospace; }
+.workspace button { padding: .55rem .8rem; border: 1px solid #0b5971; border-radius: .4rem; background: #0b5971; color: white; font: inherit; cursor: pointer; }
+.workspace button:disabled { opacity: .65; cursor: default; }
+.workspace [role="alert"] { color: #8c2331; }
+.workspace-table { overflow-x: auto; }
+.workspace table { width: 100%; border-collapse: collapse; text-align: left; }
+.workspace th, .workspace td { border-bottom: 1px solid #d3e2ea; padding: .6rem .5rem; }
+.workspace fieldset { min-width: 0; width: min(100%, 43rem); padding: .8rem; border: 1px solid #d3e2ea; }
+.address-marina-picker, .address-marina-picker fieldset { display: grid; gap: .65rem; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.address-marina-picker input:not([type="checkbox"]), .address-marina-picker select { width: 100%; min-width: 0; }
+.address-marina-picker button { min-height: 2.5rem; max-width: 100%; white-space: normal; }
+.location-google-results { padding: .65rem; border: 1px solid #d3e2ea; border-radius: .4rem; background: #fff; color: #1f1f1f; }
+.location-google-credit { font: normal 400 .875rem/1.4 Roboto, sans-serif; color: #5e5e5e; white-space: nowrap; }
+.workspace .workspace-checkbox { display: flex; gap: .55rem; align-items: center; }
+.workspace-json { max-width: 100%; overflow: auto; white-space: pre-wrap; }
+.workspace fieldset.identity-fields { display: grid; gap: .8rem; width: 100%; padding: 0; border: 0; margin: 0; }
+.workspace [aria-label="Identity management"] button[aria-pressed="false"] { background: transparent; color: inherit; }
+.workspace [aria-label="Permission matrix"] .workspace-checkbox { white-space: nowrap; }
+.workspace-form { display: grid; gap: .75rem; min-inline-size: 0; margin-block: .75rem; padding: .75rem; }
+.workspace-form label:not(.workspace-checkbox) { display: grid; gap: .3rem; min-width: 0; }
+.workspace-form input:not([type="checkbox"]), .workspace-form select, .workspace-form textarea { max-width: 100%; min-width: 0; }
+.workspace-form textarea { min-block-size: 6rem; }
+.workspace-form button { justify-self: start; }
