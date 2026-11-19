@@ -1,6 +1,5 @@
-import { redirect } from "next/navigation";
-import { adminHome } from "../../admin-preview-data";
+import { DashboardHome } from "../../components/dashboard-pages";
 
 export default function DashboardIndex() {
-  redirect(adminHome);
+  return <DashboardHome />;
 }

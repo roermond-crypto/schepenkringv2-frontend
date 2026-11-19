@@ -1,0 +1,60 @@
+import { mediaPath } from "./cms";
+
+export type Labels = Record<string, string>;
+export type PublicImage = { asset_id: string; url: string; width: number; height: number; alt_text?: Labels; caption_i18n?: Labels; variants?: {url: string; width: number; format: string}[] };
+export type ListingCard = { id: string; slug: string; title: string; status: string; make: string; model: string; vessel_type: string; build_year: number | null; loa_cm: number | null; asking_price_minor: number | null; currency: string | null; location: string | null; hero_image?: PublicImage | null };
+export type Spec = { section_key: string; label_i18n: Labels; fields: { field_key: string; repeat_instance_key: string | null; label_i18n: Labels; value: unknown; unit: string | null; unknown: boolean }[] };
+export type PublicListing = Pick<ListingCard, "id" | "slug" | "title" | "status" | "asking_price_minor" | "currency" | "location"> & {
+  description: string | null; images: PublicImage[]; specifications: Spec[];
+  yacht: Pick<ListingCard, "make" | "model" | "vessel_type" | "build_year" | "loa_cm"> & { name: string | null; beam_cm: number | null; draft_cm: number | null; hull_material: string | null };
+  seo: { canonical_url: string; hreflang: Labels; robots: string; open_graph: { image?: string }; schema_org: object };
+};
+type Facet = { value: string; count: number };
+export type Facets = { vessel_type: Facet[]; make: Facet[]; location: Facet[]; price: {currency: string}[] };
+export type Filters = Record<string, string | string[] | number | boolean>;
+export type SearchParams = Record<string, string | string[] | undefined>;
+export const marketplace = "/nl/yachts";
+export const listingHref = (slug: string) => "/nl/jachten/" + encodeURIComponent(slug);
+export const labelFor = (labels: Labels | undefined, locale: string, fallback: string) => labels?.[locale] || labels?.en || labels?.nl || fallback;
+export const vesselName = (type: string) => ({motor_yacht:"Motorjacht", sailing_yacht:"Zeiljacht"}[type] ?? type.replaceAll("_", " "));
+export const listingStatus = (status: string) => ({published:"Te koop", reserved:"Gereserveerd", sold:"Verkocht"}[status] ?? status);
+export const metres = (value: number | null) => value == null ? undefined : new Intl.NumberFormat("nl-NL").format(value / 100) + " m";
+export const money = (value: number | null, currency: string | null) => value != null && currency ? new Intl.NumberFormat("nl-NL", { style: "currency", currency, maximumFractionDigits: value % 100 ? 2 : 0 }).format(value / 100) : undefined;
+
+export function filtersQuery(filters: Filters) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (Array.isArray(value)) value.forEach(item => params.append(key + "[]", item));
+    else params.set(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value));
+  }
+  return params;
+}
+
+export function listingFilters(input: SearchParams): Filters {
+  const filters: Filters = {};
+  for (const key of ["q", "make", "location", "year_min", "year_max", "length_min_cm", "length_max_cm", "price_min", "price_max", "currency", "include_sold", "sort"]) {
+    const value = input[key];
+    if (typeof value === "string" && value.trim()) filters[key] = value.trim();
+  }
+  const types = input["vessel_type[]"];
+  const selected = Array.isArray(types) ? types.filter(Boolean) : types ? [types] : [];
+  if (selected.length) filters.vessel_type = selected;
+  for (const [urlKey, apiKey] of Object.entries({min_amount: "price_min", max_amount: "price_max", min_metres: "length_min_cm", max_metres: "length_max_cm"})) {
+    const value = input[urlKey];
+    if (typeof value === "string" && value.trim()) {
+      filters[apiKey] = /^\d+(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : value;
+    }
+  }
+  return filters;
+}
+
+export function imageProps(image: PublicImage, fallback: string) {
+  const src = mediaPath(image.url);
+  const widths = new Map<number, string>();
+  for (const variant of image.variants ?? []) {
+    const path = mediaPath(variant.url);
+    if (path && variant.format === "webp") widths.set(variant.width, path);
+  }
+  return { src, srcSet: widths.size ? [...widths].map(([width, path]) => path + " " + width + "w").join(", ") : undefined,
+    width: image.width, height: image.height, alt: labelFor(image.alt_text, "nl", fallback) };
+}

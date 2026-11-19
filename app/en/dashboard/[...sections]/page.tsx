@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { adminViews, type AdminViewKey } from "../../../admin-preview-data";
-import { AdminOverview } from "../../../components/admin-overview";
-import { AdminModulePreview } from "../../../components/admin-module-preview";
+import { DashboardPageContent } from "../../../components/dashboard-pages";
 
 type Props = { params: Promise<{ sections: string[] }> };
 
@@ -24,5 +23,5 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function AdminPreviewPage({ params }: Props) {
   const key = await viewKey(params);
-  return key === "admin" ? <AdminOverview /> : <AdminModulePreview key={key} viewKey={key} view={adminViews[key]} />;
+  return <DashboardPageContent key={key} page={key} />;
 }

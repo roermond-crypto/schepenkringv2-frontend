@@ -1,0 +1,206 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { mutation, signedApiPath } from "../api-client";
+import { mediaPath, platformScope, type Asset, type Scope } from "../cms";
+import { labelFor, type Labels } from "../marketplace";
+import { ApiState, useApi } from "./api-state";
+import { CmsUpload } from "./cms-upload";
+import { MediaTransform } from "./cms-transform";
+import { useSession } from "./session-workspace";
+import { pretty, useYachtAction, YachtActionState, type Locale } from "./yacht-actions";
+
+type LinkedPhoto = {id: string; usage: string; visibility: string; alt_i18n: Labels; asset_status: string; variants: {url: string; profile: string; format: string}[]};
+type Ownership = {id: string; owner_subject_type: string; owner_subject_id?: string | null; share_basis_points: number; effective_from: string; effective_to: string | null; verification_status: string; evidence_attached: boolean; review_reason: string | null; version: number};
+type Document = {id: string; document_type: string; verification_status: string; visibility: string; version: number};
+const assetPath = (id: string) => "/media/" + encodeURIComponent(id);
+const fields = (event: FormEvent<HTMLFormElement>) => new FormData(event.currentTarget);
+const value = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
+const ownershipDecisions: Record<string, string[]> = {
+  pending: ["verify","reject","dispute"], verified: ["dispute","end"], disputed: ["verify","end"],
+};
+
+function useUploadScope(): Scope {
+  const {account} = useSession();
+  return account.active_context.scope_type === "case" ? platformScope : account.active_context;
+}
+
+export function DossierMedia({path, yacht, editable, locale, onChanged}: {
+  path: string; yacht: {version: number}; editable: boolean; locale: Locale; onChanged: () => void;
+}) {
+  const nl = locale === "nl";
+  const {account} = useSession();
+  const scope = useUploadScope();
+  const [upload, setUpload] = useState(false);
+  const [assetId, setAssetId] = useState("");
+  const action = useYachtAction();
+  const media = useApi<LinkedPhoto[]>(path + "/media");
+  const asset = useApi<Asset>(assetId ? assetPath(assetId) : null);
+  const photos = media.result?.data;
+  function order(photo: LinkedPhoto, index: number, next: number, hero = false) {
+    if (!photos || next < 0 || next >= photos.length) return;
+    const ids = photos.map(item => item.id);
+    [ids[index], ids[next]] = [ids[next], ids[index]];
+    void action.run(async () => {
+      await mutation(path + "/media/order", "PATCH", {media_ids:ids, ...(hero ? {hero_media_id:photo.id} : {})}, yacht.version);
+      onChanged();
+    });
+  }
+  return <div>
+    <h3>{nl ? "Jachtfoto’s" : "Yacht photos"}</h3>
+    <ApiState error={media.error} retry={media.reload}>{photos && <>
+      {!photos.length && <p>{nl ? "Nog geen foto’s gekoppeld." : "No photos attached yet."}</p>}
+      <ol>{photos.map((photo,index) => {
+        const src = mediaPath(photo.variants.find(variant => variant.format === "webp" && variant.profile === "display")?.url ?? photo.variants[0]?.url);
+        const title = labelFor(photo.alt_i18n,locale,(nl ? "Jachtfoto " : "Yacht photo ") + (index+1));
+        return <li key={photo.id}>
+          {src && <img src={src} alt={title} width={180} loading="lazy" style={{maxWidth:"100%",height:"auto"}} />}
+          <p>{title} · {photo.usage === "hero" ? (nl ? "Omslagfoto" : "Cover") : pretty(photo.usage)}</p>
+          {editable && <div className="workspace-actions">
+            <button type="button" disabled={action.busy || index === 0} aria-label={(nl ? "Omhoog: " : "Move up: ") + title} onClick={() => order(photo,index,index-1)}>↑</button>
+            <button type="button" disabled={action.busy || index === photos.length-1} aria-label={(nl ? "Omlaag: " : "Move down: ") + title} onClick={() => order(photo,index,index+1)}>↓</button>
+            {photo.usage !== "hero" && photo.visibility === "public" && <button type="button" disabled={action.busy} onClick={() => order(photo,index,index,true)}>{nl ? "Instellen als omslagfoto" : "Make cover"}</button>}
+            <button type="button" disabled={action.busy} onClick={() => void action.run(async () => {
+              await mutation(path + "/media/" + encodeURIComponent(photo.id), "DELETE", undefined, yacht.version); onChanged();
+            })}>{nl ? "Foto ontkoppelen" : "Unlink photo"}</button>
+          </div>}
+        </li>;
+      })}</ol>
+    </>}</ApiState>
+    {editable && account.capabilities.includes("media.upload") && <>
+      <button type="button" aria-expanded={upload} onClick={() => setUpload(!upload)}>{nl ? "Foto uploaden" : "Upload photo"}</button>
+      {upload && <CmsUpload scope={scope} brand={false} fixed={{purpose:"yacht_image",visibility:"public"}} onAsset={setAssetId} />}
+    </>}
+    {editable && <form className="workspace-form" onSubmit={event => {
+      event.preventDefault(); const form = fields(event);
+      const id = value(form,"asset");
+      if (/^[a-z0-9]{26}$/i.test(id)) setAssetId(id);
+    }}>
+      <label>{nl ? "Bestaand fotobestand (media-ID)" : "Existing photo (media ID)"}<input name="asset" pattern="[A-Za-z0-9]{26}" required /></label>
+      <button>{nl ? "Foto controleren" : "Check photo"}</button>
+    </form>}
+    {editable && assetId && <ApiState error={asset.error} retry={asset.reload}>{asset.result && <>
+      <p>{asset.result.data.filename} · {pretty(asset.result.data.status)}</p>
+      {!["ready", "quarantined", "rejected", "failed"].includes(asset.result.data.status) && <button type="button" onClick={asset.reload}>{nl ? "Verwerkingsstatus vernieuwen" : "Refresh processing status"}</button>}
+      {asset.result.data.status === "ready" && asset.result.data.visibility === "public" && asset.result.data.purpose === "yacht_image" && <>
+        {account.capabilities.includes("media.edit") && <MediaTransform key={assetId} asset={asset.result.data} disabled={action.busy} generate={recipe => action.run(async () => {
+          await mutation(assetPath(assetId) + "/variants", "POST", {...recipe,change_reason:"Prepare yacht listing photo"}, asset.result!.data.version); asset.reload();
+        })} />}
+        <form className="workspace-form" onSubmit={event => {
+          event.preventDefault(); const form = fields(event);
+          void action.run(async () => {
+            const alt = value(form,"alt");
+            const caption = value(form,"caption");
+            await mutation(path + "/media", "POST", {media_asset_id: assetId, usage:value(form,"usage"),
+              ...(alt ? {alt_i18n:{[locale]:alt}} : {}), ...(caption ? {caption_i18n:{[locale]:caption}} : {})}, yacht.version);
+            onChanged();
+          });
+        }}><label>{nl ? "Gebruik" : "Usage"}<select name="usage"><option value="gallery">{nl ? "Galerij" : "Gallery"}</option><option value="hero">{nl ? "Omslagfoto" : "Cover"}</option><option value="plan">{nl ? "Plattegrond" : "Plan"}</option></select></label>
+          <label>{nl ? "Beschrijving voor schermlezers" : "Image alt text"}<input name="alt" maxLength={300} /></label>
+          <label>{nl ? "Bijschrift" : "Caption"}<input name="caption" maxLength={300} /></label>
+          <button disabled={action.busy}>{nl ? "Foto koppelen" : "Attach photo"}</button>
+        </form>
+      </>}
+    </>}</ApiState>}
+    <YachtActionState action={action} locale={locale} reload={onChanged} />
+  </div>;
+}
+
+export function DossierRecords({locale, path, editable, reviewer}: {locale: Locale; path: string; editable: boolean; reviewer: boolean}) {
+  const nl = locale === "nl";
+  const {account} = useSession();
+  const scope = useUploadScope();
+  const ownerships = useApi<Ownership[]>(path + "/ownerships");
+  const documents = useApi<Document[]>(path + "/documents");
+  const action = useYachtAction();
+  const [privateUpload, setPrivateUpload] = useState(false);
+  const [privateId, setPrivateId] = useState("");
+  const documentTypes = ["ownership_proof","registration","ce_certificate","survey","broker_mandate","vat_proof","insurance","manual","other"];
+  const reload = () => {ownerships.reload();documents.reload();};
+  return <div>
+    <h3>{nl ? "Eigendomsgeschiedenis" : "Ownership history"}</h3>
+    <ApiState error={ownerships.error} retry={ownerships.reload}>{ownerships.result && <>
+      {!ownerships.result.data.length && <p>{nl ? "Nog geen eigendomsclaims." : "No ownership claims yet."}</p>}
+      <ul>{ownerships.result.data.map(row => <li key={row.id}>
+        <p>{new Intl.NumberFormat(locale, {style:"percent", maximumFractionDigits:2}).format(row.share_basis_points/10000)} · {row.effective_from}{row.effective_to && " – " + row.effective_to} · {pretty(row.verification_status)}
+          {row.owner_subject_id && " · " + row.owner_subject_type + " " + row.owner_subject_id}</p>
+        {row.evidence_attached && <p>{nl ? "Bewijs gekoppeld" : "Evidence attached"}</p>}
+        {row.review_reason && <p>{row.review_reason}</p>}
+        {reviewer && ownershipDecisions[row.verification_status]?.length > 0 && <ReviewRecord locale={locale}
+          ownership choices={ownershipDecisions[row.verification_status]} disabled={action.busy}
+          review={body => void action.run(async () => {
+            await mutation(path + "/ownerships/" + encodeURIComponent(row.id) + "/review", "POST", body,row.version);ownerships.reload();
+          })} />}
+      </li>)}</ul>
+    </>}</ApiState>
+    {editable && <details><summary>{nl ? "Eigendom opgeven" : "Submit ownership"}</summary><form onSubmit={event => {
+      event.preventDefault(); const form = fields(event);
+      const evidence = value(form,"evidence");
+      void action.run(async () => {
+        await mutation(path + "/ownerships", "POST", {owner_subject_type:reviewer ? value(form,"type") : "user",
+          owner_subject_id: reviewer ? value(form,"owner") : account.id,
+          share_basis_points:Math.round(Number(value(form,"share")) * 100), effective_from:value(form,"from"), ...(evidence ? {evidence_media_id:evidence} : {})});
+        ownerships.reload();
+      });
+    }}><fieldset className="workspace-form" disabled={action.busy}><legend>{nl ? "Eigendomsclaim" : "Ownership claim"}</legend>
+      {reviewer && <><label>{nl ? "Type eigenaar" : "Owner type"}<select name="type"><option value="user">{nl ? "Gebruiker" : "User"}</option><option value="organization">{nl ? "Organisatie" : "Organization"}</option></select></label>
+        <label>{nl ? "Eigenaar-ID" : "Owner ID"}<input name="owner" required maxLength={64} /></label></>}
+      <label>{nl ? "Aandeel (%)" : "Share (%)"}<input name="share" type="number" min="0.01" max="100" step="0.01" defaultValue="100" required /></label>
+      <label>{nl ? "Ingangsdatum" : "Effective date"}<input name="from" type="date" required /></label>
+      <label>{nl ? "Privébewijs (media-ID)" : "Private evidence (media ID)"}<input name="evidence" pattern="[A-Za-z0-9]{26}" /></label>
+      <button>{nl ? "Claim indienen" : "Submit claim"}</button>
+    </fieldset></form></details>}
+    <h3>{nl ? "Privédocumenten en mandaten" : "Private documents and mandates"}</h3>
+    <ApiState error={documents.error} retry={documents.reload}>{documents.result && <>
+      {!documents.result.data.length && <p>{nl ? "Geen toegankelijke documenten." : "No accessible documents."}</p>}
+      <ul>{documents.result.data.map(doc => <li key={doc.id}>
+        <p>{pretty(doc.document_type)} · {pretty(doc.verification_status)} · {pretty(doc.visibility)}</p>
+        <button type="button" disabled={action.busy} onClick={() => void action.run(async () => {
+          const privatePath = path + "/documents/" + encodeURIComponent(doc.id);
+          const {data} = await mutation<{download_url: string}>(privatePath + "/download-intents", "POST", {});
+          const url = signedApiPath(data.download_url, privatePath + "/download");
+          const anchor = document.createElement("a");
+          anchor.href = url; anchor.download = ""; anchor.rel = "noreferrer"; anchor.click();
+        })}>{nl ? "Document downloaden" : "Download document"}</button>
+        {reviewer && <ReviewRecord locale={locale} choices={["verified","rejected","expired"]} disabled={action.busy}
+          review={body => void action.run(async () => {
+            await mutation(path + "/documents/" + encodeURIComponent(doc.id) + "/review", "POST", body,doc.version);documents.reload();
+          })} />}
+      </li>)}</ul>
+    </>}</ApiState>
+    {editable && account.capabilities.includes("media.upload") && <>
+      <button type="button" aria-expanded={privateUpload} onClick={() => setPrivateUpload(!privateUpload)}>{nl ? "Privéafbeelding uploaden" : "Upload private image"}</button>
+      {privateUpload && <CmsUpload scope={scope} brand={false} fixed={{purpose:"yacht_image",visibility:"private"}} onAsset={setPrivateId} />}
+    </>}
+    {editable && <details open={privateId ? true : undefined}><summary>{nl ? "Privédocument koppelen" : "Attach private document"}</summary>
+      <form onSubmit={event => {
+        event.preventDefault(); const form = fields(event);
+        void action.run(async () => {
+          await mutation(path + "/documents", "POST", {media_asset_id:value(form,"asset"), document_type:value(form,"type"), visibility:"private"});documents.reload();
+        });
+      }}><fieldset className="workspace-form" disabled={action.busy}>
+        <legend>{nl ? "Documentgegevens" : "Document details"}</legend>
+        <label>{nl ? "Verwerkt privébestand (media-ID)" : "Processed private file (media ID)"}<input key={privateId} name="asset" defaultValue={privateId} pattern="[A-Za-z0-9]{26}" required /></label>
+        <label>Type<select name="type">{documentTypes.map(type => <option value={type} key={type}>{pretty(type)}</option>)}</select></label>
+        <button>{nl ? "Document koppelen" : "Attach document"}</button>
+      </fieldset></form></details>}
+    <YachtActionState action={action} locale={locale} reload={reload} />
+  </div>;
+}
+
+function ReviewRecord({choices, locale, disabled, review, ownership}: {choices: string[]; locale: Locale; disabled: boolean; ownership?: boolean;
+  review: (body: {decision: string; reason: string; effective_to?: string}) => void}) {
+  const nl = locale === "nl";
+  const [decision, setDecision] = useState("");
+  return <details><summary>{nl ? "Beoordelen" : "Review"}</summary><form onSubmit={event => {
+    event.preventDefault(); const form = fields(event);
+    review({decision, reason:value(form,"reason"), ...(decision === "end" ? {effective_to:value(form,"end")} : {})});
+  }}><fieldset className="workspace-form" disabled={disabled}>
+    <legend>{nl ? "Beoordeling" : "Review decision"}</legend>
+    <label>{nl ? "Besluit" : "Decision"}<select name="decision" required value={decision} onChange={event => setDecision(event.target.value)}>
+      <option value="">—</option>{choices.map(choice => <option value={choice} key={choice}>{pretty(choice)}</option>)}</select></label>
+    {ownership && decision === "end" && <label>{nl ? "Einddatum" : "End date"}<input name="end" type="date" required /></label>}
+    <label>{nl ? "Reden" : "Reason"}<input name="reason" required minLength={3} maxLength={500} /></label>
+    <button>{nl ? "Beoordeling opslaan" : "Save decision"}</button>
+  </fieldset></form></details>;
+}

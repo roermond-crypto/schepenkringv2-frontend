@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { api, errorMessage } from "../api-client";
+import { appointmentLabel, calendarHref, localFormat, type ScheduleLocale } from "../calendar";
+import { ApiState, useApi } from "./api-state";
+import { ViewingFlow } from "./viewing-flow";
+import { useSession } from "./session-workspace";
+
+type ViewingRequest = {
+  id: string; case_id: string | null; appointment_id: string | null; yacht_id: string | null;
+  appointment_type: string; preferred_slots: string[]; status: string; created_at: string;
+};
+
+export function ViewingRequests({ locale, location, organization, requestId }: {
+  locale: ScheduleLocale; location?: string | null; organization?: string | null; requestId?: string;
+}) {
+  const nl = locale === "nl";
+  const { account, platformAdmin } = useSession();
+  const [cursor, setCursor] = useState("");
+  const [expanded, setExpanded] = useState(Boolean(requestId));
+  const params = new URLSearchParams({ limit: "10" });
+  if (location) params.set("location_id", location);
+  else if (organization) params.set("organization_id", organization);
+  if (cursor) params.set("cursor", cursor);
+  const state = useApi<ViewingRequest[] | ViewingRequest>(expanded ? requestId
+    ? "/appointment-requests/" + encodeURIComponent(requestId) : "/appointment-requests?" + params : null);
+  const data = state.result?.data;
+  const items = data ? Array.isArray(data) ? data : [data] : undefined;
+  const date = localFormat(locale);
+  return <section className="admin-panel schedule-agenda">
+    <div className="workspace-actions">
+      <h2>{nl ? "Bezichtigingsaanvragen" : "Viewing requests"}</h2>
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? (nl ? "Verbergen" : "Hide") : (nl ? "Aanvragen tonen" : "Show requests")}
+      </button>
+      {requestId && <Link href={calendarHref(locale)}>{nl ? "Alle aanvragen" : "All requests"}</Link>}
+    </div>
+    {expanded && <ApiState error={state.error} retry={state.reload}>
+      {items && (items.length ? <>
+        <ul className="admin-demo-list">{items.map((item) => <li key={item.id}>
+          <strong>{appointmentLabel(item.appointment_type, locale)}</strong>
+          <span>{appointmentLabel(item.status, locale)}</span>
+          <time dateTime={item.preferred_slots[0] || item.created_at}>{date.format(new Date(item.preferred_slots[0] || item.created_at))}</time>
+          {item.appointment_id ? <Link href={calendarHref(locale) + "?appointment=" + item.appointment_id}>
+            {nl ? "Open afspraak" : "Open appointment"}
+          </Link> : item.case_id && ["new", "proposed"].includes(item.status) && !requestId ? <Link href={calendarHref(locale) + "?request=" + item.id}>
+            {nl ? "Open aanvraag" : "Open request"}
+          </Link> : null}
+        </li>)}</ul>
+        {requestId && items[0]?.case_id && items[0].appointment_type === "viewing" && ["new", "proposed"].includes(items[0].status) &&
+          <ViewingFlow locale={locale} caseId={items[0].case_id} requestId={requestId} preferred={items[0].preferred_slots[0]} />}
+        {requestId && items[0] && ["new", "proposed"].includes(items[0].status) &&
+          (platformAdmin || account.capabilities.includes("appointments.approve")) &&
+          <DeclineViewing id={requestId} locale={locale} changed={state.reload} />}
+        <div className="workspace-actions">
+          {state.result?.meta?.prev_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.prev_cursor ?? "")}>{nl ? "Vorige" : "Previous"}</button>}
+          {state.result?.meta?.next_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.next_cursor ?? "")}>{nl ? "Volgende" : "Next"}</button>}
+        </div>
+      </> : <p>{nl ? "Geen aanvragen." : "No requests."}</p>)}
+    </ApiState>}
+  </section>;
+}
+
+function DeclineViewing({ id, locale, changed }: { id: string; locale: ScheduleLocale; changed: () => void }) {
+  const nl = locale === "nl";
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<unknown>();
+  const attempt = useRef<{ reason: string; key: string }>(null);
+  return <details>
+    <summary>{nl ? "Aanvraag afwijzen" : "Decline request"}</summary>
+    <form className="workspace-fields schedule-form" onSubmit={async (event) => {
+      event.preventDefault();
+      const trimmed = reason.trim();
+      if (!trimmed || busy) return;
+      if (attempt.current?.reason !== trimmed) attempt.current = { reason: trimmed, key: crypto.randomUUID() };
+      setBusy(true); setFailure(undefined);
+      try {
+        await api("/appointment-requests/" + encodeURIComponent(id) + "/decline", {
+          method: "POST", body: { reason: trimmed }, idempotencyKey: attempt.current.key,
+        });
+        changed();
+      } catch (error) { setFailure(error); }
+      finally { setBusy(false); }
+    }}>
+      <label>{nl ? "Reden" : "Reason"}<textarea required maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+      {failure != null && <p role="alert">{errorMessage(failure)}</p>}
+      <button disabled={busy || !reason.trim()}>{nl ? "Afwijzing bevestigen" : "Confirm decline"}</button>
+    </form>
+  </details>;
+}

@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHero } from "../../components/public-hero";
+import { InlineCms, InlineSections, InlineText } from "../../components/inline-cms";
+import { publishedMetadata, publishedPage } from "../../cms-public";
 import { VideoWalkthrough } from "../../components/video-walkthrough";
 import { liveSite, questions, routes } from "../../content";
 import { discoveryPages, servicePages } from "../../interior-content";
@@ -39,6 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${page.label} | NauticSecure`,
     description: "description" in page ? page.description : undefined,
+    ...((slug === "aankopen" || slug === "verkopen") ? publishedMetadata(await publishedPage("/nl/" + slug)) : {}),
   };
 }
 
@@ -72,14 +75,24 @@ export default async function InteriorPage({ params }: PageProps) {
   const { slug } = await params;
   if (slug === "aankopen" || slug === "verkopen") {
     const page = servicePages[slug];
+    const published = await publishedPage("/nl/" + slug);
+    const binding = {path: "/" + slug, key: slug === "aankopen" ? "buying" : "selling", fields: {
+      "hero.title": page.title, "hero.description": page.description, "cta.label": page.action.label, "cta.href": page.action.href,
+      "body.title": page.overviewTitle, "body.description": page.overview,
+    }};
     return (
+      <InlineCms binding={binding} published={published}>
       <main id="inhoud" className="reference-home reference-interior">
         <PublicHero {...page} variant="reference" photoFirst={slug === "aankopen"} />
+        {slug === "verkopen" && <section className="reference-width" style={{ paddingBlock: 30, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", justifyContent: "space-between" }} aria-labelledby="quick-start-title">
+          <div><p className="eyebrow">Eenvoudig beginnen</p><h2 id="quick-start-title">Verkoop mijn boot — Start in 1 minuut</h2><p>Een kort formulier. Details en foto's kun je later aanvullen.</p></div>
+          <Link className="button button-dark" href="/nl/verkopen/start">Start mijn aanmelding <ArrowRight size={17} aria-hidden="true" /></Link>
+        </section>}
         <section className="reference-width reference-service-overview" aria-labelledby="overview-title">
           <div className="reference-service-heading">
             <p className="eyebrow">Begeleiding</p>
-            <h2 id="overview-title">{page.overviewTitle}</h2>
-            <p>{page.overview}</p>
+            <h2 id="overview-title"><InlineText name="body.title" label="Sectiekop" fallback={page.overviewTitle} /></h2>
+            <p><InlineText name="body.description" label="Sectietekst" fallback={page.overview} /></p>
           </div>
           <div className="reference-service-benefits">
             {page.highlights.map(({ title, text }) => (
@@ -111,6 +124,7 @@ export default async function InteriorPage({ params }: PageProps) {
             <p>{page.guidanceText}</p>
           </div>
         </section>
+        <InlineSections />
         <VideoWalkthrough initialAudience={slug === "aankopen" ? 1 : 2} />
         <section className="reference-width reference-service-faq" aria-labelledby="answers-title">
           <h2 id="answers-title">Veelgestelde vragen</h2>
@@ -124,10 +138,11 @@ export default async function InteriorPage({ params }: PageProps) {
           </div>
         </section>
       </main>
+      </InlineCms>
     );
   }
 
-  if (slug === "yachts" || slug === "harbors") {
+  if (slug === "harbors") {
     const page = discoveryPages[slug];
     return (
       <main id="inhoud" className="reference-home reference-interior">
