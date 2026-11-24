@@ -13,7 +13,9 @@ import "../contracts.css";
 
 export function ContractStudio({locale: initialLocale = "en", personal = false, caseId}: {locale?: ContractLocale; personal?: boolean; caseId?: string}) {
   const {account, revision} = useSession();
-  return <ContractWorkspace key={revision + ":" + account.active_context.scope_type + ":" + account.active_context.scope_id} locale={initialLocale} personal={personal} caseId={caseId} />;
+  const linkedCase = useSearchParams().get("case");
+  const selectedCase = caseId ?? (!personal && linkedCase && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(linkedCase) ? linkedCase : undefined);
+  return <ContractWorkspace key={revision + ":" + account.active_context.scope_type + ":" + account.active_context.scope_id + ":" + selectedCase} locale={initialLocale} personal={personal} caseId={selectedCase} />;
 }
 
 function ContractWorkspace({locale: initialLocale, personal, caseId}: {locale: ContractLocale; personal: boolean; caseId?: string}) {

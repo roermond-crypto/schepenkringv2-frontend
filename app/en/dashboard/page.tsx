@@ -1,5 +1,2 @@
-import { DashboardHome } from "../../components/dashboard-pages";
-
-export default function DashboardIndex() {
-  return <DashboardHome />;
-}
+import { ModuleOverview } from "../../components/module-overview";
+export default function DashboardPage() { return <ModuleOverview locale="en" />; }

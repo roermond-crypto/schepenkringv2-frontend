@@ -151,7 +151,7 @@ function ScopedMediaStudio() {
   const canEdit = can("media.edit") && source?.status !== "archived";
   const path = "/media/" + id;
   return <section className="cms-ui cms-stack">
-    <h1>Media Studio</h1>
+    <header className="ns-page-head"><div><p className="ns-kicker">Inhoud &amp; marketing</p><h1>Media Studio</h1><p className="ns-muted">Beheer afbeeldingen, bestanden en hun varianten.</p></div></header>
     {can("pages.view") && <Link href={"/admin/content" + scopeQuery}>Inhoud beheren</Link>}
     {brand && !id && <BrandSettings />}
     {!id && can("media.upload") && <div>

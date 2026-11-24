@@ -20,6 +20,7 @@
 .flow-catalog,.flow-studio { background: #fff; border: 1px solid #dce5e9; border-radius: 12px; padding: 24px; min-width: 0; }
 .flow-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; margin: 20px 0; }
 .flow-card { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 20px; text-align: left; border: 1px solid #dce5e9; border-radius: 10px; background: #fff; color: #072c49; }
+.admin-shell.ns-template .admin-workspace .flow-card { display: grid; grid-template-columns: minmax(0,1fr) auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .flow-card:hover,.flow-card[aria-pressed=true] { border-color: #008e92; box-shadow: 0 3px 12px #008e9210; }
 .flow-card strong,.flow-card > span:not(.flow-card-icon):not(.flow-badge),.flow-card small { grid-column: 1 / -1; }
 .flow-card > span:not(.flow-card-icon):not(.flow-badge),.flow-card small { color: #607587; font-size: 12px; }

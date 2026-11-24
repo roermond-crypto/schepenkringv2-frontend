@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.navigation-real-test-results/
 out/
 .npm-cache/
 *.tsbuildinfo
@@ -24,12 +25,16 @@ test-results/
 *.spec.tsx
 *.spec.js
 *.spec.mjs
+!navigation.spec.ts
+!navigation-real.spec.ts
 *.test.ts
 *.test.tsx
 *.test.js
 *.test.mjs
 playwright.config.*
 *.playwright.config.*
+!navigation.playwright.config.ts
+!navigation-real.playwright.config.ts
 *-fixture.*
 *.fixture.*
 *.fixtures.*

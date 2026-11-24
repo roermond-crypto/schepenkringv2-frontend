@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useSectionRouter as useRouter } from "./parent-section";
+import { useEffect, useState } from "react";
 import { appointmentLabel, dayIn, isRecordId, scheduleZone, shiftDay, type CalendarEvents, type ScheduleLocale } from "../calendar";
 import { AdminEmpty, AdminStatus } from "./admin-module";
 import { ApiState, useApi } from "./api-state";
@@ -12,6 +13,8 @@ import { useSession } from "./session-workspace";
 import { CaseAgenda, ViewingFlow } from "./viewing-flow";
 import { ViewingRequests } from "./viewing-requests";
 import { ReferenceMetrics } from "./reference-dashboard";
+import { CountCards } from "./workspace-insights";
+import { PageActions } from "./workspace-page-heading";
 import "../calendar.css";
 
 type Mode = "day" | "week" | "month" | "agenda";
@@ -25,25 +28,31 @@ export function AdminSchedule({ locale }: { locale: ScheduleLocale }) {
   const caseId = params.get("case");
   const listing = params.get("listing");
   const request = params.get("request");
+  const requestedDate = params.get("date") ?? "";
+  const requestedView = params.get("view");
+  const initialDate = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) && Number.isFinite(Date.parse(requestedDate + "T12:00:00Z")) && new Date(requestedDate + "T12:00:00Z").toISOString().slice(0, 10) === requestedDate ? requestedDate : undefined;
+  const initialMode = modes.find(([value]) => value === requestedView)?.[0];
   return <Schedule key={params.toString()} locale={locale} linked={isRecordId(appointment) ? appointment : undefined}
     caseId={isRecordId(caseId) ? caseId : undefined} listingId={isRecordId(listing) ? listing : undefined}
-    requestId={isRecordId(request) ? request : undefined} />;
+    requestId={isRecordId(request) ? request : undefined} initialDate={initialDate} initialMode={initialMode} />;
 }
 
-function Schedule({ locale, linked, caseId, listingId, requestId }: { locale: ScheduleLocale; linked?: string; caseId?: string; listingId?: string; requestId?: string }) {
+function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, initialMode }: { locale: ScheduleLocale; linked?: string; caseId?: string; listingId?: string; requestId?: string; initialDate?: string; initialMode?: Mode }) {
   const nl = locale === "nl";
   const { account, platformAdmin } = useSession();
   const active = account.active_context;
-  const [mode, setMode] = useState<Mode>("week");
+  const [mode, setMode] = useState<Mode>(initialMode ?? "week");
   const today = dayIn(new Date());
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(initialDate ?? today);
   const [dayFilter, setDayFilter] = useState("");
   const [location, setLocation] = useState("");
   const [service, setService] = useState("");
   const [status, setStatus] = useState("");
   const [yacht, setYacht] = useState("");
   const [staff, setStaff] = useState("");
-  const [selected, setSelected] = useState(linked);
+  const router = useRouter();
+  const openAppointment = (id: string) => router.push(`/${locale}/dashboard/planning/appointments/${id}`);
+  useEffect(() => {if (linked) router.replace(`/${locale}/dashboard/planning/appointments/${linked}`);}, [linked, locale, router]);
   const locations = useApi<{ id: string; name: string }[]>((platformAdmin || account.capabilities.includes("locations.view")) && active.scope_type !== "location" ? "/locations?type=marina" : null);
   const monthStart = date.slice(0, 7) + "-01";
   const weekday = (value: string) => (new Date(value + "T00:00:00Z").getUTCDay() + 6) % 7;
@@ -87,18 +96,17 @@ function Schedule({ locale, linked, caseId, listingId, requestId }: { locale: Sc
 
   return <div className="schedule">
     <div className="workspace-actions screenshot-schedule-view" role="group" aria-label={nl ? "Planningweergave" : "Schedule view"}><button type="button" aria-pressed={mode !== "agenda"} onClick={()=>{setMode("week");setDayFilter("");}}>{nl ? "Hoofdkalender" : "Master calendar"}</button><button type="button" aria-pressed={mode === "agenda"} onClick={()=>{setMode("agenda");setDayFilter("");}}>{nl ? "Lijstweergave" : "List view"}</button></div>
-    {state.result && <ReferenceMetrics items={[
-      {label: nl ? "In deze periode" : "Appointments this period", value: events.length},
-      {label: nl ? "Vandaag in deze periode" : "Today in this period", value: onDay(today).length},
-      {label: nl ? "Bevestigd" : "Confirmed", value: events.filter(item => item.status === "confirmed").length},
+    {state.result && <CountCards items={[
+      {label: nl ? "In deze periode" : "Appointments this period", value: events.length,icon:"calendar"},
+      {label: nl ? "Vandaag in deze periode" : "Today in this period", value: onDay(today).length,icon:"tasks"},
+      {label: nl ? "Bevestigd" : "Confirmed", value: events.filter(item => item.status === "confirmed").length,icon:"records"},
+      {label: nl ? "Voltooid" : "Completed", value: events.filter(item => item.status === "completed").length,icon:"complete"},
     ]} />}
     {listingId && <ViewingFlow key={listingId} locale={locale} listingId={listingId} />}
     {caseId && <CaseAgenda caseId={caseId} locale={locale} />}
     {requestId && <ViewingRequests locale={locale} requestId={requestId} />}
-    {!listingId && !caseId && !requestId && (platformAdmin || account.capabilities.includes("resources.manage")) &&
-      <NewAppointment locale={locale} location={scopedLocation} locations={locations.result?.data} booked={(id) => {
-        setSelected(id); state.reload();
-      }} />}
+    {!listingId && !caseId && !requestId && account.capabilities.includes("appointments.schedule") &&
+      <PageActions><button className="ns-primary" type="button" onClick={() => router.push(`/${locale}/dashboard/planning/appointments/new`)}><Plus size={17}/>{nl ? "Nieuwe afspraak" : "New appointment"}</button></PageActions>}
     <section className="admin-panel">
       <div className="admin-calendar-tools">
         <div className="admin-segments" role="group" aria-label={nl ? "Kalenderweergave" : "Calendar view"}>
@@ -153,7 +161,7 @@ function Schedule({ locale, linked, caseId, listingId, requestId }: { locale: Sc
               <h3>{formatted(day, { dateStyle: "full" })}</h3>
               <ul className="admin-demo-list">
                 {onDay(day).map((item) => <li key={item.id} data-state={item.status}>
-                  <button className="schedule-event reference-event-card" type="button" onClick={() => setSelected(item.id)}>
+                  <button className="schedule-event reference-event-card" type="button" onClick={() => openAppointment(item.id)}>
                     <strong>{appointmentLabel(item.appointment_type, locale)}</strong>
                     <small className="reference-event-id">REF {item.id.slice(-8)}</small>
                     <time dateTime={item.starts_at_utc}>{hour.format(new Date(item.starts_at_utc))} – {hour.format(new Date(item.ends_at_utc))}</time>
@@ -171,6 +179,6 @@ function Schedule({ locale, linked, caseId, listingId, requestId }: { locale: Sc
     </section>
     {!requestId && !caseId && !listingId && <ViewingRequests key={active.scope_type + ":" + (scopedLocation || active.scope_id || "")}
       locale={locale} location={scopedLocation} organization={active.scope_type === "organization" ? active.scope_id : null} />}
-    {selected && <AppointmentDialog key={selected} id={selected} locale={locale} close={() => setSelected(undefined)} changed={state.reload} />}
+
   </div>;
 }

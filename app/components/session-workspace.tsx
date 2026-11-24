@@ -33,7 +33,9 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const [selection, setSelection] = useState("");
   const [locations, setLocations] = useState<ScopeRecord[]>([]);
   const [context, setContext] = useState(() => {
-    if (typeof window === "undefined" || !["/admin/content", "/admin/media"].includes(window.location.pathname)) return "";
+    if (typeof window === "undefined") return "";
+    const cmsParent=/\/(nl|en)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
+    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent) return "";
     const params = new URLSearchParams(window.location.search);
     const scope = new URLSearchParams();
     for (const key of ["organization_id", "location_id"]) {
@@ -221,40 +223,12 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       refreshData.current = true; setRequest((value) => value + 1);
       channel.current?.postMessage("refresh");
     } }}>
-      {platformAdmin ? <AdminShell locale={locale} signingOut={signingOut} onSignOut={signOut}
+      {<AdminShell locale={locale} signingOut={signingOut} onSignOut={signOut}
         logo={logo} capabilities={account.capabilities} notifications={can("conversations.read") ? <AdminNotificationList locale={locale} /> : null}>
         {roleSwitcher && (!pathname.startsWith("/admin/") || cmsWorkspace) && <div className="workspace-actions">{roleSwitcher}</div>}
         {error && <p role="alert">{error}</p>}
         {content}
-      </AdminShell> : <main className="workspace" lang={locale}>
-        <header className="workspace-header">
-          <Link href={home}>NauticSecure</Link>
-          <nav aria-label={nl ? "Werkruimte" : "Workspace"}>
-            <Link href={home}>{nl ? "Overzicht" : "Overview"}</Link>
-            {hasKyc && <Link href={home + "/kyc"}>KYC</Link>}
-            {canUsePortal && can("conversations.read") && <Link href={home + "/chat"}>{nl ? "Berichten" : "Messages"}</Link>}
-            {canUsePortal && can("cases.view") && <Link href={home + "/admin/biddings"}>{nl ? "Dossiers en biedingen" : "Cases and offers"}</Link>}
-            {can("appointments.view") && <Link href={home + "/admin/schedule"}>{nl ? "Kalender" : "Calendar"}</Link>}
-            {can("resources.view") && <Link href={home + "/admin/harbors"}>{nl ? "Havenplanning" : "Harbour planning"}</Link>}
-            {can("operational_tasks.view") && <Link href={home + "/admin/tasks"}>{nl ? "Haventaken" : "Harbour tasks"}</Link>}
-            {activeRole?.key !== "buyer" && can("yachts.view") && <Link href={home + "/admin/yachts"}>{activeRole?.key === "seller" ? (nl ? "Mijn jachten" : "My yachts") : (nl ? "Jachten" : "Yachts")}</Link>}
-            {activeRole?.key === "buyer" && <Link href="/nl/yachts">{nl ? "Jachtaanbod" : "Yacht marketplace"}</Link>}
-            {!hasKyc && can("forms.manage") && <Link href={home + "/admin/forms"}>{nl ? "Formulieren" : "Forms"}</Link>}
-            {!hasKyc && can("kyc.review") && <Link href={home + "/admin/forms/reviews"}>{nl ? "KYC-beoordelingen" : "KYC reviews"}</Link>}
-            {can("office.view") && <Link href={home + "/office" + context}>{nl ? "AI-kantoor" : "AI Office"}</Link>}
-            {!hasKyc && can("pages.view") && <Link href={"/admin/content" + context}>{nl ? "Inhoud" : "Content"}</Link>}
-            {!hasKyc && can("media.view") && <Link href={"/admin/media" + context}>Media Studio</Link>}
-            <Link href={home + "/account"}>Account</Link>
-            {can("contracts.view") && <Link href={home + "/documents"}>{nl ? "Mijn documenten" : "My documents"}</Link>}
-            {can("invoices.view") && <Link href={home + "/invoices"}>{nl ? "Mijn facturen en betalingen" : "My invoices & payments"}</Link>}
-            {can("contracts.draft") && <Link href={home + "/admin/contracts"}>Contract Studio</Link>}
-          </nav>
-          {roleSwitcher}
-          <button type="button" onClick={signOut} disabled={signingOut}>{nl ? "Uitloggen" : "Sign out"}</button>
-        </header>
-        {error && <p role="alert">{error}</p>}
-        {content}
-      </main>}
+      </AdminShell>}
     </Session.Provider>
   );
 }

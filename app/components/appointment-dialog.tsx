@@ -6,6 +6,7 @@ import { api, ApiError, errorMessage, signedApiPath } from "../api-client";
 import { appointmentLabel, calendarHref, localFormat, timeIn, type CalendarAppointment, type ScheduleLocale } from "../calendar";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
+import { useUnsavedChanges } from "./unsaved-changes";
 
 type Action = "confirm" | "cancel" | "decline" | "reschedule" | "complete";
 
@@ -32,7 +33,7 @@ export function AppointmentDialog({ id, locale, close, changed }: {
   </dialog>;
 }
 
-function AppointmentDetails({ item, locale, reload }: { item: CalendarAppointment; locale: ScheduleLocale; reload: () => void }) {
+export function AppointmentDetails({ item, locale, reload, pageMode = false, edit = false }: { item: CalendarAppointment; locale: ScheduleLocale; reload: () => void; pageMode?: boolean; edit?: boolean }) {
   const { account, platformAdmin } = useSession();
   const nl = locale === "nl";
   const t = (en: string, dutch: string) => nl ? dutch : en;
@@ -42,7 +43,9 @@ function AppointmentDetails({ item, locale, reload }: { item: CalendarAppointmen
   const canSchedule = platformAdmin || account.capabilities.includes("appointments.schedule");
   const open = ["confirmed", "hold", "pending_approval"].includes(item.status);
   const ownParticipant = item.participants.find((part) => String(part.user_id) === String(account.id));
-  const [action, setAction] = useState<Action>();
+  const [action, setAction] = useState<Action | undefined>(edit && canSchedule && open ? "reschedule" : undefined);
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty, nl);
   const [time, setTime] = useState("");
   const [offsetTime, setOffsetTime] = useState("");
   const [reason, setReason] = useState("");
@@ -75,7 +78,7 @@ function AppointmentDetails({ item, locale, reload }: { item: CalendarAppointmen
       if (download && result.data.download_url) {
         window.location.assign(signedApiPath(result.data.download_url, path + "/ics"));
         attempt.current = null;
-      } else reload();
+      } else {setDirty(false); reload();}
     } catch (error) { setFailure(error); }
     finally { setBusy(false); }
   }
@@ -92,7 +95,7 @@ function AppointmentDetails({ item, locale, reload }: { item: CalendarAppointmen
     {item.needs_assignment && <p>{t("Staff assignment required.", "Er moet een medewerker worden toegewezen.")}</p>}
     {item.dimension_review && <p>{t("Yacht dimensions need review.", "Afmetingen van het jacht moeten worden gecontroleerd.")}</p>}
     <div className="workspace-actions">
-      {actions.map(([value, label]) => <button key={value} type="button" disabled={busy} aria-pressed={action === value} onClick={() => {
+      {(!pageMode || edit ? actions : []).map(([value, label]) => <button key={value} type="button" disabled={busy} aria-pressed={action === value} onClick={() => {
         setAction(action === value ? undefined : value); setFailure(undefined); setReason(""); setTime(""); setOffsetTime("");
       }}>{label}</button>)}
       <button type="button" disabled={busy} onClick={() => void send("ics-links", undefined, true)}>{t("Download calendar invite", "Download agenda-uitnodiging")}</button>
@@ -105,7 +108,7 @@ function AppointmentDetails({ item, locale, reload }: { item: CalendarAppointmen
         <option value="declined">{t("Decline", "Afwijzen")}</option>
       </select>
     </label>}
-    {action && <form className="workspace-fields schedule-form" onSubmit={(event) => {
+    {action && <form className="workspace-fields schedule-form" onChange={() => setDirty(true)} onSubmit={(event) => {
       event.preventDefault();
       void send(action, action === "reschedule" ? { starts_at: offsetTime || time, timezone: item.timezone }
         : action === "cancel" || action === "decline" ? { reason }
@@ -119,7 +122,7 @@ function AppointmentDetails({ item, locale, reload }: { item: CalendarAppointmen
       {action === "complete" && <label>{t("Outcome", "Uitkomst")}<select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
         <option value="completed">{appointmentLabel("completed", locale)}</option><option value="no_show">{appointmentLabel("no_show", locale)}</option>
       </select></label>}
-      <button disabled={busy} type="submit">{t("Apply change", "Wijziging toepassen")}</button>
+      <div className="ns-form-actions"><button disabled={busy} type="submit">{t("Apply change", "Wijziging toepassen")}</button></div>
     </form>}
     {failure != null && <p role="alert">{alternatives.length ? (failure as ApiError).message : errorMessage(failure)}</p>}
     {failure instanceof ApiError && failure.code === "VERSION_CONFLICT" && <button type="button" onClick={reload}>{t("Reload appointment", "Afspraak vernieuwen")}</button>}

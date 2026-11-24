@@ -32,7 +32,8 @@ export function FinanceWorkspace({locale: initialLocale = "en", personal = false
   const [locale, setLocale] = useState(initialLocale);
   const {account, revision} = useSession();
   const admin = !personal && account.capabilities.includes("finance.view");
-  const [tab, setTab] = useState(admin ? "overview" : "invoices");
+  const linkedCase = useSearchParams().get("case");
+  const [tab, setTab] = useState(linkedCase && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(linkedCase) ? "invoices" : admin ? "overview" : "invoices");
   const t = (en: string, nl: string, de: string) => financeText(locale, en, nl, de);
   const tabs = admin ? ["overview", "invoices", "payments", "refunds", "reconciliation", "rules"] : ["invoices", "payments"];
   const labels: Record<string, string> = {overview: t("Overview", "Overzicht", "Übersicht"), invoices: t("Invoices", "Facturen", "Rechnungen"), payments: t("Payments", "Betalingen", "Zahlungen"), refunds: t("Refunds", "Terugbetalingen", "Erstattungen"), reconciliation: t("Reconciliation", "Reconciliatie", "Abgleich"), rules: t("Fee Rules", "Tariefregels", "Gebührenregeln")};
@@ -51,7 +52,8 @@ export function FinanceWorkspace({locale: initialLocale = "en", personal = false
 function FinanceInvoices({locale}: {locale: FinanceLocale}) {
   const {account} = useSession(); const draftAction = useFinanceAction();
   const search = useSearchParams();
-  const [status, setStatus] = useState(""); const [caseId, setCaseId] = useState(""); const [cursor, setCursor] = useState<string | null>(null);
+  const linkedCase = search.get("case");
+  const [status, setStatus] = useState(""); const [caseId, setCaseId] = useState(linkedCase && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(linkedCase) ? linkedCase : ""); const [cursor, setCursor] = useState<string | null>(null);
   const initial = search.get("invoice");
   const [selected, setSelected] = useState(initial && /^[0-9a-hjkmnp-tv-z]{26}$/i.test(initial) ? initial : "");
   const params = new URLSearchParams(); if (status) params.set("status", status); if (caseId) params.set("case_id", caseId); if (cursor) params.set("cursor", cursor);

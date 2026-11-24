@@ -13,12 +13,12 @@ const copy = {
   en: { create: "Create account", signIn: "Sign in", title: "Welcome back aboard.", email: "Email", password: "Password", show: "Show password", hide: "Hide password", pending: "Signing in…" },
 };
 
-export function SignIn({ locale = "nl" }: { locale?: keyof typeof copy }) {
+export function SignIn({ locale = "nl", initialMode }: { locale?: keyof typeof copy; initialMode?: IdentityMode }) {
   const router = useRouter();
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [mode, setMode] = useState<IdentityMode>();
+  const [mode, setMode] = useState<IdentityMode | undefined>(initialMode);
   const [notice, setNotice] = useState("");
   const text = copy[locale];
 
@@ -66,7 +66,7 @@ export function SignIn({ locale = "nl" }: { locale?: keyof typeof copy }) {
         <button className="button account-primary" type="submit" disabled={pending}>{pending ? text.pending : text.signIn}<ArrowRight size={17} aria-hidden="true" /></button>
       </form>
       </>}
-      <IdentityEntryLinks locale={locale} select={(value) => { setMode(value); setNotice(""); }} />
+      <IdentityEntryLinks locale={locale} select={(value) => { if (value === "recover" || value === "reset") router.push(value === "recover" ? "/forgot-password" : "/reset-password"); else setMode(value); setNotice(""); }} />
     </section>
   );
 }

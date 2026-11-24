@@ -48,7 +48,7 @@ function ScopedContentManager() {
     const row = selected === "new" ? undefined : selected;
     const target: Scope = row ?? scope;
     return <section className="cms-ui cms-stack">
-      <h1>{row?.key ?? "Nieuw inhoudsitem"}</h1>
+      <header className="ns-page-head"><div><p className="ns-kicker">Inhoud &amp; marketing</p><h1>{row?.key ?? "Nieuw inhoudsitem"}</h1></div></header>
       <CmsEditor key={row?.id ?? "new"} row={row} scope={{scope_type:target.scope_type, scope_id:target.scope_id}}
         locale={locale} context={scopeQuery} capabilities={account.capabilities} platformAdmin={platformAdmin} onChange={() => setRefresh(n => n + 1)}
         close={() => { setSelected(undefined); setRefresh(n => n + 1); }} />
@@ -56,8 +56,7 @@ function ScopedContentManager() {
   }
 
   return <section className="cms-ui cms-stack">
-    <h1>Inhoud beheren</h1>
-    <p>Beheer pagina’s, blokken, vertalingen en versiegeschiedenis. De lokale publieke website toont momenteel alleen Nederlands.</p>
+    <header className="ns-page-head"><div><p className="ns-kicker">Inhoud &amp; marketing</p><h1>Inhoud beheren</h1><p className="ns-muted">Beheer pagina’s, blokken, vertalingen en versiegeschiedenis. De lokale publieke website toont momenteel alleen Nederlands.</p></div></header>
     {can("media.view") && <Link href={"/admin/media" + scopeQuery}>Media Studio openen</Link>}
     <form className="cms-actions" onSubmit={e => {e.preventDefault(); setPage(1); setTerm(q);}}>
       <label>Weergave <select value={type} onChange={e => {setPage(1); setType(e.target.value as typeof type);}}><option value="page">Pagina’s</option><option value="block">Blokken</option></select></label>

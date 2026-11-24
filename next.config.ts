@@ -6,6 +6,7 @@ const config: NextConfig = {
     distDir: process.env.NAUTICSECURE_NEXT_DIST,
     experimental: { turbopackFileSystemCacheForDev: false },
   } : {}),
+  env: { NEXT_PUBLIC_PLATFORM_BRAND: process.env.PLATFORM_BRAND ?? "nauticsecure" },
   agentRules: false,
   devIndicators: false,
   turbopack: {},
@@ -14,7 +15,17 @@ const config: NextConfig = {
     return config;
   },
   async redirects() {
-    return [{
+    const aliases = [
+      ["/login", "/nl/auth"], ["/account/security", "/nl/dashboard/account/security"],
+      ...["content","media","forms","forms/reviews","contracts","finance","roles-permissions","workflows","workflows/reviews","email-templates"].map(section=>["/admin/"+section,"/nl/dashboard/admin?section="+section]),
+      ["/:locale(en|nl)/dashboard/admin/yachts/:path*", "/:locale/dashboard/yachts/:path*"],
+      ["/:locale(en|nl)/dashboard/admin/biddings", "/:locale/dashboard/sales/bids"],
+      ["/:locale(en|nl)/dashboard/admin/tasks", "/:locale/dashboard/planning/tasks"],
+      ["/:locale(en|nl)/dashboard/admin/schedule", "/:locale/dashboard/planning"],
+      ["/:locale(en|nl)/dashboard/admin/harbors", "/:locale/dashboard/yachts/harbors"],
+      ["/:locale(en|nl)/dashboard/chat", "/:locale/dashboard/messages"],
+    ].map(([source, destination]) => ({source, destination, permanent:false}));
+    return [...aliases, {
       source: "/admin/listings/:listing/review",
       destination: "/nl/dashboard/admin/yachts?listing=:listing",
       permanent: false,

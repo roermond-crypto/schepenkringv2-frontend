@@ -21,5 +21,5 @@ export function AdminEmpty({ children }: { children: ReactNode }) {
 }
 
 export function AdminStatus({ value }: { value: string }) {
-  return <span className="admin-status">{value.replaceAll("_", " ")}</span>;
+  return <span className="admin-status" data-status={value}>{value.replaceAll("_", " ")}</span>;
 }

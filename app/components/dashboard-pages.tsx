@@ -11,7 +11,7 @@ import { ApiState, useApi } from "./api-state";
 import { AdminOverview } from "./admin-overview";
 import { AdminEmpty, AdminModule, AdminStatus } from "./admin-module";
 import { AdminSchedule } from "./admin-schedule";
-import { AdminTasks } from "./admin-tasks";
+import { ApiAdminTasks } from "./admin-tasks";
 import { FormsManager } from "./forms-manager";
 import { WorkflowManager } from "./workflow-manager";
 import { WorkflowReviews } from "./workflow-reviews";
@@ -63,12 +63,8 @@ export function DashboardHome({ locale = "en" }: { locale?: "en" | "nl" }) {
   return platformAdmin ? <AdminOverview name={account.display_name} locale={locale} /> : <PortalHome locale={locale} />;
 }
 
-export function DashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: "en" | "nl" }) {
-  const { platformAdmin, account } = useSession();
-  const areas:Partial<Record<AdminViewKey,Parameters<typeof ScreenshotTools>[0]["area"]>>={"admin/users":"users","admin/yachts":"yachts","admin/biddings":"bids","admin/harbors":"harbors","admin/keywords":"keywords","admin/schedule":"appointments",chat:"conversations"};
-  const permissions:Partial<Record<AdminViewKey,string>>={"admin/users":"users.view","admin/yachts":"yachts.view","admin/biddings":"cases.view",chat:"conversations.read","admin/schedule":"appointments.view"};
-  const area=areas[page];
-  return <ReferenceDashboard page={page} locale={locale}>{area&&platformAdmin&&(!permissions[page]||account.capabilities.includes(permissions[page]!))&&<ScreenshotTools area={area}/>}<ExistingDashboardPageContent page={page} locale={locale} /></ReferenceDashboard>;
+export function DashboardPageContent({page, locale = "en"}: {page: AdminViewKey; locale?: "en" | "nl"}) {
+  return <ReferenceDashboard page={page} locale={locale}><ExistingDashboardPageContent page={page} locale={locale} /></ReferenceDashboard>;
 }
 
 function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: "en" | "nl" }) {
@@ -80,7 +76,7 @@ function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminView
     <Suspense fallback={<p role="status">{locale === "nl" ? "Jachten laden…" : "Loading yachts…"}</p>}><YachtPage locale={locale} /></Suspense>
   </AdminModule>;
   if (page === "admin/roles-permissions") return <IdentityAdmin />;
-  if (page === "admin/tasks") return <AdminTasks locale={locale} />;
+  if (page === "admin/tasks") return <ApiAdminTasks locale={locale} />;
   if (page === "admin/schedule") return <AdminModule title={locale === "nl" ? "Kalender" : "Calendar"}
     description={locale === "nl" ? "Afspraken, bezichtigingen en havenplanning." : "Appointments, viewings and harbour planning."}>
     <Suspense fallback={<ApiState />}><AdminSchedule locale={locale} /></Suspense>

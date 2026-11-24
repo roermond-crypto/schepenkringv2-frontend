@@ -12,7 +12,6 @@ import { CaseAgenda } from "./viewing-flow";
 import { ContractStudio } from "./contract-studio";
 import { CaseOffers } from "./deal-workspace";
 import { InboxReplies } from "./inbox-replies";
-import { ScreenshotThreadActions } from "./screenshot-actions";
 import { MailReview, MailboxHealth } from "./mail-review";
 
 type Conversation = { id: string; subject: string | null; channel: string; status: string; unread: number; review_status?: string | null; communication_mode?: string; case_id?: string | null };
@@ -124,7 +123,6 @@ function ConversationThread({ id, locale, onRead }: { id: string; locale: "en" |
       {thread && <>
         <h2>{thread.subject || "Untitled conversation"}</h2>
         <AdminStatus value={thread.status} />
-        {account.capabilities.includes("messages.send") && <ScreenshotThreadActions conversationId={id}/>}
         {thread.review_status === "needs_review" && <p role="status">{nl ? "Menselijke beoordeling vereist. Koppel eerst de juiste koper en advertentie." : "Human review required. Match the buyer and listing before replying."}</p>}
         {thread.communication_mode === "broker_review_before_send" && <p>{nl ? "Berichten vereisen beoordeling door de makelaar." : "Messages require broker review before delivery."}</p>}
         {!!thread.unread && thread.messages.length > 0 && <button type="button" disabled={busy} onClick={() => void markRead()}>{nl ? "Markeren als gelezen" : "Mark as read"}</button>}
