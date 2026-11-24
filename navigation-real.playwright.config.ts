@@ -1,0 +1,6 @@
+import {defineConfig} from "@playwright/test";
+const brand=process.env.NAVIGATION_REAL_BRAND??"nauticsecure";
+if(!["nauticsecure","schepenkring"].includes(brand))throw new Error("Unknown real-test brand");
+const evidence=process.env.NAVIGATION_REAL_REPORT??brand+(process.env.NAVIGATION_RECORD_PROOF?"-proof":"");
+const port=brand==="nauticsecure"?4423:4425;
+export default defineConfig({testDir:".",respectGitIgnore:false,testMatch:"navigation-real.spec.ts",workers:1,timeout:90000,expect:{timeout:20000},outputDir:`test-results/navigation-real-${evidence}/artifacts`,reporter:[["list"],["json",{outputFile:`test-results/navigation-real-${evidence}/results.json`}]],use:{baseURL:`http://127.0.0.1:${port}`,channel:"chrome",serviceWorkers:"block",video:"off",screenshot:"only-on-failure"},webServer:{command:`npm run dev -- --webpack --hostname 127.0.0.1 --port ${port}`,url:`http://127.0.0.1:${port}/manifest.webmanifest`,timeout:120000,reuseExistingServer:false,env:{PLATFORM_BRAND:brand,NAUTICSECURE_API_ORIGIN:`http://127.0.0.1:${port-1}`,NAUTICSECURE_NEXT_DIST:`.next-navigation-real-${brand}`}},projects:[{name:"desktop-1440",use:{viewport:{width:1440,height:1000}}},{name:"mobile-390",use:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}}]});
