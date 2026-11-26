@@ -9,7 +9,7 @@ import { intakeApi, readResume, resumeFragment, resumeKey, type IntakeStatus, ty
 import "../seller-intake.css";
 import { intakeText } from "../seller-intake-copy";
 
-export function SellerIntake({initialLocale = "nl"}: {initialLocale?:"nl"|"en"|"de"} = {}) {
+export function SellerIntake({initialLocale = "nl", modern = false}: {initialLocale?:"nl"|"en"|"de"; modern?: boolean} = {}) {
   const [locale, setLocale] = useState<"nl" | "en" | "de">(initialLocale);
   const t = (value: string) => intakeText(locale, value);
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -43,7 +43,7 @@ export function SellerIntake({initialLocale = "nl"}: {initialLocale?:"nl"|"en"|"
       try {
         const access = readResume();
         const saved = sessionStorage.getItem("nauticsecure.intake-draft");
-        if (saved && active) { const value = JSON.parse(saved); setDraft(value); setHarbour(value.harbour ?? ""); if (["nl", "en", "de"].includes(value.locale)) setLocale(value.locale); }
+        if (saved && active) { const value = JSON.parse(saved); setDraft(value); setHarbour(value.harbour ?? ""); if (!modern && ["nl", "en", "de"].includes(value.locale)) setLocale(value.locale); }
         if (access && active) { sessionStorage.setItem(resumeKey, JSON.stringify(access)); setResume(access); await refresh(access); }
       } catch (failure) { if (active) setError(errorMessage(failure)); }
       finally { if (active) setLoading(false); }
@@ -122,17 +122,18 @@ export function SellerIntake({initialLocale = "nl"}: {initialLocale?:"nl"|"en"|"
     setResume(null); setStatus(undefined); setAssets([]); setFailed([]); setError(""); setMessage(""); keys.current.clear();
     setDraft({}); setHarbour(""); setLocationId(""); sessionStorage.removeItem("nauticsecure.intake-draft");
   }
-  return <main id="inhoud" className="seller-page">
-    <label>{locale === "nl" ? "Taal" : locale === "de" ? "Sprache" : "Language"}<select value={locale} onChange={event => { const next = event.target.value as typeof locale; setLocale(next); if (!resume) sessionStorage.setItem("nauticsecure.intake-draft", JSON.stringify({ ...draft, harbour, locale: next })); }}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
+  return <main id="inhoud" className={`seller-page${modern ? " seller-modern" : ""}`}>
+    {!modern && <label>{locale === "nl" ? "Taal" : locale === "de" ? "Sprache" : "Language"}<select value={locale} onChange={event => { const next = event.target.value as typeof locale; setLocale(next); if (!resume) sessionStorage.setItem("nauticsecure.intake-draft", JSON.stringify({ ...draft, harbour, locale: next })); }}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>}
     <div className="seller-intro"><p className="seller-eyebrow">{t("JE BOOT VERKOPEN")}</p><h1>{submitted ? t("Bedankt voor je aanmelding") : t("Jouw boot. Het begint met foto's.")}</h1><p>{submitted ? t("We bereiden je bootpresentatie voor. Je ontvangt een link zodra je concept klaarstaat.") : t("Deel je foto's en vertel ons kort over je boot. Wij helpen je op weg naar een complete presentatie.")}</p></div>
     <div className="seller-layout"><section className="seller-card" aria-busy={busy || loading}>
       {loading ? <p role="status">{t("Je aanmelding openen…")}</p> : submitted ? <div className="seller-thanks"><CheckCircle2 size={52} /><h2>{t("Je gegevens en bestanden zijn opgeslagen")}</h2><p>{t("Je kunt deze pagina sluiten. De verwerking gaat op de achtergrond verder. Er wordt pas gepubliceerd na jouw goedkeuring en de vereiste controles.")}</p><button className="seller-secondary" onClick={newIntake}>{t("Nog een boot aanmelden")}</button></div> : !resume ? <form onSubmit={create} onChange={event => { if (!event.target.getAttribute("name")) return; const form = event.currentTarget; const values = Object.fromEntries(Array.from(new FormData(form).entries()).filter((entry): entry is [string, string] => typeof entry[1] === "string")); setDraft(values); sessionStorage.setItem("nauticsecure.intake-draft", JSON.stringify({ ...values, harbour, locale })); }}>
         <h2>{t("Vertel ons over je boot")}</h2><div className="seller-fields">
-          <label>{t("Bootnaam")}<input defaultValue={draft.name ?? ""} name="name" required maxLength={200} autoComplete="off" /></label>
+          <label className={modern ? "seller-wide" : undefined}>{t("Bootnaam")}<input defaultValue={draft.name ?? ""} name="name" required maxLength={200} autoComplete="off" /></label>
           <label>{t("Merk")}<input defaultValue={draft.make ?? ""} name="make" required maxLength={120} /></label><label>{t("Model")}<input defaultValue={draft.model ?? ""} name="model" required maxLength={120} /></label>
           <div className="seller-wide"><AddressMarinaPicker kind="marina" title={locale === "nl" ? "Ligplaats / haven" : locale === "de" ? "Liegeplatz / Hafen" : "Mooring / marina"} locale={locale} locations={locations} value={locationId} onConfirm={id => { setLocationId(id); confirmMooring(locations.find(item => item.id === id)?.name ?? ""); }} onDescription={confirmMooring} />
           <label>{locale === "nl" ? "Bevestigde ligplaats" : locale === "de" ? "Bestätigter Liegeplatz" : "Confirmed mooring"}<input name="harbour" value={harbour} readOnly maxLength={300} /></label></div>
           <label className="seller-wide">{t("Korte omschrijving")}<textarea defaultValue={draft.description ?? ""} name="description" maxLength={4000} rows={4} placeholder={t("Wat wil je ons over je boot vertellen?")} /></label>
+          {modern && <h3 className="seller-wide seller-contact-heading">{locale === "de" ? "Ihre Kontaktdaten" : locale === "nl" ? "Je contactgegevens" : "Your contact details"}</h3>}
           <label>{t("Je naam")}<input defaultValue={draft.contact_name ?? ""} name="contact_name" required maxLength={200} autoComplete="name" /></label><label>{t("E-mailadres")}<input defaultValue={draft.email ?? ""} name="email" type="email" required maxLength={254} autoComplete="email" /></label>
           <label>{t("Telefoonnummer (optioneel)")}<input defaultValue={draft.phone ?? ""} name="phone" type="tel" pattern="\+[1-9][0-9]{6,14}" placeholder="+31612345678" autoComplete="tel" /></label>
         </div><button disabled={busy}>{t("Gegevens opslaan en foto's toevoegen")}</button>

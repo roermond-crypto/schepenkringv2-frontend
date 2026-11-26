@@ -6,6 +6,10 @@ The public navigation follows the live site's existing structure. The main menu 
 
 The added `/nl/pages`, `/en/pages` and `/de/pages` directories and their shared component/styles have been removed at the user's request. Account screens link back to the homepage. No new content pages are introduced. Existing public pages, account flows, seller intake, legal pages and protected workspace routes remain in place.
 
+Seller signup (`/:locale/signup/seller`) displays the existing website header and footer in Dutch, English and German. Login and buyer registration retain their standalone account layout. Header account links continue to follow the current session state.
+
+Seller signup uses the scoped `.seller-modern` presentation with updated cards, form fields and a contact section in the photo-intake flow. The internal language dropdown is removed on seller signup in all three locales; the website language picker controls the page language. Cached draft data no longer overrides the selected page language on these routes. The Dutch quick-start flow keeps its stored contact language in its submission data while hiding its preference selector on seller signup. Other intake routes keep their existing controls.
+
 The language picker keeps the corresponding public/account page instead of returning to the homepage. Resource details and other private flows without a translated route retain their existing valid URL. Query strings containing account tokens are not copied between languages.
 
 German login, registration, email verification, password recovery/reset and invitation forms are translated. Missing English account-help and seller entry routes use the existing components. German seller intake uses its existing German translations. German page chrome now requests the German bootstrap instead of reusing the Dutch layout.

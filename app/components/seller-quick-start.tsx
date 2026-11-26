@@ -14,7 +14,7 @@ function SelectedPhoto({ file }: { file: File }) {
   useEffect(() => { const next = URL.createObjectURL(file); setUrl(next); return () => URL.revokeObjectURL(next); }, [file]);
   return url ? <img src={url} alt={file.name} style={{ width: 100, height: 75, objectFit: "cover" }} /> : null;
 }
-export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false }: { initialLocale?: "nl" | "en" | "de"; intakeId?: string; embed?: boolean }) {
+export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false, modern = false }: { initialLocale?: "nl" | "en" | "de"; intakeId?: string; embed?: boolean; modern?: boolean }) {
   const [draft, setDraft] = useState<QuickDraft>(empty(initialLocale));
   const [access, setAccess] = useState<Resume | null>(null);
   const [savedId, setSavedId] = useState(intakeId ?? "");
@@ -141,7 +141,7 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
   }
   const editable = !savedId || status?.status === "uploading";
   const sellerField = (key: "full_name" | "email" | "phone", label: string, type = "text") => <label>{label}<input type={type} required value={draft.seller[key]} disabled={!!savedId && key === "email"} maxLength={key === "email" ? 254 : 200} pattern={key === "phone" ? "\\+[1-9][0-9]{7,14}" : undefined} placeholder={key === "phone" ? "+31612345678" : undefined} autoComplete={key === "full_name" ? "name" : key === "phone" ? "tel" : "email"} onChange={event => edit({ ...draft, seller: { ...draft.seller, [key]: event.target.value } })} /></label>;
-  return <main id="inhoud" className="seller-page quick-start"><div className="seller-intro"><p className="seller-eyebrow">VERKOOP MIJN BOOT</p><h1>{thanks ? "Bedankt! Je boot is aangemeld." : savedId ? "Mijn aanmelding" : "Start in 1 minuut"}</h1><p>{thanks ? notice : "Vertel kort over jezelf en je boot. Foto's zijn optioneel. Je aanmelding blijft privé tot de vereiste controles en goedkeuringen zijn afgerond."}</p></div>
+  return <main id="inhoud" className={`seller-page quick-start${modern ? " seller-modern" : ""}`}><div className="seller-intro"><p className="seller-eyebrow">VERKOOP MIJN BOOT</p><h1>{thanks ? "Bedankt! Je boot is aangemeld." : savedId ? "Mijn aanmelding" : "Start in 1 minuut"}</h1><p>{thanks ? notice : "Vertel kort over jezelf en je boot. Foto's zijn optioneel. Je aanmelding blijft privé tot de vereiste controles en goedkeuringen zijn afgerond."}</p></div>
     {loading ? <p role="status">Je aanmelding openen…</p> : <section className="seller-card" aria-busy={busy}>
       {thanks && !showChecklist && <button onClick={() => setShowChecklist(true)}>Bekijk mijn aanmelding</button>}
       {error && <p className="seller-error" role="alert">{error}</p>}
@@ -161,7 +161,7 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
       </>}
       {editable && (!thanks || showChecklist) && <form onSubmit={savedId ? event => { event.preventDefault(); void run(saveChanges); } : submit}>
         <fieldset disabled={busy}><legend>{savedId ? "Gegevens aanvullen" : "Jij en je boot"}</legend><div className="seller-fields">{sellerField("full_name", "Volledige naam")}{sellerField("email", "E-mailadres", "email")}{sellerField("phone", "Telefoonnummer", "tel")}
-          <label>Voorkeurstaal<select value={draft.seller.preferred_language} onChange={event => edit({ ...draft, seller: { ...draft.seller, preferred_language: event.target.value as "nl" | "en" | "de" } })}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
+          {!modern && <label>Voorkeurstaal<select value={draft.seller.preferred_language} onChange={event => edit({ ...draft, seller: { ...draft.seller, preferred_language: event.target.value as "nl" | "en" | "de" } })}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>}
           <label>Merk of omschrijving van je boot<input required maxLength={200} value={draft.boat.make_or_description} onChange={event => edit({ ...draft, boat: { ...draft.boat, make_or_description: event.target.value } })} /></label>
         </div><details open={!!savedId}><summary>Meer bootgegevens, adres en ligplaats (optioneel)</summary><div className="seller-fields">
           {([ ["model", "Model (optioneel)"], ["name", "Bootnaam (optioneel)"], ["type", "Boottype (optioneel)"] ] as const).map(([key, label]) => <label key={key}>{label}<input maxLength={key === "type" ? 40 : 120} value={draft.boat[key] ?? ""} onChange={event => edit({ ...draft, boat: { ...draft.boat, [key]: event.target.value } })} /></label>)}

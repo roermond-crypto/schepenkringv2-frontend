@@ -35,7 +35,8 @@ export function PublicSiteChrome({ header, footer, children, bootstrap }: { head
     const timer = window.setInterval(refresh, 60_000);
     return () => { channel?.close(); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); window.clearInterval(timer); };
   }, [refresh]);
-  const dashboard = /^\/(nl|en|de)\/(dashboard(?:\/|$)|auth(?:\/|$)|signup(?:\/|$)|login(?:\/|$)|forgot-password(?:\/|$)|reset-password(?:\/|$)|verify-email(?:\/|$)|invitations(?:\/|$)|account\/security(?:\/|$))/.test(pathname);
+  const sellerSignup = /^\/(nl|en|de)\/signup\/seller\/?$/.test(pathname);
+  const dashboard = !sellerSignup && /^\/(nl|en|de)\/(dashboard(?:\/|$)|auth(?:\/|$)|signup(?:\/|$)|login(?:\/|$)|forgot-password(?:\/|$)|reset-password(?:\/|$)|verify-email(?:\/|$)|invitations(?:\/|$)|account\/security(?:\/|$))/.test(pathname);
   useEffect(() => { document.documentElement.lang = pathname.match(/^\/(nl|en|de)(?:\/|$)/)?.[1] ?? "nl"; }, [pathname]);
   return <PublicBrand.Provider value={bootstrap}><PublicSession.Provider value={{account, loading, refresh}}>{!dashboard && header}{children}{!dashboard && footer}</PublicSession.Provider></PublicBrand.Provider>;
 }
