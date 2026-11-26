@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useCalendarCopy } from "./calendar-language";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError, errorMessage, signedApiPath } from "../api-client";
 import { appointmentLabel, calendarHref, localFormat, timeIn, type CalendarAppointment, type ScheduleLocale } from "../calendar";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
 import { useUnsavedChanges } from "./unsaved-changes";
+import { useCalendarOnline } from "./calendar-connection";
 
-type Action = "confirm" | "cancel" | "decline" | "reschedule" | "complete";
+type Action = "confirm" | "cancel" | "decline" | "reschedule" | "complete" | "assign";
 
 export function AppointmentDialog({ id, locale, close, changed }: {
   id: string; locale: ScheduleLocale; close: () => void; changed: () => void;
@@ -17,6 +19,7 @@ export function AppointmentDialog({ id, locale, close, changed }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const state = useApi<CalendarAppointment>("/appointments/" + encodeURIComponent(id));
   const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -24,8 +27,8 @@ export function AppointmentDialog({ id, locale, close, changed }: {
   }, []);
   return <dialog className="schedule-dialog" ref={dialog} aria-labelledby={title} onCancel={(event) => { event.preventDefault(); close(); }}>
     <header className="workspace-actions">
-      <h2 id={title}>{state.result ? appointmentLabel(state.result.data.appointment_type, locale) : nl ? "Afspraak" : "Appointment"}</h2>
-      <button type="button" onClick={close}>{nl ? "Sluiten" : "Close"}</button>
+      <h2 id={title}>{state.result ? appointmentLabel(state.result.data.appointment_type, language) : t("Appointment", "Afspraak")}</h2>
+      <button type="button" onClick={close}>{t("Close", "Sluiten")}</button>
     </header>
     <ApiState error={state.error} retry={state.reload}>
       {state.result && <AppointmentDetails key={state.result.data.version} item={state.result.data} locale={locale} reload={() => { state.reload(); changed(); }} />}
@@ -35,9 +38,11 @@ export function AppointmentDialog({ id, locale, close, changed }: {
 
 export function AppointmentDetails({ item, locale, reload, pageMode = false, edit = false }: { item: CalendarAppointment; locale: ScheduleLocale; reload: () => void; pageMode?: boolean; edit?: boolean }) {
   const { account, platformAdmin } = useSession();
+  const online = useCalendarOnline();
   const nl = locale === "nl";
-  const t = (en: string, dutch: string) => nl ? dutch : en;
-  const f = localFormat(locale, item.timezone);
+  const { language, t } = useCalendarCopy(locale);
+
+  const f = localFormat(language, item.timezone);
   const path = "/appointments/" + encodeURIComponent(item.id);
   const approver = platformAdmin || account.capabilities.includes("appointments.approve");
   const canSchedule = platformAdmin || account.capabilities.includes("appointments.schedule");
@@ -47,6 +52,12 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty, nl);
   const [time, setTime] = useState("");
+  const [role, setRole] = useState("");
+  const [resource, setResource] = useState("");
+  const [fitVerified, setFitVerified] = useState(false);
+  const types = useApi<{ code: string; required_roles: string[] }[]>(approver && open ? "/appointment-types" : null);
+  const requiredRoles = types.result?.data.find(type => type.code === item.appointment_type)?.required_roles.filter(value => ["broker", "staff", "manager"].includes(value)) ?? [];
+  const resources = useApi<{ id: string; name: string; kind: string; active: boolean; user_id: number | null }[]>(approver && open ? "/resources?location_id=" + encodeURIComponent(item.location_id) : null);
   const [offsetTime, setOffsetTime] = useState("");
   const [reason, setReason] = useState("");
   const [outcome, setOutcome] = useState("completed");
@@ -59,15 +70,16 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   const offsets = Array.isArray(info?.offsets) ? info.offsets.filter((value): value is string =>
     typeof value === "string" && /^[+-]\d\d:\d\d$/.test(value)) : [];
   const actions: [Action, string][] = [];
-  if (!item.needs_assignment && ((item.status === "pending_approval" && approver) || (item.status === "hold" && canSchedule))) {
+  if (!item.needs_assignment && (!item.dimension_review || fitVerified) && !item.workflow_blocker && ((item.status === "pending_approval" && approver) || (item.status === "hold" && canSchedule))) {
     actions.push(["confirm", t("Confirm", "Bevestigen")]);
   }
   if (open && canSchedule) actions.push(["reschedule", t("Reschedule", "Verplaatsen")], ["cancel", t("Cancel appointment", "Afspraak annuleren")]);
+  if (open && approver) actions.push(["assign", t("Assign or replace staff", "Medewerker toewijzen of vervangen")]);
   if (approver && item.status === "pending_approval") actions.push(["decline", t("Decline", "Afwijzen")]);
   if (approver && item.status === "confirmed" && Date.parse(item.starts_at_utc) <= Date.now()) actions.push(["complete", t("Record outcome", "Uitkomst vastleggen")]);
 
   async function send(suffix: string, body?: unknown, download = false) {
-    if (busy) return;
+    if (busy || !online) return;
     setBusy(true); setFailure(undefined);
     const signature = JSON.stringify([suffix, body, item.version]);
     if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
@@ -84,8 +96,9 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   }
 
   return <>
+    {!online && <p role="status">{t("Offline · appointment is read-only.", "Offline · afspraak is alleen-lezen.")}</p>}
     <dl className="schedule-details">
-      <dt>Status</dt><dd>{appointmentLabel(item.status, locale)}</dd>
+      <dt>Status</dt><dd>{appointmentLabel(item.status, language)}</dd>
       <dt>{t("From", "Van")}</dt><dd><time dateTime={item.starts_at_utc}>{f.format(new Date(item.starts_at_utc))}</time></dd>
       <dt>{t("Until", "Tot")}</dt><dd><time dateTime={item.ends_at_utc}>{f.format(new Date(item.ends_at_utc))}</time> · {item.timezone}</dd>
       {item.case_id && <><dt>{t("Case", "Dossier")}</dt><dd><Link href={calendarHref(locale) + "?case=" + item.case_id}>{t("Open case agenda", "Open dossieragenda")}</Link></dd></>}
@@ -93,15 +106,21 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
       {item.notes_private && <><dt>{t("Private notes", "Privénotities")}</dt><dd>{item.notes_private}</dd></>}
     </dl>
     {item.needs_assignment && <p>{t("Staff assignment required.", "Er moet een medewerker worden toegewezen.")}</p>}
-    {item.dimension_review && <p>{t("Yacht dimensions need review.", "Afmetingen van het jacht moeten worden gecontroleerd.")}</p>}
+    {item.dimension_review && <p role="status">{t("Confirmation is blocked until the yacht dimensions and berth fit have been verified in the dossier. Reload after verification.", "Bevestigen is geblokkeerd totdat de jachtafmetingen en ligplaats in het dossier zijn gecontroleerd. Vernieuw daarna de afspraak.")}</p>}
+    {item.dimension_review && (approver || canSchedule) && <label className="schedule-radio"><input type="checkbox" checked={fitVerified} disabled={busy || !online} onChange={event => { setFitVerified(event.target.checked); setAction(undefined); }} />{t("I have verified the yacht dimensions in the dossier. Recheck berth fit on confirmation.", "Ik heb de jachtafmetingen in het dossier gecontroleerd. Controleer de ligplaats opnieuw bij bevestiging.")}</label>}
+    {item.workflow_blocker && <p role="status">{t("Confirmation is waiting for workflow or identity checks", "Bevestigen wacht op workflow- of identiteitscontroles")}: {item.workflow_blocker.replaceAll("_", " ")}</p>}
+    {item.workflow_instance_id && <Link href={`/workflow-instances/${encodeURIComponent(item.workflow_instance_id)}`}>{t("Open approval workflow", "Goedkeuringsworkflow openen")}</Link>}
+    {(item.needs_assignment || item.dimension_review || item.workflow_blocker) && <button type="button" disabled={busy} onClick={reload}>{t("Reload appointment", "Afspraak vernieuwen")}</button>}
+    <ul>{item.participants.map(part => <li key={part.id}>{appointmentLabel(part.role, language)} · #{part.user_id} · {part.attendance}</li>)}</ul>
+    {!!item.email_deliveries?.length && <details><summary>{t("Email delivery", "E-mailbezorging")}</summary><ul>{item.email_deliveries.map(delivery => <li key={delivery.id}>{delivery.status}{delivery.reason_code && ` · ${delivery.reason_code}`}</li>)}</ul></details>}
     <div className="workspace-actions">
-      {(!pageMode || edit ? actions : []).map(([value, label]) => <button key={value} type="button" disabled={busy} aria-pressed={action === value} onClick={() => {
+      {(!pageMode || edit ? actions : []).map(([value, label]) => <button key={value} type="button" disabled={busy || !online} aria-pressed={action === value} onClick={() => {
         setAction(action === value ? undefined : value); setFailure(undefined); setReason(""); setTime(""); setOffsetTime("");
       }}>{label}</button>)}
-      <button type="button" disabled={busy} onClick={() => void send("ics-links", undefined, true)}>{t("Download calendar invite", "Download agenda-uitnodiging")}</button>
+      <button type="button" disabled={busy || !online} onClick={() => void send("ics-links", undefined, true)}>{t("Download calendar invite", "Download agenda-uitnodiging")}</button>
     </div>
     {open && ownParticipant && <label className="schedule-attendance">{t("My attendance", "Mijn aanwezigheid")}
-      <select disabled={busy} value={ownParticipant.attendance} onChange={(event) => void send("participants/" + encodeURIComponent(ownParticipant.id) + "/respond", { attendance: event.target.value })}>
+      <select disabled={busy || !online} value={ownParticipant.attendance} onChange={(event) => void send("participants/" + encodeURIComponent(ownParticipant.id) + "/respond", { attendance: event.target.value })}>
         {ownParticipant.attendance === "invited" && <option value="invited" disabled>{t("Invited", "Uitgenodigd")}</option>}
         <option value="accepted">{t("Accept", "Accepteren")}</option>
         <option value="tentative">{t("Maybe", "Misschien")}</option>
@@ -110,19 +129,28 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
     </label>}
     {action && <form className="workspace-fields schedule-form" onChange={() => setDirty(true)} onSubmit={(event) => {
       event.preventDefault();
-      void send(action, action === "reschedule" ? { starts_at: offsetTime || time, timezone: item.timezone }
+      void send(action, action === "assign" ? { resource_id: resource, role, reason } : action === "reschedule" ? { starts_at: offsetTime || time, timezone: item.timezone }
         : action === "cancel" || action === "decline" ? { reason }
         : action === "complete" ? { outcome } : undefined);
     }}>
       {action === "reschedule" && <label>{t("New time", "Nieuwe tijd")} · {item.timezone}<input required type="datetime-local" value={time}
         onChange={(event) => { setTime(event.target.value); setOffsetTime(""); setFailure(undefined); }} /></label>}
       {action === "reschedule" && offsetTime && <p>{f.format(new Date(offsetTime))} · UTC{offsetTime.slice(-6)}</p>}
-      {(action === "cancel" || action === "decline") && <label>{t("Reason", "Reden")}<textarea required maxLength={500} value={reason}
+      {action === "assign" && <>
+        <ApiState error={types.error} retry={types.reload}>{types.result && <label>{t("Required role", "Vereiste rol")}<select required value={role} onChange={event => { setRole(event.target.value); setResource(""); }}>
+          <option value="" disabled>{t("Choose role", "Kies rol")}</option>{Array.from(new Set([role, ...requiredRoles])).filter(value => requiredRoles.includes(value)).map(value => <option key={value} value={value}>{appointmentLabel(value, language)}</option>)}
+        </select></label>}</ApiState>
+        <ApiState error={resources.error} retry={resources.reload}>{resources.result && <label>{t("Staff resource", "Medewerker")}<select required value={resource} onChange={event => setResource(event.target.value)}>
+          <option value="">{t("Choose staff", "Kies medewerker")}</option>{resources.result.data.filter(value => value.active && value.user_id && value.kind === (role === "broker" ? "broker" : "employee")).map(value => <option key={value.id} value={value.id}>{value.name}</option>)}
+        </select></label>}</ApiState>
+        <p>{t("Availability, skills and permissions are checked when you apply the assignment.", "Beschikbaarheid, vaardigheden en rechten worden gecontroleerd bij het toewijzen.")}</p>
+      </>}
+      {(action === "cancel" || action === "decline" || action === "assign") && <label>{t("Reason", "Reden")}<textarea required maxLength={500} value={reason}
         onChange={(event) => setReason(event.target.value)} /></label>}
       {action === "complete" && <label>{t("Outcome", "Uitkomst")}<select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
-        <option value="completed">{appointmentLabel("completed", locale)}</option><option value="no_show">{appointmentLabel("no_show", locale)}</option>
+        <option value="completed">{appointmentLabel("completed", language)}</option><option value="no_show">{appointmentLabel("no_show", language)}</option>
       </select></label>}
-      <div className="ns-form-actions"><button disabled={busy} type="submit">{t("Apply change", "Wijziging toepassen")}</button></div>
+      <div className="ns-form-actions"><button disabled={busy || !online || (action === "assign" && (!resource || !requiredRoles.includes(role)))} type="submit">{t("Apply change", "Wijziging toepassen")}</button></div>
     </form>}
     {failure != null && <p role="alert">{alternatives.length ? (failure as ApiError).message : errorMessage(failure)}</p>}
     {failure instanceof ApiError && failure.code === "VERSION_CONFLICT" && <button type="button" onClick={reload}>{t("Reload appointment", "Afspraak vernieuwen")}</button>}

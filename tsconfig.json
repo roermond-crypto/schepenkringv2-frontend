@@ -28,7 +28,11 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    ".next-task06-gaps/types/**/*.ts",
+    ".next-task06-gaps/dev/types/**/*.ts",
+    ".next-task09-frontend/types/**/*.ts",
+    ".next-task09-frontend/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

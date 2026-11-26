@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useCalendarCopy } from "./calendar-language";
 import { useRef, useState } from "react";
 import { api, errorMessage } from "../api-client";
 import { appointmentLabel, calendarHref, localFormat, type ScheduleLocale } from "../calendar";
@@ -16,7 +17,7 @@ type ViewingRequest = {
 export function ViewingRequests({ locale, location, organization, requestId }: {
   locale: ScheduleLocale; location?: string | null; organization?: string | null; requestId?: string;
 }) {
-  const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
   const { account, platformAdmin } = useSession();
   const [cursor, setCursor] = useState("");
   const [expanded, setExpanded] = useState(Boolean(requestId));
@@ -28,25 +29,25 @@ export function ViewingRequests({ locale, location, organization, requestId }: {
     ? "/appointment-requests/" + encodeURIComponent(requestId) : "/appointment-requests?" + params : null);
   const data = state.result?.data;
   const items = data ? Array.isArray(data) ? data : [data] : undefined;
-  const date = localFormat(locale);
+  const date = localFormat(language);
   return <section className="admin-panel schedule-agenda">
     <div className="workspace-actions">
-      <h2>{nl ? "Bezichtigingsaanvragen" : "Viewing requests"}</h2>
+      <h2>{t("Viewing requests", "Bezichtigingsaanvragen")}</h2>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? (nl ? "Verbergen" : "Hide") : (nl ? "Aanvragen tonen" : "Show requests")}
+        {expanded ? (t("Hide", "Verbergen")) : (t("Show requests", "Aanvragen tonen"))}
       </button>
-      {requestId && <Link href={calendarHref(locale)}>{nl ? "Alle aanvragen" : "All requests"}</Link>}
+      {requestId && <Link href={calendarHref(locale)}>{t("All requests", "Alle aanvragen")}</Link>}
     </div>
     {expanded && <ApiState error={state.error} retry={state.reload}>
       {items && (items.length ? <>
         <ul className="admin-demo-list">{items.map((item) => <li key={item.id}>
-          <strong>{appointmentLabel(item.appointment_type, locale)}</strong>
-          <span>{appointmentLabel(item.status, locale)}</span>
+          <strong>{appointmentLabel(item.appointment_type, language)}</strong>
+          <span>{appointmentLabel(item.status, language)}</span>
           <time dateTime={item.preferred_slots[0] || item.created_at}>{date.format(new Date(item.preferred_slots[0] || item.created_at))}</time>
           {item.appointment_id ? <Link href={calendarHref(locale) + "?appointment=" + item.appointment_id}>
-            {nl ? "Open afspraak" : "Open appointment"}
+            {t("Open appointment", "Open afspraak")}
           </Link> : item.case_id && ["new", "proposed"].includes(item.status) && !requestId ? <Link href={calendarHref(locale) + "?request=" + item.id}>
-            {nl ? "Open aanvraag" : "Open request"}
+            {t("Open request", "Open aanvraag")}
           </Link> : null}
         </li>)}</ul>
         {requestId && items[0]?.case_id && items[0].appointment_type === "viewing" && ["new", "proposed"].includes(items[0].status) &&
@@ -55,22 +56,22 @@ export function ViewingRequests({ locale, location, organization, requestId }: {
           (platformAdmin || account.capabilities.includes("appointments.approve")) &&
           <DeclineViewing id={requestId} locale={locale} changed={state.reload} />}
         <div className="workspace-actions">
-          {state.result?.meta?.prev_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.prev_cursor ?? "")}>{nl ? "Vorige" : "Previous"}</button>}
-          {state.result?.meta?.next_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.next_cursor ?? "")}>{nl ? "Volgende" : "Next"}</button>}
+          {state.result?.meta?.prev_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.prev_cursor ?? "")}>{t("Previous", "Vorige")}</button>}
+          {state.result?.meta?.next_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.next_cursor ?? "")}>{t("Next", "Volgende")}</button>}
         </div>
-      </> : <p>{nl ? "Geen aanvragen." : "No requests."}</p>)}
+      </> : <p>{t("No requests.", "Geen aanvragen.")}</p>)}
     </ApiState>}
   </section>;
 }
 
 function DeclineViewing({ id, locale, changed }: { id: string; locale: ScheduleLocale; changed: () => void }) {
-  const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>();
   const attempt = useRef<{ reason: string; key: string }>(null);
   return <details>
-    <summary>{nl ? "Aanvraag afwijzen" : "Decline request"}</summary>
+    <summary>{t("Decline request", "Aanvraag afwijzen")}</summary>
     <form className="workspace-fields schedule-form" onSubmit={async (event) => {
       event.preventDefault();
       const trimmed = reason.trim();
@@ -85,9 +86,9 @@ function DeclineViewing({ id, locale, changed }: { id: string; locale: ScheduleL
       } catch (error) { setFailure(error); }
       finally { setBusy(false); }
     }}>
-      <label>{nl ? "Reden" : "Reason"}<textarea required maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>
+      <label>{t("Reason", "Reden")}<textarea required maxLength={500} value={reason} onChange={(event) => setReason(event.target.value)} /></label>
       {failure != null && <p role="alert">{errorMessage(failure)}</p>}
-      <button disabled={busy || !reason.trim()}>{nl ? "Afwijzing bevestigen" : "Confirm decline"}</button>
+      <button disabled={busy || !reason.trim()}>{t("Confirm decline", "Afwijzing bevestigen")}</button>
     </form>
   </details>;
 }

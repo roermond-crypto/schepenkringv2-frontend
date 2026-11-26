@@ -5,13 +5,12 @@ import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, errorMessage, type Account } from "../api-client";
-import { fieldText, platformScope, query, type Binding, type DocumentRow, type Snapshot } from "../cms";
-import { CmsDialog } from "./cms-dialog";
+import { fieldText, platformScope, query, type Binding, type CmsLocale, type DocumentRow, type Snapshot } from "../cms";
 import { CmsEditor } from "./cms-editor";
 import { PublishedSections } from "./cms-sections";
 import "../cms.css";
 
-const Inline = createContext<{snapshot?: Snapshot; editing?: boolean; preview?: boolean; canUseMedia?: boolean; open?: (key: string) => void}>({});
+const Inline = createContext<{snapshot?: Snapshot; fallbackLocale?: CmsLocale; editing?: boolean; preview?: boolean; canUseMedia?: boolean; open?: (key: string) => void}>({});
 export const useInlineCms = () => useContext(Inline);
 
 export function EditField({ name, label }: {name: string; label: string}) {
@@ -21,7 +20,8 @@ export function EditField({ name, label }: {name: string; label: string}) {
 }
 
 export function InlineText({ name, fallback, label }: {name: string; fallback: string; label: string}) {
-  return <>{fieldText(useInlineCms().snapshot?.fields, name, fallback)}<EditField name={name} label={label}/></>;
+  const {snapshot, fallbackLocale} = useInlineCms();
+  return <><span lang={typeof snapshot?.fields[name] === "string" ? snapshot.locale : fallbackLocale ?? "nl"}>{fieldText(snapshot?.fields, name, fallback)}</span><EditField name={name} label={label}/></>;
 }
 
 export function InlineSections() {
@@ -29,7 +29,7 @@ export function InlineSections() {
   return <PublishedSections snapshot={snapshot} privatePreview={preview} />;
 }
 
-export function InlineCms({ binding, published, children }: {binding: Binding; published?: Snapshot; children: ReactNode}) {
+export function InlineCms({ binding, published, children, locale = "nl", nativeFallback = false }: {binding: Binding; published?: Snapshot; children: ReactNode; locale?: CmsLocale; nativeFallback?: boolean}) {
   const router = useRouter();
   const [account, setAccount] = useState<Account>();
   const [editing, setEditing] = useState(false);
@@ -82,23 +82,34 @@ export function InlineCms({ binding, published, children }: {binding: Binding; p
     return () => controller.abort();
   }, [focus, authorized, binding.path]);
 
-  const close = () => { setFocus(undefined); setResolved(false); setError(""); setGuard({dirty:false,busy:false}); };
+  function openField(key:string) {
+    const url=new URL(window.location.href);url.searchParams.set("cms_edit",key);
+    window.history.pushState(null,"",url.pathname+url.search+url.hash);setFocus(key);
+  }
+  useEffect(()=>{
+    const sync=()=>{const value=new URLSearchParams(window.location.search).get("cms_edit");setFocus(value && /^[a-z][a-z0-9_.-]{0,80}$/i.test(value)?value:undefined);};
+    sync();window.addEventListener("popstate",sync);return()=>window.removeEventListener("popstate",sync);
+  },[]);
+  const close = () => {const url=new URL(window.location.href);url.searchParams.delete("cms_edit");window.history.replaceState(null,"",url.pathname+url.search+url.hash); setFocus(undefined); setResolved(false); setError(""); setGuard({dirty:false,busy:false}); };
   const requestClose = () => { if (!guard.dirty || window.confirm("Niet opgeslagen wijzigingen weggooien?")) close(); };
   const activePreview = authorized ? preview : undefined;
   const snapshot = activePreview ? {...activePreview, fields: {...binding.fields, ...activePreview.fields}} : published;
-  return <Inline.Provider value={{snapshot, editing: authorized && editing && !activePreview, preview: Boolean(activePreview),
-    canUseMedia: account?.capabilities.includes("media.view") && account.capabilities.includes("media.edit"), open: setFocus}}>
-    {authorized && <div className="cms-ui cms-toolbar">
-      {activePreview ? <><strong>Privévoorbeeld · NL</strong><button type="button" onClick={() => {setPreview(undefined); setFocus("hero.title");}}>Terug naar bewerken</button></> :
-        <><button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Bewerken stoppen" : "Pagina bewerken"}</button>
-          {editing && <><button type="button" onClick={() => setFocus("seo.title")}>SEO en publicatie</button><Link href="/admin/content">Inhoud beheren</Link></>}</>}
-    </div>}
-    {children}
-    {authorized && focus && !activePreview && <CmsDialog title="Pagina bewerken" close={guard.busy ? undefined : requestClose}>
+  if(authorized && focus && !activePreview) return <main className="workspace cms-ui cms-stack"><header className="ns-page-head"><h1>Pagina bewerken</h1><button type="button" disabled={guard.busy} onClick={requestClose}>Terug naar pagina</button></header>
       {error ? <p role="alert">{error}</p> : !resolved ? <p role="status">Inhoud laden…</p> : !row && !account?.capabilities.includes("pages.create") ? <p>Voor deze pagina bestaat nog geen concept.</p> :
-        <CmsEditor row={row} binding={binding} initialSeo={published?.seo} scope={platformScope} locale="nl" capabilities={account!.capabilities}
+        <CmsEditor row={row} binding={binding} initialSeo={published?.locale === locale ? published.seo : undefined} scope={platformScope} locale={locale} capabilities={account!.capabilities}
           platformAdmin={account?.roles.some(role => role.scope_type === "platform" && role.key === "super_admin")}
           onGuardChange={setGuard} focus={focus} close={close} onPreview={value => {setPreview(value); close();}} onChange={() => router.refresh()}/>}
-    </CmsDialog>}
+  </main>;
+  return <Inline.Provider value={{snapshot, fallbackLocale: nativeFallback ? locale : "nl", editing: authorized && editing && !activePreview, preview: Boolean(activePreview),
+    canUseMedia: account?.capabilities.includes("media.view") && account.capabilities.includes("media.edit"), open: openField}}>
+    {authorized && <div className="cms-ui cms-toolbar">
+      {activePreview ? <><strong>Privévoorbeeld · {locale.toUpperCase()}</strong><button type="button" onClick={() => {setPreview(undefined); openField("hero.title");}}>Terug naar bewerken</button></> :
+        <><button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Bewerken stoppen" : "Pagina bewerken"}</button>
+          {editing && <><button type="button" onClick={() => openField("seo.title")}>SEO en publicatie</button><Link href="/admin/content">Inhoud beheren</Link></>}</>}
+    </div>}
+    {locale !== "nl" && (!nativeFallback || (published && published.locale !== locale)) && <p className="cms-translation-note" role="status" lang={locale}>
+      {locale === "en" ? (published?.locale === locale || activePreview ? "CMS fields are in English. Additional site content may still be in Dutch." : "English translation missing. Showing Dutch fallback content.") : (published?.locale === locale || activePreview ? "CMS-Felder auf Deutsch. Weitere Seiteninhalte können noch auf Niederländisch sein." : "Deutsche Übersetzung fehlt. Niederländische Inhalte werden angezeigt.")}
+    </p>}
+    {children}
   </Inline.Provider>;
 }

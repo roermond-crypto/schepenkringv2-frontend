@@ -1,3 +1,6 @@
+// Imported build marker makes every deployment discoverable as a worker update.
+importScripts("/pwa-version.js");
+
 const offlinePage = `<!doctype html>
 <html lang="nl">
 <meta charset="utf-8">
@@ -12,6 +15,9 @@ const offlinePage = `<!doctype html>
 </html>`;
 
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") event.waitUntil(self.skipWaiting());
+});
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;

@@ -1,18 +1,13 @@
-export type ScopeType = "platform" | "organization" | "location" | "case";
-export type Role = { key: string; scope_type: ScopeType; scope_id: string | null };
-export type Account = {
-  id: string;
-  display_name: string;
-  email: string;
-  email_verified: boolean;
-  status: string;
-  roles: Role[];
-  capabilities: string[];
-  readiness: Record<string, { mode: string; state: string }>;
-  permission_version: number;
-  active_context: { scope_type: ScopeType; scope_id: string | null };
-  navigation: string[];
-};
+import type { Me, Bootstrap } from "./api-types.generated";
+import { redirectForMfa } from "./authentication";
+
+export type Account = Me["data"] & Required<Pick<Me["data"], "readiness" | "permission_version" | "active_context">>;
+export type Role = Account["roles"][number];
+export type ScopeType = Role["scope_type"];
+export type PublicBootstrap = Bootstrap["data"];
+
+// Signal-owned reads keep independent cancellation; other foundation reads can share transport.
+const foundationReads = new Map<string, Promise<Response>>();
 
 type Envelope<T> = {
   data: T;
@@ -38,6 +33,7 @@ export function csrfToken() {
 }
 
 type Options = {
+  headers?: Record<string, string>;
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
   version?: number;
@@ -47,27 +43,41 @@ type Options = {
 
 export async function api<T>(path: string, options: Options = {}): Promise<Envelope<T>> {
   const method = options.method ?? "GET";
-  const headers = new Headers({ Accept: "application/json" });
+  if (method !== "GET") foundationReads.clear();
+  const headers = new Headers({ ...options.headers, Accept: "application/json" });
   if (method !== "GET") {
     if (!csrfToken()) await api<void>("/auth/csrf", { signal: options.signal });
     headers.set("X-XSRF-TOKEN", csrfToken());
   }
-  if (options.body !== undefined) headers.set("Content-Type", "application/json");
+  const multipart = typeof FormData !== "undefined" && options.body instanceof FormData;
+  if (options.body !== undefined && !multipart) headers.set("Content-Type", "application/json");
   if (options.version !== undefined) headers.set("If-Match", `"${options.version}"`);
   if (options.idempotencyKey) headers.set("Idempotency-Key", options.idempotencyKey);
 
-  const response = await fetch(`/api/v1${path}`, {
+  const init: RequestInit = {
     method,
     headers,
     credentials: "same-origin",
     cache: "no-store",
     signal: options.signal,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
+    body: options.body === undefined ? undefined : multipart ? options.body as FormData : JSON.stringify(options.body),
+  };
+  const shared = method === "GET" && !options.signal && /^\/(me|bootstrap)(\?|$)/.test(path);
+  let pending = shared ? foundationReads.get(path) : undefined;
+  if (!pending) {
+    pending = fetch(`/api/v1${path}`, shared ? { ...init, signal: undefined } : init);
+    if (shared) {
+      foundationReads.set(path, pending);
+      const clear = () => { if (foundationReads.get(path) === pending) foundationReads.delete(path); };
+      void pending.then(clear, clear);
+    }
+  }
+  const response = (await pending).clone();
   if (response.status === 204) return { data: undefined as T };
   const result: Envelope<T> | null = response.headers.get("content-type")?.includes("json")
     ? await response.json() : null;
   if (!response.ok || !result) {
+    if (result?.error?.code === "MFA_REQUIRED") redirectForMfa(result.error.details);
     if (response.status === 419) await api<void>("/auth/csrf", { signal: options.signal });
     throw new ApiError(
       response.status,
@@ -109,6 +119,7 @@ export async function uploadEvidence(url: string, expectedPath: string, file: Fi
   });
   if (!response.ok) {
     const failure = response.headers.get("content-type")?.includes("json") ? await response.json() : null;
+    if (failure?.error?.code === "MFA_REQUIRED") redirectForMfa(failure.error.details);
     throw new ApiError(response.status, failure?.error?.code ?? "UPLOAD_FAILED", failure?.error?.message ?? "The evidence upload failed.");
   }
 }

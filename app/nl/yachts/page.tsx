@@ -1,11 +1,18 @@
 import Link from "next/link";
+import {FilterPanel} from "../../components/filter-panel";
 import { ListingCards } from "../../components/marketplace-cards";
+import { YachtAnalytics } from "../../components/yacht-analytics";
 import { SaveMarketplace } from "../../components/marketplace-account";
 import { filtersQuery, listingFilters, marketplace, vesselName, type Facets, type ListingCard, type SearchParams } from "../../marketplace";
 import { publicYachtData } from "../../marketplace-public";
 import "../yacht-market.css";
+import { pwaBrandName } from "../../navigation-brand";
+import { Anchor, ShieldCheck } from "lucide-react";
 
-export const metadata = { title: "Jachten te koop", description: "Bekijk het actuele jachtaanbod van NauticSecure.", alternates: { canonical: marketplace } };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const filtered = Object.values(await searchParams).some(value => !!value && (!Array.isArray(value) || value.length > 0));
+  return { title: "Jachten te koop", description: `Bekijk het actuele jachtaanbod van ${pwaBrandName}.`, alternates: { canonical: marketplace }, ...(filtered ? { robots: { index: false, follow: true } } : {}) };
+}
 
 export default async function YachtsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const input = await searchParams;
@@ -41,10 +48,15 @@ export default async function YachtsPage({ searchParams }: { searchParams: Promi
   const bounds = (key: string, label: string, step = "1") => <label key={key}>{label}<input name={key} type="number" min={0} step={step} defaultValue={field(key)} /></label>;
   return <main id="inhoud" className="reference-home reference-interior">
     <section className="reference-width yacht-market">
-      <p className="eyebrow">NauticSecure · Jachten</p><h1>Vind jouw volgende jacht</h1>
-      <p>Bekijk het actuele aanbod en vergelijk jachten op uitvoering, afmetingen en prijs.</p>
-      <form className="yacht-market-filters" action={marketplace}>
-        <label>Zoeken<input name="q" type="search" maxLength={100} defaultValue={field("q")} placeholder="Bijvoorbeeld: Smelne" /></label>
+      <header className="market-hero">
+        <div><p className="eyebrow">{pwaBrandName} · De jachtcollectie</p><h1>Een nieuw hoofdstuk.<br /><em>Op het water.</em></h1>
+        <p>Vind jouw volgende jacht. Ontdek het aanbod, vergelijk de details en neem direct contact op.</p>
+        <div className="market-assurance"><ShieldCheck size={19} aria-hidden="true" /> Vrij te bekijken, persoonlijk begeleid</div></div>
+        <img src="/images/hero-sailing.webp" alt="Zeiljacht op open water" width={800} height={600} />
+      </header>
+      <div className="market-layout"><aside className="market-filter-panel">
+      <FilterPanel locale="nl" title="Vind jouw jacht"><form className="yacht-market-filters" action={marketplace}>
+        <label>Zoeken<input name="q" type="search" minLength={2} maxLength={80} defaultValue={field("q")} placeholder="Bijvoorbeeld: Smelne" /></label>
         {select("vessel_type", "Type")}{select("make", "Merk")}{select("location", "Regio")}
         <label>Sorteren<select name="sort" defaultValue={field("sort") || "newest"}>
           <option value="newest">Nieuwste eerst</option><option value="price_asc">Prijs laag–hoog</option><option value="price_desc">Prijs hoog–laag</option>
@@ -62,14 +74,18 @@ export default async function YachtsPage({ searchParams }: { searchParams: Promi
           <label className="yacht-market-check"><input name="include_sold" type="checkbox" value="1" defaultChecked={field("include_sold") === "1"} /> Ook verkochte jachten tonen</label></div>
         </details>
         <div className="yacht-market-actions"><button className="button button-primary">Zoeken</button><Link href={marketplace} className="text-link">Wis filters</Link></div>
-      </form>
-      {cards ? <><SaveMarketplace filters={filters} />
-        {cards.length ? <ListingCards listings={cards} /> : <p>Geen jachten gevonden. Pas je filters aan of bekijk later opnieuw het aanbod.</p>}
+      </form></FilterPanel>
+      <div className="market-seller-note"><Anchor size={25} aria-hidden="true" /><h3>Jouw jacht verkopen?</h3><p>Begin met een paar gegevens. Wij helpen je met de volgende stap.</p><Link href="/nl/signup/seller" className="text-link">Start je verkoop</Link></div>
+      </aside><div className="market-results">
+      <div className="market-results-heading"><div><p className="eyebrow">Ontdek het aanbod</p><h2>Jachten te koop</h2></div><span>{cards ? `${cards.length} ${cards.length === 1 ? "jacht" : "jachten"} op deze pagina` : "Actueel aanbod"}</span></div>
+      {cards ? <><details className="market-save"><summary>Favorieten en zoekopdracht bewaren</summary><SaveMarketplace filters={filters} /></details>
+        {cards.length ? <ListingCards listings={cards} /> : <div className="market-state"><YachtAnalytics count={0} /><Anchor size={36} aria-hidden="true" /><h3>Even een andere koers</h3><p>Geen jachten gevonden. Pas je filters aan of bekijk later opnieuw het aanbod.</p><Link href={marketplace} className="button button-outline">Bekijk alle jachten</Link></div>}
         <nav className="yacht-market-actions" aria-label="Pagina’s">
           {list.payload?.meta?.prev_cursor && <Link className="button button-outline" href={pageLink(list.payload.meta.prev_cursor)}>Vorige</Link>}
           {list.payload?.meta?.next_cursor && <Link className="button button-outline" href={pageLink(list.payload.meta.next_cursor)}>Volgende</Link>}
-        </nav></> : <div role="alert"><p>{list.status === 422 ? "Controleer de filters. Kies een valuta bij een prijsfilter of als je op prijs sorteert." : "Het aanbod is tijdelijk niet beschikbaar."}</p>
+        </nav></> : <div role="alert" className="market-state"><h3>We kunnen het aanbod niet laden</h3><p>{list.status === 422 ? "Controleer de filters. Kies een valuta bij een prijsfilter of als je op prijs sorteert." : "Het aanbod is tijdelijk niet beschikbaar."}</p>
           <Link className="text-link" href={marketplace}>Opnieuw bekijken</Link></div>}
+      </div></div>
     </section>
   </main>;
 }

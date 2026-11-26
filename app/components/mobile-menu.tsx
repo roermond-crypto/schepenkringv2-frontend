@@ -2,13 +2,16 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LanguagePicker } from "./language-picker";
 
-export function MobileMenu({ links }: {
+export function MobileMenu({ links, locale = "nl" }: {
   links: ReadonlyArray<{ label: string; href: string }>;
+  locale?: "en" | "nl" | "de";
 }) {
   const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const trigger = useRef<HTMLButtonElement>(null);
 
   return (
@@ -25,7 +28,8 @@ export function MobileMenu({ links }: {
         ref={trigger}
         className="menu-toggle"
         type="button"
-        aria-label={open ? "Menu sluiten" : "Menu openen"}
+        disabled={!ready}
+        aria-label={locale === "de" ? (open ? "Menü schließen" : "Menü öffnen") : locale === "en" ? (open ? "Close menu" : "Open menu") : (open ? "Menu sluiten" : "Menu openen")}
         aria-expanded={open}
         aria-controls="mobile-navigation"
         onClick={() => setOpen(!open)}

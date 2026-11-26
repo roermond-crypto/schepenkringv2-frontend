@@ -3,11 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "api:sync": "node scripts/sync-foundation-contract.mjs",
+    "api:check": "node scripts/sync-foundation-contract.mjs --check",
+    "test:foundation": "playwright test --config=foundation.playwright.config.ts",
+    "test:foundation-client": "node --test scripts/foundation-client.test.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/pwa-version.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:pwa": "playwright test"
+    "test:pwa": "playwright test",
+    "test:release": "playwright test --config=release.playwright.config.ts",
+    "test:accessibility": "playwright test --config=release.playwright.config.ts --grep @accessibility",
+    "test:lighthouse": "lhci autorun --config=lighthouserc.cjs"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -20,6 +28,8 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "1.64.1",
     "@types/node": "^22.0.0",
     "@types/qrcode": "^1.5.6",

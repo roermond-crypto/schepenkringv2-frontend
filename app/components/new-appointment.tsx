@@ -6,6 +6,7 @@ import { appointmentLabel, dayIn, localFormat, scheduleZone, type CalendarAppoin
 import { ApiState, useApi } from "./api-state";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { useSession } from "./session-workspace";
+import { AddressMarinaPicker } from "./address-marina-picker";
 
 type Service = { code: string; label_i18n: Record<string, string>; requires_yacht: boolean };
 type Yacht = { id: string; make: string; model: string };
@@ -76,10 +77,10 @@ export function BookingForm({ locale, location, locations, booked }: {
         {services.result.data.map((type) => <option value={type.code} key={type.code}>{type.label_i18n[locale] || appointmentLabel(type.code, locale)}</option>)}
       </select>
     </label>}</ApiState>
-    {!location && <label>{t("Marina", "Jachthaven")}<select value={selectedLocation} onChange={(event) => {
-      setSelectedLocation(event.target.value); setSelected(""); setFailure(undefined);
-    }}><option value="">{t("Choose a marina", "Kies een jachthaven")}</option>
-      {locations?.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>}
+    {!location && <AddressMarinaPicker kind="marina" title={t("Marina", "Jachthaven")} locale={locale}
+      locations={locations ?? []} value={selectedLocation} allowSuggestions onConfirm={id => {
+        setSelectedLocation(id); setSelected(""); setFailure(undefined);
+      }} />}
     {service?.requires_yacht && <ApiState error={yachts.error} retry={yachts.reload}>{yachts.result && <label>{t("Yacht", "Jacht")}
       <select value={yacht} onChange={(event) => { setYacht(event.target.value); setSelected(""); setFailure(undefined); }}>
         <option value="">{t("Choose a yacht", "Kies een jacht")}</option>
@@ -101,6 +102,6 @@ export function BookingForm({ locale, location, locations, booked }: {
       onClick={() => { setFrom(dayIn(time, zone)); setSelected(time); setFailure(undefined); slots.reload(); }}>
       {localFormat(locale, zone).format(new Date(time))}
     </button>)}</div>}
-    <div className="ns-form-actions"><button type="submit" disabled={!start || pending}>{t("Book appointment", "Afspraak boeken")}</button></div>
+    <div className="ns-form-actions"><button type="submit" disabled={!ready || !start || pending}>{t("Book appointment", "Afspraak boeken")}</button></div>
   </form>;
 }

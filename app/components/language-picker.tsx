@@ -1,11 +1,18 @@
 "use client";
 
-import { Check, ExternalLink } from "lucide-react";
+import { Check } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
-import { liveSite } from "../content";
+import { languageHref } from "../public-navigation";
+import type { CmsLocale } from "../cms";
 
 export function LanguagePicker() {
+  const pathname = usePathname();
+  const locale = pathname.match(/^\/(nl|en|de)(?:\/|$)/)?.[1] ?? "nl";
+  const names = {nl: "Nederlands", en: "English", de: "Deutsch"};
+  const labels = locale === "de" ? {choose: "Sprache wählen. Aktuelle Sprache: ", languages: "Sprachen", current: "Aktuelle Sprache"} : locale === "en" ? {choose: "Choose language. Current language: ", languages: "Languages", current: "Current language"} : {choose: "Taal kiezen. Huidige taal: ", languages: "Talen", current: "Huidige taal"};
   const [open, setOpen] = useState(false);
   const picker = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -38,16 +45,17 @@ export function LanguagePicker() {
         type="button"
         className="language-toggle"
         ref={trigger}
-        aria-label="Taal kiezen. Huidige taal: Nederlands"
+        aria-label={labels.choose + names[locale as keyof typeof names]}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
       >
-        <Image src="/brand/netherlands.png" width={20} height={20} alt="" unoptimized />
+        {locale === "nl" ? <Image src="/brand/netherlands.png" width={20} height={20} alt="" unoptimized /> : <span>{locale.toUpperCase()}</span>}
       </button>
-      <ul id={panelId} className="language-panel" aria-label="Talen" hidden={!open}>
-        <li className="language-current"><span lang="nl">Nederlands</span><Check size={17} aria-label="Huidige taal" /></li>
-        <li><a href={`${liveSite}/en`} hrefLang="en" onClick={() => setOpen(false)}><span lang="en">English</span><ExternalLink size={15} aria-hidden="true" /></a></li>
+      <ul id={panelId} className="language-panel" aria-label={labels.languages} hidden={!open}>
+        {Object.entries(names).map(([key, name]) => <li key={key} className={key === locale ? "language-current" : undefined}>
+          {key === locale ? <><span lang={key}>{name}</span><Check size={17} aria-label={labels.current} /></> : <Link href={languageHref(pathname, key as CmsLocale)} hrefLang={key} onClick={() => setOpen(false)}><span lang={key}>{name}</span></Link>}
+        </li>)}
       </ul>
     </div>
   );

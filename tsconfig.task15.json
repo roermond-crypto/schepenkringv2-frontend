@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": ["next-env.d.ts", "app/quick-start.ts", "app/components/seller-quick-start.tsx", "app/components/intake-place-search.tsx", "app/components/public-buyer-actions.tsx", "app/components/magic-link.tsx", "app/m/page.tsx", "app/verkopen/**/*.tsx", "app/embed/**/*.tsx", "app/inbox/**/*.tsx", "app/mijn/**/*.tsx", "app/nl/jachten/[slug]/page.tsx", "app/components/admin-inbox.tsx", "app/components/module-pages.tsx", "task15.spec.ts", "task15.playwright.config.ts"],
+  "exclude": ["node_modules", ".next*"]
+}

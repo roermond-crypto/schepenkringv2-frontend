@@ -1,10 +1,20 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
 
 export type IdentityMode = "register" | "verify" | "recover" | "reset" | "invite";
 const labels = {
+  de: {
+    register: "Konto erstellen", verify: "E-Mail bestätigen", recover: "Passwort vergessen?", reset: "Passwort zurücksetzen", invite: "Einladung annehmen",
+    name: "Vollständiger Name", email: "E-Mail", password: "Passwort", role: "Rolle", buyer: "Käufer", seller: "Verkäufer",
+    code: "Sechsstelliger E-Mail-Code", token: "Wiederherstellungscode", invitation: "Einladungscode", existing: "Ich habe bereits ein Konto",
+    resend: "Neuen Code senden", pending: "Bitte warten…", sent: "Falls möglich, erhalten Sie einen Bestätigungscode per E-Mail.",
+    recoverySent: "Falls das Konto existiert, erhalten Sie einen Wiederherstellungscode per E-Mail.",
+    verified: "E-Mail bestätigt. Sie können sich anmelden.", resetDone: "Passwort aktualisiert. Sie können sich anmelden.",
+    accepted: "Einladung angenommen. Melden Sie sich an, um Ihren Arbeitsbereich zu öffnen.",
+    existingHelp: "Melden Sie sich mit dem eingeladenen Konto an. Bestätigen Sie für eine Super-Admin-Einladung zuerst Ihre Identität unter /login/mfa.",
+  },
   en: {
     register: "Create account", verify: "Verify email", recover: "Forgot password?", reset: "Reset password", invite: "Accept invitation",
     name: "Full name", email: "Email", password: "Password", role: "Role", buyer: "Buyer", seller: "Seller",
@@ -13,7 +23,7 @@ const labels = {
     recoverySent: "If the account exists, check your email for its recovery code.",
     verified: "Email verified. You can sign in.", resetDone: "Password updated. You can sign in.",
     accepted: "Invitation accepted. Sign in to open your workspace.",
-    existingHelp: "Sign in to the invited account before accepting. For Super Admin invitations, verify your authenticator under Account first.",
+    existingHelp: "Sign in to the invited account before accepting. For Super Admin invitations, complete identity verification at /login/mfa first.",
   },
   nl: {
     register: "Account aanmaken", verify: "E-mail verifiëren", recover: "Wachtwoord vergeten?", reset: "Wachtwoord herstellen", invite: "Uitnodiging accepteren",
@@ -23,12 +33,12 @@ const labels = {
     recoverySent: "Als het account bestaat, ontvang je een herstelcode per e-mail.",
     verified: "E-mail geverifieerd. Je kunt inloggen.", resetDone: "Wachtwoord bijgewerkt. Je kunt inloggen.",
     accepted: "Uitnodiging geaccepteerd. Log in om je werkruimte te openen.",
-    existingHelp: "Log in met het uitgenodigde account. Verifieer voor een Super Admin-uitnodiging eerst je authenticator onder Account.",
+    existingHelp: "Log in met het uitgenodigde account. Bevestig voor een Super Admin-uitnodiging eerst je identiteit op /login/mfa.",
   },
 };
 
 export function IdentityEntry({ locale, mode, setMode, completed }: {
-  locale: "en" | "nl"; mode: IdentityMode; setMode: (mode: IdentityMode) => void; completed: (notice: string) => void;
+  locale: "en" | "nl" | "de"; mode: IdentityMode; setMode: (mode: IdentityMode) => void; completed: (notice: string) => void;
 }) {
   const copy = labels[locale];
   const [email, setEmail] = useState("");
@@ -36,6 +46,19 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [token, setToken] = useState("");
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    setEmail(query.get("email") ?? "");
+    if (mode === "invite" || mode === "reset") {
+      const incomingToken = query.get("token") ?? query.get("invitation");
+      if (incomingToken) setToken(incomingToken);
+      query.delete("token"); query.delete("invitation");
+      window.history.replaceState(null, "", window.location.pathname + (query.size ? "?" + query : "") + window.location.hash);
+    }
+    setReady(true);
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +67,7 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
     setError(""); setStatus(""); setPending(true);
     try {
       if (mode === "register") {
-        await api("/auth/register", { method: "POST", body: { name: form.get("name"), email, password: form.get("password"), role: form.get("role") } });
+        await api("/auth/register", { method: "POST", body: { name: form.get("name"), email, password: form.get("password"), role: "buyer" } });
         setMode("verify"); setStatus(copy.sent);
       } else if (mode === "verify") {
         await api(resend ? "/auth/otp/request" : "/auth/verify-contact", { method: "POST", body: resend ? { email } : { email, code: form.get("code") } });
@@ -66,7 +89,7 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
   return <>
     <h1 id="login-title">{copy[mode]}</h1>
     {status && <p role="status">{status}</p>}
-    <form key={mode} onSubmit={submit} aria-busy={pending}>
+    <form key={mode} method="post" onSubmit={submit} aria-busy={pending}>
       <div className="account-fields">
         {mode === "invite" && <>
           <label htmlFor="identity-existing"><input id="identity-existing" type="checkbox" checked={existing} onChange={(event) => setExisting(event.target.checked)} /> {copy.existing}</label>
@@ -78,12 +101,9 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
         {mode !== "invite" && <>
           <label htmlFor="identity-email">{copy.email}</label><div className="account-field"><input id="identity-email" name="email" type="email" autoComplete="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
         </>}
-        {mode === "register" && <>
-          <label htmlFor="identity-role">{copy.role}</label><select id="identity-role" name="role" required><option value="buyer">{copy.buyer}</option><option value="seller">{copy.seller}</option></select>
-        </>}
         {(mode === "invite" || mode === "reset") && <>
           <label htmlFor="identity-token">{mode === "invite" ? copy.invitation : copy.token}</label>
-          <div className="account-field"><input id="identity-token" name="token" type="password" autoComplete="off" minLength={mode === "invite" ? 64 : undefined} maxLength={mode === "invite" ? 64 : 128} required /></div>
+          <div className="account-field"><input id="identity-token" name="token" type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} minLength={mode === "invite" ? 64 : undefined} maxLength={mode === "invite" ? 64 : 128} required /></div>
         </>}
         {(mode === "register" || mode === "reset" || mode === "invite" && !existing) && <>
           <label htmlFor="identity-password">{copy.password}</label>
@@ -94,7 +114,7 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
         </>}
       </div>
       {error && <p role="alert" className="account-preview-note">{error}</p>}
-      <button className="button account-primary" disabled={pending}>{pending ? copy.pending : copy[mode]}</button>
+      <button className="button account-primary" disabled={pending || !ready}>{pending ? copy.pending : copy[mode]}</button>
       {mode === "verify" && <button type="submit" value="resend" className="button" disabled={pending || !email} formNoValidate>{copy.resend}</button>}
     </form>
   </>;

@@ -170,8 +170,6 @@
 .admin-shell .reference-chat .admin-chat { border-radius:14px; }
 .admin-shell .admin-module-heading { border-radius:14px; }
 .admin-shell .admin-module-heading>div>span { font-size:13px; }
-.admin-shell .task-workspace { --task-text:var(--admin-text); }
-.admin-shell .task-workspace .task-main { padding-top:30px; }
 .admin-shell .task-toolbar h1 { font:750 clamp(25px,2.4vw,34px)/1.2 var(--ui); letter-spacing:-.035em; white-space:normal; }
 .admin-shell .task-toolbar>div>p { color:var(--admin-accent); letter-spacing:.1em; }
 .admin-shell .task-stats article,.admin-shell .task-card,.admin-shell .task-filterbar,.admin-shell .task-calendar,.admin-shell .task-board>section { border-radius:13px; box-shadow:0 3px 10px #18283f03; }

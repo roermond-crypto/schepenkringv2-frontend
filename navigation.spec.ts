@@ -1,10 +1,43 @@
 import {test,expect,type Page} from "@playwright/test";
 import {captureReferenceComparison} from "./scripts/reference-comparison";
 
+for(const width of [320,768,1440])test(`responsive search and filter layouts at ${width}px`,async({page},info)=>{
+  test.setTimeout(180000);
+  await page.setViewportSize({width,height:1000});
+  const routes=["/yachts","/planning/tasks","/sales/bids?case="+caseId,"/admin","/admin/forms","/admin/workflows","/admin/email-templates","/admin/roles-permissions","/admin/contracts","/admin/finance","/admin/content","/admin/media","/admin/analytics","/messages"];
+  for(const route of routes){
+    await test.step(route,async()=>{
+      await go(page,route);
+      const panel=page.locator('.filter-panel').first();
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole('button',{name:'Filters verbergen',exact:true})).toHaveAttribute('aria-expanded','true');
+      const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
+      expect(overflow,route+' must not overflow the viewport').toBe(false);
+      const outside=await page.locator('.filter-panel-body input:visible,.filter-panel-body select:visible,.filter-panel-toggle:visible').evaluateAll(elements=>elements.filter(element=>{const box=element.getBoundingClientRect();return box.left < -1||box.right>window.innerWidth+1;}).map(element=>element.getAttribute('aria-label')??element.tagName));
+      expect(outside,route+' filter controls must fit').toEqual([]);
+      if(route==='/planning/tasks')await page.screenshot({path:info.outputPath(`responsive-filters-${width}.png`),fullPage:true});
+    });
+  }
+});
+
+test('responsive filter toggle preserves search values and applied selections',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await go(page,'/planning/tasks');
+  const panel=page.locator('.filter-panel').first();
+  await panel.getByRole('searchbox',{name:'Zoek taken'}).fill('Inspect');
+  await panel.getByRole('combobox',{name:'Status',exact:true}).selectOption('in_progress');
+  await panel.getByRole('button',{name:'Filters verbergen',exact:true}).click();
+  const toggle=panel.getByRole('button',{name:'Filters tonen',exact:true});
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(panel.getByRole('searchbox')).toBeHidden();
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('searchbox')).toHaveValue('Inspect');
+  await expect(panel.getByRole('combobox',{name:'Status',exact:true})).toHaveValue('in_progress');
+});
+
 async function expectSectionURL(page:Page,route:string){
   const expected=new URL('/nl/dashboard'+route,'http://local');
-  const parts=expected.pathname.split('/').filter(Boolean),suffix=parts.slice(3).join('/');
-  if(suffix){expected.pathname='/'+parts.slice(0,3).join('/');expected.searchParams.set('section',suffix);}
   await expect(page).toHaveURL(actual=>actual.pathname===expected.pathname&&[...expected.searchParams].every(([key,value])=>actual.searchParams.get(key)===value)&&actual.searchParams.get('section')===expected.searchParams.get('section'));
 }
 
@@ -28,6 +61,8 @@ test.beforeEach(async({page})=>{
     else if(path==="/bootstrap")data={brand:{}};
     else if(path==="/auth/csrf"){await route.fulfill({json:{data:null},headers:{"Set-Cookie":"XSRF-TOKEN=test-token; Path=/; SameSite=Lax"}});return;}
     else if(path==="/auth/login"||path==="/auth/recover"||path==="/auth/logout")data=null;
+    else if(path==="/auth/mfa")data={state:"authentication_complete",required:false,enrolled:true,session_verified:true,fresh_verified:true,methods:["totp","recovery_code"],return_to:"/nl/dashboard",session_mfa_enabled:true,passkeys_available:false};
+    else if(path==="/analytics/consent")data={consent_token:null,version:1};
     else if(path==="/locations")data=[{id:location,name:"Test marina",organization_id:uid(9)}];
     else if(path==="/yachts"&&method==="GET"){data=url.searchParams.get("q")==="missing"?[]:[yacht];meta={next_cursor:url.searchParams.has("cursor")?null:"page2",prev_cursor:url.searchParams.has("cursor")?"page1":null};}
     else if(path==="/yachts"&&method==="POST"){yacht={...yacht,...body};data=yacht;}
@@ -48,7 +83,7 @@ test.beforeEach(async({page})=>{
     await route.fulfill({json:{data,meta}});
   });
 });
-const go=(page:Page,path="")=>page.goto("/nl/dashboard"+path);
+const go=(page:Page,path="")=>page.goto("/nl/dashboard"+path,{waitUntil:"domcontentloaded"});
 
 test("demo email sections keep their identity when reordered and removed",async({page})=>{
   const warnings:string[]=[];
@@ -71,11 +106,10 @@ test("demo email sections keep their identity when reordered and removed",async(
   expect(warnings.filter(message=>/unique.*key|same key/i.test(message))).toEqual([]);
 });
 
-test("parent section keeps yacht details edit and save inside tabs",async({page},info)=>{
+test("yacht details and edit keep canonical full page routes",async({page},info)=>{
   await go(page,"/yachts");
   await page.getByRole("button",{name:/Jacht beheren/}).click();
-  await expect.poll(()=>new URL(page.url()).pathname).toBe("/nl/dashboard/yachts");
-  await expect.poll(()=>new URL(page.url()).searchParams.get("section")).toBe(yachtId);
+  await expectSectionURL(page,"/yachts/"+yachtId);
   const tabs=page.getByRole("navigation",{name:"Sectietabbladen"});
   await tabs.getByRole("link",{name:"Bewerken tabblad",exact:true}).click();
   await page.getByLabel("Jachtnaam").fill("Parent tab edited yacht");
@@ -83,7 +117,7 @@ test("parent section keeps yacht details edit and save inside tabs",async({page}
   await expect(page.getByText("Opgeslagen.",{exact:true})).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Jachtnaam")).toHaveValue("Parent tab edited yacht");
-  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/yachts");
+  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/yachts/"+yachtId+"/edit");
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport!.width);
   await page.screenshot({path:info.outputPath("yacht-parent-tabs.png"),fullPage:true});
 });
@@ -93,27 +127,25 @@ test("parent section switches planning tasks and appointment details",async({pag
   const tabs=page.getByRole("navigation",{name:"Sectietabbladen"});
   await tabs.getByRole("link",{name:"Taken tabblad",exact:true}).click();
   await page.getByRole("link",{name:"inspection",exact:true}).click();
-  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/planning");
-  await expect.poll(()=>new URL(page.url()).searchParams.get("section")).toBe("tasks/"+taskId);
+  await expectSectionURL(page,"/planning/tasks/"+taskId);
   await tabs.getByRole("link",{name:"Bewerken tabblad",exact:true}).click();
   await page.getByLabel("Notitie").fill("Edited inside planning");
   await page.getByRole("button",{name:"Opslaan",exact:true}).click();
   await expect(page.getByText("Edited inside planning",{exact:true})).toBeVisible();
   await go(page,"/planning/appointments/"+appointmentId);
-  await expect.poll(()=>new URL(page.url()).pathname).toBe("/nl/dashboard/planning");
-  await expect.poll(()=>new URL(page.url()).searchParams.get("section")).toBe("appointments/"+appointmentId);
+  await expectSectionURL(page,"/planning/appointments/"+appointmentId);
 });
 
 test("parent section preserves sales case when opening and accepting offer",async({page})=>{
   await go(page,"/sales/bids?case="+caseId);
   await page.getByRole("link",{name:offerId.slice(-8),exact:true}).click();
-  await expect.poll(()=>new URL(page.url()).pathname).toBe("/nl/dashboard/sales");
+  await expectSectionURL(page,"/sales/bids/"+offerId+"?case="+caseId);
   expect(new URL(page.url()).searchParams.get("case")).toBe(caseId);
   await page.getByRole("navigation",{name:"Sectietabbladen"}).getByRole("link",{name:"Bewerken tabblad",exact:true}).click();
   await page.getByRole("combobox",{name:"Actie",exact:true}).selectOption("accept");
   await page.getByRole("button",{name:"Bevestigen",exact:true}).click();
   await expect(page.getByText("accepted",{exact:true})).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/sales");
+  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/sales/bids/"+offerId);
 });
 
 test("parent section groups administration and embeds CMS tabs",async({page},info)=>{
@@ -140,10 +172,10 @@ test("parent section tabs respect unsaved changes photos and browser history",as
   await tabs.getByRole("link",{name:"Foto’s tabblad",exact:true}).click();
   await expect(page.getByText("Nog geen foto’s gekoppeld.",{exact:true})).toBeVisible();
   await tabs.getByRole("link",{name:"Details tabblad",exact:true}).click();
-  await expect.poll(()=>new URL(page.url()).searchParams.get("section")).toBe(yachtId);
+  await expectSectionURL(page,"/yachts/"+yachtId);
   await page.goBack();
   await expect(page.getByText("Nog geen foto’s gekoppeld.",{exact:true})).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/yachts");
+  expect(new URL(page.url()).pathname).toBe("/nl/dashboard/yachts/"+yachtId+"/media");
 });
 
 test("parent section administration hides unavailable tabs",async({page})=>{
@@ -181,7 +213,7 @@ test("offer chart and timeline use API revisions",async({page})=>{
 
 test("overview calendar switches views and opens selected day",async({page})=>{
   await go(page);
-  await expect(page.locator(".ns-count-card")).toHaveCount(4);
+  await expect(page.locator(".ns-count-card")).toHaveCount(5);
   await page.getByRole("button",{name:"List view",exact:true}).click();
   await expect(page.locator(".dashboard-appointment-table")).toBeVisible();
   await page.getByRole("button",{name:"Calendar view",exact:true}).click();
@@ -203,8 +235,8 @@ test("yacht edit confirmed save and versioned request",async({page})=>{await go(
 test("server validation stays on page",async({page})=>{invalid=true;await go(page,"/yachts/new");await page.getByLabel("Merk",{exact:true}).fill("Bad");await page.getByLabel("Model",{exact:true}).fill("Bad");await page.getByRole("button",{name:"Dossier opslaan"}).click();await expect(page.getByText(/Make is required/)).toBeVisible();await expectSectionURL(page,"/yachts/new");});
 test("yacht search and cursor pagination call server",async({page})=>{await go(page,"/yachts");await page.getByLabel("Zoek dossier").fill("missing");await page.getByRole("button",{name:"Zoeken",exact:true}).click();await expect(page.getByText("Geen jachten gevonden.")).toBeVisible();await page.getByLabel("Zoek dossier").fill("");await page.getByRole("button",{name:"Zoeken",exact:true}).click();await page.getByRole("button",{name:"Volgende",exact:true}).click();await expect(page.getByRole("button",{name:"Vorige",exact:true})).toBeEnabled();});
 test("yacht authorization failure is visible",async({page})=>{deny=true;await go(page,"/yachts");await expect(page.getByText("Access denied",{exact:true})).toBeVisible();await expect(page.getByText("Test yacht",{exact:true})).toHaveCount(0);});
-test("unconnected feeds cannot fake save",async({page})=>{await go(page,`/yachts/${yachtId}/feeds`);await expect(page.getByText(/geen feedselecties opgeslagen/)).toBeVisible();await expect(page.getByRole("button",{name:/Opslaan/})).toHaveCount(0);});
-test("sales list detail and manage use parent tabs",async({page})=>{await go(page,`/sales/bids?case=${caseId}`);await page.getByRole("link",{name:offerId.slice(-8),exact:true}).click();await expectSectionURL(page,`/sales/bids/${offerId}?case=${caseId}`);await page.getByRole("link",{name:"Bod beheren",exact:true}).click();await expectSectionURL(page,`/sales/bids/${offerId}/edit?case=${caseId}`);await expect(page.locator("dialog[open]")).toHaveCount(0);});
+test("feeds without listings cannot fake save",async({page})=>{await go(page,`/yachts/${yachtId}/feeds`);await expect(page.getByText("Maak eerst een advertentie aan in het jachtdossier.",{exact:true})).toBeVisible();await expect(page.getByRole("button",{name:/Opslaan/})).toHaveCount(0);});
+test("sales list detail and edit use separate pages",async({page})=>{await go(page,`/sales/bids?case=${caseId}`);await page.getByRole("link",{name:offerId.slice(-8),exact:true}).click();await expectSectionURL(page,`/sales/bids/${offerId}?case=${caseId}`);await page.getByRole("link",{name:"Bod beheren",exact:true}).click();await expectSectionURL(page,`/sales/bids/${offerId}/edit?case=${caseId}`);await expect(page.locator("dialog[open]")).toHaveCount(0);});
 test("sales transition uses existing API",async({page})=>{await go(page,`/sales/bids/${offerId}/edit?case=${caseId}`);await page.getByRole("combobox",{name:"Actie",exact:true}).selectOption("accept");await page.getByRole("button",{name:"Bevestigen",exact:true}).click();await expectSectionURL(page,`/sales/bids/${offerId}?case=${caseId}`);await expect(page.getByText("accepted",{exact:true})).toBeVisible();});
 test("offer create uses case endpoint",async({page})=>{await go(page,`/sales/bids/new?case=${caseId}`);await page.getByLabel("Bedrag (EUR)").fill("12500");await page.getByRole("button",{name:"Bevestigen",exact:true}).click();await expectSectionURL(page,`/sales/bids/${offerId}?case=${caseId}`);await expect(page.locator(".deal-offer")).toContainText("12.500");});
 test("dossier has contextual contract and finance links",async({page})=>{await go(page,`/sales/dossiers/${caseId}`);await expect(page.getByRole("link",{name:"Contract Studio",exact:true})).toHaveAttribute("href",`/nl/dashboard/admin/contracts?case=${caseId}`);await expect(page.getByRole("link",{name:"Financiën",exact:true})).toBeVisible();});
@@ -212,13 +244,37 @@ test("planning calendar and tasks share subtabs",async({page})=>{await go(page,"
 test("task create then detail and edit persists",async({page})=>{await go(page,"/planning/tasks/new");await page.getByRole("combobox",{name:"Locatie",exact:true}).selectOption(location);await page.getByLabel("Type",{exact:true}).fill("inspection");await page.getByLabel("Notitie").fill("New inspection");await page.getByRole("button",{name:"Opslaan",exact:true}).click();await expectSectionURL(page,`/planning/tasks/${taskId}`);await page.getByRole("link",{name:"Bewerken",exact:true}).click();await page.getByLabel("Notitie").fill("Updated inspection");await page.getByRole("button",{name:"Opslaan",exact:true}).click();await page.reload();await expect(page.getByText("Updated inspection",{exact:true})).toBeVisible();});
 test("task filter and search",async({page})=>{await go(page,"/planning/tasks");await page.getByLabel("Zoek taken").fill("missing");await expect(page.getByText("Geen taken gevonden.")).toBeVisible();await page.getByLabel("Zoek taken").fill("");await page.getByRole("combobox",{name:"Status",exact:true}).selectOption("done");await expect(page.getByText("Geen taken gevonden.")).toBeVisible();});
 test("appointment deep link and full page edit",async({page})=>{await go(page,`/planning/appointments/${appointmentId}`);await expect(page.getByText("Bevestigd",{exact:true})).toBeVisible();await page.getByRole("link",{name:"Bewerken",exact:true}).click();await expect(page.getByLabel(/Nieuwe tijd/)).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);});
-test("inbox reuses conversations and filters",async({page})=>{await go(page,"/messages");await page.getByRole("button",{name:/Yacht enquiry/}).click();await expect(page.getByRole("heading",{name:"Yacht enquiry"})).toBeVisible();await page.getByRole("button",{name:"Unread",exact:true}).click();await expect(page.getByRole("button",{name:/Yacht enquiry/})).toBeVisible();});
-test("account security exposes existing MFA",async({page})=>{await go(page,"/account/security");await expect(page.getByRole("heading",{name:"Authenticator",exact:true})).toBeVisible();});
+test("inbox reuses conversations and filters",async({page},info)=>{await go(page,"/messages");await page.getByRole("button",{name:/Yacht enquiry/}).click();await expect(page.getByRole("heading",{name:"Yacht enquiry"})).toBeVisible();if(info.project.name==="mobile")await page.getByRole("button",{name:"Terug naar inbox",exact:true}).click();await page.getByRole("button",{name:"Unread",exact:true}).click();await expect(page.getByRole("button",{name:/Yacht enquiry/})).toBeVisible();});
+test("account security exposes existing MFA",async({page})=>{await go(page,"/account/security");await page.getByRole("link",{name:"Beveiligingsinstellingen openen",exact:true}).click();await expect(page).toHaveURL(/\/account\/security\?locale=nl$/);await expect(page.getByRole("heading",{name:"Accountbeveiliging",exact:true})).toBeVisible();await expect(page.getByText("Er is een authenticator geregistreerd voor je account.",{exact:true})).toBeVisible();});
 for(const [old,next] of [["admin/yachts","yachts"],["admin/tasks","planning/tasks"],["admin/schedule","planning"],["admin/biddings","sales/bids"],["chat","messages"]])test(`legacy ${old} redirects`,async({page})=>{await go(page,"/"+old);await expectSectionURL(page,"/"+next);});
 test("browser Back and Forward retain record deep links",async({page})=>{await go(page,"/yachts");await page.getByRole("button",{name:"Jacht beheren"}).click();await expectSectionURL(page,`/yachts/${yachtId}`);await page.goBack();await expect(page).toHaveURL(/\/yachts$/);await page.goForward();await expectSectionURL(page,`/yachts/${yachtId}`);});
 test("unsaved form warns before navigation",async({page})=>{await go(page,"/yachts/new");await page.getByLabel("Merk",{exact:true}).fill("Unsaved");page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("navigation",{name:"Hoofdnavigatie"}).getByRole("link",{name:"Overzicht"}).click();await expectSectionURL(page,"/yachts/new");});
-test("login uses existing csrf and session endpoints",async({page})=>{await page.goto("/login");await page.getByLabel("E-mail",{exact:true}).fill("admin@example.test");await page.getByLabel("Wachtwoord",{exact:true}).fill("test-password");await page.getByRole("button",{name:"Inloggen",exact:true}).last().click();await expect(page).toHaveURL(/\/nl\/dashboard$/);});
+test("login uses existing csrf and session endpoints",async({page})=>{
+  await page.goto("/login");await expect(page.getByLabel("E-mail",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Optioneel weigeren",exact:true}).click();
+  await page.getByLabel("E-mail",{exact:true}).fill("admin@example.test");await page.getByLabel("Wachtwoord",{exact:true}).fill("test-password");
+  await page.getByRole("button",{name:"Inloggen",exact:true}).last().click();await expect(page).toHaveURL(/\/nl\/dashboard$/);
+});
 test("password recovery and reset have real forms",async({page})=>{await page.goto("/forgot-password");await expect(page.getByRole("heading",{name:"Wachtwoord vergeten?",exact:true})).toBeVisible();await page.goto("/reset-password");await expect(page.getByLabel("Herstelcode",{exact:true})).toBeVisible();});
+
+test("offer book pagination sorting and search retain API records",async({page})=>{
+  const records=Array.from({length:25},(_,n)=>({...offer,id:uid(100+n),amount_minor:1000000+(25-n)*100,created_at:new Date(Date.UTC(2026,10,1,0,n)).toISOString()}));
+  await page.route(`**/api/v1/cases/${caseId}/offers`,route=>route.fulfill({json:{data:records}}));
+  await go(page,"/sales/bids?case="+caseId);
+  const table=page.getByRole("region",{name:"Biedingen",exact:true}),pagination=page.getByRole("navigation",{name:"Paginering",exact:true});
+  await expect(table.getByRole("row")).toHaveCount(21);
+  await expect(table.getByRole("row").nth(1).getByRole("link")).toHaveText(uid(124).slice(-8));
+  await pagination.getByRole("button",{name:"Volgende",exact:true}).click();await expect(table.getByRole("row")).toHaveCount(6);
+  await page.getByRole("combobox",{name:"Sorteren",exact:true}).selectOption("amount");
+  await expect(table.getByRole("row")).toHaveCount(21);await expect(table.getByRole("row").nth(1).getByRole("link")).toHaveText(uid(100).slice(-8));
+  await page.getByLabel("Zoek biedingen",{exact:true}).fill(uid(110));await expect(table.getByRole("row")).toHaveCount(2);
+  await expect(table.getByRole("link")).toHaveAttribute("href",`/nl/dashboard/sales/bids/${uid(110)}?case=${caseId}`);
+});
+
+test("legacy calendar appointment links open full pages without dialogs",async({page})=>{
+  await go(page,`/planning?appointment=${appointmentId}`);await expectSectionURL(page,`/planning/appointments/${appointmentId}`);
+  await expect(page.getByText("Bevestigd",{exact:true})).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
 
 const templateViews: [string,string,string?][] = [
   ["yacht-create","/yachts/new","Nieuw jacht"],
@@ -276,4 +332,49 @@ test("template dark styling stays readable",async({page},info)=>{
   expect(await page.getByLabel("Merk",{exact:true}).evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe("rgb(255, 255, 255)");
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport!.width);
   await page.screenshot({path:info.outputPath("dark-yacht-form.png"),fullPage:true});
+});
+
+test("overview includes pending tasks from the API",async({page})=>{await go(page);await expect(page.locator('.ns-count-card').filter({hasText:'Mijn open taken'})).toContainText('1');await expect(page.locator('.ns-count-card').filter({hasText:'Mijn open taken'}).getByRole('link')).toHaveAttribute('href','/nl/dashboard/planning/tasks');});
+for(const [module,section] of [['yachts',yachtId+'/edit'],['sales','bids/'+offerId],['planning','tasks/'+taskId]])test('legacy section bookmark migrates '+module,async({page})=>{const context=module==='sales'?'&case='+caseId:'';await go(page,'/'+module+'?section='+section+'&source=bookmark'+context);await expectSectionURL(page,'/'+module+'/'+section+'?source=bookmark'+(module==='sales'?'&case='+caseId:''));await page.reload();await expectSectionURL(page,'/'+module+'/'+section+'?source=bookmark'+(module==='sales'?'&case='+caseId:''));});
+for(const [old,next] of [['admin/biddings/'+offerId+'/edit','sales/bids/'+offerId+'/edit'],['admin/tasks/'+taskId,'planning/tasks/'+taskId],['admin/schedule/'+appointmentId,'planning/appointments/'+appointmentId]])test('legacy nested bookmark '+old,async({page})=>{await go(page,'/'+old+'?source=bookmark&case='+caseId);await expectSectionURL(page,'/'+next+'?source=bookmark&case='+caseId);});
+
+test('MFA verification displays server failure and confirmed success',async({page})=>{
+  let verified=false;
+  await page.route('**/api/v1/auth/mfa',route=>route.fulfill({json:{data:{state:verified?"authentication_complete":"verification_required",required:true,enrolled:true,session_verified:verified,fresh_verified:verified,methods:["totp","recovery_code"],return_to:"/en/dashboard",session_mfa_enabled:true,passkeys_available:false}}}));
+  await page.route('**/api/v1/auth/mfa/verify',async route=>{
+    const code=route.request().postDataJSON().code;
+    if(code==='123456')verified=true;
+    await route.fulfill(verified?{json:{data:{verified:true,recovery_codes:[]}}}:{status:422,json:{error:{code:'INVALID_MFA_CODE',message:'Invalid authenticator code'}}});
+  });
+  await page.goto('/account/security?locale=en');
+  await page.getByLabel('Authenticator or recovery code',{exact:true}).fill('000000');
+  await page.getByRole('button',{name:'Verify',exact:true}).click();
+  await expect(page.getByRole('alert').filter({hasText:'Invalid authenticator code'})).toBeVisible();
+  await expect(page.getByText('Identity verified.',{exact:true})).toHaveCount(0);
+  await page.getByLabel('Authenticator or recovery code',{exact:true}).fill('123456');
+  await page.getByRole('button',{name:'Verify',exact:true}).click();
+  await expect(page.getByText('Identity verified.',{exact:true})).toBeVisible();
+});
+
+test('English yacht links use full page routes',async({page})=>{
+  await page.goto('/en/dashboard/yachts/'+yachtId,{waitUntil:'domcontentloaded'});
+  await page.getByRole('navigation',{name:'Section tabs'}).getByRole('link',{name:'Edit tab',exact:true}).click();
+  await expect(page).toHaveURL(new RegExp('/en/dashboard/yachts/'+yachtId+'/edit$'));
+  await expect(page.getByRole('navigation',{name:'Main navigation'}).getByRole('link')).toHaveCount(5);
+});
+test('resource path takes precedence over stale section query',async({page})=>{
+  await go(page,'/yachts/'+yachtId+'/edit?section=new&source=email#record');
+  await expectSectionURL(page,'/yachts/'+yachtId+'/edit?source=email');
+  expect(new URL(page.url()).hash).toBe('#record');
+  await expect(page.getByLabel('Jachtnaam')).toHaveValue('Test yacht');
+});
+
+test('overview requests active yachts and lays out all five statistics',async({page},info)=>{
+  const request=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/v1/yachts'&&new URL(r.url()).searchParams.get('status')==='active');
+  await go(page);await request;
+  await expect(page.locator('.ns-count-card')).toHaveCount(5);
+  await expect(page.locator('.ns-count-card').first()).toContainText('Actieve jachten');
+  const columns=await page.locator('.ns-count-cards').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(info.project.name==='desktop'?5:2);
+  await page.screenshot({path:info.outputPath('five-statistics.png'),fullPage:true});
 });

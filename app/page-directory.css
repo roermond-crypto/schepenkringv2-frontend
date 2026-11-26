@@ -1,0 +1,9 @@
+.page-directory { padding-block: 64px; }
+.page-directory > p { margin-top: 16px; max-width: 65ch; }
+.page-directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+.page-directory-grid section { padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.page-directory-grid h2 { font-size: 1.4rem; margin-bottom: 12px; }
+.page-directory-grid p { color: var(--muted); margin-bottom: 16px; }
+.page-directory-grid ul { padding-left: 20px; }
+.page-directory-grid a { display: inline-block; padding-block: 9px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 700px) { .page-directory-grid { grid-template-columns: 1fr; } .page-directory { padding-block: 36px; } }

@@ -1,4 +1,5 @@
 /* Shared presentation for every authenticated workspace and its existing editors. */
+@import "./responsive-filters.css";
 .admin-shell.ns-template {
   --admin-bg:var(--ns-page); --admin-panel:var(--ns-surface); --admin-surface:var(--ns-page);
   --admin-text:var(--ns-text); --admin-muted:var(--ns-muted); --admin-line:var(--ns-border);

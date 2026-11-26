@@ -1,6 +1,7 @@
 import { cache } from "react";
 import type { Metadata } from "next";
-import { mediaPath, query, type Snapshot } from "./cms";
+import { mediaPath, query, type CmsLocale, type Snapshot } from "./cms";
+import type { PublicBootstrap } from "./api-client";
 
 async function readPublic<T>(path: string): Promise<T | undefined> {
   const origin = process.env.NAUTICSECURE_API_ORIGIN ??
@@ -15,8 +16,9 @@ async function readPublic<T>(path: string): Promise<T | undefined> {
   } catch { /* Keep the checked-in public content available during API outages. */ }
 }
 
-export const publishedPage = cache((path: string) => readPublic<Snapshot>("/public/content" + query({ path, locale: "nl" })));
-export const primaryLogo = cache(async () => mediaPath((await readPublic<{brand: {logo_url?: string}}>("/bootstrap"))?.brand.logo_url));
+export const publishedPage = cache((path: string, locale: CmsLocale = "nl") => readPublic<Snapshot>("/public/content" + query({ path, locale, fallback: 1 })));
+export const publicBootstrap = cache((locale: CmsLocale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + locale));
+export const primaryLogo = cache(async () => mediaPath((await publicBootstrap())?.brand.logo_url));
 
 export function publishedMetadata(snapshot?: Snapshot): Metadata {
   const seo = snapshot?.seo;
@@ -24,7 +26,7 @@ export function publishedMetadata(snapshot?: Snapshot): Metadata {
   return {
     ...(seo.title ? { title: seo.title } : {}),
     ...(seo.description !== undefined ? { description: seo.description } : {}),
-    // The local site currently serves Dutch public pages only.
-    alternates: { canonical: seo.canonical_url, languages: seo.hreflang?.nl ? { nl: seo.hreflang.nl } : undefined },
+    ...(snapshot?.translation?.is_fallback ? { robots: { index: false, follow: true } } : {}),
+    alternates: { canonical: seo.canonical_url, languages: seo.hreflang },
   };
 }

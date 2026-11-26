@@ -3,8 +3,9 @@
 import Link from "next/link";
 import {usePathname,useRouter,useSearchParams} from "next/navigation";
 import {useEffect,useMemo,type ReactNode} from "react";
+import {isModuleRoute} from "../navigation";
 
-/** Keep module navigation on the parent URL; the query identifies its active tab. */
+/** Preserve administration tabs and migrate old resource tabs to full page URLs. */
 export function parentSectionHref(href:string,locale="nl"):string {
   if(!href.startsWith("/")||href.startsWith("//"))return href;
   const url=new URL(href,"http://section.local");
@@ -13,6 +14,23 @@ export function parentSectionHref(href:string,locale="nl"):string {
   const office=url.pathname.match(/^\/(nl|en)\/dashboard\/office$/);
   if(!match&&!legacy&&!office)return href;
   const language=match?.[1]??office?.[1]??locale,module=match?.[2]??"admin",suffix=match?.[3]??legacy?.[1]??(office?"office":"");
+  if(module!=="admin"){
+    const section=url.searchParams.get("section");
+    if(!suffix&&section&&isModuleRoute([module,...section.split("/")])){
+      url.pathname=`/${language}/dashboard/${module}/${section}`;
+    }
+    url.searchParams.delete("section");
+    return url.pathname+(url.searchParams.size?"?"+url.searchParams.toString():"")+url.hash;
+  }
+  if(isModuleRoute(["admin",...suffix.split("/")]) && suffix.includes("/")) {
+    url.searchParams.delete("section");
+    return url.pathname+(url.searchParams.size?"?"+url.searchParams.toString():"")+url.hash;
+  }
+  if(!suffix && url.searchParams.get("section")?.includes("/") && isModuleRoute(["admin",...url.searchParams.get("section")!.split("/")])) {
+    url.pathname=`/${language}/dashboard/admin/${url.searchParams.get("section")}`;
+    url.searchParams.delete("section");
+    return url.pathname+(url.searchParams.size?"?"+url.searchParams.toString():"")+url.hash;
+  }
   if(suffix)url.searchParams.set("section",suffix);
   url.pathname=`/${language}/dashboard/${module}`;
   return url.pathname+(url.searchParams.size?"?"+url.searchParams.toString():"")+url.hash;
@@ -20,6 +38,7 @@ export function parentSectionHref(href:string,locale="nl"):string {
 
 export function sectionParts(parts:string[],query:URLSearchParams):string[]{
   const section=query.get("section");
+  if(parts.length>1&&parts[0]!=="admin")return parts;
   if(!section)return parts[0]==="office"?["admin","office"]:parts;
   if(section.length>180||!/^[-a-zA-Z0-9/]+$/.test(section))return [parts[0]];
   return [parts[0],...section.split("/").filter(Boolean)];
@@ -37,7 +56,7 @@ export function ParentSection({children,locale}:{children:ReactNode;locale:"nl"|
   const pathname=usePathname(),query=useSearchParams(),router=useRouter();
   const href=pathname+(query.size?"?"+query.toString():""),parent=parentSectionHref(href,locale);
   useEffect(()=>{
-    if(parent!==href)router.replace(parent,{scroll:false});
+    if(parent!==href)router.replace(parent+window.location.hash,{scroll:false});
   },[href,parent,router]);
   if(parent!==href)return <p role="status">{locale==="nl"?"Onderdeel openen…":"Opening section…"}</p>;
   return <div className="ns-parent-section" onClickCapture={event=>{
@@ -73,9 +92,12 @@ export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];loc
   }
   if(!tabs.length)return null;
   const selected=parts.slice(1).join("/")||(module==="sales"?"bids":"");
-  return <nav className="ns-parent-tabs" aria-label={nl?"Sectietabbladen":"Section tabs"}>{tabs.map(tab=>{
+  const childTab=(suffix:string)=>module==="yachts"?!["","harbors"].includes(suffix):suffix.includes("/");
+  const parentSelected=module==="yachts"?(resource==="harbors"?"harbors":""):module==="sales"?(resource==="dossiers"?"dossiers":"bids"):(resource==="tasks"?"tasks":"");
+  function links(child:boolean){return tabs.filter(tab=>childTab(tab.suffix)===child).map(tab=>{
     const params=new URLSearchParams(query);params.delete("section");params.delete("saved");
-    if(tab.suffix)params.set("section",tab.suffix);
-    return <Link scroll={false} key={tab.suffix} href={base+(params.size?"?"+params:"")} aria-label={tab.label+(nl?" tabblad":" tab")} aria-current={selected===tab.suffix?"page":undefined}>{tab.label}</Link>;
-  })}</nav>;
+    const path=base+(tab.suffix?"/"+tab.suffix:"");
+    return <Link scroll={false} key={tab.suffix} href={path+(params.size?"?"+params:"")} aria-label={tab.label+(nl?" tabblad":" tab")} aria-current={(child?selected===tab.suffix:parentSelected===tab.suffix)?"page":undefined}>{tab.label}</Link>;
+  });}
+  return <><nav className="ns-parent-tabs" aria-label={nl?"Sectietabbladen":"Section tabs"}>{links(false)}</nav>{tabs.some(tab=>childTab(tab.suffix))&&<nav className="ns-parent-tabs ns-subpage-tabs" aria-label={nl?"Recordpagina’s":"Record pages"}>{links(true)}</nav>}</>;
 }

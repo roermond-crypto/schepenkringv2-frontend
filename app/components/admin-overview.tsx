@@ -111,7 +111,7 @@ export function AdminOverview({ name, locale }: { name: string; locale: "en" | "
     <div className="admin-page admin-overview">
       <section className="admin-welcome" aria-labelledby="admin-overview-title">
         <div><p className="dashboard-eyebrow">{locale === "nl" ? "JOUW WERKRUIMTE" : "YOUR COMMAND CENTER"}</p><h1 id="admin-overview-title">Admin Overview</h1><p>{locale === "nl" ? "Welkom terug" : "Welcome back"}, {name}. {locale === "nl" ? "Dit is je vloot in één oogopslag." : "Here’s your fleet at a glance."}</p></div>
-        <div className="dashboard-overview-actions"><span className="dashboard-date"><CalendarDays size={15}/>{new Intl.DateTimeFormat(locale, {day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Amsterdam"}).format(now)}</span><RefreshButton locale={locale}/>
+        <div className="dashboard-overview-actions"><Link href={`${base}/admin?section=analytics`}>{locale === "nl" ? "Analytics & AI-inzichten" : "Analytics & AI insights"}</Link><span className="dashboard-date"><CalendarDays size={15}/>{new Intl.DateTimeFormat(locale, {day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Amsterdam"}).format(now)}</span><RefreshButton locale={locale}/>
         <div className="admin-segments" role="group" aria-label="Reporting period">
           {[7, 30].map((period) => <button type="button" key={period} aria-pressed={period === days} onClick={() => setDays(period)}>
             {period} {locale === "nl" ? "dagen" : "days"}

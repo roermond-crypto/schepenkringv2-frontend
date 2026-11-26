@@ -17,7 +17,7 @@ export function ModuleOverview({locale}: {locale:"nl"|"en"}) {
   const scope = new URLSearchParams(scopeQuery);
   if (["location","organization"].includes(account.active_context.scope_type) && account.active_context.scope_id) scope.set(account.active_context.scope_type + "_id", account.active_context.scope_id);
   const cases = useApi<{open_cases:number;open_offers:number}>(can("cases.view") ? "/dashboard/cases?"+scope : null);
-  const yachts = useApi<{id:string;name:string;make:string;model:string;status:string}[]>(can("yachts.view") ? "/yachts?limit=5&"+scope : null);
+  const yachts = useApi<{id:string;name:string;make:string;model:string;status:string}[]>(can("yachts.view") ? "/yachts?status=active&limit=5&"+scope : null);
   const tasks = useApi<{id:string;status:string;type:string}[]>(can("operational_tasks.view") ? "/operational-tasks?mine=1" : null);
   const conversations = useApi<{id:string;unread_count?:number}[]>(can("conversations.read") ? "/conversations?unread=1&limit=5" : null);
   const [now] = useState(() => new Date());
@@ -26,7 +26,7 @@ export function ModuleOverview({locale}: {locale:"nl"|"en"}) {
   const recent = useApi<{id:string;stage:string;last_activity_at:string|null}[]>(can("cases.view") ? "/cases?limit=5&"+scope : null);
   if (activeRole && ["buyer","seller"].includes(activeRole.key) && account.readiness[activeRole.key]?.mode !== "full") return <PortalHome locale={locale}/>;
   const stats = [
-    {label:nl?"Jachten":"Yachts",value:yachts.result?.data.length,path:"/yachts",hint:nl?"Recent opgehaalde dossiers (max. 5)":"Recently loaded dossiers (up to 5)",state:yachts,enabled:can("yachts.view")},
+    {label:nl?"Actieve jachten":"Active yachts",value:yachts.result?.data.length,path:"/yachts",hint:nl?"Opgehaalde actieve dossiers (max. 5)":"Loaded active dossiers (up to 5)",state:yachts,enabled:can("yachts.view")},
     {label:nl?"Open biedingen":"Open offers",value:cases.result?.data.open_offers,path:"/sales/bids",hint:nl?"Binnen jouw toegang":"Within your access",state:cases,enabled:can("cases.view")},
     {label:nl?"Afspraken":"Appointments",value:appointments.result?.data.events.length,path:"/planning",hint:nl?"Komende 7 dagen":"Next 7 days",state:appointments,enabled:can("appointments.view")},
     {label:nl?"Mijn open taken":"My pending tasks",value:tasks.result?.data.filter(t=>t.status!=="done").length,path:"/planning/tasks",hint:nl?"Opgehaalde taken (max. 500)":"Loaded tasks (up to 500)",state:tasks,enabled:can("operational_tasks.view")},
@@ -34,7 +34,7 @@ export function ModuleOverview({locale}: {locale:"nl"|"en"}) {
   ];
   return <>
     <section className="ns-hero"><p className="ns-kicker">{pwaBrandName} · YACHT PLATFORM</p><h1>{nl?"Welkom terug, ":"Welcome back, "}{account.display_name.split(" ")[0]}.</h1><p>{nl?"Alles rondom je jachten. Op één plek. Houd zicht op je dossiers, biedingen en de volgende afspraak.":"Everything around your yachts. In one place. Keep track of dossiers, offers and your next appointment."}</p><Link className="ns-button" href={base+"/yachts"}>{nl?"Bekijk jachten":"View yachts"} →</Link></section>
-    <CountCards items={stats.filter(stat=>stat.path!=="/planning/tasks").map((stat,index)=>({label:stat.label,value:<Link href={base+stat.path}>{stat.enabled?stat.value??"—":"—"}</Link>,hint:stat.enabled?stat.hint:nl?"Geen toegang":"No access",icon:(["yachts","money","calendar","messages"] as const)[index]}))}/>
+    <CountCards items={stats.map((stat,index)=>({label:stat.label,value:stat.enabled?<Link href={base+stat.path}>{stat.value??"—"}</Link>:"—",hint:stat.enabled?stat.hint:nl?"Geen toegang":"No access",icon:(["yachts","money","calendar","tasks","messages"] as const)[index]}))}/>
     {stats.filter(stat=>stat.enabled&&stat.state.error).map(stat=><ApiState key={stat.path} error={stat.state.error} retry={stat.state.reload}/>)}
     <div className="ns-two-col"><section className="ns-card"><h2>{nl?"Recente activiteit":"Recent activity"}</h2>{can("cases.view")?<ApiState error={recent.error} retry={recent.reload}>{recent.result && <ul className="ns-list">{recent.result.data.map(item=><li key={item.id}><Link href={base+"/sales/dossiers/"+item.id}>{nl?"Dossier":"Case"} {item.id.slice(-8)} · {item.stage.replaceAll("_"," ")}</Link><div className="ns-muted">{item.last_activity_at?new Date(item.last_activity_at).toLocaleString(locale):"—"}</div></li>)}{!recent.result.data.length&&<li>{nl?"Nog geen activiteit.":"No activity yet."}</li>}</ul>}</ApiState>:<p className="ns-muted">{nl?"Geen toegankelijke dossieractiviteit.":"No accessible case activity."}</p>}</section>
     <section className="ns-card"><h2>{nl?"Komende afspraken":"Upcoming appointments"}</h2>{can("appointments.view")?<ApiState error={appointments.error} retry={appointments.reload}>{appointments.result&&<ul className="ns-list">{appointments.result.data.events.slice(0,5).map(item=><li key={item.id}><Link href={base+"/planning/appointments/"+item.id}>{item.appointment_type.replaceAll("_"," ")}</Link><div className="ns-muted">{new Date(item.starts_at_utc).toLocaleString(locale)}</div></li>)}{!appointments.result.data.events.length&&<li>{nl?"Geen afspraken deze week.":"No appointments this week."}</li>}</ul>}</ApiState>:<p>{nl?"Geen toegang":"No access"}</p>}</section></div>

@@ -5,6 +5,7 @@ import {usePathname,useSearchParams} from "next/navigation";
 import {adminLabel,adminViews,type AdminViewKey} from "../admin-preview-data";
 import {useEffect,useState,type ReactNode} from "react";
 import {createPortal} from "react-dom";
+import {adminGroups,adminAncestors,adminSection,findAdminItem,adminHref,isModuleRoute} from "../navigation";
 
 export function PageActions({children}:{children:ReactNode}) {
   const [target,setTarget]=useState<HTMLElement|null>(null);
@@ -21,6 +22,7 @@ function Breadcrumbs({items}:{items:Crumb[]}) {
 export function LegacyPageBreadcrumbs({locale}:{locale:Locale}) {
   const pathname=usePathname(),base=`/${locale}/dashboard`;
   const section=pathname.startsWith(base+"/")?pathname.slice(base.length+1):pathname;
+  if(section.startsWith("admin/")&&isModuleRoute(section.split("/")))return null;
   if(!section.startsWith("admin/")&&!section.startsWith("/admin/")&&!["account","office","documents","invoices"].includes(section))return null;
   const key=section.replace(/^\//,"") as AdminViewKey;
   const label=section==="/admin/content"?(locale==="nl"?"Inhoud":"Content"):section==="/admin/media"?"Media Studio":Object.hasOwn(adminViews,key)?adminLabel(key,locale):section.split("/").at(-1)??"";
@@ -30,7 +32,7 @@ export function LegacyPageBreadcrumbs({locale}:{locale:Locale}) {
   return <Breadcrumbs items={items}/>;
 }
 
-export function ModulePageHeading({sections,locale}:{sections:string[];locale:Locale}) {
+export function ModulePageHeading({sections,locale,capabilities=[]}:{sections:string[];locale:Locale;capabilities?:string[]}) {
   const query=useSearchParams(),nl=locale==="nl",base=`/${locale}/dashboard`;
   const t=(en:string,nlText:string)=>nl?nlText:en;
   const [module,resource,id,action]=sections;
@@ -61,7 +63,30 @@ export function ModulePageHeading({sections,locale}:{sections:string[];locale:Lo
     description=t("Appointments and tasks in one place.","Afspraken en taken in één overzicht.");
     if(resource){const tasks=resource==="tasks",label=tasks?t("Tasks","Taken"):t("Appointments","Afspraken");const list=tasks?base+"/planning/tasks"+(query.get("location")?"?location="+encodeURIComponent(query.get("location")!):""):base+"/planning";items.push({label,href:id?list:undefined});title=label;
       if(id){title=tasks?id==="new"?t("New task","Nieuwe taak"):action==="edit"?t("Edit task","Taak bewerken"):t("Task details","Taakdetails"):id==="new"?t("New appointment","Nieuwe afspraak"):action==="edit"?t("Edit appointment","Afspraak bewerken"):t("Appointment details","Afspraakdetails");items.push({label:title});}}
-  } else if(module==="admin")description=t("All management tools in one place.","Alle beheertools op één logische plek.");
+  } else if(module==="admin") {
+    description=t("All management tools in one place.","Alle beheertools op één logische plek.");
+    const selected=sections.slice(1).join("/");
+    const item=findAdminItem(selected,capabilities);
+    if(item){
+      const visible=adminGroups.flatMap(group=>group.items).filter(candidate=>candidate.capability.split("|").some(key=>capabilities.includes(key)));
+      const ancestors=adminAncestors(item,visible);
+      const params=new URLSearchParams(query);params.delete("section");params.delete("saved");
+      const scope=params.size?"?"+params:"";
+      const suffix=selected.slice(adminSection(item.path).length).split("/").filter(Boolean);
+      for(const ancestor of ancestors)items.push({label:nl?ancestor.nl:ancestor.en,href:adminHref(ancestor.path,locale,scope)});
+      title=nl?item.nl:item.en;
+      items.push({label:title,href:suffix.length?adminHref(item.path,locale,scope):undefined});
+      if(suffix.length){
+        const creating=suffix.at(-1)==="new",editing=suffix.at(-1)==="edit";
+        if(editing){
+          const record=selected.split("/").slice(0,-1).join("/");
+          items.push({label:t("Details","Details"),href:adminHref("admin/"+record,locale,scope)});
+        }
+        title=creating?t("Create","Aanmaken"):editing?t("Edit","Bewerken"):t("Details","Details");
+        items.push({label:title});
+      }
+    }
+  }
   else if(module==="messages")description=t("All conversations and enquiries in one inbox.","Alle gesprekken en aanvragen in één inbox.");
   return <><Breadcrumbs items={items}/><header className="ns-page-head"><div><p className="ns-kicker">{kickers[module]}</p><h1>{title}</h1>{description&&<p className="ns-muted">{description}</p>}</div><div id="ns-page-actions" className="ns-head-actions"/></header></>;
 }

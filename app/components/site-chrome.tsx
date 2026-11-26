@@ -1,37 +1,46 @@
-import { ArrowRight, ArrowUp, LogIn, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUp, LogIn } from "lucide-react";
 import Link from "next/link";
-import { liveSite, navigation, routes } from "../content";
+import type { PublicBootstrap } from "../api-client";
+import { pwaBrandName } from "../navigation-brand";
+import { PublicAssistant } from "./public-assistant";
 import { LanguagePicker } from "./language-picker";
 import { MobileMenu } from "./mobile-menu";
 import { BrandLogo } from "./brand-logo";
+import type { CmsLocale } from "../cms";
+import { navigationCopy, visibleNavigation } from "../public-navigation";
 
-const signIn = { label: "Inloggen", href: routes.login };
+type Props = {logo?: string; bootstrap?: PublicBootstrap; locale?: CmsLocale};
+function links(bootstrap: PublicBootstrap | undefined, placement: string) {
+  return (bootstrap?.navigation ?? []).filter(item => item.placement === placement && item.href.startsWith("/") && !item.href.startsWith("//") && !item.href.includes("\\"));
+}
 
-function Brand({ logo }: {logo?: string}) {
+function Brand({ logo, locale = "nl" }: Props) {
   return (
-    <Link className="brand" href={routes.home} aria-label="NauticSecure, homepage">
+    <Link className="brand" href={`/${locale}`} aria-label={`${pwaBrandName}, homepage`}>
       <BrandLogo url={logo} />
     </Link>
   );
 }
 
-export function SiteHeader({ logo }: {logo?: string}) {
+export function SiteHeader({ logo, bootstrap, locale = "nl" }: Props) {
+  const menu = visibleNavigation(bootstrap, "header", locale);
+  const accounts = visibleNavigation(bootstrap, "account", locale);
+  const t = navigationCopy[locale];
   return (
     <>
-      <a className="skip-link" href="#inhoud">Naar inhoud</a>
+      <a className="skip-link" href="#inhoud">{t.skip}</a>
       <header className="site-header" id="boven">
         <div className="container header-inner">
-          <Brand logo={logo} />
-          <nav className="desktop-nav" aria-label="Hoofdnavigatie">
-            <Link href={routes.sell}>Verkopen</Link>
-            <Link href={routes.buy}>Aankopen</Link>
+          <Brand logo={logo} locale={locale} />
+          <nav className="desktop-nav" aria-label={t.public}>
+            {menu.map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
           </nav>
           <div className="header-actions">
             <LanguagePicker />
-            <Link className="button header-login" href={signIn.href}>
-              <LogIn size={14} aria-hidden="true" /> {signIn.label} <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-            <MobileMenu links={[{ label: "Verkopen", href: routes.sell }, { label: "Aankopen", href: routes.buy }, signIn]} />
+            {accounts.map(item => <Link key={item.href} className="button header-login" href={item.href}>
+              <LogIn size={14} aria-hidden="true" /> {item.label} <ArrowRight size={14} aria-hidden="true" />
+            </Link>)}
+            <MobileMenu locale={locale} links={[...menu, ...accounts]} />
           </div>
         </div>
       </header>
@@ -39,40 +48,37 @@ export function SiteHeader({ logo }: {logo?: string}) {
   );
 }
 
-export function SiteFooter({ logo }: {logo?: string}) {
+export function SiteFooter({ logo, bootstrap, locale = "nl" }: Props) {
+  const t = navigationCopy[locale];
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
-          <div><Brand logo={logo} /><p>Begeleiding bij de aan- en verkoop<br />van pleziervaartuigen.</p></div>
-          <nav aria-label="Footernavigatie">
-            <h2>Snelle links</h2>
-            {navigation.map(({ label, href }) => <Link key={href} href={href}>{label}</Link>)}
-            <Link href={routes.contact}>Contact</Link>
+          <div><Brand logo={logo} locale={locale} /><p>{t.guidance}</p></div>
+          <nav aria-label={t.pages}>
+            <h2>{t.pages}</h2>
+            {visibleNavigation(bootstrap, "footer", locale).map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
+            {visibleNavigation(bootstrap, "account", locale).map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
           </nav>
-          <nav aria-label="Juridische informatie">
-            <h2>Juridisch</h2>
-            <a href={`${liveSite}/nl/legal/cookie-policy`}>Cookieverklaring NauticSecure</a>
-            <a href={`${liveSite}/nl/legal/privacy-policy`}>Privacyverklaring NauticSecure</a>
-            <a href={`${liveSite}/nl/legal/terms-of-service`}>Servicevoorwaarden NauticSecure</a>
+          <nav aria-label={t.legal}>
+            <h2>{t.legal}</h2>
+            {visibleNavigation(bootstrap, "legal", locale).map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
           </nav>
           <div>
-            <h2><Link href={routes.contact}>Contact</Link></h2>
-            <address>Hertenerweg 2<br />6049 AA Herten</address>
-            <a href="mailto:info@nauticsecure.nl">info@nauticsecure.nl</a>
+            <h2>{t.contact}</h2>
+            {pwaBrandName === "NauticSecure" && <><address>Hertenerweg 2<br />6049 AA Herten</address><a href="mailto:info@nauticsecure.nl">info@nauticsecure.nl</a></>}
+            {links(bootstrap, "cta").map(item => <div key={item.key}><Link href={item.href}>{item.label ?? item.key}</Link></div>)}
           </div>
         </div>
         <div className="footer-bottom">
-          <small>© {new Date().getFullYear()} NauticSecure B.V.</small>
+          <small>© {new Date().getFullYear()} {bootstrap?.brand.name ?? pwaBrandName}</small>
           <div className="footer-actions">
             <LanguagePicker />
-            <a href="#boven">Terug naar boven <ArrowUp size={15} aria-hidden="true" /></a>
+            <a href="#boven">{t.top} <ArrowUp size={15} aria-hidden="true" /></a>
           </div>
         </div>
       </div>
-      <a className="live-assistant" href={liveSite + routes.home} aria-label="Ga naar de live website voor de NauticSecure-assistent" title="NauticSecure-assistent op de live website">
-        <MessageCircle size={24} aria-hidden="true" />
-      </a>
+      {bootstrap?.features.includes("public_assistant") && <PublicAssistant locale={locale === "de" ? "en" : locale} />}
     </footer>
   );
 }

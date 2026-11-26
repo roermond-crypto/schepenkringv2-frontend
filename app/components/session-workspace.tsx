@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, Fragment, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, errorMessage, type Account, type Role } from "../api-client";
 import { calendarHref, calendarReturn } from "../calendar";
 import { paymentLoginReturn } from "../finance";
 import { mediaPath } from "../cms";
 import type { ScopeRecord } from "../identity-types";
 import { AdminShell } from "./admin-shell";
+import { PortalNavigation } from "./portal-navigation";
+import { usePublicBrand } from "./public-site-chrome";
 import { AdminNotificationList } from "./admin-inbox";
 import { LoadingRows, WorkspaceLoading } from "./workspace-loading";
 
@@ -24,21 +26,23 @@ export function useSession() {
 export function SessionWorkspace({ children, locale = "en" }: { children: ReactNode; locale?: "en" | "nl" }) {
   const router = useRouter();
   const pathname = usePathname();
+  const publicBrand = usePublicBrand();
   const [request, setRequest] = useState(0);
   const [revision, setRevision] = useState(0);
   const [account, setAccount] = useState<Account>();
+  const [calendarOffline, setCalendarOffline] = useState(false);
   const [logo, setLogo] = useState<string>();
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
-  const [selection, setSelection] = useState("");
+  const [selection, setSelection] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("portal_role") ?? "");
   const [locations, setLocations] = useState<ScopeRecord[]>([]);
   const [context, setContext] = useState(() => {
     if (typeof window === "undefined") return "";
     const cmsParent=/\/(nl|en)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
-    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent) return "";
+    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent&&!/^\/(nl|en)\/dashboard(?:\/|$)/.test(window.location.pathname)) return "";
     const params = new URLSearchParams(window.location.search);
     const scope = new URLSearchParams();
-    for (const key of ["organization_id", "location_id"]) {
+    for (const key of ["organization_id", "location_id", "case_id"]) {
       const value = params.get(key);
       if (value && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(value)) scope.set(key, value);
     }
@@ -54,6 +58,14 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const auth = "/" + locale + "/auth";
 
   useEffect(() => {
+    if (!calendarOffline || pathname === home + "/planning") return;
+    sessionRequest.current?.abort();
+    last.current = undefined;
+    setAccount(undefined); setLocations([]);
+    setError(nl ? "Je bent offline. Maak opnieuw verbinding om je werkruimte te openen." : "You are offline. Reconnect to open your workspace.");
+  }, [calendarOffline, pathname, home, nl]);
+
+  useEffect(() => {
     let current: AbortController | undefined;
     function loadLogo() {
       current?.abort();
@@ -63,10 +75,10 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
         if (!request.signal.aborted) setLogo(mediaPath(data.brand.logo_url));
       }).catch(() => {});
     }
-    loadLogo();
+    if (publicBrand) setLogo(mediaPath(publicBrand.brand.logo_url)); else loadLogo();
     window.addEventListener("nauticsecure.brand.updated", loadLogo);
     return () => {current?.abort(); window.removeEventListener("nauticsecure.brand.updated", loadLogo);};
-  }, [pathname]);
+  }, [publicBrand]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,15 +91,20 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       }
       last.current = data;
       setAccount(data);
+      setCalendarOffline(false);
       setError("");
     }).catch((failure) => {
       if (controller.signal.aborted) return;
+      if (!navigator.onLine && last.current && window.location.pathname === home + "/planning") return;
       if (failure instanceof ApiError && failure.status === 401) {
         setAccount(undefined);
         const next = window.location.pathname === calendarHref(locale) ? calendarReturn(window.location.search) : window.location.pathname === "/payments/return" ? paymentLoginReturn(window.location.search) : "";
         router.replace(auth + next);
       } else if (context && failure instanceof ApiError && [403, 404].includes(failure.status)) {
         setSelection(""); setContext(""); setRevision((value) => value + 1);
+        const url = new URL(window.location.href);
+        for (const key of ["organization_id", "location_id", "case_id", "portal_role"]) url.searchParams.delete(key);
+        router.replace(url.pathname + url.search);
       } else {
         last.current = undefined;
         setError(errorMessage(failure));
@@ -99,7 +116,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   }, [auth, context, locale, request, router]);
 
   useEffect(() => {
-    const reload = () => { if (document.visibilityState === "visible") setRequest((value) => value + 1); };
+    const reload = () => { if (navigator.onLine && document.visibilityState === "visible") setRequest((value) => value + 1); };
     const lock = () => {
       sessionRequest.current?.abort();
       last.current = undefined;
@@ -107,6 +124,13 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       setLocations([]);
     };
     const offline = () => {
+      // Only the already mounted calendar keeps its scoped, in-memory snapshot.
+      // Navigation and role changes stay locked until /me succeeds online.
+      if (last.current && window.location.pathname === home + "/planning") {
+        sessionRequest.current?.abort();
+        setCalendarOffline(true);
+        return;
+      }
       lock();
       setError(nl ? "Je bent offline. Maak opnieuw verbinding om je werkruimte te openen." :
         "You are offline. Reconnect to open your workspace.");
@@ -117,8 +141,10 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
         reload();
       }
     };
-    const timer = window.setInterval(reload, 60_000);
+    // Fallback until the API offers an authenticated identity invalidation stream.
+    const timer = window.setInterval(reload, 10_000);
     window.addEventListener("focus", reload);
+    document.addEventListener("visibilitychange", reload);
     window.addEventListener("offline", offline);
     window.addEventListener("online", reload);
     window.addEventListener("pageshow", restore);
@@ -131,6 +157,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
     updates?.addEventListener("message", onSessionUpdate);
     return () => {
       window.clearInterval(timer); window.removeEventListener("focus", reload);
+      document.removeEventListener("visibilitychange", reload);
       window.removeEventListener("offline", offline);
       window.removeEventListener("online", reload);
       window.removeEventListener("pageshow", restore);
@@ -171,7 +198,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
     window.location.replace(auth);
   }
 
-  if (!account && !error) return <WorkspaceLoading overview={pathname === home + "/admin"} locale={locale} />;
+  if (!account && !error) return <WorkspaceLoading overview={pathname === home + "/admin"} locale={locale} logo={logo} />;
   if (!account) return <main className="workspace" lang={locale}><section className="workspace-panel">
     <p role="alert">{error}</p>
     <button type="button" onClick={() => { setError(""); setRequest(value => value + 1); }}>{nl ? "Opnieuw proberen" : "Try again"}</button>
@@ -188,7 +215,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const platformAdmin = activeRole?.key === "super_admin" && activeRole.scope_type === "platform";
   const cmsWorkspace = pathname === "/admin/content" || pathname === "/admin/media";
   const roleSwitcher = account.roles.length > 1 || account.roles.some(({ scope_type }) => scope_type !== "platform") ? (
-    <label>{nl ? "Actieve rol" : "Active role"} <select value={activeRole ? roleId(activeRole) : ""} disabled={switching}
+    <label>{nl ? "Actieve rol" : "Active role"} <select value={activeRole ? roleId(activeRole) : ""} disabled={switching || calendarOffline}
       onChange={(event) => {
         const role = account.roles.find((item) => roleId(item) === event.target.value);
         if (!role) return;
@@ -205,7 +232,13 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
         if (query !== context) { setContext(query); setSwitching(true); }
         setSelection(roleId(role));
         setRevision((value) => value + 1);
-        if (pathname !== home && !cmsWorkspace) router.push(home);
+        const destination = pathname !== home && !cmsWorkspace ? home : pathname;
+        const url = new URL(destination, window.location.origin);
+        if (cmsWorkspace) url.search = window.location.search;
+        for (const key of ["organization_id", "location_id", "case_id", "portal_role"]) url.searchParams.delete(key);
+        params.forEach((value, key) => url.searchParams.set(key, value));
+        url.searchParams.set("portal_role", roleId(role));
+        router.replace(url.pathname + url.search);
       }}>
       {!activeRole && <option value="">{nl ? "Kies een rol" : "Choose a role"}</option>}
       {account.roles.map((role) => {
@@ -223,12 +256,14 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       refreshData.current = true; setRequest((value) => value + 1);
       channel.current?.postMessage("refresh");
     } }}>
-      {<AdminShell locale={locale} signingOut={signingOut} onSignOut={signOut}
+      {<div onClickCapture={event => { if (calendarOffline && (event.target as HTMLElement).closest("a")) { event.preventDefault(); event.stopPropagation(); } }}><AdminShell locale={locale} signingOut={signingOut} onSignOut={signOut}
+        portalNavigation={<PortalNavigation account={account} role={activeRole} locale={locale} scopeQuery={context} />}
+        scopeQuery={context + (activeRole ? (context ? "&" : "?") + "portal_role=" + encodeURIComponent(roleId(activeRole)) : "")}
         logo={logo} capabilities={account.capabilities} notifications={can("conversations.read") ? <AdminNotificationList locale={locale} /> : null}>
         {roleSwitcher && (!pathname.startsWith("/admin/") || cmsWorkspace) && <div className="workspace-actions">{roleSwitcher}</div>}
         {error && <p role="alert">{error}</p>}
         {content}
-      </AdminShell>}
+      </AdminShell></div>}
     </Session.Provider>
   );
 }
@@ -245,76 +280,5 @@ export function AccountDetails({ locale = "en", heading: Heading = "h1" }: { loc
       <dd>{account.roles.map(({ key }) => key.replaceAll("_", " ")).join(", ") || "–"}</dd>
     </dl>
     <Link href={"/" + locale + "/auth"}>{nl ? "Uitnodiging accepteren of e-mail verifiëren" : "Accept an invitation or verify email"}</Link>
-  </section>;
-}
-
-export function Authenticator() {
-  const { refresh } = useSession();
-  const [enrolling, setEnrolling] = useState(false);
-  const [enrollment, setEnrollment] = useState<{ secret: string; otpauth_uri: string }>();
-  const [recovery, setRecovery] = useState<string[]>([]);
-  const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-
-  async function verify(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const code = String(new FormData(form).get("code")).trim();
-    setPending(true);
-    setError("");
-    try {
-      const { data } = await api<{ recovery_codes?: string[] }>(enrollment ? "/auth/mfa/confirm" : "/auth/mfa/verify", { method: "POST", body: { code } });
-      setRecovery(data.recovery_codes ?? []);
-      setEnrollment(undefined);
-      setEnrolling(false);
-      setStatus("Authenticator verified.");
-      form.reset();
-      if (!data.recovery_codes?.length) refresh();
-    } catch (failure) {
-      setError(errorMessage(failure));
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function setup(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setPending(true);
-    setError("");
-    try {
-      const { data } = await api<{ secret: string; otpauth_uri: string }>("/auth/mfa/setup", { method: "POST", body: { password: new FormData(form).get("password") } });
-      setEnrollment(data);
-      setStatus("");
-      form.reset();
-    } catch (failure) {
-      setError(errorMessage(failure));
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return <section className="workspace-panel">
-    <h2>Authenticator</h2>
-    {status && <p role="status">{status}</p>}
-    {error && <p role="alert">{error}</p>}
-    {recovery.length > 0 && <div><p>Save these one-time recovery codes somewhere secure.</p>
-      <ul>{recovery.map((code) => <li key={code}><code>{code}</code></li>)}</ul>
-      <button type="button" onClick={() => { setRecovery([]); refresh(); }}>I saved these codes</button>
-    </div>}
-    {enrolling && !enrollment ? <form className="workspace-fields" onSubmit={setup}>
-      <label>Current password<input name="password" type="password" autoComplete="current-password" required /></label>
-      <button disabled={pending}>Set up authenticator</button>
-    </form> : <>
-      {enrollment && <p>Enter this key in your authenticator: <code>{enrollment.secret}</code></p>}
-      <form className="workspace-fields" onSubmit={verify}>
-        <label>{enrollment ? "Authenticator code" : "Authenticator or recovery code"}
-          <input name="code" autoComplete="one-time-code" required maxLength={64} />
-        </label>
-        <button disabled={pending}>{enrollment ? "Confirm setup" : "Verify"}</button>
-      </form>
-    </>}
-    {!enrollment && <button type="button" disabled={pending} onClick={() => { setEnrolling(!enrolling); setError(""); }}>{enrolling ? "Use an existing authenticator" : "Set up an authenticator"}</button>}
   </section>;
 }

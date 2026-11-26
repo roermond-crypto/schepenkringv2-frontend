@@ -5,4 +5,4 @@ export async function generateMetadata() {
   return publishedMetadata(await publishedPage("/nl"));
 }
 
-export default HomePage;
+export default function Page() { return <HomePage />; }

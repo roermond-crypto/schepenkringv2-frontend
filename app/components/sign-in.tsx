@@ -1,26 +1,35 @@
 "use client";
 
-import { ArrowRight, Eye, EyeOff, LockKeyhole, LogIn, Mail, UserPlus } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import { api, errorMessage } from "../api-client";
+import { mfaHref, safeAuthReturn, type MfaStatus } from "../authentication";
 import { calendarHref, calendarReturn } from "../calendar";
 import { paymentLoginReturn } from "../finance";
-import { IdentityEntry, IdentityEntryLinks, type IdentityMode } from "./identity-entry";
+import { sellerReviewReturn } from "../seller-intake";
+import { IdentityEntry, type IdentityMode } from "./identity-entry";
+import { navigationCopy } from "../public-navigation";
 
 const copy = {
+  de: { create: "Konto erstellen", signIn: "Anmelden", title: "Willkommen zurück an Bord.", email: "E-Mail", password: "Passwort", show: "Passwort anzeigen", hide: "Passwort verbergen", pending: "Anmeldung läuft…" },
   nl: { create: "Account aanmaken", signIn: "Inloggen", title: "Welkom terug aan boord.", email: "E-mail", password: "Wachtwoord", show: "Wachtwoord tonen", hide: "Wachtwoord verbergen", pending: "Inloggen…" },
   en: { create: "Create account", signIn: "Sign in", title: "Welcome back aboard.", email: "Email", password: "Password", show: "Show password", hide: "Hide password", pending: "Signing in…" },
 };
 
 export function SignIn({ locale = "nl", initialMode }: { locale?: keyof typeof copy; initialMode?: IdentityMode }) {
   const router = useRouter();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [mode, setMode] = useState<IdentityMode | undefined>(initialMode);
   const [notice, setNotice] = useState("");
   const text = copy[locale];
+  const t = navigationCopy[locale];
+  const workspaceLocale = locale === "de" ? "en" : locale;
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,11 +37,14 @@ export function SignIn({ locale = "nl", initialMode }: { locale?: keyof typeof c
     setPending(true);
     setError("");
     try {
-      await api<void>("/auth/csrf");
-      await api<void>("/auth/login", { method: "POST", body: { email: form.get("email"), password: form.get("password") } });
       const query = new URLSearchParams(window.location.search);
       const paymentReturn = query.get("return") === "payment" ? paymentLoginReturn(query, false) : "";
-      router.replace(paymentReturn ? "/payments/return" + paymentReturn : query.get("return") === "calendar" ? calendarHref(locale) + calendarReturn(query, false) : "/" + locale + "/dashboard");
+      const fallback = sellerReviewReturn(window.location.search) || (paymentReturn ? "/payments/return" + paymentReturn : query.get("return") === "calendar" ? calendarHref(workspaceLocale) + calendarReturn(query, false) : "/" + workspaceLocale + "/dashboard");
+      const destination = safeAuthReturn(query.get("return_to"), fallback);
+      await api<void>("/auth/csrf");
+      await api<void>("/auth/login", { method: "POST", body: { email: form.get("email"), password: form.get("password"), return_to: destination.split("?")[0] } });
+      const { data } = await api<MfaStatus>("/auth/mfa");
+      router.replace(data.state === "authentication_complete" ? destination : mfaHref(destination));
     } catch (failure) {
       setError(errorMessage(failure));
       setPending(false);
@@ -41,10 +53,11 @@ export function SignIn({ locale = "nl", initialMode }: { locale?: keyof typeof c
 
   return (
     <section className="account-login-card" aria-labelledby="login-title">
-      <div className="account-auth-switch">
-        <button type="button" aria-pressed={mode === "register"} onClick={() => { setMode("register"); setNotice(""); }}><UserPlus size={16} aria-hidden="true" />{text.create}</button>
-        <button type="button" aria-pressed={!mode} onClick={() => { setMode(undefined); setError(""); }}><LogIn size={16} aria-hidden="true" />{text.signIn}</button>
-      </div>
+      <nav className="account-auth-switch" aria-label="Account">
+        <Link href={`/${locale}/signup`}>{text.create}</Link>
+        <Link href={`/${locale}/auth`}>{text.signIn}</Link>
+        <Link href={`/${locale}/signup/seller`}>{t.sell}</Link>
+      </nav>
       {mode ? <IdentityEntry key={locale} locale={locale} mode={mode} setMode={setMode}
         completed={(message) => { setMode(undefined); setError(""); setNotice(message); }} /> : <>
       <h1 id="login-title">{text.title}</h1>
@@ -63,10 +76,15 @@ export function SignIn({ locale = "nl", initialMode }: { locale?: keyof typeof c
           </div>
         </div>
         {error && <p role="alert" className="account-preview-note">{error}</p>}
-        <button className="button account-primary" type="submit" disabled={pending}>{pending ? text.pending : text.signIn}<ArrowRight size={17} aria-hidden="true" /></button>
+        <button className="button account-primary" type="submit" disabled={pending || !ready}>{pending ? text.pending : text.signIn}<ArrowRight size={17} aria-hidden="true" /></button>
       </form>
+      <p><Link href="/m">{locale === "de" ? "Einen persönlichen Zugangslink erhalten?" : locale === "nl" ? "Een persoonlijke toegangslink ontvangen?" : "Received a personal access link?"}</Link></p>
       </>}
-      <IdentityEntryLinks locale={locale} select={(value) => { if (value === "recover" || value === "reset") router.push(value === "recover" ? "/forgot-password" : "/reset-password"); else setMode(value); setNotice(""); }} />
+      <nav className="account-auth-switch account-identity-links" aria-label="Accounthulp">
+        <Link href={`/${locale}/forgot-password`}>{t.recover}</Link>
+        <Link href={`/${locale}/verify-email`}>{t.verify}</Link>
+        <Link href={`/${locale}/invitations/accept`}>{t.invite}</Link>
+      </nav>
     </section>
   );
 }

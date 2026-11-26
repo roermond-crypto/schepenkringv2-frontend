@@ -1,16 +1,17 @@
 "use client";
 
-import {useRef, useState, type FormEvent} from "react";
+import {useEffect, useRef, useState, type FormEvent} from "react";
+import type {EvidenceMessage} from "./mail-evidence";
 import {api, ApiError} from "../api-client";
 import {ApiState, useApi} from "./api-state";
 import {useSession} from "./session-workspace";
 import {cents} from "./deal-workspace";
 
 type Locale = "en" | "nl";
-type Review = {conversation_id: string; extraction: {fields: unknown; confidence: number | null; evidence: unknown; model: string; status: string} | null; candidates: {entity_type: string; entity_id: string; confidence: number; status: string}[]};
+type Review = {conversation_id: string; message?: EvidenceMessage | null; extraction: {fields: unknown; confidence: number | null; evidence: unknown; model: string; status: string} | null; candidates: {entity_type: string; entity_id: string; confidence: number; status: string}[]};
 type Listing = {id: string; title: string; status: string; asking_price_minor: number | null; currency: string};
 
-export function MailReview({id, locale, resolved}: {id: string; locale: Locale; resolved: () => void}) {
+export function MailReview({id, locale, resolved, onSource}: {id: string; locale: Locale; resolved: () => void; onSource?: (message: EvidenceMessage | undefined) => void}) {
   const queue = useApi<Review[]>("/mail-intake/review");
   const [cursor, setCursor] = useState<string | null>(null);
   const listings = useApi<Listing[]>("/listings?limit=25" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : ""));
@@ -22,6 +23,7 @@ export function MailReview({id, locale, resolved}: {id: string; locale: Locale; 
   const lock = useRef(false);
   const nl = locale === "nl";
   const item = queue.result?.data.find(row => row.conversation_id === id);
+  useEffect(() => {onSource?.(item?.message ?? undefined);}, [item?.message, onSource]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (lock.current) return;
     lock.current = true; setBusy(true); setFault(undefined);
@@ -37,8 +39,8 @@ export function MailReview({id, locale, resolved}: {id: string; locale: Locale; 
   }
   return <section className="deal-replies" aria-label={nl ? "E-mail beoordelen" : "Review incoming email"}><h3>{nl ? "Controleer de suggestie" : "Review the suggestion"}</h3>
     <ApiState error={queue.error} retry={queue.reload}>{queue.result && (item ? <>
-      <p>{nl ? "Vergelijk deze gegevens met het originele bericht hierboven. Een afzender van een marktplaats is niet automatisch de koper." : "Compare these fields with the original message above. A marketplace sender is not automatically the buyer."}</p>
-      {item.extraction ? <details open><summary>{nl ? "Extractie en bronverwijzingen" : "Extraction and evidence"} · {item.extraction.confidence === null ? "—" : Math.round(item.extraction.confidence * 100) + "%"}</summary><pre style={{whiteSpace: "pre-wrap", overflowWrap: "anywhere"}}>{JSON.stringify({fields: item.extraction.fields, evidence: item.extraction.evidence, model: item.extraction.model, status: item.extraction.status}, null, 2)}</pre></details> : <p>{nl ? "Geen extractie beschikbaar." : "No extraction available."}</p>}
+      <p>{nl ? "Vergelijk de gegevens met het originele bericht en de bijlagen. Een afzender van een marktplaats is niet automatisch de koper." : "Compare these fields with the original email and attachments. A marketplace sender is not automatically the buyer."}</p>
+      {item.extraction ? <div className="mail-extraction"><p className="mail-confidence">{nl ? "Betrouwbaarheid" : "Confidence"}: <strong>{item.extraction.confidence === null ? "—" : Math.round(item.extraction.confidence * 100) + "%"}</strong> · {item.extraction.status.replaceAll("_", " ")}</p><h4>{nl ? "Voorgestelde gegevens" : "Suggested details"}</h4><EvidenceFields value={item.extraction.fields} locale={locale} /><h4>{nl ? "Bronverwijzingen" : "Source evidence"}</h4><EvidenceFields value={item.extraction.evidence} locale={locale} /><details><summary>{nl ? "Alle extractiegegevens" : "All extraction details"}</summary><pre>{JSON.stringify(item.extraction, null, 2)}</pre></details></div> : <p>{nl ? "Geen extractie beschikbaar. Controleer de bronnen en vul de geverifieerde gegevens in." : "No extraction available. Review the sources and enter verified details."}</p>}
       <form className="deal-form" onSubmit={event => void submit(event)}>
         <label>{nl ? "Beslissing" : "Decision"}<select value={decision} onChange={event => setDecision(event.target.value)}><option value="link">{nl ? "Koper en advertentie koppelen" : "Match buyer and listing"}</option><option value="reject">{nl ? "Suggestie afwijzen" : "Reject suggestion"}</option></select></label>
         {decision === "link" ? <>
@@ -57,6 +59,13 @@ export function MailReview({id, locale, resolved}: {id: string; locale: Locale; 
     </> : <p>{nl ? "Dit bericht staat niet meer in de wachtrij. Vernieuw het gesprek." : "This message is no longer in the review queue. Reload the conversation."}</p>)}</ApiState>
     {!!fault && <ApiState error={fault} retry={() => {setFault(undefined); queue.reload();}} />}
   </section>;
+}
+
+function EvidenceFields({value, locale}: {value: unknown; locale: Locale}) {
+  if (value === null || value === undefined) return <span>—</span>;
+  if (Array.isArray(value)) return <ul>{value.map((item, index) => <li key={index}><EvidenceFields value={item} locale={locale} /></li>)}</ul>;
+  if (typeof value === "object") return <dl className="mail-evidence-fields">{Object.entries(value).map(([key, item]) => <div key={key}><dt>{key === "amount_minor" ? locale === "nl" ? "Voorgesteld bedrag" : "Proposed amount" : key.replaceAll("_", " ")}</dt><dd>{key === "amount_minor" && typeof item === "number" ? (item / 100).toLocaleString(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2}) : <EvidenceFields value={item} locale={locale} />}</dd></div>)}</dl>;
+  return <span>{String(value)}</span>;
 }
 
 export function MailboxHealth({locale}: {locale: Locale}) {

@@ -6,7 +6,7 @@ import { ApiState, useApi } from "./api-state";
 import { AddressMarinaPicker, type AddressAnswer } from "./address-marina-picker";
 import { useSession } from "./session-workspace";
 
-type Locale = "en" | "nl";
+type Locale = "en" | "nl" | "de";
 type Labels = Record<string, string>;
 export type Answer = string | number | boolean | string[] | AddressAnswer | null;
 type Row = { row_key: string; value: Answer };
@@ -64,15 +64,17 @@ function label(labels: Labels | undefined, locale: Locale, fallback: string, key
 }
 
 const statuses: Record<Locale, Record<string, string>> = {
+  de: { not_started: "Nicht begonnen", in_progress: "In Bearbeitung", submitted: "Eingereicht", under_review: "In Prüfung", needs_correction: "Korrektur erforderlich", approved: "Genehmigt", rejected: "Abgelehnt", expired: "Abgelaufen", draft: "Entwurf", withdrawn: "Zurückgezogen" },
   en: { not_started: "Not started", in_progress: "In progress", submitted: "Submitted", under_review: "Under review", needs_correction: "Action required", approved: "Approved", rejected: "Rejected", expired: "Expired", draft: "Draft", withdrawn: "Withdrawn" },
   nl: { not_started: "Niet gestart", in_progress: "Bezig", submitted: "Ingediend", under_review: "In beoordeling", needs_correction: "Actie vereist", approved: "Goedgekeurd", rejected: "Afgewezen", expired: "Verlopen", draft: "Concept", withdrawn: "Ingetrokken" },
 };
 
-export function ParticipantKyc({ locale }: { locale: Locale }) {
+export function ParticipantKyc({ locale: initialLocale }: { locale: Locale }) {
+  const [locale, setLocale] = useState<Locale>(initialLocale);
   const { activeRole } = useSession();
   const roles = activeRole?.key === "buyer" || activeRole?.key === "seller" ? [activeRole.key] : [];
-  return <><section className="workspace-panel"><h1>{locale === "nl" ? "Identiteitscontrole" : "Identity verification"}</h1>
-    {!roles.length && <p>{locale === "nl" ? "Geen kopers- of verkopersrol beschikbaar." : "No Buyer or Seller role is available."}</p>}
+  return <><section className="workspace-panel"><label>{locale === "de" ? "Sprache" : locale === "nl" ? "Taal" : "Language"}<select value={locale} onChange={event => setLocale(event.target.value as Locale)}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label><h1>{locale === "nl" ? "Identiteitscontrole" : locale === "de" ? "Identitätsprüfung" : "Identity verification"}</h1>
+    {!roles.length && <p>{locale === "nl" ? "Geen kopers- of verkopersrol beschikbaar." : locale === "de" ? "Keine Käufer- oder Verkäuferrolle verfügbar." : "No Buyer or Seller role is available."}</p>}
   </section>{roles.map((role) => <RoleKyc key={role} role={role} locale={locale} />)}</>;
 }
 
@@ -82,10 +84,10 @@ function RoleKyc({ role, locale }: { role: string; locale: Locale }) {
   const [selected, setSelected] = useState<string>();
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<unknown>();
-  const submission = useApi<Submission>(selected ? "/form-submissions/" + selected + "?locale=" + locale : null);
+  const submission = useApi<Submission>(selected ? "/form-submissions/" + selected : null);
   const profile = status.result?.data;
   const nl = locale === "nl";
-  const roleLabel = role === "buyer" ? (nl ? "Koper" : "Buyer") : (nl ? "Verkoper" : "Seller");
+  const roleLabel = role === "buyer" ? (nl ? "Koper" : locale === "de" ? "Käufer" : "Buyer") : (nl ? "Verkoper" : locale === "de" ? "Verkäufer" : "Seller");
 
   async function start(formId: string) {
     setStarting(true);
@@ -105,17 +107,17 @@ function RoleKyc({ role, locale }: { role: string; locale: Locale }) {
     <ApiState error={status.error} retry={status.reload}>
       {profile && <>
         <p>{statuses[locale][profile.status] ?? profile.status}</p>
-        {profile.expires_at && <p>{nl ? "Geldig tot" : "Expires"} {new Date(profile.expires_at).toLocaleDateString(locale)}</p>}
+        {profile.expires_at && <p>{nl ? "Geldig tot" : locale === "de" ? "Gültig bis" : "Expires"} {new Date(profile.expires_at).toLocaleDateString(locale)}</p>}
         {profile.submission_id ? <button type="button" onClick={() => selected ? setSelected(undefined) : setSelected(profile.submission_id ?? undefined)}>
-          {selected ? (nl ? "Sluiten" : "Close") : (nl ? "Aanvraag openen" : "Open submission")}
+          {selected ? (nl ? "Sluiten" : locale === "de" ? "Schließen" : "Close") : (nl ? "Aanvraag openen" : locale === "de" ? "Antrag öffnen" : "Open submission")}
         </button> : profile.available_form_id ? <button type="button" disabled={starting} onClick={() => void start(profile.available_form_id!)}>
-          {nl ? "Aanvraag starten" : "Start submission"}
-        </button> : <p>{nl ? "Er is geen gepubliceerd formulier beschikbaar." : "No published form is available for this role."}</p>}
+          {nl ? "Aanvraag starten" : locale === "de" ? "Antrag starten" : "Start submission"}
+        </button> : <p>{nl ? "Er is geen gepubliceerd formulier beschikbaar." : locale === "de" ? "Für diese Rolle ist kein veröffentlichtes Formular verfügbar." : "No published form is available for this role."}</p>}
       </>}
     </ApiState>
     {error !== undefined && <ApiState error={error} />}
     {selected && <ApiState error={submission.error} retry={submission.reload}>
-      {submission.result && <SubmissionEditor key={selected} submission={submission.result.data} locale={locale}
+      {submission.result && <SubmissionEditor key={selected + ":" + submission.result.data.version} submission={submission.result.data} locale={locale}
         expired={profile?.status === "expired"}
         onChanged={(id) => { setSelected(id); status.reload(); submission.reload(); }} />}
     </ApiState>}
@@ -130,6 +132,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
   const [missing, setMissing] = useState(submission.missing_required);
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
+  const [online, setOnline] = useState(true);
   const [message, setMessage] = useState("");
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [pendingAddresses, setPendingAddresses] = useState<Set<string>>(() => new Set());
@@ -144,6 +147,17 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
       Array.isArray(entry[1]) && entry[1].every((item) => typeof item === "string")) : [];
   const dirty = Object.keys(changes).length > 0;
   const addressNeedsConfirmation = visible.some((key) => pendingAddresses.has(key));
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update(); window.addEventListener("online", update); window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   function trackAddress(key: string, awaitingConfirmation: boolean) {
     setPendingAddresses((current) => {
@@ -171,7 +185,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
       }
       return data.visible_fields.includes(key) ? [[key, value]] : [];
     })));
-    setMessage(nl ? "Concept opgeslagen." : "Draft saved.");
+    setMessage(nl ? "Concept opgeslagen." : locale === "de" ? "Entwurf gespeichert." : "Draft saved.");
     return data.version;
   }, [changes, locale, nl, path, submission.schema, version]);
 
@@ -184,10 +198,10 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
   }, []);
 
   useEffect(() => {
-    if (!draft || !dirty || pending || error || !navigator.onLine) return;
+    if (!draft || !dirty || pending || error || !online) return;
     const id = window.setTimeout(() => void run(async () => { await save(); }), 1500);
     return () => window.clearTimeout(id);
-  }, [draft, dirty, error, pending, revision, run, save]);
+  }, [draft, dirty, error, online, pending, revision, run, save]);
 
   function edit(key: string, value: FieldAnswer) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -200,7 +214,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
     void run(async () => {
       const limit = field.validation?.max_file_bytes ?? 20 * 1024 * 1024;
       if (file.size < 1 || file.size > limit || (field.validation?.file_mimes?.length && !field.validation.file_mimes.includes(file.type))) {
-        throw new ApiError(422, "INVALID_FILE", nl ? "Dit bestandstype of deze grootte is niet toegestaan." : "This file type or size is not allowed.");
+        throw new ApiError(422, "INVALID_FILE", nl ? "Dit bestandstype of deze grootte is niet toegestaan." : locale === "de" ? "Dieser Dateityp oder diese Dateigröße ist nicht erlaubt." : "This file type or size is not allowed.");
       }
       const current = await save();
       const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
@@ -215,7 +229,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
       const { data } = await mutation<Evidence>(root + "/" + intent.id + "/finalize", "POST", {}, intent.submission_version);
       setVersion(data.submission_version);
       setEvidence((items) => items.map((item) => item.id === data.id ? data : item));
-      setMessage(nl ? "Bestand ontvangen. De scan is aangevraagd." : "File received. The scan has been queued.");
+      setMessage(nl ? "Bestand ontvangen. De scan is aangevraagd." : locale === "de" ? "Datei empfangen. Die Prüfung wurde angefordert." : "File received. The scan has been queued.");
     });
   }
 
@@ -237,6 +251,9 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
 
   return <div className="workspace-fields">
     <h3>{expired ? statuses[locale].expired : statuses[locale][submission.status] ?? submission.status}</h3>
+    {draft && <p role="status">{nl ? "Nog verplichte velden" : locale === "de" ? "Noch erforderliche Felder" : "Required fields remaining"}: {missing.length} · {dirty ? (nl ? "Niet-opgeslagen wijzigingen" : locale === "de" ? "Ungespeicherte Änderungen" : "Unsaved changes") : (nl ? "Opgeslagen" : locale === "de" ? "Gespeichert" : "Saved")}</p>}
+    {!online && <p role="alert">{nl ? "U bent offline. Automatisch opslaan is niet beschikbaar. Open het laatst opgeslagen concept nadat u opnieuw verbinding hebt gemaakt." : locale === "de" ? "Sie sind offline. Automatisches Speichern ist nicht verfügbar. Öffnen Sie den zuletzt gespeicherten Entwurf nach dem Verbinden." : "You are offline. Autosave is unavailable. Reconnect and reopen your last saved draft."}</p>}
+    {["submitted", "under_review"].includes(submission.status) && <p>{nl ? "Ingediend is nog niet goedgekeurd." : locale === "de" ? "Eingereicht bedeutet noch nicht genehmigt." : "Submitted does not mean approved."}</p>}
     {!draft && submission.answers.length > 0 && <dl>{submission.answers.map(({ field_key, value }) => {
       const field = schema?.fields.find((item) => item.key === field_key);
       const rows = answerRows(value);
@@ -256,7 +273,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
         {section.repeatable ? <>
           <div id={"field-" + submission.id + "-" + section.key}>
             {rowKeys.map((rowKey, index) => <fieldset key={rowKey}>
-              <legend>{nl ? "Rij" : "Row"} {index + 1}</legend>
+              <legend>{nl ? "Rij" : locale === "de" ? "Zeile" : "Row"} {index + 1}</legend>
               {fields.filter((field) => visible.includes(field.key + "." + rowKey)).map((field) => <div
                 key={field.key} id={"field-" + submission.id + "-" + field.key + "." + rowKey}>
                 <FormInput field={field} value={answerRows(values[field.key]).find((row) => row.row_key === rowKey)?.value ?? null}
@@ -274,13 +291,13 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
                     const order = [...rowKeys];
                     [order[index], order[index + offset]] = [order[index + offset], order[index]];
                     changeRows(fields, order);
-                  }}>{offset < 0 ? (nl ? "Omhoog" : "Move up") : (nl ? "Omlaag" : "Move down")}</button>)}
-                <button type="button" onClick={() => changeRows(fields, rowKeys.filter((key) => key !== rowKey))}>{nl ? "Rij verwijderen" : "Remove row"}</button>
+                  }}>{offset < 0 ? (nl ? "Omhoog" : locale === "de" ? "Nach oben" : "Move up") : (nl ? "Omlaag" : locale === "de" ? "Nach unten" : "Move down")}</button>)}
+                <button type="button" onClick={() => changeRows(fields, rowKeys.filter((key) => key !== rowKey))}>{nl ? "Rij verwijderen" : locale === "de" ? "Zeile entfernen" : "Remove row"}</button>
               </div>}
             </fieldset>)}
           </div>
-          {rowSetEditable ? <button type="button" onClick={() => changeRows(fields, [...rowKeys, newRowKey()])}>{nl ? "Rij toevoegen" : "Add row"}</button>
-            : <p>{nl ? "Rijen zijn beschermd of kunnen in deze sectie niet worden toegevoegd." : "Rows are protected or cannot be added in this section."}</p>}
+          {rowSetEditable ? <button type="button" onClick={() => changeRows(fields, [...rowKeys, newRowKey()])}>{nl ? "Rij toevoegen" : locale === "de" ? "Zeile hinzufügen" : "Add row"}</button>
+            : <p>{nl ? "Rijen zijn beschermd of kunnen in deze sectie niet worden toegevoegd." : locale === "de" ? "Zeilen sind geschützt oder können hier nicht hinzugefügt werden." : "Rows are protected or cannot be added in this section."}</p>}
         </>
           : fields.map((field) => <div key={field.key} id={"field-" + submission.id + "-" + field.key}>
             <FormInput field={field} value={(values[field.key] ?? null) as Answer} locale={locale} fallback={schema.default_locale}
@@ -301,29 +318,29 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
     </li>)}</ul>}
     {message && <p role="status">{message}</p>}
     {error !== undefined && <div><ApiState error={error} />
-      {details.length > 0 && <ul aria-label={nl ? "Validatiefouten" : "Validation errors"}>{details.map(([key, codes]) => {
+      {details.length > 0 && <ul aria-label={nl ? "Validatiefouten" : locale === "de" ? "Validierungsfehler" : "Validation errors"}>{details.map(([key, codes]) => {
         const [fieldKey, rowKey] = key.split(".");
         const field = schema?.fields.find((item) => item.key === fieldKey);
         const target = rowKey && repeatedKeys.has(field?.section_key ?? "") ? fieldKey + "." + rowKey : fieldKey;
         return <li key={key}><a href={"#field-" + submission.id + "-" + target}>
           {label(field?.label_i18n, locale, schema?.default_locale ?? "nl", key)}</a>: {codes.join(", ")}</li>;
       })}</ul>}
-      {error instanceof ApiError && error.status === 409 && <button type="button" onClick={() => onChanged(submission.id)}>{nl ? "Laatste versie laden" : "Load latest version"}</button>}
+      {error instanceof ApiError && error.status === 409 && <button type="button" onClick={() => onChanged(submission.id)}>{nl ? "Laatste versie laden" : locale === "de" ? "Aktuelle Version laden" : "Load latest version"}</button>}
     </div>}
     <div className="workspace-actions">
       {draft && <>
-        <button type="button" disabled={pending || !dirty} onClick={() => void run(async () => { await save(); })}>{nl ? "Concept opslaan" : "Save draft"}</button>
+        <button type="button" disabled={pending || !dirty} onClick={() => void run(async () => { await save(); })}>{nl ? "Concept opslaan" : locale === "de" ? "Entwurf speichern" : "Save draft"}</button>
         <button type="button" disabled={pending || addressNeedsConfirmation} onClick={() => void run(async () => {
           const current = await save();
           await mutation(path + "/submit", "POST", { locale }, current);
           onChanged(submission.id);
-        })}>{nl ? "Indienen ter beoordeling" : "Submit for review"}</button>
-        {addressNeedsConfirmation && <small role="status">{nl ? "Bevestig of negeer de adreswijzigingen voordat u het formulier indient." : "Confirm or discard the address edits before submitting."}</small>}
+        })}>{nl ? "Indienen ter beoordeling" : locale === "de" ? "Zur Prüfung einreichen" : "Submit for review"}</button>
+        {addressNeedsConfirmation && <small role="status">{nl ? "Bevestig of negeer de adreswijzigingen voordat u het formulier indient." : locale === "de" ? "Bestätigen oder verwerfen Sie die Adressänderungen vor dem Einreichen." : "Confirm or discard the address edits before submitting."}</small>}
       </>}
       {(expired || submission.status === "needs_correction" || submission.status === "rejected") && <button type="button" disabled={pending} onClick={() => void run(async () => {
         const { data } = await mutation<Submission>(path + "/correct", "POST", { locale }, version);
         onChanged(data.id);
-      })}>{expired ? (nl ? "Opnieuw verifiëren" : "Verify again") : (nl ? "Correctie starten" : "Start correction")}</button>}
+      })}>{expired ? (nl ? "Opnieuw verifiëren" : locale === "de" ? "Erneut prüfen" : "Verify again") : (nl ? "Correctie starten" : locale === "de" ? "Korrektur starten" : "Start correction")}</button>}
     </div>
   </div>;
 }
@@ -331,7 +348,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
 function EvidenceStatus({ path, locale }: { path: string; locale: Locale }) {
   const [check, setCheck] = useState(false);
   const state = useApi<Evidence>(check ? path : null);
-  return <><button type="button" onClick={() => { setCheck(true); state.reload(); }}>{locale === "nl" ? "Scanstatus controleren" : "Check scan status"}</button>
+  return <><button type="button" onClick={() => { setCheck(true); state.reload(); }}>{locale === "nl" ? "Scanstatus controleren" : locale === "de" ? "Prüfstatus anzeigen" : "Check scan status"}</button>
     {check && <ApiState error={state.error} retry={state.reload}>{state.result && <span role="status">{state.result.data.status.replaceAll("_", " ")}</span>}</ApiState>}
   </>;
 }
@@ -347,7 +364,7 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
   const nl = locale === "nl";
   if (field.type === "readonly_text" || readOnly) return <p>{title}{scalar !== "" && ": " + scalar}{help && " — " + help}</p>;
   if (field.type === "boolean") return <label>{title}<select value={value === null ? "" : String(value)} onChange={(event) => onChange(event.target.value ? event.target.value === "true" : null)}>
-    <option value="">—</option><option value="true">{nl ? "Ja" : "Yes"}</option><option value="false">{nl ? "Nee" : "No"}</option>
+    <option value="">—</option><option value="true">{nl ? "Ja" : locale === "de" ? "Ja" : "Yes"}</option><option value="false">{nl ? "Nee" : locale === "de" ? "Nein" : "No"}</option>
   </select></label>;
   if (field.type === "consent") return <label className="workspace-checkbox"><input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} />{title}</label>;
   if (field.type === "single_select" || field.type === "multi_select") return <label>{title}
@@ -366,9 +383,9 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
     {help && <small>{help}</small>}
   </>;
   if (field.type === "money") return <fieldset><legend>{title}</legend>
-    <label>{nl ? "Bedrag in centen" : "Amount in minor units"}<input type="number" step="1" value={String(object.amount_minor ?? "")}
+    <label>{nl ? "Bedrag in centen" : locale === "de" ? "Betrag in Cent" : "Amount in minor units"}<input type="number" step="1" value={String(object.amount_minor ?? "")}
       onChange={(event) => onChange(event.target.value === "" ? null : { amount_minor: event.target.valueAsNumber, currency: String(object.currency ?? "EUR") })} /></label>
-    <label>{nl ? "Valuta" : "Currency"}<input value={String(object.currency ?? "EUR")} maxLength={3}
+    <label>{nl ? "Valuta" : locale === "de" ? "Währung" : "Currency"}<input value={String(object.currency ?? "EUR")} maxLength={3}
       onChange={(event) => { if (typeof object.amount_minor === "number") onChange({ ...object, currency: event.target.value.toUpperCase() }); }} /></label>
   </fieldset>;
   const numeric = field.type === "number" || field.type === "integer";
@@ -381,7 +398,7 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
           const text = event.target.value;
           onChange(!text ? null : numeric ? event.target.valueAsNumber : field.type === "country" ? text.toUpperCase() : text);
         }} />}
-    {redacted && <small>{nl ? "Opgeslagen waarde is afgeschermd." : "The saved value is protected."}</small>}
+    {redacted && <small>{nl ? "Opgeslagen waarde is afgeschermd." : locale === "de" ? "Der gespeicherte Wert ist geschützt." : "The saved value is protected."}</small>}
     {help && <small>{help}</small>}
   </label>;
 }

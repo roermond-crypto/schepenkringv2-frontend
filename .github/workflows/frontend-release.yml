@@ -1,0 +1,79 @@
+name: Frontend release evidence
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: [nauticsecure, schepenkring]
+    env:
+      PLATFORM_BRAND: ${{ matrix.brand }}
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit chrome msedge
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm run test:release
+      - name: Record build provenance
+        if: always()
+        run: |
+          mkdir -p test-results
+          node -e 'const fs=require("node:fs");fs.writeFileSync("test-results/provenance.json",JSON.stringify({sha:process.env.GITHUB_SHA,brand:process.env.PLATFORM_BRAND,run:process.env.GITHUB_RUN_ID,environment:"ci",scope:"frontend with mocked APIs; not live API authorization or contract proof"},null,2))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-${{ matrix.brand }}-${{ github.sha }}
+          path: |
+            test-results/
+            playwright-report/
+  lighthouse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: [nauticsecure, schepenkring]
+        desktop: ['0', '1']
+    env:
+      PLATFORM_BRAND: ${{ matrix.brand }}
+      LIGHTHOUSE_DESKTOP: ${{ matrix.desktop }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.brand }}-desktop-${{ matrix.desktop }}-${{ github.sha }}
+          path: .lighthouseci/
+  dependency-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm audit --audit-level=high --json > npm-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-dependency-security-${{ github.sha }}
+          path: npm-audit.json

@@ -1,11 +1,15 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { mutation } from "../api-client";
 import { labelFor, listingHref, money, type Spec } from "../marketplace";
 import { AdminEmpty, AdminStatus } from "./admin-module";
 import { ApiState, useApi } from "./api-state";
+import { ListingPresentation, type ListingPresentationData } from "./listing-presentation";
+import { ListingFeeds } from "./yacht-feeds";
+import "../nl/yacht-market.css";
 import { Blockers, CursorButtons, pretty, useYachtAction, YachtActionState, type Blocker, type Locale } from "./yacht-actions";
 
 type Listing = {id: string; yacht_id: string; version: number; status: string; title: string; slug: string; locale: string; description: string | null;
@@ -32,10 +36,10 @@ export function ListingWorkspace({locale, yachtId, editable, reviewer, publisher
   const listings = useApi<Listing[]>("/listings?" + params);
   return <section className="workspace-panel">
     <h2>{yachtId ? (nl ? "Advertenties voor dit jacht" : "Listings for this yacht") : (nl ? "Advertentiebeheer" : "Listing moderation")}</h2>
-    {!yachtId && <label>Status<select value={status} onChange={event => {setStatus(event.target.value);setCursor(null);setSelected("");}}>
+    {!yachtId && <FilterPanel><label>Status<select value={status} onChange={event => {setStatus(event.target.value);setCursor(null);setSelected("");}}>
       <option value="">{nl ? "Alle statussen" : "All statuses"}</option>
       {["draft","submitted","needs_changes","approved","published","paused","reserved","sold","archived"].map(value => <option key={value} value={value}>{pretty(value)}</option>)}
-    </select></label>}
+    </select></label></FilterPanel>}
     {yachtId && editable && <button type="button" aria-expanded={create} onClick={() => setCreate(!create)}>{nl ? "Nieuwe advertentie" : "New listing"}</button>}
     {create && yachtId && <ListingForm locale={locale} yachtId={yachtId} onSaved={listing => {setSelected(listing.id);setCreate(false);listings.reload();}} />}
     <ApiState error={listings.error} retry={listings.reload}>{listings.result && <>
@@ -79,6 +83,7 @@ function ListingDetails({id, locale, editable, reviewer, publisher, onChanged}: 
   const path = "/listings/" + encodeURIComponent(id);
   const state = useApi<Listing>(path);
   const [showHistory, setShowHistory] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const history = useApi<Revision[]>(showHistory ? path + "/revisions" : null);
   const action = useYachtAction();
   const item = state.result?.data;
@@ -86,6 +91,7 @@ function ListingDetails({id, locale, editable, reviewer, publisher, onChanged}: 
   return <div className="workspace-panel">
     <ApiState error={state.error} retry={state.reload}>{item && <>
       <h3>{item.title} <AdminStatus value={item.status} /></h3>
+      {item.status === "published" && editable && <Link href={`/${locale}/dashboard/video-studio?listing=${item.id}`}>AI Video Studio</Link>}
       <p>{money(item.asking_price_minor,item.currency) ?? "—"} {item.location_public && " · " + item.location_public}</p>
       {item.review?.reason && <p>{item.review.reason}</p>}
       {item.publication_blockers?.length ? <><h4>{nl ? "Nog nodig voor publicatie" : "Before publishing"}</h4><Blockers items={item.publication_blockers} /></> : null}
@@ -96,10 +102,21 @@ function ListingDetails({id, locale, editable, reviewer, publisher, onChanged}: 
         void action.run(async () => { await mutation(path + "/" + endpoint, "POST", reason ? {reason} : {}, item.version); reload(); });
       }} />
       <YachtActionState action={action} locale={locale} reload={reload} />
-      <button type="button" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)}>{nl ? "Voorbeeld en revisies" : "Preview and revisions"}</button>
+      {editable && <ListingFeeds key={item.version} listingId={item.id} status={item.status} locale={locale} editable={editable}/>}
+      <button type="button" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>{nl ? "Advertentievoorbeeld" : "Preview listing"}</button>
+      {showPreview && <ListingPreview key={item.version} path={path} locale={locale} />}
+      <button type="button" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)}>{nl ? "Revisies bekijken" : "View revisions"}</button>
       {showHistory && <ApiState error={history.error} retry={history.reload}>{history.result && <RevisionHistory revisions={history.result.data} item={item} locale={locale} />}</ApiState>}
     </>}</ApiState>
   </div>;
+}
+
+function ListingPreview({path, locale, revisionId}: {path: string; locale: Locale; revisionId?: string}) {
+  const preview = useApi<ListingPresentationData>(path + "/preview" + (revisionId ? "?revision_id=" + encodeURIComponent(revisionId) : ""));
+  return <section className="yacht-market" aria-label={locale === "nl" ? "Privé advertentievoorbeeld" : "Private listing preview"}>
+    <p role="status">{locale === "nl" ? "Privévoorbeeld — alleen openbare advertentiegegevens. Dit voorbeeld publiceert geen wijzigingen." : "Private preview — public listing fields only. This preview does not publish changes."}</p>
+    <ApiState error={preview.error} retry={preview.reload}>{preview.result && <ListingPresentation data={preview.result.data} preview />}</ApiState>
+  </section>;
 }
 
 function ListingTransitions({item, locale, editable, reviewer, publisher, action, run}: {
@@ -153,6 +170,7 @@ function revisionFacts(revision: Revision, locale: Locale) {
 
 function RevisionHistory({revisions,item,locale}: {revisions: Revision[]; item: Listing; locale: Locale}) {
   const nl = locale === "nl";
+  const [previewRevision, setPreviewRevision] = useState<string | null>(null);
   return <>
     <h4>{nl ? "Werkversie" : "Working copy"}</h4><p>{item.title}</p>{item.description && <p style={{whiteSpace:"pre-line"}}>{item.description}</p>}
     <h4>{nl ? "Revisies" : "Revisions"}</h4>
@@ -164,6 +182,8 @@ function RevisionHistory({revisions,item,locale}: {revisions: Revision[]; item: 
       const changes = Array.from(new Set([...Array.from(before.keys()),...Array.from(after.keys())])).filter(key => before.get(key) !== after.get(key));
       return <details key={revision.id}><summary>#{revision.revision_no} · {revision.approval_status}{revision.is_active && (nl ? " · Gepubliceerd" : " · Published")}</summary>
         {revision.reason && <p>{revision.reason}</p>}
+        <button type="button" aria-expanded={previewRevision === revision.id} onClick={() => setPreviewRevision(previewRevision === revision.id ? null : revision.id)}>{nl ? "Deze revisie bekijken" : "Preview this revision"}</button>
+        {previewRevision === revision.id && <ListingPreview path={"/listings/" + encodeURIComponent(item.id)} locale={locale} revisionId={revision.id} />}
         {changes.length ? <dl>{changes.map(key => <div key={key}><dt>{key}</dt><dd>{previous ? <>{before.get(key) ?? "—"} → </> : null}{after.get(key) ?? "—"}</dd></div>)}</dl> :
           <p>{nl ? "Geen verschillen met de vorige revisie." : "No changes from the previous revision."}</p>}
       </details>;

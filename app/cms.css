@@ -35,3 +35,6 @@
 .cms-section-image img { width: 100%; height: auto; border-radius: 1rem; }
 .cms-media-preview { display: block; max-width: min(100%, 35rem); max-height: 26rem; object-fit: contain; }
 @media (max-width: 480px) { .cms-ui button { min-height: 2.75rem; } }
+.cms-conflict-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
+.cms-conflict-values pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; }
+.cms-translation-note { padding: 12px 24px; margin: 0; background: #edf5f5; color: #123047; font-size: 14px; }

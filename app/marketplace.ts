@@ -15,6 +15,14 @@ export type Filters = Record<string, string | string[] | number | boolean>;
 export type SearchParams = Record<string, string | string[] | undefined>;
 export const marketplace = "/nl/yachts";
 export const listingHref = (slug: string) => "/nl/jachten/" + encodeURIComponent(slug);
+// Use approved server URLs only; never infer a public reference or missing year.
+export function approvedListingPath(canonical: string): string | null {
+  try {
+    const url = new URL(canonical, "https://local.invalid");
+    if (url.search || url.hash) return null;
+    return /^\/nl\/yachts\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9]{4}\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname) ? url.pathname : null;
+  } catch { return null; }
+}
 export const labelFor = (labels: Labels | undefined, locale: string, fallback: string) => labels?.[locale] || labels?.en || labels?.nl || fallback;
 export const vesselName = (type: string) => ({motor_yacht:"Motorjacht", sailing_yacht:"Zeiljacht"}[type] ?? type.replaceAll("_", " "));
 export const listingStatus = (status: string) => ({published:"Te koop", reserved:"Gereserveerd", sold:"Verkocht"}[status] ?? status);
@@ -49,7 +57,8 @@ export function listingFilters(input: SearchParams): Filters {
 }
 
 export function imageProps(image: PublicImage, fallback: string) {
-  const src = mediaPath(image.url);
+  const bundled = new Set(["/images/hero-sailing.webp", "/images/hero-open-water.webp", "/images/hero-harbor.webp", "/images/buy-a-boat.webp", "/images/sell-a-boat.webp"]);
+  const src = mediaPath(image.url) ?? (bundled.has(image.url) ? image.url : undefined);
   const widths = new Map<number, string>();
   for (const variant of image.variants ?? []) {
     const path = mediaPath(variant.url);

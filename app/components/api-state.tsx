@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
-import { Authenticator, useSession } from "./session-workspace";
+import { useSession } from "./session-workspace";
+import { MfaRedirect } from "./mfa-redirect";
 import { LoadingRows } from "./workspace-loading";
 import { dashboardRefreshEvent, trackDashboardRequest } from "./dashboard-refresh";
 
@@ -35,7 +36,7 @@ export function useApi<T>(path: string | null) {
 }
 
 export function ApiState({ error, retry, children }: { error?: unknown; retry?: () => void; children?: ReactNode }) {
-  if (error instanceof ApiError && error.code === "MFA_REQUIRED") return <Authenticator />;
+  if (error instanceof ApiError && error.code === "MFA_REQUIRED") return <MfaRedirect />;
   if (error) return <div><p role="alert">{errorMessage(error)}</p>
     {retry && <button type="button" onClick={retry}>Try again</button>}
   </div>;

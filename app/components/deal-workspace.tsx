@@ -1,4 +1,5 @@
 "use client";
+import {FilterPanel} from "./filter-panel";
 
 import { useSectionRouter as useRouter } from "./parent-section";
 import { useRef, useState, type FormEvent } from "react";
@@ -12,7 +13,7 @@ import { SalesSummary } from "./sales-insights";
 
 type Locale = "en" | "nl";
 export type Deal = { id: string; listing_id: string; stage: string; status: string; priority: string; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; last_activity_at: string | null };
-export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null };
+export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };
 const stages = ["new", "qualified", "viewing_requested", "viewed", "offer_pending", "negotiating", "agreed", "contract_pending", "completed", "closed_lost"];
 const money = (amount: number, currency: string, locale: Locale) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount / 100);
@@ -28,8 +29,9 @@ export function cents(value: FormDataEntryValue | null) {
 
 export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
   const router = useRouter();
-  const { account } = useSession();
+  const { account, activeRole } = useSession();
   const [stage, setStage] = useState("");
+  const [view, setView] = useState(activeRole?.key === "broker" ? "board" : "list");
   const [cursor, setCursor] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>();
   const params = new URLSearchParams({ limit: "25" });
@@ -48,14 +50,22 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
       {label:nl ? "Akkoord" : "Agreed",value:state.result.data.filter(item=>item.stage === "agreed").length},
       {label:nl ? "Afgerond" : "Completed",value:state.result.data.filter(item=>item.stage === "completed").length},
     ]}/>}
-    <section className="workspace-panel"><h2>{nl ? "Gedeelde verkoopdossiers" : "Shared deal CRM"}</h2>
-      <label>{nl ? "Fase" : "Stage"}<select value={stage} onChange={event => {setStage(event.target.value); setCursor(null); setSelected(undefined);}}>
+    <section className="workspace-panel"><h2>{nl ? "Gedeelde verkoopdossiers" : "Shared deals"}</h2>
+      <p>{activeRole?.key === "buyer" ? nl ? "Volg je aanvragen, biedingen en berichten." : "Track your inquiries, offers and messages." : activeRole?.key === "seller" ? nl ? "Bekijk aanvragen en biedingen voor je jachten." : "Review inquiries and offers for your yachts." : ["location_staff", "location_manager", "harbour"].includes(activeRole?.key || "") ? nl ? "Dossiers en bezichtigingsaanvragen op jouw locatie." : "Cases and viewing requests at your location." : nl ? "Beoordeel nieuwe aanvragen en volg de onderhandelingen." : "Triage new inquiries and follow negotiations."}</p>
+      <div className="workspace-actions" role="group" aria-label={nl ? "Dossierweergave" : "Case view"}>{[["list", nl ? "Lijst" : "List"], ["board", "Kanban"], ["triage", "Triage"]].map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div>
+      <FilterPanel locale={locale}><label>{nl ? "Fase" : "Stage"}<select value={stage} onChange={event => {setStage(event.target.value); setCursor(null); setSelected(undefined);}}>
         <option value="">{nl ? "Alle fasen" : "All stages"}</option>{stages.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-      </select></label>
+      </select></label></FilterPanel>
       <ApiState error={state.error} retry={state.reload}>{state.result && <>
-        <div className="deal-cards">{state.result.data.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}>
+        <p className="mail-safety-note">{nl ? "Deze weergave toont de huidige pagina met toegankelijke dossiers. Open een dossier om de volgende stap te bevestigen." : "This view shows the current page of accessible cases. Open a case to confirm its next step."}</p>
+        {view === "list" ? <div className="deal-cards">{state.result.data.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}>
           <strong>{nl ? "Dossier" : "Case"} {item.id.slice(-8)}</strong><AdminStatus value={item.stage} /><span>{item.priority} · {item.last_activity_at ? new Date(item.last_activity_at).toLocaleString(locale) : "—"}</span>
-        </button>)}</div>
+        </button>)}</div> : <div className={view === "board" ? "deal-kanban" : "deal-triage"}>{(view === "board" ? stages.map(value => ({ label: value.replaceAll("_", " "), items: state.result!.data.filter(item => item.stage === value) })) : [
+          {label: nl ? "Niet toegewezen" : "Unassigned", items: state.result.data.filter(item => !item.broker_id)},
+          {label: nl ? "Hoge prioriteit" : "High priority", items: state.result.data.filter(item => ["high", "urgent"].includes(item.priority))},
+          {label: nl ? "Nieuwe aanvragen" : "New inquiries", items: state.result.data.filter(item => ["new", "qualified"].includes(item.stage))},
+          {label: nl ? "Biedingen beoordelen" : "Offers to review", items: state.result.data.filter(item => ["offer_pending", "negotiating"].includes(item.stage))},
+        ]).map(column => <section className="deal-board-column" key={column.label}><h3>{column.label} <span>{column.items.length}</span></h3><div className="deal-cards">{column.items.map(item => <button type="button" key={item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}><strong>{nl ? "Dossier" : "Case"} {item.id.slice(-8)}</strong><AdminStatus value={item.stage} /><span>{item.priority} · {item.broker_id ? `${nl ? "Makelaar" : "Broker"} ${item.broker_id}` : nl ? "Niet toegewezen" : "Unassigned"}</span><span>{item.last_activity_at ? new Date(item.last_activity_at).toLocaleString(locale) : "—"}</span></button>)}</div>{!column.items.length && <p>{nl ? "Geen dossiers op deze pagina" : "No cases on this page"}</p>}</section>)}</div>}
         {!state.result.data.length && <p>{nl ? "Geen dossiers gevonden." : "No cases match this filter."}</p>}
         <div className="workspace-actions"><button disabled={!state.result.meta?.prev_cursor} onClick={() => setCursor(state.result?.meta?.prev_cursor ?? null)}>{nl ? "Vorige" : "Previous"}</button><button disabled={!state.result.meta?.next_cursor} onClick={() => setCursor(state.result?.meta?.next_cursor ?? null)}>{nl ? "Volgende" : "Next"}</button></div>
       </>}</ApiState>

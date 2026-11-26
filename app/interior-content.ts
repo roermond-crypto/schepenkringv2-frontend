@@ -1,14 +1,15 @@
-import { liveSite, routes } from "./content";
+import { routes } from "./content";
+import { pwaBrandName } from "./navigation-brand";
 
 export const servicePages = {
   aankopen: {
     label: "Koop met zekerheid",
     title: "Koop uw jacht via een proces dat helder, veilig en professioneel begeleid is.",
-    description: "Van bezichtiging tot overdracht helpt NauticSecure je met de vragen en afspraken die bij de aankoop van een boot komen kijken.",
+    description: `Van bezichtiging tot overdracht helpt ${pwaBrandName} je met de vragen en afspraken die bij de aankoop van een boot komen kijken.`,
     image: "/brand/buyer-hero.png",
-    imageAlt: "Jacht uit de NauticSecure-aankoopgids",
+    imageAlt: `Jacht uit de ${pwaBrandName}-aankoopgids`,
     action: { label: "Bekijk aanbod", href: routes.yachts },
-    secondary: { label: "Maak een koperaccount", href: `${liveSite}/nl/signup?role=buyer` },
+    secondary: { label: "Maak een koperaccount", href: "/nl/auth/register?role=buyer" },
     highlights: [
       { title: "Juiste keuze", text: "Krijg onafhankelijk advies bij je aankoop." },
       { title: "Volledig begeleid", text: "Van het zoeken en bezichtigen tot de overdracht." },
@@ -37,8 +38,8 @@ export const servicePages = {
     title: "Verkoop je boot met de regie van jezelf en de zekerheid van een professional.",
     description: "Houd zelf de regie en krijg hulp met de presentatie, het contact met kopers en de veilige afhandeling.",
     image: "/brand/seller-hero.png",
-    imageAlt: "Jacht uit de NauticSecure-verkoopgids",
-    action: { label: "Start als verkoper", href: `${liveSite}/nl/signup?role=seller` },
+    imageAlt: `Jacht uit de ${pwaBrandName}-verkoopgids`,
+    action: { label: "Start als verkoper", href: "/nl/auth/register?role=seller" },
     secondary: { label: "Bekijk de werkwijze", href: "#stappen" },
     highlights: [
       { title: "Begeleiding", text: "Je weet welke stappen volgen en krijgt hulp waar nodig." },
@@ -54,7 +55,7 @@ export const servicePages = {
     sectionTitle: "Van aanmelding tot overdracht.",
     guidanceImage: "/brand/seller-guidance.png",
     guidanceTitle: "Houd overzicht tot de verkoop is afgerond.",
-    guidanceText: "NauticSecure helpt je vragen van geïnteresseerden op te volgen en de afspraken, betaling en overdracht af te stemmen.",
+    guidanceText: `${pwaBrandName} helpt je vragen van geïnteresseerden op te volgen en de afspraken, betaling en overdracht af te stemmen.`,
     steps: [
       { title: "Meld je boot aan", text: "Deel de belangrijkste gegevens van je boot en bespreek wat je met de verkoop wilt bereiken." },
       { title: "Bespreek de vraagprijs", text: "Breng de staat, uitrusting en historie van je boot in beeld en bespreek een passende prijs." },
@@ -70,7 +71,7 @@ export const discoveryPages = {
     label: "Jachten",
     title: "Vind een boot die bij je past.",
     description: "Bekijk het actuele aanbod of bepaal eerst welk type boot past bij hoe jij het water op wilt.",
-    action: { label: "Bekijk het actuele aanbod", href: liveSite + routes.yachts },
+    action: { label: "Bekijk het actuele aanbod", href: routes.yachts },
     sectionTitle: "Welk type boot zoek je?",
     items: [
       { title: "Motorjachten", text: "Voor langere vaartochten met ruimte om te verblijven.", image: "/images/sell-a-boat.webp" },
@@ -83,7 +84,7 @@ export const discoveryPages = {
     label: "Jachthavens",
     title: "Een haven voor je volgende tocht.",
     description: "Verken het jachthavenoverzicht en ontdek waar je op kunt letten bij het kiezen van een ligplaats.",
-    action: { label: "Open het jachthavenoverzicht", href: liveSite + routes.harbors },
+    action: { label: "Open het jachthavenoverzicht", href: routes.harbors },
     sectionTitle: "Waar wil je aanmeren?",
     items: [
       { title: "Vaargebied", text: "Kies een locatie met toegang tot de wateren waar je het liefst vaart.", image: "/images/hero-sailing.webp" },

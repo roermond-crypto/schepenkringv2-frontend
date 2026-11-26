@@ -1,13 +1,18 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
+import {useResourcePage} from "./resource-page";
+import {useUnsavedChanges} from "./unsaved-changes";
 import { useEffect, useState } from "react";
 import { api, ApiError, errorMessage, mutation } from "../api-client";
 import { chosenVariant, cmsLocales, mediaPath, platformScope, query, readyVariants, type Asset, type CmsLocale } from "../cms";
-import { Authenticator, useSession } from "./session-workspace";
+import { useSession } from "./session-workspace";
+import { MfaRedirect } from "./mfa-redirect";
 import { CmsUpload } from "./cms-upload";
 import { MediaPicker } from "./cms-media-picker";
 import { MediaTransform } from "./cms-transform";
+import { ReplacementHistory } from "./cms-replacement-history";
 
 type Impact = { documents: {document_id: string; version: number; locales: string[]}[] };
 type Slot = {slot_key: string; asset_id: string; version: number};
@@ -44,7 +49,7 @@ function BrandSettings() {
     <summary>Merkassets</summary>
     <div className="cms-stack">
       <button type="button" disabled={busy} onClick={load}>Actuele posities laden</button>
-      {error && <p role="alert">{error}</p>}{mfa && <Authenticator/>}
+      {error && <p role="alert">{error}</p>}{mfa && <MfaRedirect />}
       {slots && <fieldset disabled={busy} className="cms-fieldset cms-stack">
         <label>Positie <select value={slot} onChange={e => {setSlot(e.target.value);setAsset(undefined);setMessage("");}}>
           <option value="primary_logo">Hoofdlogo</option><option value="email_logo">E-maillogo</option><option value="favicon">Favicon-slot</option>
@@ -80,7 +85,9 @@ function ScopedMediaStudio() {
   const [loading,setLoading] = useState(true);
   const [refresh,setRefresh] = useState(0);
   const [error,setError] = useState("");
-  const [id,setId] = useState("");
+  const route = useResourcePage("media");
+  const id=route.id ?? "";
+  const setId=(value:string) => route.open(value || undefined);
   const [asset,setAsset] = useState<Asset>();
   const [variant,setVariant] = useState("");
   const [usagePage,setUsagePage] = useState(1);
@@ -93,7 +100,8 @@ function ScopedMediaStudio() {
   const [metadata,setMetadata] = useState<{alt: Asset["alt_text"]; tags:string; visibility: Asset["visibility"]}>();
   const [altLocale,setAltLocale] = useState<CmsLocale>("nl");
   const [width,setWidth] = useState(0);
-  const [showUpload,setShowUpload] = useState(false);
+  const showUpload=route.creating;
+  useUnsavedChanges(Boolean(metadata),true);
 
   useEffect(() => {
     if (!allowed || id) return;
@@ -148,25 +156,25 @@ function ScopedMediaStudio() {
   const selected = source && (chosenVariant(source, variant || undefined) ?? chosenVariant(source));
   const image = mediaPath(selected?.url, true);
   const original = mediaPath(source?.original_download_url, true);
-  const canEdit = can("media.edit") && source?.status !== "archived";
+  const canEdit = route.editing && can("media.edit") && source?.status !== "archived";
   const path = "/media/" + id;
   return <section className="cms-ui cms-stack">
     <header className="ns-page-head"><div><p className="ns-kicker">Inhoud &amp; marketing</p><h1>Media Studio</h1><p className="ns-muted">Beheer afbeeldingen, bestanden en hun varianten.</p></div></header>
     {can("pages.view") && <Link href={"/admin/content" + scopeQuery}>Inhoud beheren</Link>}
     {brand && !id && <BrandSettings />}
     {!id && can("media.upload") && <div>
-      <button type="button" aria-expanded={showUpload} onClick={() => setShowUpload(!showUpload)}>{showUpload ? "Uploadformulier sluiten" : "Afbeelding uploaden"}</button>
-      {showUpload && <CmsUpload scope={scope} brand={brand} onAsset={next => {setShowUpload(false);select(next);}} />}
+      <Link className="ns-button" href={route.href(showUpload ? undefined : "new")}>{showUpload ? "Annuleren" : "Afbeelding uploaden"}</Link>
+      {showUpload && <CmsUpload scope={scope} brand={brand} onAsset={next => select(next)} />}
     </div>}
     {error && <p className="cms-error" role="alert">{error}</p>}
     {status && <p role="status">{status}</p>}
-    {!id && <>
-      <form className="cms-actions" onSubmit={e => {e.preventDefault();setPage(1);setFilter({...filter,q,tag});}}>
+    {!id && !showUpload && <>
+      <FilterPanel><form className="cms-actions" onSubmit={e => {e.preventDefault();setPage(1);setFilter({...filter,q,tag});}}>
         <label>Zoeken <input type="search" value={q} maxLength={100} onChange={e => setQ(e.target.value)} /></label>
         <label>Label <input value={tag} maxLength={32} onChange={e => setTag(e.target.value)} /></label>
         <label>Status <select value={filter.status} onChange={e => {setPage(1);setFilter({...filter,status:e.target.value});}}><option value="">Alle</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
         <button type="submit">Zoeken</button>
-      </form>
+      </form></FilterPanel>
       {loading ? <p role="status">Mediabibliotheek laden…</p> : !error && <>
         {!rows.length && <p>Geen bestanden gevonden.</p>}
         <div className="cms-grid">{rows.map(item => <button type="button" key={item.id} onClick={() => select(item.id)}>
@@ -177,7 +185,9 @@ function ScopedMediaStudio() {
       <div className="cms-actions"><button type="button" disabled={loading || page <= 1} onClick={() => setPage(page-1)}>Vorige</button><span>{page} / {last}</span><button type="button" disabled={loading || page >= last} onClick={() => setPage(page+1)}>Volgende</button></div>
     </>}
     {id && <div className="cms-actions">
-      <button type="button" disabled={busy} onClick={() => select("")}>Terug naar bibliotheek</button>
+      <Link className="ns-button" href={route.href()}>Terug naar bibliotheek</Link>
+      {!route.editing && can("media.edit") && <Link className="ns-button ns-primary" href={route.href(id,true)}>Bewerken</Link>}
+      {route.editing && <Link className="ns-button" href={route.href(id)}>Annuleren</Link>}
       <button type="button" disabled={busy} onClick={() => setRefresh(n => n+1)}>Status verversen</button>
     </div>}
     {id && !source && !error && <p role="status">Bestand laden…</p>}
@@ -199,7 +209,8 @@ function ScopedMediaStudio() {
         <div className="cms-actions"><button type="button" disabled={usagePage <= 1} onClick={() => setUsagePage(usagePage-1)}>Vorige</button>
           <span>{source.usages.current_page} / {source.usages.last_page}</span><button type="button" disabled={usagePage >= source.usages.last_page} onClick={() => setUsagePage(usagePage+1)}>Volgende</button></div>
       </details>}
-      {(canEdit || can("media.archive")) && <label>Reden van wijziging <input value={reason} disabled={busy} maxLength={500} onChange={e => setReason(e.target.value)} /></label>}
+      {(canEdit || (route.editing && can("media.archive"))) && <label>Reden van wijziging <input value={reason} disabled={busy} maxLength={500} onChange={e => setReason(e.target.value)} /></label>}
+      {canEdit && <ReplacementHistory key={source.id} assetId={source.id} disabled={busy} reason={reason} onBusyChange={setBusy} onChange={() => {setImpact(undefined); setRefresh(n => n + 1);}} />}
       {canEdit && source.status === "ready" && <>
         <MediaTransform key={source.id} asset={source} disabled={busy} generate={async recipe => {
           if (reason.trim().length < 3) {setError("Vul een reden in van minstens drie tekens.");return;}
@@ -250,7 +261,7 @@ function ScopedMediaStudio() {
         {canEdit && source.status === "failed" && <button type="button" disabled={busy || reason.trim().length < 3} onClick={() => void act(async change_reason => {
           await mutation(path + "/retry","POST",{change_reason},source.version);setStatus("Verwerking opnieuw aangevraagd.");
         })}>Opnieuw verwerken</button>}
-        {can("media.archive") && source.status !== "archived" && <button type="button" disabled={busy || reason.trim().length < 3 || Boolean(source.usages?.total)}
+        {route.editing && can("media.archive") && source.status !== "archived" && <button type="button" disabled={busy || reason.trim().length < 3 || Boolean(source.usages?.total)}
           onClick={() => void act(async change_reason => {if (window.confirm("Bestand archiveren?")) {await mutation(path + "/archive","POST",{change_reason},source.version);setStatus("Bestand gearchiveerd.");}})}>Archiveren</button>}
       </div>
     </>}

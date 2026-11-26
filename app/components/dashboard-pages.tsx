@@ -1,9 +1,11 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import { FinanceWorkspace } from "./finance-workspace";
 
 import { Search } from "lucide-react";
 import Link from "next/link";
+import {ResourcePage,useResourcePage} from "./resource-page";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminViews, type AdminViewKey } from "../admin-preview-data";
@@ -21,13 +23,13 @@ import { PortalHome } from "./portal-home";
 import { AdminInbox } from "./admin-inbox";
 import { AiOffice } from "./ai-office";
 import { OfficeAdmin, type OpsView } from "./office-admin";
-import { Authenticator, useSession } from "./session-workspace";
+import { useSession } from "./session-workspace";
+import { SecuritySettingsLink } from "./mfa-redirect";
 import { AuditWorkspace, CmsLanguageWorkspace, HarbourWorkspace, KeywordsWorkspace, SocialWorkspace } from "./remaining-admin-pages";
 import { YachtWorkspace } from "./yacht-workspace";
 import { ContractStudio } from "./contract-studio";
 import { DealWorkspace } from "./deal-workspace";
 import { AccountIdentity, ReferenceDashboard, ReferenceMetrics } from "./reference-dashboard";
-import { ScreenshotTools } from "./screenshot-actions";
 
 type RecordRow = Record<string, unknown>;
 type Column = [key: string, label: string];
@@ -100,7 +102,7 @@ function DashboardSection({ page, locale }: { page: AdminViewKey; locale: "en" |
   const { account, activeRole } = useSession();
   const list = lists[page];
   if (page === "admin/biddings") return <DealWorkspace locale={locale} />;
-  if (page === "account") return <AccountIdentity locale={locale}><Authenticator /></AccountIdentity>;
+  if (page === "account") return <AccountIdentity locale={locale}><SecuritySettingsLink locale={locale} /></AccountIdentity>;
   if (page === "chat") {
     if (activeRole && ["buyer", "seller"].includes(activeRole.key) && account.readiness[activeRole.key]?.mode !== "full") {
       return <AdminEmpty>{locale === "nl" ? "Voltooi eerst de onboarding voor deze rol." : "Complete onboarding for this role before opening messages."}</AdminEmpty>;
@@ -136,7 +138,9 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
   const [term, setTerm] = useState("");
   const [index, setIndex] = useState(1);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string>();
+  const route=useResourcePage("users");
+  const selected=page==="admin/users"?route.id:undefined;
+  const setSelected=(value?:string)=>{if(page==="admin/users"&&value)route.open(value);};
   const [status, setStatus] = useState("");
   const [base, query] = list.path.split("?");
   const params = new URLSearchParams(query);
@@ -151,6 +155,7 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
   const title = page === "admin/biddings" ? "Offers by case" :
     page === "admin/observability" ? "Webhook deliveries" : undefined;
 
+  if(page==="admin/users" && selected) return <ResourcePage title="User details" back={route.href()}><RecordDetails page={page} id={selected}/></ResourcePage>;
   return <>
     {page === "admin/users" && rows && <ReferenceMetrics items={[
       {label:"Users on this page",value:rows.length},
@@ -160,7 +165,7 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
     ]}/>}
     <section className="workspace-panel">
       {title && <h2>{title}</h2>}
-      {list.statusFilter && <div className="workspace-actions"><label>Status
+      {(list.statusFilter || list.search) && <FilterPanel>{list.statusFilter && <div className="workspace-actions"><label>Status
         <select value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="">{list.statusFilter.initial}</option>
           {list.statusFilter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -171,7 +176,7 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
         setTerm(String(new FormData(event.currentTarget).get("query")).trim());
         setIndex(1); setCursor(null); setSelected(undefined);
       }}><div className="admin-search"><Search size={17} aria-hidden="true" /><input aria-label={adminViews[page].label + " search"}
-        type="search" name="query" placeholder="Search records" maxLength={100} /></div><button>Search</button></form>}
+        type="search" name="query" placeholder="Search records" maxLength={100} /></div><button>Search</button></form>}</FilterPanel>}
       <ApiState error={state.error} retry={state.reload}>
         {rows && <>
           {rows.length > 0 ? page === "admin/marketing" ? <div className="admin-module-grid">

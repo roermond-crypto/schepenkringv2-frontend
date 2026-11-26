@@ -1,4 +1,8 @@
 .schedule { display: grid; gap: 1rem; min-width: 0; }
+.schedule-language { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block-end: 1rem; }
+.schedule-language select { font: inherit; padding: .5rem; border: 1px solid #839ba9; border-radius: .4rem; background: white; color: #08263d; }
+.schedule-event[draggable="true"] { cursor: grab; }
+.schedule-event:disabled { color: inherit; opacity: 1; cursor: default; }
 .workspace .schedule .admin-segments button { background: transparent; color: #0b5971; border-color: transparent; }
 .workspace .schedule .admin-segments button[aria-pressed="true"] { background: #0b5971; color: white; border-color: #0b5971; }
 .workspace .schedule .admin-calendar-grid > button { border: 0; border-right: 1px solid var(--admin-line, #d3e2ea); border-bottom: 1px solid var(--admin-line, #d3e2ea); }
