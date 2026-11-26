@@ -3,6 +3,7 @@
 .cms-stack { display: grid; gap: .85rem; }
 .cms-toolbar, .cms-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
 .cms-toolbar { padding: .65rem max(1rem, calc((100% - 1200px)/2)); background: #e9f4f4; }
+.cms-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
 .cms-ui button { border: 1px solid #8ca8b6; border-radius: .45rem; background: var(--admin-surface, #f5fafb); color: inherit; padding: .45rem .75rem; font: inherit; cursor: pointer; }
 .cms-ui button[aria-pressed="true"], .cms-ui button[type="submit"] { color: white; background: #075c65; }
 .cms-ui button:disabled { opacity: .55; cursor: default; }

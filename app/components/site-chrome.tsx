@@ -1,4 +1,6 @@
-import { ArrowRight, ArrowUp, LogIn } from "lucide-react";
+"use client";
+
+import { ArrowRight, ArrowUp, LayoutDashboard, LogIn } from "lucide-react";
 import Link from "next/link";
 import type { PublicBootstrap } from "../api-client";
 import { pwaBrandName } from "../navigation-brand";
@@ -7,7 +9,8 @@ import { LanguagePicker } from "./language-picker";
 import { MobileMenu } from "./mobile-menu";
 import { BrandLogo } from "./brand-logo";
 import type { CmsLocale } from "../cms";
-import { navigationCopy, visibleNavigation } from "../public-navigation";
+import { navigationCopy, navigationHeadings, visibleNavigation } from "../public-navigation";
+import { usePublicSession } from "./public-site-chrome";
 
 type Props = {logo?: string; bootstrap?: PublicBootstrap; locale?: CmsLocale};
 function links(bootstrap: PublicBootstrap | undefined, placement: string) {
@@ -23,9 +26,10 @@ function Brand({ logo, locale = "nl" }: Props) {
 }
 
 export function SiteHeader({ logo, bootstrap, locale = "nl" }: Props) {
+  const {account, loading} = usePublicSession();
   const menu = visibleNavigation(bootstrap, "header", locale);
-  const accounts = visibleNavigation(bootstrap, "account", locale);
   const t = navigationCopy[locale];
+  const accounts = account ? [{href:`/${locale === "de" ? "en" : locale}/dashboard`, label:t.dashboard}] : loading ? [] : visibleNavigation(bootstrap, "account", locale);
   return (
     <>
       <a className="skip-link" href="#inhoud">{t.skip}</a>
@@ -38,7 +42,7 @@ export function SiteHeader({ logo, bootstrap, locale = "nl" }: Props) {
           <div className="header-actions">
             <LanguagePicker />
             {accounts.map(item => <Link key={item.href} className="button header-login" href={item.href}>
-              <LogIn size={14} aria-hidden="true" /> {item.label} <ArrowRight size={14} aria-hidden="true" />
+              {account ? <LayoutDashboard size={14} aria-hidden="true" /> : <LogIn size={14} aria-hidden="true" />} {item.label} <ArrowRight size={14} aria-hidden="true" />
             </Link>)}
             <MobileMenu locale={locale} links={[...menu, ...accounts]} />
           </div>
@@ -55,10 +59,9 @@ export function SiteFooter({ logo, bootstrap, locale = "nl" }: Props) {
       <div className="container">
         <div className="footer-grid">
           <div><Brand logo={logo} locale={locale} /><p>{t.guidance}</p></div>
-          <nav aria-label={t.pages}>
-            <h2>{t.pages}</h2>
+          <nav aria-label={navigationHeadings[locale].quick}>
+            <h2>{navigationHeadings[locale].quick}</h2>
             {visibleNavigation(bootstrap, "footer", locale).map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
-            {visibleNavigation(bootstrap, "account", locale).map(item => <Link key={item.href} href={item.href}>{item.label}</Link>)}
           </nav>
           <nav aria-label={t.legal}>
             <h2>{t.legal}</h2>

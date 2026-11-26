@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
+import { LockKeyhole, Mail, UserRound } from "lucide-react";
 
 export type IdentityMode = "register" | "verify" | "recover" | "reset" | "invite";
 const labels = {
@@ -88,6 +89,7 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
 
   return <>
     <h1 id="login-title">{copy[mode]}</h1>
+    {mode === "register" && <p className="auth-form-description">{locale === "de" ? "Ihr nächstes Kapitel auf dem Wasser beginnt hier." : locale === "nl" ? "Je volgende hoofdstuk op het water begint hier." : "Your next chapter on the water starts here."}</p>}
     {status && <p role="status">{status}</p>}
     <form key={mode} method="post" onSubmit={submit} aria-busy={pending}>
       <div className="account-fields">
@@ -96,10 +98,10 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
           {existing && <p>{copy.existingHelp}</p>}
         </>}
         {(mode === "register" || mode === "invite" && !existing) && <>
-          <label htmlFor="identity-name">{copy.name}</label><div className="account-field"><input id="identity-name" name="name" autoComplete="name" maxLength={255} required /></div>
+          <label htmlFor="identity-name">{copy.name}</label><div className="account-field">{mode === "register" && <UserRound size={18} aria-hidden="true" />}<input id="identity-name" name="name" autoComplete="name" maxLength={255} required /></div>
         </>}
         {mode !== "invite" && <>
-          <label htmlFor="identity-email">{copy.email}</label><div className="account-field"><input id="identity-email" name="email" type="email" autoComplete="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
+          <label htmlFor="identity-email">{copy.email}</label><div className="account-field">{mode === "register" && <Mail size={18} aria-hidden="true" />}<input id="identity-email" name="email" type="email" autoComplete="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
         </>}
         {(mode === "invite" || mode === "reset") && <>
           <label htmlFor="identity-token">{mode === "invite" ? copy.invitation : copy.token}</label>
@@ -107,7 +109,8 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
         </>}
         {(mode === "register" || mode === "reset" || mode === "invite" && !existing) && <>
           <label htmlFor="identity-password">{copy.password}</label>
-          <div className="account-field"><input id="identity-password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={1024} required /></div>
+          <div className="account-field">{mode === "register" && <LockKeyhole size={18} aria-hidden="true" />}<input id="identity-password" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={1024} aria-describedby={mode === "register" ? "identity-password-hint" : undefined} required /></div>
+          {mode === "register" && <p id="identity-password-hint" className="auth-password-hint">{locale === "de" ? "Verwenden Sie mindestens 12 Zeichen." : locale === "nl" ? "Gebruik minimaal 12 tekens." : "Use at least 12 characters."}</p>}
         </>}
         {mode === "verify" && <>
           <label htmlFor="identity-code">{copy.code}</label><div className="account-field"><input id="identity-code" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required /></div>
