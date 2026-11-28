@@ -129,6 +129,7 @@ npm-audit.json
 !foundation.spec.ts
 !foundation.playwright.config.ts
 !scripts/foundation-client.test.mjs
+!scripts/feed-client.test.mjs
 
 # Local development logs
 *.log

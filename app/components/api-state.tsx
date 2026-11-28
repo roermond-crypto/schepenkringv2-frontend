@@ -32,7 +32,7 @@ export function useApi<T>(path: string | null) {
     return () => window.removeEventListener(dashboardRefreshEvent, refresh);
   }, [path]);
   const active = path === state?.path && revision === state.revision ? state : undefined;
-  return { ...active, reload: () => { setState(undefined); setAttempt((value) => value + 1); } };
+  return { ...active, refresh: () => setAttempt(value => value + 1), reload: () => { setState(undefined); setAttempt((value) => value + 1); } };
 }
 
 export function ApiState({ error, retry, children }: { error?: unknown; retry?: () => void; children?: ReactNode }) {

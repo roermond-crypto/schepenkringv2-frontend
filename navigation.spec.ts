@@ -85,6 +85,163 @@ test.beforeEach(async({page})=>{
 });
 const go=(page:Page,path="")=>page.goto("/nl/dashboard"+path,{waitUntil:"domcontentloaded"});
 
+test("requirements: eight sections and versioned core autosave preserve unrelated fields", async ({page}, info) => {
+  const changes: {body: Record<string, unknown>; version: string | undefined}[] = [];
+  page.on("request", request => {if (request.method() === "PATCH" && new URL(request.url()).pathname.endsWith("/yachts/" + yachtId)) changes.push({body: request.postDataJSON(), version: request.headers()["if-match"]});});
+  await go(page, "/yachts/" + yachtId + "/edit");
+  const sections = page.getByRole("navigation", {name: "Dossieronderdelen"});
+  await expect(sections.getByRole("button")).toHaveCount(8);
+  await expect(sections).toHaveCSS("flex-wrap", "wrap");
+  await page.getByLabel("Jachtnaam", {exact: true}).fill("First autosave");
+  await expect.poll(() => changes.length).toBe(1);
+  expect(changes[0].version).toBe('"1"');
+  expect(changes[0].body).not.toHaveProperty("build_year");
+  await expect(page.getByLabel("Jachtnaam", {exact: true})).toBeEnabled();
+  await page.getByLabel("Jachtnaam", {exact: true}).fill("Second autosave");
+  await expect.poll(() => changes.length).toBe(2);
+  expect(changes[1].version).toBe('"2"');
+  await expect.poll(() => yacht.name).toBe("Second autosave");
+  await sections.getByRole("button", {name: "Aanvullende jachtgegevens", exact: true}).click();
+  await page.getByLabel("Bouwjaar", {exact: true}).fill("2010");
+  await expect.poll(() => changes.length).toBe(3);
+  expect(changes[2].body).not.toHaveProperty("make");
+  expect(changes[2].version).toBe('"3"');
+  await page.reload();
+  await expect(page.getByLabel("Jachtnaam", {exact: true})).toHaveValue("Second autosave");
+  expect(yacht.build_year).toBe(2010);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport!.width);
+  await page.screenshot({path: info.outputPath("eight-section-editor.png"), fullPage: true});
+});
+
+test("requirements: autosave conflict keeps edits and stops automatic retries", async ({page}) => {
+  let attempts = 0;
+  await page.route("**/api/v1/yachts/" + yachtId, async route => {
+    if (route.request().method() !== "PATCH") return route.fallback();
+    attempts++; await route.fulfill({status: 409, json: {error: {code: "VERSION_CONFLICT", message: "A colleague changed this yacht."}}});
+  });
+  await go(page, "/yachts/" + yachtId + "/edit");
+  await page.getByLabel("Jachtnaam", {exact: true}).fill("Keep my correction");
+  await expect(page.locator(".ns-yacht-form").getByRole("alert")).toContainText("A colleague changed");
+  await expect(page.getByLabel("Jachtnaam", {exact: true})).toHaveValue("Keep my correction");
+  await page.waitForTimeout(1600);
+  expect(attempts).toBe(1);
+});
+
+test("requirements: yacht media supports drag order and yacht-scoped video entry", async ({page}) => {
+  const photos = [1, 2, 3].map(n => ({id: uid(30+n), media_asset_id: uid(40+n), usage: "gallery", visibility: "public", alt_i18n: {nl: "Foto " + n}, asset_status: "ready", variants: []}));
+  let order: string[] = [];
+  await page.route(`**/api/v1/yachts/${yachtId}/media`, route => route.fulfill({json: {data: photos}}));
+  await page.route(`**/api/v1/yachts/${yachtId}/media/order`, route => {
+    order = route.request().postDataJSON().media_ids;
+    return route.fulfill({json: {data: {}}});
+  });
+  await page.route("**/api/v1/listings?**", route => {
+    const query = new URL(route.request().url()).searchParams;
+    expect(query.get("yacht_id")).toBe(yachtId); expect(query.get("status")).toBe("published");
+    return route.fulfill({json: {data: [{id: uid(60), title: "This yacht only"}]}});
+  });
+  await go(page, "/yachts/" + yachtId + "/media");
+  const transfer = await page.evaluateHandle(() => new DataTransfer());
+  await page.getByRole("button", {name: "Sleep foto: Foto 1", exact: true}).dispatchEvent("dragstart", {dataTransfer: transfer});
+  await page.getByRole("button", {name: "Sleep foto: Foto 3", exact: true}).locator("..").locator("..").dispatchEvent("drop", {dataTransfer: transfer});
+  await expect.poll(() => order).toEqual([photos[1].id, photos[2].id, photos[0].id]);
+  await page.getByRole("navigation", {name: "Mediaonderdelen"}).getByRole("button", {name: "Video’s", exact: true}).click();
+  await expect(page.getByRole("link", {name: "AI-verkoopvideo genereren"})).toHaveAttribute("href", "/nl/dashboard/video-studio?listing=" + uid(60));
+});
+
+test("requirements: batch uploads keep processing receipts and retry attachment without reupload", async ({page}) => {
+  permissions.push("media.upload");
+  let uploads = 0, ready = false, linked = false;
+  await page.route("**/api/v1/media/upload-intents", route => {uploads++; return route.fulfill({json: {data: {id: uid(70), status: "ready"}}});});
+  await page.route("**/api/v1/media/" + uid(70), route => route.fulfill({json: {data: {id: uid(70), status: ready ? "ready" : "processing"}}}));
+  await page.route(`**/api/v1/yachts/${yachtId}/media`, route => {
+    if (route.request().method() === "POST") {linked = true; return route.fulfill({json: {data: {id: uid(71)}}});}
+    return route.fulfill({json: {data: linked ? [{id: uid(71), media_asset_id: uid(70), usage: "gallery", alt_i18n: {}, variants: []}] : []}});
+  });
+  await go(page, "/yachts/" + yachtId + "/media");
+  await page.getByRole("button", {name: "Foto uploaden", exact: true}).click();
+  const uploader = page.getByRole("heading", {name: "Jachtfoto’s uploaden"}).locator("..");
+  await uploader.getByLabel("Foto’s (maximaal 50)").setInputFiles({name: "photo.png", mimeType: "image/png", buffer: Buffer.from("test image bytes")});
+  await uploader.getByLabel("Reden voor upload").fill("Test yacht photos");
+  await uploader.getByRole("button", {name: /Uploaden \/ verwerking/}).click();
+  await expect(uploader.getByText(/Verwerken — nog niet gekoppeld/)).toBeVisible();
+  ready = true;
+  await uploader.getByRole("button", {name: /Uploaden \/ verwerking/}).click();
+  await expect(uploader.getByRole("status")).toContainText("1 / 1");
+  expect(uploads).toBe(1); expect(linked).toBe(true);
+});
+
+test("requirements: batch queue accepts 50 photos and rejects 51 without truncation", async ({page}) => {
+  permissions.push("media.upload");
+  const attached: string[] = [];
+  let uploads = 0;
+  await page.route("**/api/v1/media/upload-intents", route => {uploads++; return route.fulfill({json: {data: {id: uid(100 + uploads), status: "ready"}}});});
+  await page.route(/\/api\/v1\/media\/01KAZ[0-9]+$/, route => route.fulfill({json: {data: {status: "ready"}}}));
+  await page.route(`**/api/v1/yachts/${yachtId}/media`, route => {
+    if (route.request().method() === "POST") {
+      expect(route.request().headers()["if-match"]).toBe('"' + yacht.version + '"');
+      attached.push(route.request().postDataJSON().media_asset_id); yacht.version++;
+      return route.fulfill({json: {data: {}}});
+    }
+    return route.fulfill({json: {data: attached.map(id => ({id, media_asset_id: id, alt_i18n: {}, usage: "gallery", variants: []}))}});
+  });
+  await go(page, "/yachts/" + yachtId + "/media");
+  await page.getByRole("button", {name: "Foto uploaden", exact: true}).click();
+  const uploader = page.getByRole("heading", {name: "Jachtfoto’s uploaden"}).locator("..");
+  const files = Array.from({length: 51}, (_, index) => ({name: `photo-${index}.png`, mimeType: "image/png", buffer: Buffer.from("test image bytes")}));
+  await uploader.getByLabel("Foto’s (maximaal 50)").setInputFiles(files);
+  await expect(uploader.getByRole("alert")).toContainText("Kies maximaal 50");
+  await expect(uploader.getByRole("listitem")).toHaveCount(0);
+  await uploader.getByLabel("Foto’s (maximaal 50)").setInputFiles(files.slice(0, 50));
+  await expect(uploader.getByRole("listitem")).toHaveCount(50);
+  await uploader.getByLabel("Reden voor upload").fill("Full photo batch");
+  await uploader.getByRole("button", {name: /Uploaden \/ verwerking/}).click();
+  await expect(uploader.getByRole("status")).toContainText("50 / 50", {timeout: 45000});
+  expect(uploads).toBe(50); expect(new Set(attached).size).toBe(50);
+});
+
+test("requirements: uncertain finalize retains its receipt and never uploads the same photo twice", async ({page}) => {
+  permissions.push("media.upload");
+  let intents = 0, transfers = 0, finalizes = 0, attached = false;
+  await page.route("**/api/v1/media/upload-intents", route => {
+    intents++; return route.fulfill({json: {data: {id: uid(80), version: 1, status: "uploading", upload_url: `https://api.example.test/api/v1/media/${uid(80)}/upload?signature=fixture`, required_headers: {"Content-Type": "image/png"}}}});
+  });
+  await page.route(`**/api/v1/media/${uid(80)}/upload?**`, route => {transfers++; expect(route.request().postDataBuffer()?.toString()).toBe("test image bytes"); return route.fulfill({status: 204});});
+  await page.route(`**/api/v1/media/${uid(80)}/finalize`, route => {finalizes++; return route.fulfill({status: 503, json: {error: {code: "SERVICE_UNAVAILABLE", message: "Finalization result is uncertain"}}});});
+  await page.route(`**/api/v1/media/${uid(80)}`, route => route.fulfill({json: {data: {id: uid(80), status: "ready"}}}));
+  await page.route(`**/api/v1/yachts/${yachtId}/media`, route => {
+    if (route.request().method() === "POST") {attached = true; return route.fulfill({json: {data: {id: uid(81)}}});}
+    return route.fulfill({json: {data: []}});
+  });
+  await go(page, "/yachts/" + yachtId + "/media");
+  await page.getByRole("button", {name: "Foto uploaden", exact: true}).click();
+  const uploader = page.getByRole("heading", {name: "Jachtfoto’s uploaden"}).locator("..");
+  await uploader.getByLabel("Foto’s (maximaal 50)").setInputFiles({name: "photo.png", mimeType: "image/png", buffer: Buffer.from("test image bytes")});
+  await uploader.getByLabel("Reden voor upload").fill("Retry existing receipt");
+  await uploader.getByRole("button", {name: /Uploaden \/ verwerking/}).click();
+  await expect(uploader.getByRole("alert").first()).toContainText("API is unavailable");
+  await uploader.getByRole("button", {name: /Uploaden \/ verwerking/}).click();
+  await expect(uploader.getByRole("status")).toContainText("1 / 1");
+  expect({intents, transfers, finalizes, attached}).toEqual({intents: 1, transfers: 1, finalizes: 1, attached: true});
+});
+
+test("requirements: pricing edits preserve descriptions and listing language", async ({page}) => {
+  let listing = {id: uid(90), yacht_id: yachtId, title: "Verified listing", status: "draft", version: 1, locale: "de", description: "Approved description", asking_price_minor: 100000, currency: "EUR", review: null};
+  let sent: Record<string, unknown> | undefined;
+  await page.route("**/api/v1/listings?**", route => route.fulfill({json: {data: [listing]}}));
+  await page.route("**/api/v1/listings/" + listing.id, route => {
+    if (route.request().method() === "PATCH") {sent = route.request().postDataJSON(); listing = {...listing, ...sent, version: 2};}
+    return route.fulfill({json: {data: listing}});
+  });
+  await go(page, "/yachts/" + yachtId + "/edit");
+  await page.getByRole("navigation", {name: "Dossieronderdelen"}).getByRole("button", {name: "Prijzen", exact: true}).click();
+  await page.getByRole("button", {name: "Verified listing", exact: true}).click();
+  await page.getByLabel("Vraagprijs", {exact: true}).fill("2500");
+  await page.getByRole("button", {name: "Advertentie opslaan", exact: true}).click();
+  await expect.poll(() => sent).toEqual({asking_price_minor: 250000, currency: "EUR"});
+  expect(listing.description).toBe("Approved description"); expect(listing.locale).toBe("de");
+});
+
 test("demo email sections keep their identity when reordered and removed",async({page})=>{
   const warnings:string[]=[];
   page.on("console",message=>{if(message.type()==="error")warnings.push(message.text());});

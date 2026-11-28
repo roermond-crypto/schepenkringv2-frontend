@@ -20,9 +20,10 @@ type Snapshot = {listing: Record<string, unknown>; yacht: Record<string, unknown
 type Revision = {id: string; revision_no: number; approval_status: string; reason: string | null; is_active: boolean; snapshot: Snapshot};
 const live = ["published", "reserved", "sold"];
 const editableStatuses = ["draft", "needs_changes", "approved", "published", "paused", "reserved"];
+type EditorSection = "pricing" | "descriptions" | "languages" | "publication";
 
-export function ListingWorkspace({locale, yachtId, editable, reviewer, publisher, scopeQuery, initialListing}: {
-  locale: Locale; yachtId?: string; editable: boolean; reviewer: boolean; publisher: boolean; scopeQuery?: string; initialListing?: string;
+export function ListingWorkspace({locale, yachtId, editable, reviewer, publisher, scopeQuery, initialListing, section}: {
+  locale: Locale; yachtId?: string; editable: boolean; reviewer: boolean; publisher: boolean; scopeQuery?: string; initialListing?: string; section?: EditorSection;
 }) {
   const nl = locale === "nl";
   const [status, setStatus] = useState(yachtId ? "" : "submitted");
@@ -49,11 +50,11 @@ export function ListingWorkspace({locale, yachtId, editable, reviewer, publisher
       </li>)}</ul> : <AdminEmpty>{nl ? "Geen advertenties gevonden." : "No listings found."}</AdminEmpty>}
       <CursorButtons meta={listings.result.meta} setCursor={next => {setCursor(next);setSelected("");}} locale={locale} />
     </>}</ApiState>
-    {selected && <ListingDetails key={selected} id={selected} locale={locale} editable={editable} reviewer={reviewer} publisher={publisher} onChanged={listings.reload} />}
+    {selected && <ListingDetails key={selected} id={selected} section={section} locale={locale} editable={editable} reviewer={reviewer} publisher={publisher} onChanged={listings.refresh} />}
   </section>;
 }
 
-function ListingForm({item, yachtId, locale, onSaved, reload}: {item?: Listing; yachtId: string; locale: Locale; onSaved:(listing: Listing) => void; reload?: () => void}) {
+function ListingForm({item, yachtId, locale, onSaved, reload, section}: {item?: Listing; yachtId: string; locale: Locale; onSaved:(listing: Listing) => void; reload?: () => void; section?: EditorSection}) {
   const nl = locale === "nl";
   const action = useYachtAction();
   function save(event: FormEvent<HTMLFormElement>) {
@@ -61,24 +62,27 @@ function ListingForm({item, yachtId, locale, onSaved, reload}: {item?: Listing; 
     const data = new FormData(event.currentTarget);
     const value = (key: string) => String(data.get(key) ?? "").trim();
     void action.run(async () => {
-      const body = {title:value("title"), description:value("description") || null, asking_price_minor: value("price") ? Math.round(Number(value("price")) * 100) : null,
-        currency:value("price") ? value("currency") : null, location_public:value("location") || null, ...(!item ? {yacht_id:yachtId, locale:"nl"} : {})};
+      const body = {
+        ...(data.has("title") ? {title: value("title"), description: value("description") || null, location_public: value("location") || null} : {}),
+        ...(data.has("price") ? {asking_price_minor: value("price") ? Math.round(Number(value("price")) * 100) : null, currency: value("price") ? value("currency") : null} : {}),
+        ...(data.has("locale") ? {locale: value("locale")} : {}), ...(!item ? {yacht_id:yachtId} : {})};
       const result = await mutation<Listing>("/listings" + (item ? "/" + encodeURIComponent(item.id) : ""), item ? "PATCH" : "POST", body, item?.version);
       onSaved(result.data);
     });
   }
   return <form onSubmit={save}><fieldset className="workspace-form" disabled={action.busy}>
     <legend>{item ? (nl ? "Advertentie bewerken" : "Edit listing") : (nl ? "Conceptadvertentie" : "Draft listing")}</legend>
-    <label>{nl ? "Titel" : "Title"}<input name="title" required minLength={3} maxLength={160} defaultValue={item?.title ?? ""} /></label>
+    {(!section || section === "descriptions") && <><label>{nl ? "Titel" : "Title"}<input name="title" required minLength={3} maxLength={160} defaultValue={item?.title ?? ""} /></label>
     <label>{nl ? "Omschrijving" : "Description"}<textarea name="description" maxLength={10000} defaultValue={item?.description ?? ""} /></label>
-    <label>{nl ? "Openbare regio" : "Public region"}<input name="location" maxLength={120} defaultValue={item?.location_public ?? ""} /></label>
-    <label>{nl ? "Vraagprijs" : "Asking price"}<input name="price" type="number" min="0.01" step="0.01" defaultValue={item?.asking_price_minor != null ? item.asking_price_minor / 100 : ""} /></label>
-    <label>{nl ? "Valuta" : "Currency"}<select name="currency" defaultValue={item?.currency ?? "EUR"}>{["EUR","GBP","USD","CHF"].map(currency => <option key={currency}>{currency}</option>)}</select></label>
+    <label>{nl ? "Openbare regio" : "Public region"}<input name="location" maxLength={120} defaultValue={item?.location_public ?? ""} /></label></>}
+    {(!section || section === "pricing") && <><label>{nl ? "Vraagprijs" : "Asking price"}<input name="price" type="number" min="0.01" step="0.01" defaultValue={item?.asking_price_minor != null ? item.asking_price_minor / 100 : ""} /></label>
+    <label>{nl ? "Valuta" : "Currency"}<select name="currency" defaultValue={item?.currency ?? "EUR"}>{["EUR","GBP","USD","CHF"].map(currency => <option key={currency}>{currency}</option>)}</select></label></>}
+    {(!section || section === "languages") && <label>{nl ? "Advertentietaal" : "Listing language"}<select name="locale" defaultValue={item?.locale ?? locale}>{["nl", "en", "de"].map(code => <option key={code} value={code}>{code.toUpperCase()}</option>)}</select></label>}
     <button>{nl ? "Advertentie opslaan" : "Save listing"}</button>
   </fieldset><YachtActionState action={action} locale={locale} reload={reload} /></form>;
 }
 
-function ListingDetails({id, locale, editable, reviewer, publisher, onChanged}: {id: string; locale: Locale; editable: boolean; reviewer: boolean; publisher: boolean; onChanged: () => void}) {
+function ListingDetails({id, locale, editable, reviewer, publisher, onChanged, section}: {id: string; locale: Locale; editable: boolean; reviewer: boolean; publisher: boolean; onChanged: () => void; section?: EditorSection}) {
   const nl = locale === "nl";
   const path = "/listings/" + encodeURIComponent(id);
   const state = useApi<Listing>(path);
@@ -96,13 +100,14 @@ function ListingDetails({id, locale, editable, reviewer, publisher, onChanged}: 
       {item.review?.reason && <p>{item.review.reason}</p>}
       {item.publication_blockers?.length ? <><h4>{nl ? "Nog nodig voor publicatie" : "Before publishing"}</h4><Blockers items={item.publication_blockers} /></> : null}
       {live.includes(item.status) && item.active_revision_id && <Link href={listingHref(item.slug)}>{nl ? "Bekijk gepubliceerde advertentie" : "View published listing"}</Link>}
-      {editable && editableStatuses.includes(item.status) && item.review?.approval_status !== "pending" &&
-        <ListingForm key={item.version} locale={locale} item={item} yachtId={item.yacht_id} onSaved={reload} reload={reload} />}
-      <ListingTransitions item={item} locale={locale} editable={editable} reviewer={reviewer} publisher={publisher} action={action} run={(endpoint, reason) => {
+      {section === "languages" && <p>{nl ? "De advertentietaal bepaalt de taal van deze advertentie; tekst wordt niet automatisch vertaald." : "The listing language identifies this advertisement’s content; changing it does not translate text."}</p>}
+      {section !== "publication" && editable && editableStatuses.includes(item.status) && item.review?.approval_status !== "pending" &&
+        <ListingForm key={item.version} section={section} locale={locale} item={item} yachtId={item.yacht_id} onSaved={reload} reload={reload} />}
+      {(!section || section === "publication") && <ListingTransitions item={item} locale={locale} editable={editable} reviewer={reviewer} publisher={publisher} action={action} run={(endpoint, reason) => {
         void action.run(async () => { await mutation(path + "/" + endpoint, "POST", reason ? {reason} : {}, item.version); reload(); });
-      }} />
+      }} />}
       <YachtActionState action={action} locale={locale} reload={reload} />
-      {editable && <ListingFeeds key={item.version} listingId={item.id} status={item.status} locale={locale} editable={editable}/>}
+      {!section && editable && <ListingFeeds key={item.version} listingId={item.id} status={item.status} locale={locale} editable={editable}/>}
       <button type="button" aria-expanded={showPreview} onClick={() => setShowPreview(!showPreview)}>{nl ? "Advertentievoorbeeld" : "Preview listing"}</button>
       {showPreview && <ListingPreview key={item.version} path={path} locale={locale} />}
       <button type="button" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)}>{nl ? "Revisies bekijken" : "View revisions"}</button>

@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { mutation, signedApiPath } from "../api-client";
 import { mediaPath, platformScope, type Asset, type Scope } from "../cms";
 import { labelFor, type Labels } from "../marketplace";
 import { ApiState, useApi } from "./api-state";
+import { YachtPhotoUpload } from "./yacht-photo-upload";
 import { CmsUpload } from "./cms-upload";
 import { MediaTransform } from "./cms-transform";
 import { useSession } from "./session-workspace";
-import { pretty, useYachtAction, YachtActionState, type Locale } from "./yacht-actions";
+import { CursorButtons, pretty, useYachtAction, YachtActionState, type Locale } from "./yacht-actions";
 
 type LinkedPhoto = {id: string; usage: string; visibility: string; alt_i18n: Labels; asset_status: string; variants: {url: string; profile: string; format: string}[]};
 type Ownership = {id: string; owner_subject_type: string; owner_subject_id?: string | null; share_basis_points: number; effective_from: string; effective_to: string | null; verification_status: string; evidence_attached: boolean; review_reason: string | null; version: number};
@@ -33,6 +35,8 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
   const scope = useUploadScope();
   const [upload, setUpload] = useState(false);
   const [assetId, setAssetId] = useState("");
+  const [mediaTab, setMediaTab] = useState("photos");
+  const dragging = useRef<string | null>(null);
   const action = useYachtAction();
   const media = useApi<LinkedPhoto[]>(path + "/media");
   const asset = useApi<Asset>(assetId ? assetPath(assetId) : null);
@@ -40,23 +44,33 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
   function order(photo: LinkedPhoto, index: number, next: number, hero = false) {
     if (!photos || next < 0 || next >= photos.length) return;
     const ids = photos.map(item => item.id);
-    [ids[index], ids[next]] = [ids[next], ids[index]];
+    ids.splice(index, 1); ids.splice(next, 0, photo.id);
     void action.run(async () => {
       await mutation(path + "/media/order", "PATCH", {media_ids:ids, ...(hero ? {hero_media_id:photo.id} : {})}, yacht.version);
       onChanged();
     });
   }
   return <div>
+    <nav className="workspace-actions" aria-label={nl ? "Mediaonderdelen" : "Media sections"}>
+      <button type="button" data-leave-form="true" aria-pressed={mediaTab === "photos"} onClick={() => setMediaTab("photos")}>{nl ? "Foto’s" : "Photos"}</button>
+      <button type="button" data-leave-form="true" aria-pressed={mediaTab === "videos"} onClick={() => setMediaTab("videos")}>{nl ? "Video’s" : "Videos"}</button>
+    </nav>
+    {mediaTab === "videos" ? <YachtVideos path={path} locale={locale}/> : <>
     <h3>{nl ? "Jachtfoto’s" : "Yacht photos"}</h3>
     <ApiState error={media.error} retry={media.reload}>{photos && <>
       {!photos.length && <p>{nl ? "Nog geen foto’s gekoppeld." : "No photos attached yet."}</p>}
       <ol>{photos.map((photo,index) => {
         const src = mediaPath(photo.variants.find(variant => variant.format === "webp" && variant.profile === "display")?.url ?? photo.variants[0]?.url);
         const title = labelFor(photo.alt_i18n,locale,(nl ? "Jachtfoto " : "Yacht photo ") + (index+1));
-        return <li key={photo.id}>
+        return <li key={photo.id} onDragOver={event => {if (editable && !action.busy) event.preventDefault();}} onDrop={event => {
+          event.preventDefault(); const id = dragging.current; dragging.current = null;
+          const from = photos.findIndex(row => row.id === id);
+          if (editable && !action.busy && from >= 0 && from !== index) order(photos[from], from, index);
+        }}>
           {src && <img src={src} alt={title} width={180} loading="lazy" style={{maxWidth:"100%",height:"auto"}} />}
           <p>{title} · {photo.usage === "hero" ? (nl ? "Omslagfoto" : "Cover") : pretty(photo.usage)}</p>
           {editable && <div className="workspace-actions">
+            <button type="button" draggable={!action.busy} disabled={action.busy} aria-label={(nl ? "Sleep foto: " : "Drag photo: ") + title} onDragStart={event => {dragging.current = photo.id; event.dataTransfer.setData("text/plain", photo.id);}} onDragEnd={() => {dragging.current = null;}}>↕</button>
             <button type="button" disabled={action.busy || index === 0} aria-label={(nl ? "Omhoog: " : "Move up: ") + title} onClick={() => order(photo,index,index-1)}>↑</button>
             <button type="button" disabled={action.busy || index === photos.length-1} aria-label={(nl ? "Omlaag: " : "Move down: ") + title} onClick={() => order(photo,index,index+1)}>↓</button>
             {photo.usage !== "hero" && photo.visibility === "public" && <button type="button" disabled={action.busy} onClick={() => order(photo,index,index,true)}>{nl ? "Instellen als omslagfoto" : "Make cover"}</button>}
@@ -69,7 +83,7 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
     </>}</ApiState>
     {editable && account.capabilities.includes("media.upload") && <>
       <button type="button" aria-expanded={upload} onClick={() => setUpload(!upload)}>{nl ? "Foto uploaden" : "Upload photo"}</button>
-      {upload && <CmsUpload scope={scope} brand={false} fixed={{purpose:"yacht_image",visibility:"public"}} onAsset={setAssetId} />}
+      {upload && <YachtPhotoUpload scope={scope} path={path} locale={locale} onChanged={onChanged} />}
     </>}
     {editable && <form className="workspace-form" onSubmit={event => {
       event.preventDefault(); const form = fields(event);
@@ -103,7 +117,25 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
       </>}
     </>}</ApiState>}
     <YachtActionState action={action} locale={locale} reload={onChanged} />
+    </>}
   </div>;
+}
+
+function YachtVideos({path, locale}: {path: string; locale: Locale}) {
+  const nl = locale === "nl";
+  const [cursor, setCursor] = useState<string | null>(null);
+  const query = new URLSearchParams({yacht_id: path.split("/").pop()!, status: "published"});
+  if (cursor) query.set("cursor", cursor);
+  const listings = useApi<{id: string; title: string}[]>("/listings?" + query);
+  const {account} = useSession();
+  return <section><h3>{nl ? "AI-verkoopvideo’s" : "AI sales videos"}</h3>
+    <p>{nl ? "Kies een goedgekeurde, gepubliceerde advertentie om een verkoopvideo te maken." : "Choose an approved, published listing to create a sales video."}</p>
+    <ApiState error={listings.error} retry={listings.reload}>{listings.result && <>
+      {!listings.result.data.length && <p>{nl ? "Publiceer eerst een goedgekeurde advertentie voor dit jacht." : "Publish an approved listing for this yacht first."}</p>}
+      <ul>{listings.result.data.map(listing => <li key={listing.id}><strong>{listing.title}</strong> · <Link href={`/${locale}/dashboard/video-studio?listing=${encodeURIComponent(listing.id)}`}>{account.capabilities.includes("yachts.update") ? (nl ? "AI-verkoopvideo genereren" : "Generate AI Sales Video") : (nl ? "Video bekijken" : "View video")}</Link></li>)}</ul>
+      <CursorButtons meta={listings.result.meta} locale={locale} setCursor={setCursor}/>
+    </>}</ApiState>
+  </section>;
 }
 
 export function DossierRecords({locale, path, editable, reviewer}: {locale: Locale; path: string; editable: boolean; reviewer: boolean}) {

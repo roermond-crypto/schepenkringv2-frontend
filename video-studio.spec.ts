@@ -34,7 +34,7 @@ test("saves localized edits with concurrency and protected fields", async ({page
   await page.goto(url);
   await page.getByRole("tab", {name: /Deutsch/}).click();
   
-  await page.getByRole("textbox", {name: /On-screen text/}).fill("Geprüfte Beschreibung");
+  await page.getByRole("textbox", {name: /Scene text/}).fill("Geprüfte Beschreibung");
   await expect(page.getByRole("button", {name: "Regenerate preview", exact: true})).toBeDisabled();
   await page.getByRole("button", {name: "Save draft", exact: true}).click();
   await expect(page.getByRole("status").filter({hasText: "Draft saved"})).toBeVisible(); expect(saved).toBe(true);
@@ -45,10 +45,10 @@ test("version conflict retains edits and does not render or publish", async ({pa
   await setup(page);
   await page.route(`**/api/v1/video-projects/${id}`, route => route.request().method() === "PATCH" ? route.fulfill({status: 409, json: {error: {code: "VERSION_CONFLICT", message: "The video project changed."}}}) : route.fulfill({json: {data: project}}));
   await page.goto(url); 
-  await page.getByRole("textbox", {name: /On-screen text/}).fill("My protected correction");
+  await page.getByRole("textbox", {name: /Scene text/}).fill("My protected correction");
   await page.getByRole("button", {name: "Save draft", exact: true}).click();
   await expect(page.locator(".vs-studio").getByRole("alert")).toContainText("Reload the latest record");
-  await expect(page.getByRole("textbox", {name: /On-screen text/})).toHaveValue("My protected correction");
+  await expect(page.getByRole("textbox", {name: /Scene text/})).toHaveValue("My protected correction");
   await expect(page.getByRole("button", {name: "Publish reviewed version"})).toBeDisabled();
 });
 test("read-only users cannot edit or create a project", async ({page}) => {
@@ -56,7 +56,7 @@ test("read-only users cannot edit or create a project", async ({page}) => {
   await expect(page.getByRole("button", {name: "Save draft", exact: true})).toBeDisabled();
   await expect(page.getByRole("button", {name: "Add scene", exact: true})).toBeDisabled();
   
-  await expect(page.getByRole("textbox", {name: /On-screen text/})).toBeDisabled();
+  await expect(page.getByRole("textbox", {name: /Scene text/})).toBeDisabled();
 });
 test("duplicate uses valid unique IDs and invalid durations cannot save", async ({page}) => {
   await setup(page); await page.goto(url);
@@ -73,6 +73,31 @@ test("schema guards reject invalid timings and incomplete publication variants",
   expect(validateVideo([{...scene, duration_ms: 999}])).toBe(false);
   expect(validateVideo([{...scene, texts: {...scene.texts, en: "<script>"}}])).toBe(false);
   expect(publishableArtifacts(project)).toBe(false);
+});
+
+test("scene JSON distinguishes unsaved edits and storyboard never claims MP4 playback", async ({page}) => {
+  await setup(page); await page.goto(url);
+  await page.getByText("Inspect saved scene JSON", {exact: true}).click();
+  await expect(page.locator(".vs-project pre")).toContainText(scene.asset_id);
+  await page.getByRole("textbox", {name: /Scene text/}).fill("Reviewed scene correction");
+  await expect(page.getByText("Inspect unsaved scene JSON", {exact: true})).toBeVisible();
+  await expect(page.locator(".vs-project pre")).toContainText("Reviewed scene correction");
+  await page.getByLabel("Storyboard scene", {exact: true}).selectOption(scene.id);
+  await expect(page.locator(".vs-storyboard")).toContainText("Reviewed scene correction");
+  await expect(page.locator(".vs-storyboard")).toContainText("actual MP4");
+  await expect(page.locator(".vs-preview video")).toHaveCount(0);
+  await expect(page.getByRole("button", {name: "Publish reviewed version"})).toBeDisabled();
+});
+
+test("rendered video uses the actual artifact subtitle endpoint", async ({page}) => {
+  await setup(page);
+  const artifact = {id: sceneId(), kind: "preview", locale: "en", aspect: "16:9", status: "ready", quality_json: {passed: true}};
+  await page.route(`**/api/v1/video-projects/${id}`, route => route.fulfill({json: {data: {...project, artifacts: [artifact]}}}));
+  await page.goto(url);
+  await expect(page.locator(".vs-preview video track")).toHaveAttribute("src", `/api/v1/video-projects/${id}/artifacts/${artifact.id}/download?format=vtt`);
+  await expect(page.locator(".vs-preview video track")).toHaveAttribute("default", "");
+  await page.getByLabel("Show subtitles during playback").uncheck();
+  await expect(page.locator(".vs-preview video track")).not.toHaveAttribute("default");
 });
 test("regeneration targets only the selected language and scene", async ({page}) => {
   await setup(page); let called = false;
@@ -93,7 +118,7 @@ test("render errors retain the editor and cannot publish", async ({page}) => {
   });
   await page.goto(url); await page.getByRole("button", {name: "Regenerate preview", exact: true}).click();
   await expect(page.locator(".vs-studio").getByRole("alert")).toContainText("API is unavailable");
-  await expect(page.getByRole("textbox", {name: /On-screen text/})).toHaveValue(scene.texts.en);
+  await expect(page.getByRole("textbox", {name: /Scene text/})).toHaveValue(scene.texts.en);
   await expect(page.getByRole("button", {name: "Publish reviewed version"})).toBeDisabled();
 });
 test("opening a listing creates or retrieves its project", async ({page}) => {
@@ -106,7 +131,7 @@ test("opening a listing creates or retrieves its project", async ({page}) => {
   await page.goto(`/en/dashboard/video-studio?listing=${listing}`);
   await page.getByRole("button", {name: "Open / create video project"}).click();
   await expect(page).toHaveURL(url); await expect.poll(() => created).toBe(true);
-  await expect(page.getByRole("textbox", {name: /On-screen text/})).toHaveValue(scene.texts.en);
+  await expect(page.getByRole("textbox", {name: /Scene text/})).toHaveValue(scene.texts.en);
 });
 test("restoring a historical revision uses the versioned rollback API", async ({page}) => {
   await setup(page); const previous = "01K00000000000000000000006"; let restored = false;
