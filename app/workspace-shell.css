@@ -142,3 +142,15 @@
   .admin-shell.ns-template .admin-workspace .admin-calendar-tools > .admin-segments > button { padding-inline: 4px; }
   .admin-shell.ns-template .admin-workspace .admin-month-control { display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px auto; align-items: center; width: 100%; }
 }
+
+/* Yacht editor: autosave toggle row and section tabs as an even grid (scroll strip on phones). */
+.admin-shell.ns-template .admin-workspace .ns-autosave { display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 22px; padding: 8px 14px; border: 1px solid var(--ns-border); border-radius: 10px; background: var(--ns-page); font-size: 14px; font-weight: 600; color: var(--ns-text); cursor: pointer; }
+.admin-shell.ns-template .admin-workspace .ns-autosave input { width: 18px; height: 18px; margin: 0; accent-color: #0b6c8f; }
+.admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 18px 0 22px; padding: 6px; border: 1px solid var(--ns-border); border-radius: 14px; background: var(--ns-page); }
+.admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs > button { min-height: 42px; padding: 8px 10px; text-align: center; white-space: normal; line-height: 1.25; border-radius: 10px; font-size: 13.5px; }
+.ns-blockers { display: grid; gap: 6px; margin: 14px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs > button { flex: none; white-space: nowrap; scroll-snap-align: start; }
+}
+.admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs > button { display: flex; align-items: center; justify-content: center; text-align: center; }

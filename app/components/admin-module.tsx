@@ -1,5 +1,9 @@
+"use client";
+
 import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
+import { useLocale } from "./locale-context";
+import { statusLabel } from "../i18n-terms";
 
 export function AdminModule({ title, description, label, kind, children }: {
   title: string;
@@ -21,5 +25,6 @@ export function AdminEmpty({ children }: { children: ReactNode }) {
 }
 
 export function AdminStatus({ value }: { value: string }) {
-  return <span className="admin-status" data-status={value}>{value.replaceAll("_", " ")}</span>;
+  const locale = useLocale();
+  return <span className="admin-status" data-status={value}>{statusLabel(locale, value)}</span>;
 }

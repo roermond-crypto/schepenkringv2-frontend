@@ -182,7 +182,7 @@ export function YachtCoreForm({locale, item, onSaved, onAutosaved, section = "al
   const dimensions = ([["build_year", nl ? "Bouwjaar" : "Build year"], ["loa_cm", nl ? "Lengte (cm)" : "Length (cm)"], ["beam_cm", nl ? "Breedte (cm)" : "Beam (cm)"], ["draft_cm", nl ? "Diepgang (cm)" : "Draft (cm)"]] as const);
   const limits = {build_year: [1850, new Date().getFullYear() + 1], loa_cm: [100, 20000], beam_cm: [50, 5000], draft_cm: [10, 2000]};
   return <form ref={formRef} className="ns-yacht-form" onSubmit={submit} onChange={event => {if (event.target instanceof Element && event.target.hasAttribute("name")) {setDirty(true); setEditRevision(value => value + 1);}}}>
-    {item && <label><input type="checkbox" checked={autosave} onChange={event => setAutosave(event.target.checked)}/>{nl ? "Automatisch opslaan" : "Autosave"}</label>}
+    {item && <label className="ns-autosave"><input type="checkbox" checked={autosave} onChange={event => setAutosave(event.target.checked)}/>{translate(locale, {nl: "Automatisch opslaan", en: "Autosave", de: "Automatisch speichern"})}</label>}
     {section !== "additional" && <fieldset className="ns-field-section" disabled={action.busy}>
       <legend>{nl ? "Basisgegevens" : "Basic details"}</legend><p className="ns-section-description">{nl?"De belangrijkste gegevens van je jacht.":"The essential details of your yacht."}</p>
       <div className="ns-form-grid">
