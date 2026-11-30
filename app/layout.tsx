@@ -6,7 +6,11 @@ import { YachtInteractionTracking } from "./components/yacht-analytics";
 import { pwaBrand } from "./pwa-brand";
 import "./globals.css";
 
+// Canonical and hreflang URLs resolve against the production site unless NEXT_PUBLIC_SITE_URL says otherwise.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NEXT_PUBLIC_PLATFORM_BRAND === "schepenkring" ? "https://www.schepenkring.nl" : "https://www.nauticsecure.nl");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: `${pwaBrand.name} | Premium jachtmarktplaats en begeleid verkoopplatform`,
   description:
     "Koop of verkoop je boot met HISWA-contracten, een onafhankelijke derdenrekening en begeleiding door NBMS-makelaars.",

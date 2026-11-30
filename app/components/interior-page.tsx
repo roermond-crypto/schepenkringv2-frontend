@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicHero } from "./public-hero";
 import { InlineCms, InlineSections, InlineText } from "./inline-cms";
-import { publishedMetadata, publishedPage } from "../cms-public";
+import { localeAlternates, publishedMetadata, publishedPage } from "../cms-public";
 import { VideoWalkthrough } from "./video-walkthrough";
 import { BrokerContact } from "./broker-contact";
 import { questions, routes } from "../content";
@@ -35,14 +35,31 @@ type DirectoryIntroProps = {
 /** Public interior slugs; the [locale]/[slug] route is limited to these. */
 export const interiorSlugs = Object.keys(pages);
 
+/** Browser-tab titles for the English and German versions of the interior pages. */
+const pageTitles: Record<string, { en: string; de: string }> = {
+  aankopen: { en: "Buy with confidence", de: "Sicher kaufen" },
+  verkopen: { en: "Sell your boat with guidance", de: "Boot mit Begleitung verkaufen" },
+  yachts: { en: "Yachts", de: "Yachten" },
+  harbors: { en: "Marinas", de: "Häfen" },
+  contact: { en: "Contact", de: "Kontakt" },
+  faq: { en: "Frequently asked questions", de: "Häufige Fragen" },
+};
+
+/** CMS SEO wins, but an empty CMS canonical or hreflang keeps the default. */
+function withDefaults(published: Metadata, defaults: NonNullable<Metadata["alternates"]>): Metadata {
+  return { ...published, alternates: { ...defaults, ...Object.fromEntries(Object.entries(published.alternates ?? {}).filter(([, value]) => value)) } };
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug, locale = "nl" } = await params;
   if (!Object.hasOwn(pages, slug)) notFound();
   const page = pages[slug as keyof typeof pages];
+  const localized = locale === "nl" ? undefined : pageTitles[slug]?.[locale];
   return {
-    title: `${page.label} | ${pwaBrandName}`,
+    title: `${localized ?? page.label} | ${pwaBrandName}`,
     description: "description" in page ? page.description : undefined,
-    ...((slug === "aankopen" || slug === "verkopen") ? publishedMetadata(await publishedPage("/" + locale + "/" + slug, locale)) : {}),
+    alternates: localeAlternates(locale, "/" + slug),
+    ...((slug === "aankopen" || slug === "verkopen") ? withDefaults(publishedMetadata(await publishedPage("/" + locale + "/" + slug, locale)), localeAlternates(locale, "/" + slug)) : {}),
   };
 }
 

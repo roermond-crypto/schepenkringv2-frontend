@@ -20,6 +20,11 @@ export const publishedPage = cache((path: string, locale: CmsLocale = "nl") => r
 export const publicBootstrap = cache((locale: CmsLocale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + locale));
 export const primaryLogo = cache(async () => mediaPath((await publicBootstrap())?.brand.logo_url));
 
+/** Default canonical + hreflang for a public path such as "/aankopen" ("" is the home page); CMS SEO overrides it. */
+export function localeAlternates(locale: string, path = ""): NonNullable<Metadata["alternates"]> {
+  return { canonical: `/${locale}${path}`, languages: { nl: `/nl${path}`, en: `/en${path}`, de: `/de${path}`, "x-default": `/nl${path}` } };
+}
+
 export function publishedMetadata(snapshot?: Snapshot): Metadata {
   const seo = snapshot?.seo;
   if (!seo) return {};
