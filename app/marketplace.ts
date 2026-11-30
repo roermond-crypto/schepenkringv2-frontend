@@ -1,4 +1,5 @@
 import { mediaPath } from "./cms";
+import { intlLocale, type Locale } from "./i18n";
 
 export type Labels = Record<string, string>;
 export type PublicImage = { asset_id: string; url: string; width: number; height: number; alt_text?: Labels; caption_i18n?: Labels; variants?: {url: string; width: number; format: string}[] };
@@ -13,8 +14,11 @@ type Facet = { value: string; count: number };
 export type Facets = { vessel_type: Facet[]; make: Facet[]; location: Facet[]; price: {currency: string}[] };
 export type Filters = Record<string, string | string[] | number | boolean>;
 export type SearchParams = Record<string, string | string[] | undefined>;
-export const marketplace = "/nl/yachts";
-export const listingHref = (slug: string) => "/nl/jachten/" + encodeURIComponent(slug);
+/** Public catalogue and detail URLs per language; the detail segment is "jachten" in every language. */
+export const marketplacePath = (locale: Locale = "nl") => `/${locale}/yachts`;
+export const listingPath = (locale: Locale, slug: string) => `/${locale}/jachten/` + encodeURIComponent(slug);
+export const marketplace = marketplacePath("nl");
+export const listingHref = (slug: string) => listingPath("nl", slug);
 // Use approved server URLs only; never infer a public reference or missing year.
 export function approvedListingPath(canonical: string): string | null {
   try {
@@ -24,10 +28,19 @@ export function approvedListingPath(canonical: string): string | null {
   } catch { return null; }
 }
 export const labelFor = (labels: Labels | undefined, locale: string, fallback: string) => labels?.[locale] || labels?.en || labels?.nl || fallback;
-export const vesselName = (type: string) => ({motor_yacht:"Motorjacht", sailing_yacht:"Zeiljacht"}[type] ?? type.replaceAll("_", " "));
-export const listingStatus = (status: string) => ({published:"Te koop", reserved:"Gereserveerd", sold:"Verkocht"}[status] ?? status);
-export const metres = (value: number | null) => value == null ? undefined : new Intl.NumberFormat("nl-NL").format(value / 100) + " m";
-export const money = (value: number | null, currency: string | null) => value != null && currency ? new Intl.NumberFormat("nl-NL", { style: "currency", currency, maximumFractionDigits: value % 100 ? 2 : 0 }).format(value / 100) : undefined;
+const vesselNames: Record<string, Record<Locale, string>> = {
+  motor_yacht: { nl: "Motorjacht", en: "Motor yacht", de: "Motoryacht" },
+  sailing_yacht: { nl: "Zeiljacht", en: "Sailing yacht", de: "Segelyacht" },
+};
+const listingStatuses: Record<string, Record<Locale, string>> = {
+  published: { nl: "Te koop", en: "For sale", de: "Zu verkaufen" },
+  reserved: { nl: "Gereserveerd", en: "Reserved", de: "Reserviert" },
+  sold: { nl: "Verkocht", en: "Sold", de: "Verkauft" },
+};
+export const vesselName = (type: string, locale: Locale = "nl") => vesselNames[type]?.[locale] ?? type.replaceAll("_", " ");
+export const listingStatus = (status: string, locale: Locale = "nl") => listingStatuses[status]?.[locale] ?? status;
+export const metres = (value: number | null, locale: Locale = "nl") => value == null ? undefined : new Intl.NumberFormat(intlLocale[locale]).format(value / 100) + " m";
+export const money = (value: number | null, currency: string | null, locale: Locale = "nl") => value != null && currency ? new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency, maximumFractionDigits: value % 100 ? 2 : 0 }).format(value / 100) : undefined;
 
 export function filtersQuery(filters: Filters) {
   const params = new URLSearchParams();
@@ -56,7 +69,7 @@ export function listingFilters(input: SearchParams): Filters {
   return filters;
 }
 
-export function imageProps(image: PublicImage, fallback: string) {
+export function imageProps(image: PublicImage, fallback: string, locale: Locale = "nl") {
   const bundled = new Set(["/images/hero-sailing.webp", "/images/hero-open-water.webp", "/images/hero-harbor.webp", "/images/buy-a-boat.webp", "/images/sell-a-boat.webp"]);
   const src = mediaPath(image.url) ?? (bundled.has(image.url) ? image.url : undefined);
   const widths = new Map<number, string>();
@@ -65,5 +78,5 @@ export function imageProps(image: PublicImage, fallback: string) {
     if (path && variant.format === "webp") widths.set(variant.width, path);
   }
   return { src, srcSet: widths.size ? [...widths].map(([width, path]) => path + " " + width + "w").join(", ") : undefined,
-    width: image.width, height: image.height, alt: labelFor(image.alt_text, "nl", fallback) };
+    width: image.width, height: image.height, alt: labelFor(image.alt_text, locale, fallback) };
 }

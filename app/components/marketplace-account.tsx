@@ -4,22 +4,24 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage, mutation } from "../api-client";
 import { trackAnalytics } from "../analytics-tracking";
-import { filtersQuery, marketplace, type Filters, type ListingCard } from "../marketplace";
+import { filtersQuery, marketplacePath, type Filters, type ListingCard } from "../marketplace";
+import { intlLocale, translator, type Locale } from "../i18n";
 import { ListingCards } from "./marketplace-cards";
 
 type SavedSearch = { id: string; name: string; filters: Filters; notify_enabled: boolean; last_notified_at: string | null; version: number };
 type SearchAlert = {id: string; search_id: string; listing: ListingCard; created_at: string};
 type Saved = {favorites: ListingCard[]; searches: SavedSearch[]};
-const savedSearchHref = (filters: Filters) => {
+const savedSearchHref = (filters: Filters, locale: Locale) => {
   const query = filtersQuery(filters);
   for (const [apiKey, urlKey] of Object.entries({ price_min: "min_amount", price_max: "max_amount", length_min_cm: "min_metres", length_max_cm: "max_metres" })) {
     const value = query.get(apiKey);
     if (value !== null) { query.delete(apiKey); query.set(urlKey, String(Number(value) / 100)); }
   }
-  return marketplace + "?" + query;
+  return marketplacePath(locale) + "?" + query;
 };
 
-export function SaveMarketplace({ filters, listingId }: { filters?: Filters; listingId?: string }) {
+export function SaveMarketplace({ filters, listingId, locale = "nl" }: { filters?: Filters; listingId?: string; locale?: Locale }) {
+  const t = translator(locale);
   const [saved, setSaved] = useState<Saved>();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>();
@@ -50,36 +52,36 @@ export function SaveMarketplace({ filters, listingId }: { filters?: Filters; lis
     if (!name) return;
     void run(async () => {
       await mutation("/saved-searches", "POST", {name, filters: filters ?? {}, notify_enabled: data.get("notify_enabled") === "on"});
-      form.reset(); setNotice("Zoekopdracht opgeslagen.");
+      form.reset(); setNotice(t({ nl: "Zoekopdracht opgeslagen.", en: "Search saved.", de: "Suche gespeichert." }));
       if (saved) await refresh();
     });
   }
   function toggleFavorite() {
     return run(async () => {
       const favorite = favoriteState ?? (await api<ListingCard[]>("/favorites")).data.some(item => item.id === listingId);
-      if (favorite && favoriteState === undefined) { setFavoriteState(true); setNotice("Dit jacht staat al bij je favorieten."); return; }
+      if (favorite && favoriteState === undefined) { setFavoriteState(true); setNotice(t({ nl: "Dit jacht staat al bij je favorieten.", en: "This yacht is already in your favourites.", de: "Diese Yacht ist bereits in Ihren Favoriten." })); return; }
       if (favorite) await mutation("/favorites/" + encodeURIComponent(listingId!), "DELETE", undefined);
       else { await mutation("/favorites", "POST", {listing_id: listingId}); trackAnalytics("favorite_added", { listing_public_id: listingId! }); }
-      setFavoriteState(!favorite); setNotice(favorite ? "Verwijderd uit favorieten." : "Toegevoegd aan favorieten.");
+      setFavoriteState(!favorite); setNotice(favorite ? t({ nl: "Verwijderd uit favorieten.", en: "Removed from favourites.", de: "Aus den Favoriten entfernt." }) : t({ nl: "Toegevoegd aan favorieten.", en: "Added to favourites.", de: "Zu den Favoriten hinzugefügt." }));
     });
   }
-  return <section aria-label="Mijn marktplaats">
+  return <section aria-label={t({ nl: "Mijn marktplaats", en: "My marketplace", de: "Mein Marktplatz" })}>
     {listingId ? <div className="yacht-market-actions"><button className="button button-outline" disabled={busy} type="button" onClick={() => void toggleFavorite()}>
-      {favoriteState ? "Verwijder uit favorieten" : "Bewaar als favoriet"}</button></div> : <>
+      {favoriteState ? t({ nl: "Verwijder uit favorieten", en: "Remove from favourites", de: "Aus Favoriten entfernen" }) : t({ nl: "Bewaar als favoriet", en: "Save as favourite", de: "Als Favorit speichern" })}</button></div> : <>
       <form className="yacht-market-saved" onSubmit={saveSearch}>
-        <label>Naam zoekopdracht<input name="name" required maxLength={100} /></label>
-        <label className="yacht-market-check"><input name="notify_enabled" type="checkbox" />Meldingen bij nieuwe matches</label>
-        <button className="button button-outline" disabled={busy}>Bewaar zoekopdracht</button>
+        <label>{t({ nl: "Naam zoekopdracht", en: "Search name", de: "Name der Suche" })}<input name="name" required maxLength={100} /></label>
+        <label className="yacht-market-check"><input name="notify_enabled" type="checkbox" />{t({ nl: "Meldingen bij nieuwe matches", en: "Notify me about new matches", de: "Bei neuen Treffern benachrichtigen" })}</label>
+        <button className="button button-outline" disabled={busy}>{t({ nl: "Bewaar zoekopdracht", en: "Save search", de: "Suche speichern" })}</button>
         <button className="button button-outline" disabled={busy} type="button" onClick={() => saved ? setSaved(undefined) : void run(refresh)} aria-expanded={!!saved}>
-          {saved ? "Sluit bewaarde items" : "Favorieten en zoekopdrachten"}
+          {saved ? t({ nl: "Sluit bewaarde items", en: "Close saved items", de: "Gespeicherte Einträge schließen" }) : t({ nl: "Favorieten en zoekopdrachten", en: "Favourites and saved searches", de: "Favoriten und gespeicherte Suchen" })}
         </button>
       </form>
       {saved && <div>
-        <h2>Favorieten</h2>
-        {saved.favorites.length ? <ListingCards listings={saved.favorites} /> : <p>Je hebt nog geen favorieten.</p>}
-        <h2>Bewaarde zoekopdrachten</h2>
+        <h2>{t({ nl: "Favorieten", en: "Favourites", de: "Favoriten" })}</h2>
+        {saved.favorites.length ? <ListingCards listings={saved.favorites} locale={locale} /> : <p>{t({ nl: "Je hebt nog geen favorieten.", en: "You have no favourites yet.", de: "Sie haben noch keine Favoriten." })}</p>}
+        <h2>{t({ nl: "Bewaarde zoekopdrachten", en: "Saved searches", de: "Gespeicherte Suchen" })}</h2>
         {saved.searches.length ? <ul>{saved.searches.map(search => <li className="yacht-market-actions" key={search.id}>
-          <Link href={savedSearchHref(search.filters)}>{search.name}</Link>
+          <Link href={savedSearchHref(search.filters, locale)}>{search.name}</Link>
           <label className="yacht-market-check"><input type="checkbox" checked={search.notify_enabled} disabled={busy} onChange={event => {
             const enabled = event.currentTarget.checked;
             void run(async () => {
@@ -89,39 +91,39 @@ export function SaveMarketplace({ filters, listingId }: { filters?: Filters; lis
                 if (error instanceof ApiError && error.status === 409) await refresh();
                 throw error;
               }
-              await refresh(); setNotice(enabled ? "Meldingen ingeschakeld." : "Meldingen uitgeschakeld.");
+              await refresh(); setNotice(enabled ? t({ nl: "Meldingen ingeschakeld.", en: "Notifications enabled.", de: "Benachrichtigungen aktiviert." }) : t({ nl: "Meldingen uitgeschakeld.", en: "Notifications disabled.", de: "Benachrichtigungen deaktiviert." }));
             });
-          }} />Meldingen voor {search.name}</label>
-          <span>{search.last_notified_at ? "Laatste melding: " + new Intl.DateTimeFormat("nl-NL", {dateStyle:"medium", timeStyle:"short"}).format(new Date(search.last_notified_at)) : "Nog geen meldingen verstuurd."}</span>
-          <details><summary>Naam wijzigen</summary><form className="yacht-market-saved" onSubmit={event => {
+          }} />{t({ nl: "Meldingen voor", en: "Notifications for", de: "Benachrichtigungen für" })} {search.name}</label>
+          <span>{search.last_notified_at ? t({ nl: "Laatste melding: ", en: "Last notification: ", de: "Letzte Benachrichtigung: " }) + new Intl.DateTimeFormat(intlLocale[locale], {dateStyle:"medium", timeStyle:"short"}).format(new Date(search.last_notified_at)) : t({ nl: "Nog geen meldingen verstuurd.", en: "No notifications sent yet.", de: "Noch keine Benachrichtigungen gesendet." })}</span>
+          <details><summary>{t({ nl: "Naam wijzigen", en: "Rename", de: "Umbenennen" })}</summary><form className="yacht-market-saved" onSubmit={event => {
             event.preventDefault();
             const name = String(new FormData(event.currentTarget).get("name") ?? "").trim();
             if (name) void run(async () => {
               await mutation("/saved-searches/" + encodeURIComponent(search.id), "PATCH", {name}, search.version);
-              await refresh(); setNotice("Zoekopdracht gewijzigd.");
+              await refresh(); setNotice(t({ nl: "Zoekopdracht gewijzigd.", en: "Search updated.", de: "Suche geändert." }));
             });
-          }}><label>Nieuwe naam<input name="name" required maxLength={100} defaultValue={search.name} /></label>
-            <button className="button button-outline" disabled={busy}>Opslaan</button>
+          }}><label>{t({ nl: "Nieuwe naam", en: "New name", de: "Neuer Name" })}<input name="name" required maxLength={100} defaultValue={search.name} /></label>
+            <button className="button button-outline" disabled={busy}>{t({ nl: "Opslaan", en: "Save", de: "Speichern" })}</button>
           </form></details>
           <button className="button button-outline" disabled={busy} type="button" onClick={() => void run(async () => {
             await mutation("/saved-searches/" + encodeURIComponent(search.id), "DELETE", undefined);
             await refresh();
-          })} aria-label={"Verwijder " + search.name}>Verwijderen</button>
-        </li>)}</ul> : <p>Je hebt nog geen bewaarde zoekopdrachten.</p>}
-        <h2>Nieuwe matches</h2>
-        <button type="button" className="button button-outline" disabled={busy} onClick={() => void run(() => loadAlerts())}>{alerts ? "Meldingen vernieuwen" : "Meldingen bekijken"}</button>
+          })} aria-label={t({ nl: "Verwijder ", en: "Delete ", de: "Löschen: " }) + search.name}>{t({ nl: "Verwijderen", en: "Delete", de: "Löschen" })}</button>
+        </li>)}</ul> : <p>{t({ nl: "Je hebt nog geen bewaarde zoekopdrachten.", en: "You have no saved searches yet.", de: "Sie haben noch keine gespeicherten Suchen." })}</p>}
+        <h2>{t({ nl: "Nieuwe matches", en: "New matches", de: "Neue Treffer" })}</h2>
+        <button type="button" className="button button-outline" disabled={busy} onClick={() => void run(() => loadAlerts())}>{alerts ? t({ nl: "Meldingen vernieuwen", en: "Refresh notifications", de: "Benachrichtigungen aktualisieren" }) : t({ nl: "Meldingen bekijken", en: "View notifications", de: "Benachrichtigungen ansehen" })}</button>
         {alerts && (alerts.length ? <ul>{alerts.map(alert => <li key={alert.id}>
-          <Link href={savedSearchHref(saved.searches.find(search => search.id === alert.search_id)?.filters ?? {})}>{saved.searches.find(search => search.id === alert.search_id)?.name ?? "Zoekopdracht"}</Link>
-          <ListingCards listings={[alert.listing]} />
-        </li>)}</ul> : <p>Er zijn nog geen nieuwe matches.</p>)}
-        {alerts && alertCursor && <button type="button" className="button button-outline" disabled={busy} onClick={() => void run(() => loadAlerts(alertCursor))}>Meer meldingen laden</button>}
+          <Link href={savedSearchHref(saved.searches.find(search => search.id === alert.search_id)?.filters ?? {}, locale)}>{saved.searches.find(search => search.id === alert.search_id)?.name ?? t({ nl: "Zoekopdracht", en: "Search", de: "Suche" })}</Link>
+          <ListingCards listings={[alert.listing]} locale={locale} />
+        </li>)}</ul> : <p>{t({ nl: "Er zijn nog geen nieuwe matches.", en: "There are no new matches yet.", de: "Es gibt noch keine neuen Treffer." })}</p>)}
+        {alerts && alertCursor && <button type="button" className="button button-outline" disabled={busy} onClick={() => void run(() => loadAlerts(alertCursor))}>{t({ nl: "Meer meldingen laden", en: "Load more notifications", de: "Weitere Benachrichtigungen laden" })}</button>}
       </div>}
     </>}
-    {busy && <p role="status">Bezig…</p>}
+    {busy && <p role="status">{t({ nl: "Bezig…", en: "Working…", de: "Wird bearbeitet…" })}</p>}
     {notice && <p role="status">{notice}</p>}
     {failure != null && <p role="alert">{failure instanceof ApiError && failure.status === 401 ?
-      <Link href="/nl/auth">Log in om je favorieten en zoekopdrachten te bewaren.</Link> :
-      failure instanceof ApiError && failure.status === 403 ? "Je hebt in deze rol geen toegang tot deze actie." :
+      <Link href={`/${locale}/auth`}>{t({ nl: "Log in om je favorieten en zoekopdrachten te bewaren.", en: "Log in to save your favourites and searches.", de: "Melden Sie sich an, um Favoriten und Suchen zu speichern." })}</Link> :
+      failure instanceof ApiError && failure.status === 403 ? t({ nl: "Je hebt in deze rol geen toegang tot deze actie.", en: "Your current role cannot perform this action.", de: "In Ihrer aktuellen Rolle haben Sie keinen Zugriff auf diese Aktion." }) :
       errorMessage(failure)}</p>}
   </section>;
 }
