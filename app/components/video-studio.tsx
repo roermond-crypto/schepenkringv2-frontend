@@ -77,7 +77,13 @@ export function VideoStudio({locale}: {locale: Locale}) {
       api<VideoProject>("/video-projects/" + projectId, {signal: controller.signal}).then(({data}) => {
         if (controller.signal.aborted) return;
         setProject(data);
-        if (data.artifacts.some(item => item.kind === renderKind && item.status === "failed") || (renderKind === "final" ? data.artifacts.filter(item => item.kind === "final" && item.status === "ready").length === 12 : data.artifacts.some(item => item.kind === "preview" && item.locale === language && item.aspect === aspect && item.status === "ready"))) setQueued(false);
+        const failed = data.artifacts.some(item => item.kind === renderKind && item.status === "failed");
+        const ready = renderKind === "final" ? data.artifacts.filter(item => item.kind === "final" && item.status === "ready").length === 12 : data.artifacts.some(item => item.kind === "preview" && item.locale === language && item.aspect === aspect && item.status === "ready");
+        if (failed || ready) {
+          setQueued(false);
+          setNotice(failed ? "" : renderKind === "final" ? t("Final videos ready for review.", "Definitieve video’s gereed voor controle.", "Endgültige Videos bereit zur Prüfung.") : t("Preview ready", "Voorbeeld gereed", "Vorschau bereit"));
+          if (failed) setError(t("Render failed", "Render mislukt", "Rendern fehlgeschlagen"));
+        }
       }).catch(failure => {if (!controller.signal.aborted) {setError(errorMessage(failure)); setQueued(false);}});
     }, 4000);
     return () => {window.clearInterval(timer); controller.abort();};
