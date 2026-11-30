@@ -242,6 +242,11 @@ export function DossierRecords({locale, path, editable, reviewer}: {locale: Loca
   </div>;
 }
 
+const reviewChoices: Record<string, {nl: string; en: string; de: string}> = {
+  verify: {nl: "Verifiëren", en: "Verify", de: "Verifizieren"}, reject: {nl: "Afwijzen", en: "Reject", de: "Ablehnen"},
+  dispute: {nl: "Betwisten", en: "Dispute", de: "Bestreiten"}, end: {nl: "Beëindigen", en: "End", de: "Beenden"},
+};
+
 function ReviewRecord({choices, locale, disabled, review, ownership}: {choices: string[]; locale: Locale; disabled: boolean; ownership?: boolean;
   review: (body: {decision: string; reason: string; effective_to?: string}) => void}) {
   const nl = locale === "nl";
@@ -252,7 +257,7 @@ function ReviewRecord({choices, locale, disabled, review, ownership}: {choices: 
   }}><fieldset className="workspace-form" disabled={disabled}>
     <legend>{nl ? "Beoordeling" : "Review decision"}</legend>
     <label>{nl ? "Besluit" : "Decision"}<select name="decision" required value={decision} onChange={event => setDecision(event.target.value)}>
-      <option value="">—</option>{choices.map(choice => <option value={choice} key={choice}>{pretty(choice)}</option>)}</select></label>
+      <option value="">—</option>{choices.map(choice => <option value={choice} key={choice}>{reviewChoices[choice] ? translate(locale as UiLocale, reviewChoices[choice]) : statusLabel(locale as UiLocale, choice)}</option>)}</select></label>
     {ownership && decision === "end" && <label>{nl ? "Einddatum" : "End date"}<input name="end" type="date" required /></label>}
     <label>{nl ? "Reden" : "Reason"}<input name="reason" required minLength={3} maxLength={500} /></label>
     <button>{nl ? "Beoordeling opslaan" : "Save decision"}</button>

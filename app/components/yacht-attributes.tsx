@@ -8,6 +8,7 @@ import { FormInput, newRowKey, type Answer, type Field } from "./participant-kyc
 import { useUnsavedChanges } from "./unsaved-changes";
 import { useSession } from "./session-workspace";
 import { pretty, useYachtAction, YachtActionState, type Locale } from "./yacht-actions";
+import { translate } from "../i18n";
 
 type Attribute = { field_key: string; repeat_instance_key: string | null; value: Answer; unknown: boolean; redacted: boolean; source_type: string; label_i18n?: Labels; unit: string | null };
 type Section = {key: string; label_i18n: Labels; repeatable: boolean; sort_order: number};
@@ -67,6 +68,7 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
   const [added, setAdded] = useState<Record<string, string[]>>({});
   const [migration, setMigration] = useState(false);
   const [approved, setApproved] = useState<string[]>([]);
+  const [rowError, setRowError] = useState("");
   useUnsavedChanges(Object.keys(changes).length > 0, locale === "nl");
   const preview = useApi<MigrationPreview>(migration ? path + "/migration" : null);
   const current = useMemo(() => new Map(data.values.map(value => [cell(value.field_key,value.repeat_instance_key), value])), [data.values]);
@@ -95,14 +97,33 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
     setChanges(previous => ({...previous, [cell(field.key,row)]: {field_key:field.key, repeat_instance_key:row, value, unknown,
       source_type: role === "broker" ? "broker_reported" : "owner_reported"}}));
   }
-  async function save() {
-    if (!pending.length || !data.schema_version_id) return;
+  /** Equipment rows (YS-316 "equipment_*") with values but no chosen item; held back until the item is set. */
+  function rowsWithoutItem(): {rows: Set<string>; groups: string[]} {
+    const rows = new Set<string>(), groups = new Set<string>();
+    for (const section of schema?.sections ?? []) {
+      if (!section.repeatable || !section.key.startsWith("equipment_")) continue;
+      const item = schema?.fields.find(field => field.section_key === section.key && field.key.endsWith("_item"));
+      if (!item) continue;
+      for (const change of pending) {
+        const row = change.repeat_instance_key;
+        if (!row || schemaFields.get(change.field_key)?.section_key !== section.key) continue;
+        const chosen = (changes[cell(item.key,row)] ?? current.get(cell(item.key,row)))?.value;
+        if (chosen == null || chosen === "") { rows.add(row); groups.add(labelFor(section.label_i18n,locale,section.key)); }
+      }
+    }
+    return {rows, groups: [...groups]};
+  }
+  async function save(manual = false) {
+    const incomplete = rowsWithoutItem();
+    const ready = pending.filter(change => !change.repeat_instance_key || !incomplete.rows.has(change.repeat_instance_key));
+    setRowError(manual && incomplete.groups.length ? translate(locale, {nl: "Kies eerst een onderdeel in: ", en: "Choose an item first in: ", de: "Wählen Sie zuerst ein Teil in: "}) + incomplete.groups.join(", ") : "");
+    if (!ready.length || !data.schema_version_id) return;
     await action.run(async () => {
       const {data: updated} = await mutation<DossierSchema>(path, "PATCH", {
-        schema_version_id:data.schema_version_id, expected_version:data.yacht_version, values:pending,
+        schema_version_id:data.schema_version_id, expected_version:data.yacht_version, values:ready,
       });
       setData(updated);
-      setChanges(previous => Object.fromEntries(Object.entries(previous).filter(([,value]) => !pending.includes(value))));
+      setChanges(previous => Object.fromEntries(Object.entries(previous).filter(([,value]) => !ready.includes(value))));
       onChanged();
     });
   }
@@ -115,7 +136,7 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
   return <div>
     <h3>{nl ? "Jachtspecificaties" : "Yacht specifications"}</h3>
     {!schema ? <p>{nl ? "Er is nog geen dossierschema gepubliceerd." : "No dossier schema has been published."}</p> :
-      <form onSubmit={event => {event.preventDefault();void save();}}><fieldset className="ns-spec-form" disabled={action.busy}>
+      <form onSubmit={event => {event.preventDefault();void save(true);}}><fieldset className="ns-spec-form" disabled={action.busy}>
         <legend>{nl ? "Specificaties per groep" : "Specifications by group"}</legend>
         {editable && <label className="ns-autosave"><input type="checkbox" checked={autoSave}
           onChange={event => setAutoSave(event.target.checked)} />{nl ? "Automatisch opslaan" : "Save automatically"}</label>}
@@ -140,7 +161,8 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
                 const writable = editable && !stored?.redacted && !["image","file","readonly_text"].includes(field.type) &&
                   (!field.access_rule?.write_roles || field.access_rule.write_roles.includes(role));
                 const title = labelFor(field.label_i18n,locale,field.key);
-                const required = matches(field.required_rule ?? false, answer(row,new Set([field.key])));
+                // In an equipment row the item itself is required, while the group stays optional (YS-316 "<group>_item").
+                const required = matches(field.required_rule ?? false, answer(row,new Set([field.key]))) || (!!row && section.key.startsWith("equipment_") && field.key.endsWith("_item"));
                 return <div className="ns-spec-field" key={key}>
                   {writable ? <FormInput field={field} value={value} locale={locale} fallback={schema.default_locale} required={required} redacted={false}
                     readOnly={!!unknown} onChange={next => edit(field,row,next)} onFile={() => {}} onAddressPending={() => {}} /> :
@@ -162,6 +184,7 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
             }}>{nl ? "Regel toevoegen" : "Add row"} · {title}</button>}
           </fieldset>;
         })}
+        {rowError && <p role="alert">{rowError}</p>}
         {editable && <button disabled={!pending.length}>{nl ? "Specificaties opslaan" : "Save specifications"}</button>}
       </fieldset></form>}
     {data.legacy_values.length > 0 && <>
