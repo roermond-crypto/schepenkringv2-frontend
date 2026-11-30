@@ -31,7 +31,7 @@ export function SignIn({ locale = "nl", initialMode }: { locale?: keyof typeof c
   const [notice, setNotice] = useState("");
   const text = copy[locale];
   const t = navigationCopy[locale];
-  const workspaceLocale = locale === "de" ? "en" : locale;
+  const workspaceLocale = locale;
   const modern = !initialMode || initialMode === "register";
 
   async function signIn(event: FormEvent<HTMLFormElement>) {

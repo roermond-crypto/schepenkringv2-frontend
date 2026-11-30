@@ -29,7 +29,7 @@ export function SiteHeader({ logo, bootstrap, locale = "nl" }: Props) {
   const {account, loading} = usePublicSession();
   const menu = visibleNavigation(bootstrap, "header", locale);
   const t = navigationCopy[locale];
-  const accounts = account ? [{href:`/${locale === "de" ? "en" : locale}/dashboard`, label:t.dashboard}] : loading ? [] : visibleNavigation(bootstrap, "account", locale);
+  const accounts = account ? [{href:`/${locale}/dashboard`, label:t.dashboard}] : loading ? [] : visibleNavigation(bootstrap, "account", locale);
   return (
     <>
       <a className="skip-link" href="#inhoud">{t.skip}</a>

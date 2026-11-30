@@ -210,7 +210,7 @@ function ItemDetail({ item, locale, refresh }: { item: Item; locale: Locale; ref
   if (workspace === "chat") params.set("conversation", item.entity.id);
   return <div className="office-detail">
     {item.snoozed_until && <p>{t("Snoozed until", "Uitgesteld tot")} {datetime(item.snoozed_until, locale)}</p>}
-    {workspace && <p><Link href={"/" + (locale === "de" ? "en" : locale) + "/dashboard/" + workspace + (params.size ? "?" + params : "")}>{t("Open source workspace", "Open bronwerkruimte")}</Link></p>}
+    {workspace && <p><Link href={"/" + locale + "/dashboard/" + workspace + (params.size ? "?" + params : "")}>{t("Open source workspace", "Open bronwerkruimte")}</Link></p>}
     {item.kind === "seller_draft_review" && <OfficeIntakeReview id={item.entity.id} locale={locale} onReviewed={refresh} />}
     {item.kind === "pending_reply_draft" && <OfficeReplyReview id={item.entity.id} locale={locale} />}
     {!workspace && !proposal && item.kind !== "seller_draft_review" && <p>{t("Complete this item in its owning workflow.", "Rond deze taak af in de bijbehorende workflow.")}</p>}

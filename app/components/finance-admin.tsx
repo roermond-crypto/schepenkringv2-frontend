@@ -10,14 +10,14 @@ import {ApiState, useApi} from "./api-state";
 import {FinanceStatus, useFinanceAction} from "./finance-workspace";
 import {useSession} from "./session-workspace";
 
-function usePeriod() {
+function usePeriod(locale: FinanceLocale) {
   const today = new Date().toLocaleDateString("en-CA");
   const [from, setFrom] = useState(today.slice(0, 8) + "01"); const [to, setTo] = useState(today);
-  return {from, to, fields: <><label>From / Vanaf / Von<input type="date" required value={from} max={to} onChange={e => setFrom(e.target.value)} /></label><label>To / Tot / Bis<input type="date" required value={to} min={from} onChange={e => setTo(e.target.value)} /></label></>};
+  return {from, to, fields: <><label>{financeText(locale, "From", "Vanaf", "Von")}<input type="date" required value={from} max={to} onChange={e => setFrom(e.target.value)} /></label><label>{financeText(locale, "To", "Tot", "Bis")}<input type="date" required value={to} min={from} onChange={e => setTo(e.target.value)} /></label></>};
 }
 
 export function FinanceOverview({locale}: {locale: FinanceLocale}) {
-  const period = usePeriod(); const [location, setLocation] = useState("");
+  const period = usePeriod(locale); const [location, setLocation] = useState("");
   const params = new URLSearchParams({from: period.from, to: period.to}); if (location) params.set("location_id", location);
   const state = useApi<{currency: string; [key: string]: unknown}>("/finance/summary?" + params);
   const mollie = useApi<{status: string; connection_ref: string; checked_at: string | null}[]>("/integrations/mollie/health");
@@ -33,7 +33,7 @@ export function FinanceOverview({locale}: {locale: FinanceLocale}) {
 type Run = {id: string; connection_ref: string; period_from: string; period_to: string; status: string; exception_count: number};
 type Exception = {id: string; kind: string; ref_id: string; provider_ref: string | null; expected_minor: number | null; actual_minor: number | null; status: string};
 export function FinanceReconciliation({locale}: {locale: FinanceLocale}) {
-  const period = usePeriod(); const runs = useApi<Run[]>("/reconciliations"); const connections = useApi<{ref: string; mode: string; status: string}[]>("/payment-connections");
+  const period = usePeriod(locale); const runs = useApi<Run[]>("/reconciliations"); const connections = useApi<{ref: string; mode: string; status: string}[]>("/payment-connections");
   const [connection, setConnection] = useState("");
   const route=useResourcePage("finance/reconciliation"),selected=route.id;
   const setSelected=(value:string)=>route.open(value);
