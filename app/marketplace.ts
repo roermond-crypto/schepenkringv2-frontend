@@ -3,7 +3,7 @@ import { mediaPath } from "./cms";
 export type Labels = Record<string, string>;
 export type PublicImage = { asset_id: string; url: string; width: number; height: number; alt_text?: Labels; caption_i18n?: Labels; variants?: {url: string; width: number; format: string}[] };
 export type ListingCard = { id: string; slug: string; title: string; status: string; make: string; model: string; vessel_type: string; build_year: number | null; loa_cm: number | null; asking_price_minor: number | null; currency: string | null; location: string | null; hero_image?: PublicImage | null };
-export type Spec = { section_key: string; label_i18n: Labels; fields: { field_key: string; repeat_instance_key: string | null; label_i18n: Labels; value: unknown; unit: string | null; unknown: boolean }[] };
+export type Spec = { section_key: string; label_i18n: Labels; fields: { field_key: string; repeat_instance_key: string | null; type?: string; label_i18n: Labels; value: unknown; value_label_i18n?: Labels | Labels[] | null; unit: string | null; unknown: boolean }[] };
 export type PublicListing = Pick<ListingCard, "id" | "slug" | "title" | "status" | "asking_price_minor" | "currency" | "location"> & {
   description: string | null; images: PublicImage[]; specifications: Spec[];
   yacht: Pick<ListingCard, "make" | "model" | "vessel_type" | "build_year" | "loa_cm"> & { name: string | null; beam_cm: number | null; draft_cm: number | null; hull_material: string | null };

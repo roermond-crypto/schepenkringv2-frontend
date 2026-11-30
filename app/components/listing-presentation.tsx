@@ -4,11 +4,24 @@ import { MarketplaceGallery } from "./marketplace-gallery";
 
 export type ListingPresentationData = Pick<PublicListing, "title" | "status" | "location" | "asking_price_minor" | "currency" | "images" | "description" | "yacht" | "specifications">;
 
-function specValue(value: unknown): string {
+type SpecField = ListingPresentationData["specifications"][number]["fields"][number];
+
+/** Option keys (e.g. "power_yacht") read as words when an older snapshot has no option label. */
+const readableKey = (value: string) => /^[a-z][a-z0-9_]*$/.test(value) && value.includes("_") ? (value.charAt(0).toUpperCase() + value.slice(1)).replaceAll("_", " ") : value;
+
+function specValue(value: unknown, selectType = false): string {
   if (typeof value === "boolean") return value ? "Ja" : "Nee";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map(specValue).join(", ");
+  if (typeof value === "string") return selectType ? readableKey(value) : value;
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map(item => specValue(item, selectType)).join(", ");
   return "–";
+}
+
+function specDisplay(field: SpecField): string {
+  const label = field.value_label_i18n;
+  if (Array.isArray(label) && label.length) return label.map(item => labelFor(item, "nl", "")).filter(Boolean).join(", ");
+  if (label && !Array.isArray(label)) return labelFor(label, "nl", specValue(field.value, true));
+  return specValue(field.value, field.type === "single_select" || field.type === "multi_select");
 }
 
 export function ListingPresentation({data, children, preview = false}: {data: ListingPresentationData; children?: ReactNode; preview?: boolean}) {
@@ -34,7 +47,7 @@ export function ListingPresentation({data, children, preview = false}: {data: Li
         return <section key={section.section_key}><h3>{group}</h3>
           {Array.from(rows, ([row, fields], index) => <div key={row ?? "single"}>{row && <h4>{group} · {index + 1}</h4>}
             <dl className="yacht-market-specs">{fields.map(field => <div key={field.field_key}><dt>{labelFor(field.label_i18n, "nl", field.field_key)}</dt>
-              <dd>{field.unknown ? "Onbekend" : [specValue(field.value), field.unit].filter(Boolean).join(" ")}</dd></div>)}</dl></div>)}
+              <dd>{field.unknown ? "Onbekend" : [specDisplay(field), field.unit].filter(Boolean).join(" ")}</dd></div>)}</dl></div>)}
         </section>;
       })}
       </div>{children && <aside className="market-detail-contact"><h2>Interesse in dit jacht?</h2><p>Stel je vraag of vraag een bezichtiging aan. Een account is vooraf niet nodig.</p>{children}</aside>}</div>
