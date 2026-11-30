@@ -30,36 +30,49 @@ export function YachtPhotoUpload({path, scope, locale, onChanged}: {path: string
     if (lock.current || reason.trim().length < 3) return;
     lock.current = true; setBusy(true); setError("");
     let changed = false;
+    let stop = false;
     try {
       for (const entry of entries.filter(row => row.state !== "attached")) {
         let id = entry.assetId;
-        try {
-          if (!entry.uploaded) {
-            update(entry.key, {state: "uploading", error: undefined, progress: 0});
-            id = await uploadImage(entry.file, scope, "yacht_image", "public", reason.trim(), progress => update(entry.key, {progress}), {
-              intent: entry.intent, requestKey: entry.key, finalizeKey: entry.finalizeKey,
-              onIntent: intent => {id = intent.id; update(entry.key, {assetId: intent.id, intent});},
-            });
-            update(entry.key, {assetId: id, uploaded: true, state: "processing", progress: 100});
-          }
-          if (!id) throw new Error(t("No upload receipt was returned.", "Geen uploadbevestiging ontvangen."));
-          const {data: asset} = await api<Asset>("/media/" + encodeURIComponent(id));
-          if (["failed", "rejected", "quarantined"].includes(asset.status)) throw new Error(t("Image processing blocked: ", "Afbeelding geblokkeerd: ") + asset.status);
-          if (asset.status !== "ready") {update(entry.key, {state: "processing", error: undefined}); continue;}
-          // Fetch the authoritative version before every attachment; never reuse a stale batch version.
-          const {data: linked} = await api<{media_asset_id: string}[]>(path + "/media");
-          if (!linked.some(photo => photo.media_asset_id === id)) {
-            const {data: yacht} = await api<{version: number}>(path);
-            await mutation(path + "/media", "POST", {media_asset_id: id, usage: "gallery"}, yacht.version);
-          }
-          update(entry.key, {state: "attached", error: undefined}); changed = true;
-        } catch (failure) {
-          update(entry.key, {assetId: id, state: "failed", error: failure instanceof ApiError ? errorMessage(failure) : failure instanceof Error ? failure.message : errorMessage(failure)});
-          // Stop on security, concurrency or uncertain network failures. Retain receipts for retry.
-          if (!(failure instanceof ApiError) || [401, 403, 409, 419, 429].includes(failure.status) || failure.status >= 500) {
-            setError(failure instanceof ApiError ? errorMessage(failure) : failure instanceof Error ? failure.message : errorMessage(failure)); break;
+        let uploaded = entry.uploaded;
+        // Transient server or network failures are retried with the same idempotency keys, so a retry never duplicates a photo.
+        const transient = (failure: unknown) => !(failure instanceof ApiError) || failure.status === 429 || failure.status >= 500;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            if (!uploaded) {
+              update(entry.key, {state: "uploading", error: undefined, progress: 0});
+              id = await uploadImage(entry.file, scope, "yacht_image", "public", reason.trim(), progress => update(entry.key, {progress}), {
+                intent: entry.intent, requestKey: entry.key, finalizeKey: entry.finalizeKey,
+                onIntent: intent => {id = intent.id; update(entry.key, {assetId: intent.id, intent});},
+              });
+              update(entry.key, {assetId: id, uploaded: true, state: "processing", progress: 100}); uploaded = true;
+            }
+            if (!id) throw new Error(t("No upload receipt was returned.", "Geen uploadbevestiging ontvangen."));
+            const {data: asset} = await api<Asset>("/media/" + encodeURIComponent(id));
+            if (["failed", "rejected", "quarantined"].includes(asset.status)) throw new Error(t("Image processing blocked: ", "Afbeelding geblokkeerd: ") + asset.status);
+            if (asset.status !== "ready") {update(entry.key, {state: "processing", error: undefined}); break;}
+            // Fetch the authoritative version before every attachment; never reuse a stale batch version.
+            const {data: linked} = await api<{media_asset_id: string}[]>(path + "/media");
+            if (!linked.some(photo => photo.media_asset_id === id)) {
+              const {data: yacht} = await api<{version: number}>(path);
+              await mutation(path + "/media", "POST", {media_asset_id: id, usage: "gallery"}, yacht.version);
+            }
+            update(entry.key, {state: "attached", error: undefined}); changed = true;
+            break;
+          } catch (failure) {
+            if (transient(failure) && attempt < 2 && !(failure instanceof Error && !(failure instanceof ApiError) && failure.message.startsWith(t("Image processing blocked: ", "Afbeelding geblokkeerd: ")))) {
+              await new Promise(resolve => window.setTimeout(resolve, 1500 * (attempt + 1)));
+              continue;
+            }
+            update(entry.key, {assetId: id, state: "failed", error: failure instanceof ApiError ? errorMessage(failure) : failure instanceof Error ? failure.message : errorMessage(failure)});
+            // Stop on security, concurrency or uncertain network failures. Retain receipts for retry.
+            if (!(failure instanceof ApiError) || [401, 403, 409, 419, 429].includes(failure.status) || failure.status >= 500) {
+              setError(failure instanceof ApiError ? errorMessage(failure) : failure instanceof Error ? failure.message : errorMessage(failure)); stop = true;
+            }
+            break;
           }
         }
+        if (stop) break;
       }
     } finally {
       if (changed) onChanged();
