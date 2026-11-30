@@ -1,0 +1,296 @@
+/* Workspace design system — the final visual layer for the dashboard.
+   Loaded last by AdminShell. Older stylesheets keep layout; this file owns
+   type, colour, surfaces, controls and rhythm so every page reads as one product.
+
+   Principles: one typeface (Inter), three weights (400/500/600), an 8px grid,
+   hairline borders instead of nested boxes, quiet colour with a single accent.
+   Breakpoints follow workspace-shell.css: ≤760 phone · ≤1100 tablet · desktop. */
+
+:root .admin-shell.ns-template {
+  --ds-canvas: #f6f8fa;
+  --ds-surface: #ffffff;
+  --ds-subtle: #f6f8fa;
+  --ds-hover: #f2f4f7;
+  --ds-line: #e4e8ee;
+  --ds-line-strong: #d3d9e1;
+  --ds-text: #1a2433;
+  --ds-text-2: #566375;
+  --ds-text-3: #8691a1;
+  --ds-accent: #0b6d96;
+  --ds-accent-hover: #095a7c;
+  --ds-accent-soft: #e9f3f8;
+  --ds-focus: 0 0 0 3px rgba(11, 109, 150, .22);
+  --ds-shadow-xs: 0 1px 1px rgba(16, 24, 40, .04);
+  --ds-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 1px rgba(16, 24, 40, .03);
+  --ds-shadow-pop: 0 12px 32px rgba(16, 24, 40, .14), 0 2px 6px rgba(16, 24, 40, .06);
+  --ds-radius: 10px;
+  --ds-radius-sm: 7px;
+  --ds-radius-xs: 5px;
+  /* Feed the older token names so legacy rules pick up the same palette. */
+  --ns-page: var(--ds-canvas);
+  --ns-surface: var(--ds-surface);
+  --ns-text: var(--ds-text);
+  --ns-muted: var(--ds-text-2);
+  --ns-border: var(--ds-line);
+  --admin-bg: var(--ds-canvas);
+  --admin-panel: var(--ds-surface);
+  --admin-text: var(--ds-text);
+  --admin-muted: var(--ds-text-2);
+  --admin-line: var(--ds-line);
+  --admin-accent: var(--ds-accent);
+  background: var(--ds-canvas);
+  color: var(--ds-text);
+  font-size: 14px;
+  line-height: 1.5;
+  font-feature-settings: "cv11", "ss01", "ss03";
+}
+:root .admin-shell.ns-template[data-theme=dark] {
+  --ds-canvas: #0f1a24;
+  --ds-surface: #16232f;
+  --ds-subtle: #1b2a37;
+  --ds-hover: #1f2f3d;
+  --ds-line: #273848;
+  --ds-line-strong: #34495b;
+  --ds-text: #e8eef3;
+  --ds-text-2: #a3b2c0;
+  --ds-text-3: #7d8c9b;
+  --ds-accent: #4fb3dc;
+  --ds-accent-hover: #74c4e6;
+  --ds-accent-soft: #1b3443;
+  --ds-shadow-xs: none;
+  --ds-shadow-sm: none;
+}
+:root .admin-shell.ns-template :is(h1, h2, h3, h4, button, input, select, textarea, table) { font-feature-settings: "cv11", "ss01", "ss03"; }
+
+/* ── Top bar ───────────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-topbar { background: var(--ds-surface); border-bottom: 1px solid var(--ds-line); box-shadow: none; }
+@media (min-width: 1101px) {
+  :root .admin-shell.ns-template .admin-topbar { height: 60px; min-height: 60px; padding: 0 32px; gap: 32px; }
+  :root .admin-shell.ns-template .ns-main-nav { gap: 4px; height: 60px; align-self: stretch; }
+  :root .admin-shell.ns-template .ns-main-nav a { position: relative; height: 60px; padding: 0 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ds-text-2); font-size: 14px; font-weight: 500; letter-spacing: -.006em; }
+  :root .admin-shell.ns-template .ns-main-nav a:hover { color: var(--ds-text); background: transparent; }
+  :root .admin-shell.ns-template .ns-main-nav a[aria-current=page] { color: var(--ds-text); background: transparent; box-shadow: inset 0 -2px 0 var(--ds-accent); }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  :root .admin-shell.ns-template .ns-main-nav { gap: 0; padding: 4px 0 0; }
+  :root .admin-shell.ns-template .ns-main-nav a { border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ds-text-2); font-weight: 500; padding: 12px 6px; }
+  :root .admin-shell.ns-template .ns-main-nav a[aria-current=page] { color: var(--ds-text); background: transparent; box-shadow: inset 0 -2px 0 var(--ds-accent); }
+}
+:root .admin-shell.ns-template .admin-icon-button { width: 36px; height: 36px; min-height: 36px; border-radius: var(--ds-radius-sm); color: var(--ds-text-2); background: transparent; border: 0; box-shadow: none; }
+:root .admin-shell.ns-template .admin-icon-button:hover { background: var(--ds-hover); color: var(--ds-text); }
+:root .admin-shell.ns-template .admin-account-link { border-radius: 50%; background: var(--ds-subtle); box-shadow: inset 0 0 0 1px var(--ds-line); }
+:root .admin-shell.ns-template .admin-header-panel { border: 1px solid var(--ds-line); border-radius: var(--ds-radius); box-shadow: var(--ds-shadow-pop); }
+
+/* ── Page frame ────────────────────────────────────────────────────────── */
+@media (min-width: 761px) {
+  :root .admin-shell.ns-template .admin-main { padding-top: 28px; }
+}
+:root .admin-shell.ns-template .admin-workspace { color: var(--ds-text); }
+:root .admin-shell.ns-template .admin-workspace :is(p, li, dd, dt, label, small) { letter-spacing: -.003em; }
+
+/* Breadcrumbs */
+:root .admin-shell.ns-template .ns-crumbs { margin: 0 0 14px; font-size: 13px; color: var(--ds-text-3); }
+:root .admin-shell.ns-template .ns-crumbs a { color: var(--ds-text-2); font-weight: 500; text-decoration: none; }
+:root .admin-shell.ns-template .ns-crumbs a:hover { color: var(--ds-text); }
+
+/* Page header: title, one line of context, actions on the right. */
+:root .admin-shell.ns-template .ns-page-head { align-items: flex-end; gap: 24px; margin: 0 0 24px; padding: 0; border: 0; background: none; }
+:root .admin-shell.ns-template .ns-page-head .ns-kicker { display: none; }
+:root .admin-shell.ns-template .admin-workspace h1 { margin: 0; color: var(--ds-text); font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -.022em; }
+:root .admin-shell.ns-template .ns-page-head .ns-muted,
+:root .admin-shell.ns-template .ns-page-head p { margin: 6px 0 0; color: var(--ds-text-2); font-size: 14px; line-height: 1.5; }
+:root .admin-shell.ns-template .ns-head-actions { gap: 8px; }
+:root .admin-shell.ns-template .admin-workspace h2 { color: var(--ds-text); font-size: 16px; line-height: 1.4; font-weight: 600; letter-spacing: -.012em; }
+:root .admin-shell.ns-template .admin-workspace h3 { color: var(--ds-text); font-size: 14px; line-height: 1.45; font-weight: 600; letter-spacing: -.006em; }
+:root .admin-shell.ns-template .admin-workspace .ns-kicker { color: var(--ds-text-3); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:root .admin-shell.ns-template .admin-workspace .ns-muted { color: var(--ds-text-2); }
+
+/* Section tabs: an underline row, not a box of pills. */
+:root .admin-shell.ns-template .ns-parent-tabs { display: flex; gap: 24px; margin: 0 0 24px; padding: 0; border: 0; border-bottom: 1px solid var(--ds-line); border-radius: 0; background: none; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+:root .admin-shell.ns-template .ns-parent-tabs a { position: relative; display: inline-flex; align-items: center; min-height: 0; padding: 0 0 12px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ds-text-2); font-size: 14px; font-weight: 500; white-space: nowrap; text-decoration: none; }
+:root .admin-shell.ns-template .ns-parent-tabs a:hover { color: var(--ds-text); background: none; }
+:root .admin-shell.ns-template .ns-parent-tabs a[aria-current=page] { color: var(--ds-accent); background: none; box-shadow: inset 0 -2px 0 var(--ds-accent); font-weight: 500; }
+/* Second-level tabs: a compact segmented control under the section tabs. */
+:root .admin-shell.ns-template .ns-parent-tabs.ns-subpage-tabs { display: inline-flex; gap: 2px; margin: -8px 0 24px; padding: 3px; border: 0; border-radius: 9px; background: var(--ds-hover); }
+:root .admin-shell.ns-template .ns-parent-tabs.ns-subpage-tabs a { padding: 6px 14px; border-radius: 7px; font-size: 13px; }
+:root .admin-shell.ns-template .ns-parent-tabs.ns-subpage-tabs a[aria-current=page] { color: var(--ds-text); background: var(--ds-surface); box-shadow: var(--ds-shadow-sm); }
+
+/* ── Surfaces ──────────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace :is(.ns-card, .admin-panel, .workspace-panel, .ov-panel, .filter-panel, .reference-yacht-card) { border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: var(--ds-surface); box-shadow: var(--ds-shadow-xs); }
+:root .admin-shell.ns-template .admin-workspace :is(.admin-panel, .workspace-panel, .ov-panel) { padding: 24px; }
+/* The page itself is the container: a section's top panel does not draw another box. */
+:root .admin-shell.ns-template .admin-workspace .ns-parent-section > .workspace-panel { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root .admin-shell.ns-template .admin-workspace .ns-parent-section > .workspace-panel > h2 { margin: 32px 0 12px; font-size: 16px; }
+/* Panels inside panels lose their frame and keep only spacing. */
+:root .admin-shell.ns-template .admin-workspace :is(.admin-panel, .workspace-panel, .ov-panel) :is(.admin-panel, .workspace-panel) { padding: 0; border: 0; box-shadow: none; background: none; }
+
+/* Panel headings */
+:root .admin-shell.ns-template .admin-workspace :is(.ov-panel-head, .dashboard-panel-heading) { margin-bottom: 16px; }
+:root .admin-shell.ns-template .admin-workspace :is(.ov-panel-head, .dashboard-panel-heading) h2 { font-size: 16px; letter-spacing: -.012em; }
+:root .admin-shell.ns-template .admin-workspace :is(.ov-panel-head, .dashboard-panel-heading) p { margin-top: 2px; font-size: 13px; color: var(--ds-text-2); }
+:root .admin-shell.ns-template .admin-workspace .dashboard-panel-heading .ns-kicker { display: none; }
+:root .admin-shell.ns-template .admin-workspace .ov-link { font-size: 13px; font-weight: 500; color: var(--ds-accent); }
+
+/* ── Metrics ───────────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace .ns-count-cards { gap: 16px; margin: 0 0 24px; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card { min-height: 0; padding: 18px 20px; gap: 6px; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card > div { align-items: center; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card > div > span { color: var(--ds-text-2); font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card i { width: 28px; height: 28px; border-radius: 7px; background: var(--ds-subtle); color: var(--ds-text-3); box-shadow: none; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card i svg { width: 15px; height: 15px; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card > strong { color: var(--ds-text); font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+:root .admin-shell.ns-template .admin-workspace .ns-count-card > small,
+:root .admin-shell.ns-template .admin-workspace .ns-count-card > p { color: var(--ds-text-3); font-size: 12.5px; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics { gap: 16px; margin: 0; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics > div { padding: 18px 20px; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); background: var(--ds-surface); box-shadow: var(--ds-shadow-xs); min-height: 0; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics dt { color: var(--ds-text-2); font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics dd { color: var(--ds-text); font-size: 26px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics :is(i, .reference-metric-icon) { width: 28px; height: 28px; border-radius: 7px; background: var(--ds-subtle); color: var(--ds-text-3); }
+
+/* ── Controls ──────────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace :is(button, .ns-button) { min-height: 36px; padding: 0 14px; border: 1px solid var(--ds-line-strong); border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-xs); font-size: 14px; font-weight: 500; line-height: 1.3; letter-spacing: -.006em; transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s; }
+:root .admin-shell.ns-template .admin-workspace :is(button, .ns-button):hover:not(:disabled) { background: var(--ds-hover); border-color: var(--ds-line-strong); color: var(--ds-text); }
+:root .admin-shell.ns-template .admin-workspace :is(button, .ns-button):focus-visible { outline: none; box-shadow: var(--ds-focus); }
+/* Primary: the one solid action per area. */
+:root .admin-shell.ns-template .admin-workspace :is(.ns-primary, .vs-primary, button[type=submit]:not(.seller-secondary), .reference-yacht-card .ns-button, .ov-hero-action) { border-color: var(--ds-accent); background: var(--ds-accent); color: #fff; box-shadow: 0 1px 2px rgba(11, 109, 150, .25), inset 0 1px 0 rgba(255, 255, 255, .12); }
+:root .admin-shell.ns-template .admin-workspace :is(.ns-primary, .vs-primary, button[type=submit]:not(.seller-secondary), .reference-yacht-card .ns-button, .ov-hero-action):hover:not(:disabled) { border-color: var(--ds-accent-hover); background: var(--ds-accent-hover); color: #fff; }
+:root .admin-shell.ns-template .admin-workspace :is(button, .ns-button):disabled { opacity: .45; box-shadow: none; }
+/* Icon-only buttons stay square and quiet. */
+:root .admin-shell.ns-template .admin-workspace :is(.ns-icon-only, .vs-icon, .dashboard-refresh-icon) { min-height: 32px; width: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; box-shadow: none; color: var(--ds-text-2); }
+:root .admin-shell.ns-template .admin-workspace :is(.ns-icon-only, .vs-icon, .dashboard-refresh-icon):hover:not(:disabled) { background: var(--ds-hover); color: var(--ds-text); }
+
+/* Fields */
+:root .admin-shell.ns-template .admin-workspace label { color: var(--ds-text); font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select, textarea) { min-height: 36px; padding: 7px 11px; border: 1px solid var(--ds-line-strong); border-radius: var(--ds-radius-sm); background: var(--ds-surface); color: var(--ds-text); font-size: 14px; line-height: 1.4; box-shadow: var(--ds-shadow-xs); }
+:root .admin-shell.ns-template .admin-workspace textarea { min-height: 96px; }
+:root .admin-shell.ns-template .admin-workspace :is(input, select, textarea)::placeholder { color: var(--ds-text-3); }
+:root .admin-shell.ns-template .admin-workspace :is(input, select, textarea):hover:not(:disabled):not(:focus) { border-color: #bfc7d1; }
+:root .admin-shell.ns-template .admin-workspace :is(input, select, textarea):focus { border-color: var(--ds-accent); box-shadow: var(--ds-focus); outline: none; }
+:root .admin-shell.ns-template .admin-workspace input[type=file] { font-size: 13px; color: var(--ds-text-2); }
+:root .admin-shell.ns-template .admin-workspace input[type=file]::file-selector-button { margin-right: 10px; padding: 6px 12px; border: 1px solid var(--ds-line-strong); border-radius: var(--ds-radius-xs); background: var(--ds-surface); color: var(--ds-text); font: 500 13px/1.3 Inter, sans-serif; cursor: pointer; }
+:root .admin-shell.ns-template .admin-workspace :is(fieldset, .workspace-form) legend { color: var(--ds-text); font-size: 14px; font-weight: 600; }
+:root .admin-shell.ns-template .admin-workspace details > summary { color: var(--ds-text); font-weight: 500; cursor: pointer; }
+
+/* Segmented view switches */
+:root .admin-shell.ns-template .admin-workspace .admin-segments { gap: 2px; padding: 3px; border: 0; border-radius: 9px; background: var(--ds-hover); box-shadow: none; }
+:root .admin-shell.ns-template .admin-workspace .admin-segments :is(button, a) { min-height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; box-shadow: none; color: var(--ds-text-2); font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .admin-segments :is(button, a):is([aria-pressed=true], [aria-selected=true], [aria-current=page], .active) { background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-sm); }
+
+/* Filters */
+:root .admin-shell.ns-template .admin-workspace .filter-panel { padding: 0; overflow: hidden; }
+:root .admin-shell.ns-template .admin-workspace .filter-panel-heading { padding: 12px 16px; border-bottom: 1px solid var(--ds-line); background: var(--ds-surface); }
+:root .admin-shell.ns-template .admin-workspace .filter-panel-heading :is(h2, h3, strong, span) { font-size: 14px; font-weight: 600; }
+:root .admin-shell.ns-template .admin-workspace .filter-panel-body { padding: 16px; gap: 12px 16px; }
+
+/* ── Tables ────────────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace table { font-size: 14px; }
+:root .admin-shell.ns-template .admin-workspace th { padding: 10px 16px; border-bottom: 1px solid var(--ds-line); background: var(--ds-subtle); color: var(--ds-text-2); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:root .admin-shell.ns-template .admin-workspace td { padding: 12px 16px; border-top: 1px solid var(--ds-line); color: var(--ds-text); font-size: 14px; }
+:root .admin-shell.ns-template .admin-workspace tbody tr:hover td { background: var(--ds-subtle); }
+:root .admin-shell.ns-template .admin-workspace .ov-table { border-radius: var(--ds-radius); }
+:root .admin-shell.ns-template .admin-workspace .ov-table th { padding: 10px 16px; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+/* Status badges: small, soft, never shouting. */
+:root .admin-shell.ns-template .admin-workspace :is(.ov-badge, .admin-status, .ns-status, .reference-status) { gap: 6px; padding: 2px 8px; border-radius: var(--ds-radius-xs); font-size: 12px; font-weight: 500; line-height: 1.6; }
+:root .admin-shell.ns-template .admin-workspace .ov-badge::before { width: 5px; height: 5px; }
+
+/* ── Overview ──────────────────────────────────────────────────────────── */
+/* Greeting instead of a photo banner: the work is the hero. */
+:root .admin-shell.ns-template .admin-workspace .ov-hero { min-height: 0; padding: 4px 0 8px; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--ds-text); }
+:root .admin-shell.ns-template .admin-workspace .ov-hero::before,
+:root .admin-shell.ns-template .admin-workspace .ov-hero::after { display: none; }
+:root .admin-shell.ns-template .admin-workspace .ov-hero .ns-kicker { margin: 0 0 6px; color: var(--ds-text-3); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:root .admin-shell.ns-template .admin-workspace .ov-hero h1 { margin: 0 0 6px; color: var(--ds-text); font-size: 28px; line-height: 1.25; letter-spacing: -.022em; }
+:root .admin-shell.ns-template .admin-workspace .ov-hero p:not(.ns-kicker) { margin: 0 0 16px; max-width: 560px; color: var(--ds-text-2); font-size: 14px; line-height: 1.55; }
+:root .admin-shell.ns-template .admin-workspace .ov-hero-action { min-height: 36px; padding: 0 14px; border-radius: var(--ds-radius-sm); font-size: 14px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .ov-empty { padding: 28px 16px; border: 1px dashed var(--ds-line-strong); border-radius: var(--ds-radius-sm); color: var(--ds-text-2); font-size: 13px; }
+:root .admin-shell.ns-template .admin-workspace .ov-empty svg { color: var(--ds-text-3); }
+:root .admin-shell.ns-template .admin-workspace .ov-agenda time { border-radius: var(--ds-radius-sm); background: var(--ds-accent-soft); color: var(--ds-accent); font-size: 15px; font-weight: 600; }
+
+/* Calendar on the overview: compact month grid. */
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar :is(button, td) { min-height: 34px; font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar button { border-color: transparent; background: transparent; box-shadow: none; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar button:hover:not(:disabled) { background: var(--ds-hover); }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar :is([aria-current=date], [aria-pressed=true], [aria-selected=true]) { border-color: var(--ds-accent); background: var(--ds-accent); color: #fff; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-panel-link { padding-top: 14px; border-top: 1px solid var(--ds-line); }
+:root .admin-shell.ns-template .admin-workspace .dashboard-panel-link a { font-size: 13px; font-weight: 500; color: var(--ds-accent); }
+
+/* ── Yacht cards ───────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-grid { gap: 16px; }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card { overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card:hover { border-color: var(--ds-line-strong); box-shadow: var(--ds-shadow-sm); }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card h3,
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card h2 { font-size: 16px; font-weight: 600; letter-spacing: -.014em; }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card :is(dt, small) { color: var(--ds-text-3); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card dd { color: var(--ds-text-2); font-size: 13px; }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-card .ns-button { min-height: 32px; font-size: 13px; }
+
+/* ── Dossier detail ────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace .ns-detail-layout { gap: 24px; }
+:root .admin-shell.ns-template .admin-workspace .ns-blockers { gap: 8px; }
+:root .admin-shell.ns-template .admin-workspace .ns-blockers li { font-size: 13px; color: var(--ds-text-2); }
+:root .admin-shell.ns-template .admin-workspace .ns-blockers li strong { color: var(--ds-text); font-weight: 600; }
+:root .admin-shell.ns-template .admin-workspace progress { accent-color: var(--ds-accent); }
+
+/* ── Video studio ──────────────────────────────────────────────────────── */
+:root .admin-shell.ns-template .admin-workspace .vs-heading h1 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+:root .admin-shell.ns-template .admin-workspace .vs-storyboard h2 { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-style: normal; font-weight: 600; }
+
+/* ── Phone ─────────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  :root .admin-shell.ns-template .admin-workspace h1 { font-size: 24px; }
+  :root .admin-shell.ns-template .ns-page-head { align-items: flex-start; margin-bottom: 20px; }
+  :root .admin-shell.ns-template .ns-parent-tabs { gap: 20px; margin-bottom: 20px; }
+  :root .admin-shell.ns-template .admin-workspace :is(.admin-panel, .workspace-panel, .ov-panel) { padding: 16px; }
+  :root .admin-shell.ns-template .admin-workspace .ns-count-cards { gap: 10px; }
+  :root .admin-shell.ns-template .admin-workspace .ns-count-card { padding: 14px 16px; }
+  :root .admin-shell.ns-template .admin-workspace .ns-count-card > strong { font-size: 22px; }
+  :root .admin-shell.ns-template .admin-workspace :is(button, .ns-button) { min-height: 40px; }
+}
+
+/* ── Refinements ───────────────────────────────────────────────────────── */
+/* Eyebrows above panel titles: small sentence case, never spaced capitals. */
+:root .admin-shell.ns-template .admin-workspace .dashboard-eyebrow { display: block; margin: 0 0 4px; color: var(--ds-text-3); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: lowercase; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-eyebrow::first-letter { text-transform: uppercase; }
+
+/* In-page switchers (editor sections, photo/video): one segmented track. */
+:root .admin-shell.ns-template .admin-workspace :is(.ns-section-tabs, .ns-detail-main > div > nav.workspace-actions) { display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-width: 100%; padding: 3px; border: 0; border-radius: 9px; background: var(--ds-hover); box-shadow: none; }
+:root .admin-shell.ns-template .admin-workspace .ns-yacht-editor-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+:root .admin-shell.ns-template .admin-workspace :is(.ns-section-tabs, .ns-detail-main > div > nav.workspace-actions) > :is(button, a) { min-height: 32px; padding: 6px 12px; border: 0; border-radius: 7px; background: transparent; box-shadow: none; color: var(--ds-text-2); font-size: 13px; font-weight: 500; line-height: 1.3; text-align: center; }
+:root .admin-shell.ns-template .admin-workspace :is(.ns-section-tabs, .ns-detail-main > div > nav.workspace-actions) > :is(button, a):hover:not(:disabled) { background: rgba(255, 255, 255, .6); color: var(--ds-text); }
+:root .admin-shell.ns-template .admin-workspace :is(.ns-section-tabs, .ns-detail-main > div > nav.workspace-actions) > :is(button, a):is([aria-pressed=true], [aria-selected=true], [aria-current=page], [aria-current=true], .active) { background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-sm); }
+@media (max-width: 560px) { :root .admin-shell.ns-template .admin-workspace .ns-yacht-editor-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Record header inside a dossier */
+:root .admin-shell.ns-template .admin-workspace .ns-record-reference { color: var(--ds-text-3); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+
+/* Yacht card reference tag and status */
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-visual > span:not(.admin-status) { padding: 2px 7px; border-radius: var(--ds-radius-xs); background: rgba(255, 255, 255, .92); color: var(--ds-text-2); box-shadow: 0 0 0 1px rgba(16, 24, 40, .06); font-size: 11px; font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-visual { background: linear-gradient(180deg, #eef4f8, #e6eef4); }
+:root .admin-shell.ns-template .admin-workspace .reference-yacht-visual svg { color: #9fb4c4; }
+
+/* Metric tiles: icon is a quiet glyph, not a coloured chip. */
+:root .admin-shell.ns-template .admin-workspace .reference-metrics > div > span { width: 28px; height: 28px; border-radius: 7px; background: var(--ds-subtle); color: var(--ds-text-3); }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics > div > span svg { width: 15px; height: 15px; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics > div { min-height: 0; }
+:root .admin-shell.ns-template .admin-workspace .reference-metrics dd { margin-top: 6px; }
+
+/* Filter forms: the search action sizes to its label. */
+:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; grid-column: 1 / -1; }
+:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions > :not(button) { flex: 1 1 280px; min-width: 0; }
+:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions > button { flex: 0 0 auto; width: auto; }
+
+/* Filter chips (inbox, lists) */
+:root .admin-shell.ns-template .admin-workspace .admin-chat-filters { gap: 6px; }
+:root .admin-shell.ns-template .admin-workspace .admin-chat-filters > button { min-height: 28px; padding: 0 10px; border: 1px solid var(--ds-line-strong); border-radius: 999px; background: var(--ds-surface); box-shadow: none; color: var(--ds-text-2); font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .admin-chat-filters > button:is([aria-pressed=true], .active) { border-color: var(--ds-accent); background: var(--ds-accent-soft); color: var(--ds-accent); }
+:root .admin-shell.ns-template .admin-workspace .admin-chat-detail :is(svg, i) { color: var(--ds-text-3); }
+:root .admin-shell.ns-template .admin-workspace .admin-chat-detail > :is(span, div):has(> svg):first-child { width: 48px; height: 48px; border-radius: 12px; background: var(--ds-subtle); color: var(--ds-text-3); box-shadow: inset 0 0 0 1px var(--ds-line); }
+
+/* Overview calendar: round day markers instead of full-width blocks. */
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar-grid { gap: 4px 0; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar-grid > strong { font-size: 12px; font-weight: 500; color: var(--ds-text-3); }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar-grid > button { justify-self: center; width: 36px; min-height: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: var(--ds-text); font-size: 13px; font-weight: 500; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar-grid > button:hover:not(:disabled) { background: var(--ds-hover); }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar-grid > button[aria-current=date] { background: var(--ds-accent-soft); color: var(--ds-accent); font-weight: 600; }
+:root .admin-shell.ns-template .admin-workspace .dashboard-overview-calendar-grid > button:is([aria-pressed=true], [aria-selected=true]) { background: var(--ds-accent); color: #fff; }

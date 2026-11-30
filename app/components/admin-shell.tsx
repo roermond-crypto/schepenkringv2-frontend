@@ -14,6 +14,7 @@ import "../template-pages.css";
 import "../template-layout.css";
 import "../responsive-layout.css";
 import "../workspace-shell.css";
+import "../workspace-design.css";
 import { LegacyPageBreadcrumbs } from "./workspace-page-heading";
 import { mainModules, adminGroups, permitted, adminDescription, adminHref, navLabel } from "../navigation";
 import { localeNames, locales, translator } from "../i18n";
