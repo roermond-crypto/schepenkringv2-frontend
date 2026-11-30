@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import { ApiError } from "../api-client";
 import { ApiState } from "./api-state";
 
-export type Locale = "en" | "nl";
+export type { Locale } from "../i18n";
+import type { Locale } from "../i18n";
 export type Blocker = {field: string; code: string; action: string};
 export type Cursor = {next_cursor?: string | null; prev_cursor?: string | null};
 export const pretty = (text: string) => text.replaceAll("_", " ");

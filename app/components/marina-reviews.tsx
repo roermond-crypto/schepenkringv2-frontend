@@ -4,10 +4,11 @@ import { useState } from "react";
 import { mutation } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { MarinaMap } from "./address-marina-picker";
+import type { Locale } from "../i18n";
 
 type Suggestion = { id: string; source: string; name: string; city: string | null; country_iso2: string | null; place_id: string | null; note: string | null; latitude?: number | null; longitude?: number | null };
 
-export function MarinaReviews({ locale }: { locale: "nl" | "en" | "de" }) {
+export function MarinaReviews({ locale }: { locale: Locale }) {
   const suggestions = useApi<Suggestion[]>("/marinas/suggestions");
   const locations = useApi<{ id: string; name: string }[]>("/locations?type=marina");
   const t = (en: string, nl: string, de: string) => locale === "nl" ? nl : locale === "de" ? de : en;
@@ -20,7 +21,7 @@ export function MarinaReviews({ locale }: { locale: "nl" | "en" | "de" }) {
   </section>;
 }
 
-function Review({ item, locations, locale, reload }: { item: Suggestion; locations: { id: string; name: string }[]; locale: "nl" | "en" | "de"; reload: () => void }) {
+function Review({ item, locations, locale, reload }: { item: Suggestion; locations: { id: string; name: string }[]; locale: Locale; reload: () => void }) {
   const [location, setLocation] = useState("");
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);

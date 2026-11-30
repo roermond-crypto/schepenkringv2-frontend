@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { AdminStatus } from "./admin-module";
+import type { Locale } from "../i18n";
 
-type Locale = "en" | "nl";
+
 type Draft = {id: string; to: string; subject: string; body: string; language: string; template_key: string; status: string; version: number};
 
 export function InboxReplies({ id, locale, onSent }: { id: string; locale: Locale; onSent: () => void }) {

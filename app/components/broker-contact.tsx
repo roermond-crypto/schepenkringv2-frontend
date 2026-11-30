@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, errorMessage } from "../api-client";
 import { AddressMarinaPicker, type AddressAnswer } from "./address-marina-picker";
 import "../location-picker.css";
+import type { Locale } from "../i18n";
 
-export function BrokerContact({ locale: initialLocale = "nl" }: { locale?: "nl" | "en" | "de" }) {
+export function BrokerContact({ locale: initialLocale = "nl" }: { locale?: Locale }) {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [locale, setLocale] = useState(initialLocale);

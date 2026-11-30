@@ -3,8 +3,9 @@
 import { useId, useState, type FormEvent } from "react";
 import { useApi, ApiState } from "./api-state";
 import { useSession } from "./session-workspace";
+import type { Locale } from "../i18n";
 
-export function InboxScopeFilters({ locale, value, onChange }: { locale: "en" | "nl"; value: string; onChange: (value: string) => void }) {
+export function InboxScopeFilters({ locale, value, onChange }: { locale: Locale; value: string; onChange: (value: string) => void }) {
   const { platformAdmin, account, scopeQuery } = useSession();
   const optionsId = useId();
   const [open, setOpen] = useState(false);

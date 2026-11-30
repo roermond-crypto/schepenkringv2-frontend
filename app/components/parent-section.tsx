@@ -4,14 +4,15 @@ import Link from "next/link";
 import {usePathname,useRouter,useSearchParams} from "next/navigation";
 import {useEffect,useMemo,type ReactNode} from "react";
 import {isModuleRoute} from "../navigation";
+import type { Locale } from "../i18n";
 
 /** Preserve administration tabs and migrate old resource tabs to full page URLs. */
 export function parentSectionHref(href:string,locale="nl"):string {
   if(!href.startsWith("/")||href.startsWith("//"))return href;
   const url=new URL(href,"http://section.local");
-  const match=url.pathname.match(/^\/(nl|en)\/dashboard\/(yachts|sales|planning|admin)(?:\/(.*))?$/);
+  const match=url.pathname.match(/^\/(nl|en|de)\/dashboard\/(yachts|sales|planning|admin)(?:\/(.*))?$/);
   const legacy=url.pathname.match(/^\/admin\/(content|media|forms(?:\/reviews)?|contracts|finance|roles-permissions|workflows(?:\/reviews)?|email-templates)$/);
-  const office=url.pathname.match(/^\/(nl|en)\/dashboard\/office$/);
+  const office=url.pathname.match(/^\/(nl|en|de)\/dashboard\/office$/);
   if(!match&&!legacy&&!office)return href;
   const language=match?.[1]??office?.[1]??locale,module=match?.[2]??"admin",suffix=match?.[3]??legacy?.[1]??(office?"office":"");
   if(module!=="admin"){
@@ -52,7 +53,7 @@ export function useSectionRouter(){
   }),[router,locale]);
 }
 
-export function ParentSection({children,locale}:{children:ReactNode;locale:"nl"|"en"}){
+export function ParentSection({children,locale}:{children:ReactNode;locale:Locale}){
   const pathname=usePathname(),query=useSearchParams(),router=useRouter();
   const href=pathname+(query.size?"?"+query.toString():""),parent=parentSectionHref(href,locale);
   useEffect(()=>{
@@ -68,7 +69,7 @@ export function ParentSection({children,locale}:{children:ReactNode;locale:"nl"|
   }}>{children}</div>;
 }
 
-export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];locale:"nl"|"en";capabilities:string[]}){
+export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];locale:Locale;capabilities:string[]}){
   const query=useSearchParams(),nl=locale==="nl",[module,resource,id]=parts;
   const base=`/${locale}/dashboard/${module}`;
   const tabs:{label:string;suffix:string}[]=[];

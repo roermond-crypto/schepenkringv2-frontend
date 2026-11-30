@@ -1,4 +1,5 @@
-export type ScheduleLocale = "en" | "nl";
+import type { Locale } from "./i18n";
+export type ScheduleLocale = Locale;
 export type CalendarLanguageCode = ScheduleLocale | "de";
 export const scheduleZone = "Europe/Amsterdam";
 export const calendarHref = (locale: ScheduleLocale) => `/${locale}/dashboard/planning`;

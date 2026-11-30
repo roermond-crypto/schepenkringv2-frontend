@@ -5,19 +5,20 @@ import { Anchor, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { useSession } from "./session-workspace";
 import { IdentityEntry, type IdentityMode } from "./identity-entry";
 import "../reference-dashboard.css";
+import type { Locale } from "../i18n";
 
-const headings: Record<string, { en: string; nl: string; kicker: string; description?: string }> = {
-  "admin/schedule": { en: "Sailing Schedule", nl: "Vaarplanning", kicker: "OPERATIONS & EXPERIENCE MANAGEMENT", description: "Track every test sail and viewing with quick switches between month, week, and day planning." },
-  "admin/users": { en: "Users", nl: "Gebruikers", kicker: "PEOPLE & ACCESS" },
-  "admin/biddings": { en: "Bid Management", nl: "Biedingen beheren", kicker: "ALL OFFERS ON VESSELS" },
-  "admin/harbors": { en: "Harbors", nl: "Jachthavens", kicker: "MARINA OPERATIONS", description: "Resources, berths, appointments and harbor planning." },
-  "admin/keywords": { en: "Keywords", nl: "Zoekwoorden", kicker: "KEYWORD INTELLIGENCE ENGINE", description: "Understand on-site searches and organic search queries." },
-  "admin/yachts": { en: "Registry Command", nl: "Vlootbeheer", kicker: "FLEET MANAGEMENT SYSTEM" },
-  chat: { en: "Messages", nl: "Berichten", kicker: "COMMUNICATION CENTER" },
-  account: { en: "Account", nl: "Account", kicker: "MY ACCOUNT" },
+const headings: Record<string, { en: string; nl: string; de: string; kicker: string; description?: string }> = {
+  "admin/schedule": { en: "Sailing Schedule", nl: "Vaarplanning", de: "Törnplanung", kicker: "OPERATIONS & EXPERIENCE MANAGEMENT", description: "Track every test sail and viewing with quick switches between month, week, and day planning." },
+  "admin/users": { en: "Users", nl: "Gebruikers", de: "Benutzer", kicker: "PEOPLE & ACCESS" },
+  "admin/biddings": { en: "Bid Management", nl: "Biedingen beheren", de: "Angebotsverwaltung", kicker: "ALL OFFERS ON VESSELS" },
+  "admin/harbors": { en: "Harbors", nl: "Jachthavens", de: "Yachthäfen", kicker: "MARINA OPERATIONS", description: "Resources, berths, appointments and harbor planning." },
+  "admin/keywords": { en: "Keywords", nl: "Zoekwoorden", de: "Suchbegriffe", kicker: "KEYWORD INTELLIGENCE ENGINE", description: "Understand on-site searches and organic search queries." },
+  "admin/yachts": { en: "Registry Command", nl: "Vlootbeheer", de: "Flottenverwaltung", kicker: "FLEET MANAGEMENT SYSTEM" },
+  chat: { en: "Messages", nl: "Berichten", de: "Nachrichten", kicker: "COMMUNICATION CENTER" },
+  account: { en: "Account", nl: "Account", de: "Konto", kicker: "MY ACCOUNT" },
 };
 
-export function ReferenceDashboard({ page, children, locale }: { page: string; children: ReactNode; locale: "en" | "nl" }) {
+export function ReferenceDashboard({ page, children, locale }: { page: string; children: ReactNode; locale: Locale }) {
   const heading = headings[page];
   if (!heading) return children;
   return <div className={`reference-dashboard reference-${page.replace("admin/", "")}`}>
@@ -26,12 +27,12 @@ export function ReferenceDashboard({ page, children, locale }: { page: string; c
   </div>;
 }
 
-export function AccountIdentity({children, locale}: {children: ReactNode; locale: "en"|"nl"}) {
+export function AccountIdentity({children, locale}: {children: ReactNode; locale: Locale}) {
   const {account} = useSession();
   return <section className="workspace-panel"><h2>{account.display_name}</h2><dl className="ns-detail"><div><dt>Email</dt><dd>{account.email}</dd></div><div><dt>Status</dt><dd>{account.status}</dd></div><div><dt>{locale === "nl" ? "Rollen" : "Roles"}</dt><dd>{account.roles.map(role => role.key.replaceAll("_", " ")).join(", ")}</dd></div></dl>{children}</section>;
 }
 
-function PasswordRecovery({locale}:{locale:"en"|"nl"}) {
+function PasswordRecovery({locale}:{locale:Locale}) {
   const [mode,setMode]=useState<IdentityMode>("recover");const [notice,setNotice]=useState("");
   return <>{notice&&<p role="status">{notice}</p>}<IdentityEntry locale={locale} mode={mode} setMode={setMode} completed={message=>{setNotice(message);setMode("recover");}}/></>;
 }

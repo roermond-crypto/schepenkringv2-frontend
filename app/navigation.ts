@@ -1,10 +1,15 @@
+import type { Locale } from "./i18n";
+
 export const mainModules = [
-  {path: "", nl: "Overzicht", en: "Overview"},
-  {path: "/yachts", nl: "Jachten", en: "Yachts"},
-  {path: "/sales", nl: "Verkoop", en: "Sales"},
-  {path: "/planning", nl: "Planning", en: "Planning"},
-  {path: "/messages", nl: "Berichten", en: "Messages"},
+  {path: "", nl: "Overzicht", en: "Overview", de: "Übersicht"},
+  {path: "/yachts", nl: "Jachten", en: "Yachts", de: "Yachten"},
+  {path: "/sales", nl: "Verkoop", en: "Sales", de: "Verkauf"},
+  {path: "/planning", nl: "Planning", en: "Planning", de: "Planung"},
+  {path: "/messages", nl: "Berichten", en: "Messages", de: "Nachrichten"},
 ] as const;
+
+/** Label of a navigation entry (main module, admin group or admin item) in one language. */
+export const navLabel = (entry: {nl: string; en: string; de: string}, locale: Locale) => entry[locale];
 
 export function isModuleRoute(parts: string[]): boolean {
   const path=parts.join("/");
@@ -18,83 +23,83 @@ export function isModuleRoute(parts: string[]): boolean {
     || new RegExp(`^planning/(?:tasks(?:/(?:new|${id}(?:/edit)?))?|appointments/(?:new|${id}(?:/edit)?))$`,"i").test(path);
 }
 
-export type AdminItem = {nl: string; en: string; path: string; capability: string; parent?: string};
+export type AdminItem = {nl: string; en: string; de: string; path: string; capability: string; parent?: string};
 export const permitted = (capabilities: string[], item: AdminItem) => item.capability.split("|").some(key => capabilities.includes(key));
-export function adminHref(path: string, locale: "nl" | "en", scopeQuery = "") {
+export function adminHref(path: string, locale: Locale, scopeQuery = "") {
   const section = path.replace(/^\/?admin\//, "");
   const base = `/${locale}/dashboard`;
   return (path === "video-studio" ? base + "/video-studio" : path === "office" ? base + "/office" : base + "/admin/" + section) + scopeQuery;
 }
 
-const descriptions: Record<string, [string, string]> = {
-  users: ["Accounts, uitnodigingen en toegewezen toegang.", "Accounts, invitations and assigned access."],
-  "roles-permissions": ["Rollen, rechten en toegangsbeoordelingen.", "Roles, permissions and access reviews."],
-  "forms/reviews": ["Identiteitscontroles en ingediende bewijsstukken.", "Identity reviews and submitted evidence."],
-  forms: ["Dynamische formulieren, schema’s en versies.", "Dynamic forms, schemas and versions."],
-  contracts: ["Contracten, sjablonen en ondertekening.", "Agreements, templates and signing."],
-  workflows: ["Processen, stappen en automatisering.", "Processes, steps and automation."],
-  "workflows/reviews": ["Onafhankelijke goedkeuring van processtappen.", "Independent approval of workflow steps."],
-  "email-templates": ["Berichtsjablonen en versiegeschiedenis.", "Message templates and version history."],
-  content: ["Pagina’s, inhoudsblokken en publicaties.", "Pages, content blocks and publications."],
-  media: ["Afbeeldingen, bestanden en merkassets.", "Images, files and brand assets."],
-  "video-studio": ["Jachtvideo’s maken en beheren.", "Create and manage yacht videos."],
-  analytics: ["Bezoekers, conversies en inzichten.", "Visitors, conversions and insights."],
-  keywords: ["Zoektermen en zoekprestaties.", "Search terms and search performance."],
-  translations: ["Meertalige inhoud en vertalingen.", "Multilingual content and translations."],
-  social: ["Sociale campagnes en herkomst van aanvragen.", "Social campaigns and lead attribution."],
-  "legal-pages": ["Privacy, voorwaarden en juridische publicaties.", "Privacy, terms and legal publications."],
-  finance: ["Facturen, betalingen en afstemming.", "Invoices, payments and reconciliation."],
-  "ops/integrations": ["Externe diensten en verbindingsstatus.", "External services and connection status."],
-  "ops/integrations/feeds": ["Jachtfeeds, publicaties en leveringen.", "Yacht feeds, publications and deliveries."],
-  office: ["AI-opdrachten, uitvoering en beoordeling.", "AI tasks, execution and review."],
-  ai: ["Modelkeuze en routering van AI-opdrachten.", "Model selection and AI task routing."],
-  ops: ["Operationeel beheer en kwaliteitscontroles.", "Operations and quality controls."],
-  system: ["Systeemstatus, wachtrijen en controles.", "System status, queues and checks."],
-  "ops/incidents": ["Fouten onderzoeken en opvolgen.", "Investigate and follow up on errors."],
-  audit: ["Activiteiten en controleerbare wijzigingen.", "Activity and auditable changes."],
+const descriptions: Record<string, [string, string, string]> = {
+  users: ["Accounts, uitnodigingen en toegewezen toegang.", "Accounts, invitations and assigned access.", "Konten, Einladungen und zugewiesene Zugriffe."],
+  "roles-permissions": ["Rollen, rechten en toegangsbeoordelingen.", "Roles, permissions and access reviews.", "Rollen, Berechtigungen und Zugriffsprüfungen."],
+  "forms/reviews": ["Identiteitscontroles en ingediende bewijsstukken.", "Identity reviews and submitted evidence.", "Identitätsprüfungen und eingereichte Nachweise."],
+  forms: ["Dynamische formulieren, schema’s en versies.", "Dynamic forms, schemas and versions.", "Dynamische Formulare, Schemas und Versionen."],
+  contracts: ["Contracten, sjablonen en ondertekening.", "Agreements, templates and signing.", "Verträge, Vorlagen und Unterzeichnung."],
+  workflows: ["Processen, stappen en automatisering.", "Processes, steps and automation.", "Prozesse, Schritte und Automatisierung."],
+  "workflows/reviews": ["Onafhankelijke goedkeuring van processtappen.", "Independent approval of workflow steps.", "Unabhängige Freigabe von Prozessschritten."],
+  "email-templates": ["Berichtsjablonen en versiegeschiedenis.", "Message templates and version history.", "Nachrichtenvorlagen und Versionsverlauf."],
+  content: ["Pagina’s, inhoudsblokken en publicaties.", "Pages, content blocks and publications.", "Seiten, Inhaltsblöcke und Veröffentlichungen."],
+  media: ["Afbeeldingen, bestanden en merkassets.", "Images, files and brand assets.", "Bilder, Dateien und Markenassets."],
+  "video-studio": ["Jachtvideo’s maken en beheren.", "Create and manage yacht videos.", "Yachtvideos erstellen und verwalten."],
+  analytics: ["Bezoekers, conversies en inzichten.", "Visitors, conversions and insights.", "Besucher, Conversions und Erkenntnisse."],
+  keywords: ["Zoektermen en zoekprestaties.", "Search terms and search performance.", "Suchbegriffe und Suchleistung."],
+  translations: ["Meertalige inhoud en vertalingen.", "Multilingual content and translations.", "Mehrsprachige Inhalte und Übersetzungen."],
+  social: ["Sociale campagnes en herkomst van aanvragen.", "Social campaigns and lead attribution.", "Social-Media-Kampagnen und Herkunft von Anfragen."],
+  "legal-pages": ["Privacy, voorwaarden en juridische publicaties.", "Privacy, terms and legal publications.", "Datenschutz, Bedingungen und rechtliche Veröffentlichungen."],
+  finance: ["Facturen, betalingen en afstemming.", "Invoices, payments and reconciliation.", "Rechnungen, Zahlungen und Abgleich."],
+  "ops/integrations": ["Externe diensten en verbindingsstatus.", "External services and connection status.", "Externe Dienste und Verbindungsstatus."],
+  "ops/integrations/feeds": ["Jachtfeeds, publicaties en leveringen.", "Yacht feeds, publications and deliveries.", "Yachtfeeds, Veröffentlichungen und Zustellungen."],
+  office: ["AI-opdrachten, uitvoering en beoordeling.", "AI tasks, execution and review.", "KI-Aufgaben, Ausführung und Prüfung."],
+  ai: ["Modelkeuze en routering van AI-opdrachten.", "Model selection and AI task routing.", "Modellwahl und Routing von KI-Aufgaben."],
+  ops: ["Operationeel beheer en kwaliteitscontroles.", "Operations and quality controls.", "Betrieb und Qualitätskontrollen."],
+  system: ["Systeemstatus, wachtrijen en controles.", "System status, queues and checks.", "Systemstatus, Warteschlangen und Prüfungen."],
+  "ops/incidents": ["Fouten onderzoeken en opvolgen.", "Investigate and follow up on errors.", "Fehler untersuchen und nachverfolgen."],
+  audit: ["Activiteiten en controleerbare wijzigingen.", "Activity and auditable changes.", "Aktivitäten und nachvollziehbare Änderungen."],
 };
-export function adminDescription(item: AdminItem, locale: "nl" | "en") {
-  return descriptions[item.path.replace(/^\/?admin\//, "")]?.[locale === "nl" ? 0 : 1] ?? (locale === "nl" ? item.nl : item.en);
+export function adminDescription(item: AdminItem, locale: Locale) {
+  return descriptions[item.path.replace(/^\/?admin\//, "")]?.[({nl: 0, en: 1, de: 2} as const)[locale]] ?? item[locale];
 }
-const item = (path: string, capability: string, en: string, nl = en, parent?: string): AdminItem => ({path, capability, en, nl, parent});
+const item = (path: string, capability: string, en: string, nl = en, de = en, parent?: string): AdminItem => ({path, capability, en, nl, de, parent});
 export const adminGroups = [
-  {en: "People & Access", nl: "Mensen & toegang", items: [
-    item("admin/users", "users.view", "Users", "Gebruikers"),
-    item("admin/roles-permissions", "roles.view", "Roles & permissions", "Rollen & rechten"),
+  {en: "People & Access", nl: "Mensen & toegang", de: "Personen & Zugriff", items: [
+    item("admin/users", "users.view", "Users", "Gebruikers", "Benutzer"),
+    item("admin/roles-permissions", "roles.view", "Roles & permissions", "Rollen & rechten", "Rollen & Berechtigungen"),
   ]},
-  {en: "Processes & Documents", nl: "Processen & documenten", items: [
-    item("admin/forms", "forms.manage", "Forms", "Formulieren"),
-    item("admin/forms/reviews", "kyc.review", "KYC reviews", "KYC-beoordelingen", "admin/forms"),
-    item("admin/contracts", "contracts.view|contracts.template_manage", "Contract Studio"),
-    item("admin/workflows", "workflows.view", "Workflows"),
-    item("admin/workflows/reviews", "workflow_instances.approve", "Reviews", "Beoordelingen", "admin/workflows"),
-    item("admin/email-templates", "email_templates.manage", "Email templates", "E-mailsjablonen"),
+  {en: "Processes & Documents", nl: "Processen & documenten", de: "Prozesse & Dokumente", items: [
+    item("admin/forms", "forms.manage", "Forms", "Formulieren", "Formulare"),
+    item("admin/forms/reviews", "kyc.review", "KYC reviews", "KYC-beoordelingen", "KYC-Prüfungen", "admin/forms"),
+    item("admin/contracts", "contracts.view|contracts.template_manage", "Contract Studio", "Contract Studio", "Vertragsstudio"),
+    item("admin/workflows", "workflows.view", "Workflows", "Workflows", "Workflows"),
+    item("admin/workflows/reviews", "workflow_instances.approve", "Reviews", "Beoordelingen", "Prüfungen", "admin/workflows"),
+    item("admin/email-templates", "email_templates.manage", "Email templates", "E-mailsjablonen", "E-Mail-Vorlagen"),
   ]},
-  {en: "Content & Marketing", nl: "Inhoud & marketing", items: [
-    item("/admin/content", "pages.view", "CMS / marketing pages", "CMS / marketingpagina’s"),
-    item("admin/translations", "pages.view", "Translations", "Vertalingen", "/admin/content"),
-    item("admin/legal-pages", "pages.view", "Legal", "Juridisch", "/admin/content"),
-    item("/admin/media", "media.view", "Media Studio"),
-    item("video-studio", "yachts.update", "AI Video Studio"),
-    item("admin/analytics", "analytics.view", "Analytics & AI insights", "Analytics & AI-inzichten"),
-    item("admin/keywords", "analytics.view", "Keywords", "Zoekwoorden", "admin/analytics"),
-    item("admin/social", "analytics.view", "Social", "Social", "admin/analytics"),
+  {en: "Content & Marketing", nl: "Inhoud & marketing", de: "Inhalte & Marketing", items: [
+    item("/admin/content", "pages.view", "CMS / marketing pages", "CMS / marketingpagina’s", "CMS / Marketingseiten"),
+    item("admin/translations", "pages.view", "Translations", "Vertalingen", "Übersetzungen", "/admin/content"),
+    item("admin/legal-pages", "pages.view", "Legal", "Juridisch", "Rechtliches", "/admin/content"),
+    item("/admin/media", "media.view", "Media Studio", "Media Studio", "Medienstudio"),
+    item("video-studio", "yachts.update", "AI Video Studio", "AI Video Studio", "KI-Videostudio"),
+    item("admin/analytics", "analytics.view", "Analytics & AI insights", "Analytics & AI-inzichten", "Analytics & KI-Erkenntnisse"),
+    item("admin/keywords", "analytics.view", "Keywords", "Zoekwoorden", "Suchbegriffe", "admin/analytics"),
+    item("admin/social", "analytics.view", "Social", "Social", "Social Media", "admin/analytics"),
   ]},
-  {en: "Finance & Integrations", nl: "Financiën & integraties", items: [
-    item("admin/finance", "invoices.view|finance.view", "Finance", "Financiën"),
-    item("admin/ops/integrations", "integrations.manage", "Integrations", "Integraties"),
-    item("admin/ops/integrations/feeds", "integrations.manage", "Yacht Feed Management", "Jachtfeedbeheer", "admin/ops/integrations"),
+  {en: "Finance & Integrations", nl: "Financiën & integraties", de: "Finanzen & Integrationen", items: [
+    item("admin/finance", "invoices.view|finance.view", "Finance", "Financiën", "Finanzen"),
+    item("admin/ops/integrations", "integrations.manage", "Integrations", "Integraties", "Integrationen"),
+    item("admin/ops/integrations/feeds", "integrations.manage", "Yacht Feed Management", "Jachtfeedbeheer", "Yachtfeed-Verwaltung", "admin/ops/integrations"),
   ]},
-  {en: "AI & Platform", nl: "AI & platform", items: [
-    item("office", "office.view", "AI Office", "AI-kantoor"),
-    item("admin/ai", "integrations.manage", "Model router"),
-    item("admin/ops", "integrations.manage", "Operations & quality", "Beheer & kwaliteit"),
-    item("admin/system", "integrations.manage", "System health", "Systeemoverzicht", "admin/ops"),
-    item("admin/ops/queues", "integrations.manage", "Queues", "Wachtrijen", "admin/ops"),
-    item("admin/ops/webhooks", "integrations.manage", "Webhook deliveries", "Webhookleveringen", "admin/ops"),
-    item("admin/ops/incidents", "integrations.manage", "Errors", "Foutenoverzicht", "admin/ops"),
-    item("admin/ops/quality", "integrations.manage", "Quality Center", "Kwaliteitscentrum", "admin/ops"),
-    item("admin/audit", "audit.view", "Audit log", "Auditlog", "admin/ops"),
+  {en: "AI & Platform", nl: "AI & platform", de: "KI & Plattform", items: [
+    item("office", "office.view", "AI Office", "AI-kantoor", "KI-Büro"),
+    item("admin/ai", "integrations.manage", "Model router", "Model router", "Modell-Router"),
+    item("admin/ops", "integrations.manage", "Operations & quality", "Beheer & kwaliteit", "Betrieb & Qualität"),
+    item("admin/system", "integrations.manage", "System health", "Systeemoverzicht", "Systemzustand", "admin/ops"),
+    item("admin/ops/queues", "integrations.manage", "Queues", "Wachtrijen", "Warteschlangen", "admin/ops"),
+    item("admin/ops/webhooks", "integrations.manage", "Webhook deliveries", "Webhookleveringen", "Webhook-Zustellungen", "admin/ops"),
+    item("admin/ops/incidents", "integrations.manage", "Errors", "Foutenoverzicht", "Fehlerübersicht", "admin/ops"),
+    item("admin/ops/quality", "integrations.manage", "Quality Center", "Kwaliteitscentrum", "Qualitätszentrum", "admin/ops"),
+    item("admin/audit", "audit.view", "Audit log", "Auditlog", "Audit-Protokoll", "admin/ops"),
   ]},
 ] as const;
 

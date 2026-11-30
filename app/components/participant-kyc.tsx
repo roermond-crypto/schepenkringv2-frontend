@@ -5,8 +5,9 @@ import { ApiError, errorMessage, mutation, uploadEvidence } from "../api-client"
 import { ApiState, useApi } from "./api-state";
 import { AddressMarinaPicker, type AddressAnswer } from "./address-marina-picker";
 import { useSession } from "./session-workspace";
+import type { Locale } from "../i18n";
 
-type Locale = "en" | "nl" | "de";
+
 type Labels = Record<string, string>;
 export type Answer = string | number | boolean | string[] | AddressAnswer | null;
 type Row = { row_key: string; value: Answer };

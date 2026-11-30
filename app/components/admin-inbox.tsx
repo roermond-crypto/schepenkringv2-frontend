@@ -16,6 +16,7 @@ import { ContractStudio } from "./contract-studio";
 import { CaseOffers } from "./deal-workspace";
 import { InboxReplies } from "./inbox-replies";
 import { MailReview, MailboxHealth } from "./mail-review";
+import type { Locale } from "../i18n";
 
 type Conversation = { id: string; subject: string | null; channel: string; status: string; unread: number; review_status?: string | null; communication_mode?: string; case_id?: string | null };
 type Message = EvidenceMessage;
@@ -23,7 +24,7 @@ const filters = [
   ["All", ""], ["Unread", "unread=1"], ["Chat", "channel=site_chat"], ["Email", "channel=email"], ["Assigned to me", "view=assigned"], ["Needs review", "review_status=needs_review"], ["Unassigned", "view=unassigned"], ["Needs action", "view=needs_action"],
 ];
 
-export function AdminNotificationList({ locale }: { locale: "en" | "nl" }) {
+export function AdminNotificationList({ locale }: { locale: Locale }) {
   const notifications = useApi<Conversation[]>("/conversations?unread=1&limit=5");
   const unread = notifications.result?.data.slice(0, 5);
   return <ApiState error={notifications.error} retry={notifications.reload}>
@@ -35,11 +36,11 @@ export function AdminNotificationList({ locale }: { locale: "en" | "nl" }) {
   </ApiState>;
 }
 
-export function AdminInbox({ locale = "en" }: { locale?: "en" | "nl" }) {
+export function AdminInbox({ locale = "en" }: { locale?: Locale }) {
   return <Suspense fallback={<ApiState />}><InboxFromLink locale={locale} /></Suspense>;
 }
 
-function InboxFromLink({ locale }: { locale: "en" | "nl" }) {
+function InboxFromLink({ locale }: { locale: Locale }) {
   const conversation = useSearchParams().get("conversation");
   const caseId = useSearchParams().get("case_id");
   const linked = conversation && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(conversation) ? conversation : undefined;
@@ -47,7 +48,7 @@ function InboxFromLink({ locale }: { locale: "en" | "nl" }) {
   return <InboxContents key={`${linked}:${linkedCase}`} linked={linked} linkedCase={linkedCase} locale={locale} />;
 }
 
-function InboxContents({ linked, linkedCase, locale }: { linked?: string; linkedCase?: string; locale: "en" | "nl" }) {
+function InboxContents({ linked, linkedCase, locale }: { linked?: string; linkedCase?: string; locale: Locale }) {
   const { account } = useSession();
   const [filter, setFilter] = useState("");
   const [scopeFilters, setScopeFilters] = useState("");
@@ -107,7 +108,7 @@ function InboxContents({ linked, linkedCase, locale }: { linked?: string; linked
   </div>;
 }
 
-function ConversationThread({ id, locale, onRead }: { id: string; locale: "en" | "nl"; onRead: () => void }) {
+function ConversationThread({ id, locale, onRead }: { id: string; locale: Locale; onRead: () => void }) {
   const { account } = useSession();
   const state = useApi<Conversation & { messages: Message[] }>("/conversations/" + encodeURIComponent(id));
   const thread = state.result?.data;

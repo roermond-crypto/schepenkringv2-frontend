@@ -4,8 +4,9 @@ import { PublishedSections } from "./cms-sections";
 import { fieldText } from "../cms";
 import { pwaBrandName } from "../navigation-brand";
 import { navigationCopy } from "../public-navigation";
+import type { Locale } from "../i18n";
 
-export async function LegalPage({policy, locale}: {policy:string; locale:"en"|"nl"|"de"}) {
+export async function LegalPage({policy, locale}: {policy:string; locale:Locale}) {
   const t = navigationCopy[locale];
   const policies: Record<string,string> = {"cookie-policy":t.cookies, "privacy-policy":t.privacy, "terms-of-service":t.terms};
   if (!policies[policy]) notFound();

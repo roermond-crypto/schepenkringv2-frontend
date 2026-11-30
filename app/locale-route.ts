@@ -21,10 +21,9 @@ export async function routeLocale(params: Promise<{ locale: string }>, available
   return locale;
 }
 
-/** Languages the signed-in workspace is currently translated into. */
-export const workspaceLocales = ["nl", "en"] as const;
-export type WorkspaceLocale = typeof workspaceLocales[number];
+/** Languages the signed-in workspace is offered in. */
+export const workspaceLocales = cmsLocales;
 
-export async function workspaceLocale(params: Promise<{ locale: string }>): Promise<WorkspaceLocale> {
-  return await routeLocale(params, workspaceLocales) as WorkspaceLocale;
+export async function workspaceLocale(params: Promise<{ locale: string }>): Promise<CmsLocale> {
+  return routeLocale(params, workspaceLocales);
 }

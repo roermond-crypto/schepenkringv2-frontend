@@ -14,9 +14,10 @@ import { refreshDashboard } from "./dashboard-refresh";
 import { TaskInsights, InsightCard, CompletionRing } from "./workspace-insights";
 import { PageActions } from "./workspace-page-heading";
 import { ArrowLeft, Plus, Pencil, CalendarDays } from "lucide-react";
+import type { Locale } from "../i18n";
 
 type Task={id:string;location_id:string;type:string;status:string;priority:string;assignee_id:number|null;due_at_utc:string|null;note:string|null;version:number};
-type Locale="nl"|"en";
+
 export function FieldErrors({failure}: {failure:unknown}) {
   if (!failure) return null;
   const fields=failure instanceof ApiError && failure.details && typeof failure.details==="object"?failure.details:null;

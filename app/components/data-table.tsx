@@ -1,6 +1,7 @@
 "use client";
 
 import type {ReactNode} from "react";
+import type { Locale } from "../i18n";
 
 export type TableColumn<T> = {key: string; label: string; render: (row: T) => ReactNode};
 
@@ -14,7 +15,7 @@ export function DataTable<T>({label, columns, rows, rowKey, empty}: {
   </div> : <p role="status">{empty}</p>;
 }
 
-export function Pagination({page, pages, total, onChange, locale}: {page: number; pages: number; total: number; onChange: (page: number) => void; locale: "nl" | "en"}) {
+export function Pagination({page, pages, total, onChange, locale}: {page: number; pages: number; total: number; onChange: (page: number) => void; locale: Locale}) {
   const nl = locale === "nl";
   return <nav className="ns-form-actions" aria-label={nl ? "Paginering" : "Pagination"}>
     <button type="button" disabled={page <= 1} onClick={() => onChange(page-1)}>{nl ? "Vorige" : "Previous"}</button>

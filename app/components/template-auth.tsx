@@ -7,8 +7,9 @@ import { LanguagePicker } from "./language-picker";
 import { navigationCopy } from "../public-navigation";
 import "../account.css";
 import "../template-auth.css";
+import type { Locale } from "../i18n";
 
-export function TemplateAuth({mode,locale="nl"}: {mode?:IdentityMode;locale?:"nl"|"en"|"de"}) {
+export function TemplateAuth({mode,locale="nl"}: {mode?:IdentityMode;locale?:Locale}) {
   const text = (nl: string, en: string, de: string) => locale === "de" ? de : locale === "en" ? en : nl;
   const buyer = mode === "register";
   const modern = !mode || buyer;

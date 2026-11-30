@@ -12,8 +12,9 @@ import {MediaStudio} from "./cms-media-studio";
 import {AnalyticsWorkspace} from "./analytics-workspace";
 import {YachtFeedManagement} from "./yacht-feeds";
 import "../cms.css";
+import type { Locale } from "../i18n";
 
-export function ParentAdministration({parts,locale,overview}:{parts:string[];locale:"nl"|"en";overview:ReactNode}){
+export function ParentAdministration({parts,locale,overview}:{parts:string[];locale:Locale;overview:ReactNode}){
   const {account}=useSession(),query=useSearchParams(),nl=locale==="nl";
   const requested=parts.slice(1).join("/");
   const aliases:Record<string,string>={marketing:"content",integrations:"ops/integrations",errors:"ops/incidents",observability:"ops/webhooks"};

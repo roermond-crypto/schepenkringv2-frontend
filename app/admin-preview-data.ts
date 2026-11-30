@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 export type AdminView = {
   label: string;
   title: string;
@@ -93,8 +94,48 @@ const dutchLabels: Record<AdminViewKey, string> = {
   "admin/ai": "Modelrouter",
 };
 
-export function adminLabel(key: AdminViewKey, locale: "en" | "nl") {
-  return locale === "nl" ? dutchLabels[key] : adminViews[key].label;
+const germanLabels: Record<AdminViewKey, string> = {
+  "admin/finance": "Finanzen",
+  invoices: "Meine Rechnungen und Zahlungen",
+  "admin/contracts": "Vertragsstudio",
+  documents: "Meine Dokumente",
+  admin: "Übersicht",
+  "admin/tasks": "Aufgaben zuweisen",
+  "admin/schedule": "Termine",
+  "admin/users": "Benutzer",
+  "admin/roles-permissions": "Rollen und Berechtigungen",
+  "admin/biddings": "Angebote",
+  "admin/harbors": "Yachthäfen",
+  "admin/keywords": "Suchbegriffe",
+  "admin/yachts": "Yachten",
+  chat: "Nachrichten",
+  account: "Kontoeinstellungen",
+  "admin/social": "Soziale Medien",
+  "admin/timeline-settings": "Zeitleisteneinstellungen",
+  "admin/observability": "Systemübersicht",
+  "admin/integrations": "Integrationen",
+  "admin/marketing": "Marketingseiten",
+  "admin/errors": "Fehlerübersicht",
+  "admin/translations": "Übersetzungen",
+  "admin/audit": "Aktivitätsprotokoll",
+  "admin/legal-pages": "Rechtliche Seiten",
+  "admin/forms": "Formulare",
+  "admin/workflows": "Workflows",
+  "admin/workflows/reviews": "Workflow-Prüfungen",
+  "admin/email-templates": "E-Mail-Vorlagen",
+  "admin/forms/reviews": "KYC-Prüfungen",
+  "office": "KI-Büro",
+  "admin/ops": "Betrieb und Qualität",
+  "admin/ops/integrations": "Integrationen",
+  "admin/ops/incidents": "Vorfälle",
+  "admin/ops/queues": "Warteschlangen",
+  "admin/ops/webhooks": "Webhooks",
+  "admin/ops/quality": "Qualitätszentrum",
+  "admin/ai": "Modell-Router",
+};
+
+export function adminLabel(key: AdminViewKey, locale: Locale) {
+  return locale === "nl" ? dutchLabels[key] : locale === "de" ? germanLabels[key] : adminViews[key].label;
 }
 
 export const sidebarViews = [

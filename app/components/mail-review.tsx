@@ -6,8 +6,9 @@ import {api, ApiError} from "../api-client";
 import {ApiState, useApi} from "./api-state";
 import {useSession} from "./session-workspace";
 import {cents} from "./deal-workspace";
+import type { Locale } from "../i18n";
 
-type Locale = "en" | "nl";
+
 type Review = {conversation_id: string; message?: EvidenceMessage | null; extraction: {fields: unknown; confidence: number | null; evidence: unknown; model: string; status: string} | null; candidates: {entity_type: string; entity_id: string; confidence: number; status: string}[]};
 type Listing = {id: string; title: string; status: string; asking_price_minor: number | null; currency: string};
 

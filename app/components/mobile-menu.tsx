@@ -4,10 +4,11 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LanguagePicker } from "./language-picker";
+import type { Locale } from "../i18n";
 
 export function MobileMenu({ links, locale = "nl" }: {
   links: ReadonlyArray<{ label: string; href: string }>;
-  locale?: "en" | "nl" | "de";
+  locale?: Locale;
 }) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);

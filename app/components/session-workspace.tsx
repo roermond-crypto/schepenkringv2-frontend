@@ -13,6 +13,9 @@ import { PortalNavigation } from "./portal-navigation";
 import { usePublicBrand } from "./public-site-chrome";
 import { AdminNotificationList } from "./admin-inbox";
 import { LoadingRows, WorkspaceLoading } from "./workspace-loading";
+import { translator, type Locale } from "../i18n";
+import { LocaleProvider } from "./locale-context";
+import { term } from "../i18n-terms";
 
 const Session = createContext<{ account: Account; platformAdmin: boolean; activeRole?: Role; refresh: () => void; revision: number; scopeQuery: string } | null>(null);
 const roleId = ({ key, scope_type, scope_id }: Role) => [key, scope_type, scope_id].join(":");
@@ -23,7 +26,7 @@ export function useSession() {
   return session;
 }
 
-export function SessionWorkspace({ children, locale = "en" }: { children: ReactNode; locale?: "en" | "nl" }) {
+export function SessionWorkspace({ children, locale = "en" }: { children: ReactNode; locale?: Locale }) {
   const router = useRouter();
   const pathname = usePathname();
   const publicBrand = usePublicBrand();
@@ -38,8 +41,8 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const [locations, setLocations] = useState<ScopeRecord[]>([]);
   const [context, setContext] = useState(() => {
     if (typeof window === "undefined") return "";
-    const cmsParent=/\/(nl|en)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
-    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent&&!/^\/(nl|en)\/dashboard(?:\/|$)/.test(window.location.pathname)) return "";
+    const cmsParent=/\/(nl|en|de)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
+    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent&&!/^\/(nl|en|de)\/dashboard(?:\/|$)/.test(window.location.pathname)) return "";
     const params = new URLSearchParams(window.location.search);
     const scope = new URLSearchParams();
     for (const key of ["organization_id", "location_id", "case_id"]) {
@@ -53,7 +56,8 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const sessionRequest = useRef<AbortController>(null);
   const channel = useRef<BroadcastChannel>(null);
   const refreshData = useRef(false);
-  const nl = locale === "nl";
+  const t = translator(locale);
+  const offlineMessage = t({nl: "Je bent offline. Maak opnieuw verbinding om je werkruimte te openen.", en: "You are offline. Reconnect to open your workspace.", de: "Sie sind offline. Stellen Sie die Verbindung wieder her, um Ihren Arbeitsbereich zu öffnen."});
   const home = "/" + locale + "/dashboard";
   const auth = "/" + locale + "/auth";
 
@@ -62,8 +66,8 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
     sessionRequest.current?.abort();
     last.current = undefined;
     setAccount(undefined); setLocations([]);
-    setError(nl ? "Je bent offline. Maak opnieuw verbinding om je werkruimte te openen." : "You are offline. Reconnect to open your workspace.");
-  }, [calendarOffline, pathname, home, nl]);
+    setError(offlineMessage);
+  }, [calendarOffline, pathname, home, offlineMessage]);
 
   useEffect(() => {
     let current: AbortController | undefined;
@@ -132,8 +136,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
         return;
       }
       lock();
-      setError(nl ? "Je bent offline. Maak opnieuw verbinding om je werkruimte te openen." :
-        "You are offline. Reconnect to open your workspace.");
+      setError(offlineMessage);
     };
     const restore = (event: PageTransitionEvent) => {
       if (event.persisted) {
@@ -163,7 +166,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       window.removeEventListener("pageshow", restore);
       updates?.close(); channel.current = null;
     };
-  }, [nl]);
+  }, [offlineMessage]);
 
   const hasLocationRoles = Boolean(account?.roles.some(({ scope_type }) => scope_type === "location"));
   const permissionVersion = account?.permission_version;
@@ -201,7 +204,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   if (!account && !error) return <WorkspaceLoading overview={pathname === home + "/admin"} locale={locale} logo={logo} />;
   if (!account) return <main className="workspace" lang={locale}><section className="workspace-panel">
     <p role="alert">{error}</p>
-    <button type="button" onClick={() => { setError(""); setRequest(value => value + 1); }}>{nl ? "Opnieuw proberen" : "Try again"}</button>
+    <button type="button" onClick={() => { setError(""); setRequest(value => value + 1); }}>{t({nl: "Opnieuw proberen", en: "Try again", de: "Erneut versuchen"})}</button>
   </section>
   </main>;
 
@@ -215,7 +218,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const platformAdmin = activeRole?.key === "super_admin" && activeRole.scope_type === "platform";
   const cmsWorkspace = pathname === "/admin/content" || pathname === "/admin/media";
   const roleSwitcher = account.roles.length > 1 || account.roles.some(({ scope_type }) => scope_type !== "platform") ? (
-    <label>{nl ? "Actieve rol" : "Active role"} <select value={activeRole ? roleId(activeRole) : ""} disabled={switching || calendarOffline}
+    <label>{t({nl: "Actieve rol", en: "Active role", de: "Aktive Rolle"})} <select value={activeRole ? roleId(activeRole) : ""} disabled={switching || calendarOffline}
       onChange={(event) => {
         const role = account.roles.find((item) => roleId(item) === event.target.value);
         if (!role) return;
@@ -240,11 +243,11 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
         url.searchParams.set("portal_role", roleId(role));
         router.replace(url.pathname + url.search);
       }}>
-      {!activeRole && <option value="">{nl ? "Kies een rol" : "Choose a role"}</option>}
+      {!activeRole && <option value="">{t({nl: "Kies een rol", en: "Choose a role", de: "Rolle wählen"})}</option>}
       {account.roles.map((role) => {
         const location = locations.find(({ id }) => id === role.scope_id);
         return <option key={roleId(role)} value={roleId(role)} disabled={role.scope_type === "location" && !location?.organization_id}>
-          {role.key.replaceAll("_", " ")}{role.scope_id ? " · " + (location?.name ?? role.scope_id) : ""}
+          {term(locale, "role", role.key)}{role.scope_id ? " · " + (location?.name ?? role.scope_id) : ""}
         </option>;
       })}
     </select></label>
@@ -252,6 +255,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const content = switching || signingOut ? <LoadingRows /> : <Fragment key={activeRole ? roleId(activeRole) : "no-role"}>{children}</Fragment>;
 
   return (
+    <LocaleProvider locale={locale}>
     <Session.Provider value={{ account, activeRole, platformAdmin, revision, scopeQuery: context, refresh: () => {
       refreshData.current = true; setRequest((value) => value + 1);
       channel.current?.postMessage("refresh");
@@ -265,20 +269,21 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
         {content}
       </AdminShell></div>}
     </Session.Provider>
+    </LocaleProvider>
   );
 }
 
-export function AccountDetails({ locale = "en", heading: Heading = "h1" }: { locale?: "en" | "nl"; heading?: "h1" | "h2" }) {
+export function AccountDetails({ locale = "en", heading: Heading = "h1" }: { locale?: Locale; heading?: "h1" | "h2" }) {
   const { account } = useSession();
-  const nl = locale === "nl";
+  const t = translator(locale);
   return <section className="workspace-panel">
     <Heading>{account.display_name}</Heading>
     <dl>
-      <dt>{nl ? "E-mail" : "Email"}</dt><dd>{account.email}</dd>
+      <dt>{t({nl: "E-mail", en: "Email", de: "E-Mail"})}</dt><dd>{account.email}</dd>
       <dt>Status</dt><dd>{account.status}</dd>
-      <dt>{nl ? "Rollen" : "Roles"}</dt>
-      <dd>{account.roles.map(({ key }) => key.replaceAll("_", " ")).join(", ") || "–"}</dd>
+      <dt>{t({nl: "Rollen", en: "Roles", de: "Rollen"})}</dt>
+      <dd>{account.roles.map(({ key }) => term(locale, "role", key)).join(", ") || "–"}</dd>
     </dl>
-    <Link href={"/" + locale + "/auth"}>{nl ? "Uitnodiging accepteren of e-mail verifiëren" : "Accept an invitation or verify email"}</Link>
+    <Link href={"/" + locale + "/auth"}>{t({nl: "Uitnodiging accepteren of e-mail verifiëren", en: "Accept an invitation or verify email", de: "Einladung annehmen oder E-Mail bestätigen"})}</Link>
   </section>;
 }

@@ -2,6 +2,7 @@
 
 import { Anchor, CalendarDays, CheckCheck, CircleDollarSign, ClipboardList, Layers, MessageSquare, Ruler } from "lucide-react";
 import type { ReactNode } from "react";
+import { translate, weekdayLabels, type Locale } from "../i18n";
 
 const icons={yachts:Anchor,calendar:CalendarDays,complete:CheckCheck,money:CircleDollarSign,tasks:ClipboardList,records:Layers,messages:MessageSquare,length:Ruler};
 export type CountCard={label:string;value:ReactNode;hint?:string;icon:keyof typeof icons};
@@ -32,20 +33,20 @@ export function Breakdown({items,label}:{items:{label:string;value:number}[];lab
   return <div className="ns-breakdown" aria-label={label}>{items.map(item=><div key={item.label}><div><span>{item.label}</span><strong>{item.value}</strong></div><progress max={Math.max(1,total)} value={item.value} aria-label={item.label}/></div>)}</div>;
 }
 
-export function TaskInsights({items,locale}:{items:{status:string;priority:string;due_at_utc:string|null}[];locale:"en"|"nl"}) {
+export function TaskInsights({items,locale}:{items:{status:string;priority:string;due_at_utc:string|null}[];locale:Locale}) {
   const nl=locale==="nl";
-  const statuses=[["todo",nl?"Te doen":"To do"],["in_progress",nl?"Bezig":"In progress"],["blocked",nl?"Geblokkeerd":"Blocked"],["done",nl?"Afgerond":"Completed"]].map(([status,label])=>({label,value:items.filter(item=>item.status===status).length}));
+  const statuses=[["todo",translate(locale,{nl:"Te doen",en:"To do",de:"Offen"})],["in_progress",translate(locale,{nl:"Bezig",en:"In progress",de:"In Bearbeitung"})],["blocked",translate(locale,{nl:"Geblokkeerd",en:"Blocked",de:"Blockiert"})],["done",translate(locale,{nl:"Afgerond",en:"Completed",de:"Erledigt"})]].map(([status,label])=>({label,value:items.filter(item=>item.status===status).length}));
   return <><CountCards items={[
-    {label:nl?"Geladen taken":"Loaded tasks",value:items.length,hint:nl?"Binnen deze selectie (max. 500)":"In this selection (up to 500)",icon:"tasks"},
-    {label:nl?"In uitvoering":"In progress",value:statuses[1].value,hint:nl?"Actieve werkzaamheden":"Active work",icon:"records"},
-    {label:nl?"Hoge prioriteit":"High priority",value:items.filter(item=>["high","urgent"].includes(item.priority)).length,hint:nl?"Hoog en urgent":"High and urgent",icon:"calendar"},
-    {label:nl?"Afgerond":"Completed",value:statuses[3].value,hint:nl?"Taken met status afgerond":"Tasks marked as completed",icon:"complete"},
-  ]}/><div className="ns-two-col ns-task-insights"><InsightCard title={nl?"Taakverdeling":"Task distribution"} description={nl?"Status van de geladen taken":"Status of the loaded tasks"}><ValueChart items={statuses} label={nl?"Aantal taken per status":"Number of tasks by status"}/></InsightCard><InsightCard title={nl?"Voortgang":"Progress"}><CompletionRing value={items.length?statuses[3].value/items.length*100:0} label={nl?"Taken afgerond":"Tasks completed"} description={items.length?`${statuses[3].value} / ${items.length}`:nl?"Nog geen taken in deze selectie.":"No tasks in this selection yet."}/></InsightCard></div></>;
+    {label:translate(locale,{nl:"Geladen taken",en:"Loaded tasks",de:"Geladene Aufgaben"}),value:items.length,hint:translate(locale,{nl:"Binnen deze selectie (max. 500)",en:"In this selection (up to 500)",de:"In dieser Auswahl (max. 500)"}),icon:"tasks"},
+    {label:translate(locale,{nl:"In uitvoering",en:"In progress",de:"In Bearbeitung"}),value:statuses[1].value,hint:translate(locale,{nl:"Actieve werkzaamheden",en:"Active work",de:"Laufende Arbeiten"}),icon:"records"},
+    {label:translate(locale,{nl:"Hoge prioriteit",en:"High priority",de:"Hohe Priorität"}),value:items.filter(item=>["high","urgent"].includes(item.priority)).length,hint:translate(locale,{nl:"Hoog en urgent",en:"High and urgent",de:"Hoch und dringend"}),icon:"calendar"},
+    {label:translate(locale,{nl:"Afgerond",en:"Completed",de:"Erledigt"}),value:statuses[3].value,hint:translate(locale,{nl:"Taken met status afgerond",en:"Tasks marked as completed",de:"Als erledigt markierte Aufgaben"}),icon:"complete"},
+  ]}/><div className="ns-two-col ns-task-insights"><InsightCard title={translate(locale,{nl:"Taakverdeling",en:"Task distribution",de:"Aufgabenverteilung"})} description={translate(locale,{nl:"Status van de geladen taken",en:"Status of the loaded tasks",de:"Status der geladenen Aufgaben"})}><ValueChart items={statuses} label={translate(locale,{nl:"Aantal taken per status",en:"Number of tasks by status",de:"Anzahl der Aufgaben nach Status"})}/></InsightCard><InsightCard title={translate(locale,{nl:"Voortgang",en:"Progress",de:"Fortschritt"})}><CompletionRing value={items.length?statuses[3].value/items.length*100:0} label={translate(locale,{nl:"Taken afgerond",en:"Tasks completed",de:"Erledigte Aufgaben"})} description={items.length?`${statuses[3].value} / ${items.length}`:translate(locale,{nl:"Nog geen taken in deze selectie.",en:"No tasks in this selection yet.",de:"Noch keine Aufgaben in dieser Auswahl."})}/></InsightCard></div></>;
 }
 
-export function RecordCalendar({date,locale}:{date:string;locale:"en"|"nl"}) {
+export function RecordCalendar({date,locale}:{date:string;locale:Locale}) {
   const local=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Amsterdam"}).format(new Date(date));
   const [year,month,day]=local.split("-").map(Number),first=new Date(Date.UTC(year,month-1,1));
   const offset=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(year,month,0)).getUTCDate();
-  return <div className="ns-record-calendar"><strong>{new Intl.DateTimeFormat(locale,{month:"long",year:"numeric",timeZone:"UTC"}).format(first)}</strong><div>{(locale==="nl"?["Ma","Di","Wo","Do","Vr","Za","Zo"]:["Mo","Tu","We","Th","Fr","Sa","Su"]).map(label=><b key={label}>{label}</b>)}{Array.from({length:offset},(_,index)=><span key={"blank"+index}/>)}{Array.from({length:days},(_,index)=><span key={index} data-selected={index+1===day} aria-label={index+1===day?local:undefined}>{index+1}</span>)}</div><p>{new Intl.DateTimeFormat(locale,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}).format(new Date(date))}<br/>Europe/Amsterdam</p></div>;
+  return <div className="ns-record-calendar"><strong>{new Intl.DateTimeFormat(locale,{month:"long",year:"numeric",timeZone:"UTC"}).format(first)}</strong><div>{weekdayLabels(locale,2).map(label=><b key={label}>{label}</b>)}{Array.from({length:offset},(_,index)=><span key={"blank"+index}/>)}{Array.from({length:days},(_,index)=><span key={index} data-selected={index+1===day} aria-label={index+1===day?local:undefined}>{index+1}</span>)}</div><p>{new Intl.DateTimeFormat(locale,{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}).format(new Date(date))}<br/>Europe/Amsterdam</p></div>;
 }

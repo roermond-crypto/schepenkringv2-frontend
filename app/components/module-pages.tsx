@@ -25,8 +25,9 @@ import { CountCards, InsightCard, RecordCalendar } from "./workspace-insights";
 import {ParentSection,ParentRecordTabs,sectionParts} from "./parent-section";
 import {ParentAdministration} from "./parent-administration";
 import {YachtFeeds} from "./yacht-feeds";
+import type { Locale } from "../i18n";
 
-type Locale = "nl"|"en";
+
 export function ModulePage({sections,locale}: {sections:string[];locale:Locale}) {
   return <Suspense fallback={<p role="status">{locale==="nl"?"Laden…":"Loading…"}</p>}><ParentSection locale={locale}><ModuleContent sections={sections} locale={locale}/></ParentSection></Suspense>;
 }

@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 export type MfaStatus = {
   state: "authentication_complete" | "verification_required" | "enrollment_required" | "recovery_required";
   required: boolean;
@@ -10,8 +11,10 @@ export type MfaStatus = {
   passkeys_available: boolean;
 };
 
-export function authLocale(path: string): "nl" | "en" {
-  return path.startsWith("/en/") || new URL(path, "https://local.invalid").searchParams.get("locale") === "en" ? "en" : "nl";
+export function authLocale(path: string): Locale {
+  const prefix = path.match(/^\/(en|de)(?:\/|$)/)?.[1];
+  const query = new URL(path, "https://local.invalid").searchParams.get("locale");
+  return (prefix ?? (query === "en" || query === "de" ? query : "nl")) as Locale;
 }
 
 /** Only local business destinations; never return to an authentication flow. */

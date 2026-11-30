@@ -18,8 +18,9 @@ import { SalesSummary, OfferHistory, OfferFacts } from "./sales-insights";
 import { InsightCard } from "./workspace-insights";
 import { PageActions } from "./workspace-page-heading";
 import { ArrowLeft, Plus, Pencil } from "lucide-react";
+import type { Locale } from "../i18n";
 
-type Locale="nl"|"en";
+
 export function SalesBids({parts,locale}: {parts:string[];locale:Locale}) {
   const {account,scopeQuery}=useSession();const params=useSearchParams();const router=useRouter();const nl=locale==="nl";
   const [cursor,setCursor]=useState<string|null>(null),[stage,setStage]=useState("");

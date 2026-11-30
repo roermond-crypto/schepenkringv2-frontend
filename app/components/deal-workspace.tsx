@@ -10,8 +10,9 @@ import { useSession } from "./session-workspace";
 import { ReferenceMetrics } from "./reference-dashboard";
 import "../deals.css";
 import { SalesSummary } from "./sales-insights";
+import type { Locale } from "../i18n";
 
-type Locale = "en" | "nl";
+
 export type Deal = { id: string; listing_id: string; stage: string; status: string; priority: string; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; last_activity_at: string | null };
 export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };

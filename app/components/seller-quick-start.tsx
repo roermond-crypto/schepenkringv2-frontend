@@ -7,14 +7,15 @@ import { readResume, resumeKey, type Resume, type IntakeStatus, type Upload } fr
 import { attemptKey, fileHash, photoDraft, quickDraftKey, type QuickDraft, type Completion } from "../quick-start";
 import { IntakePlaceSearch } from "./intake-place-search";
 import "../seller-intake.css";
+import type { Locale } from "../i18n";
 
-const empty = (locale: "nl" | "en" | "de"): QuickDraft => ({ seller: { full_name: "", email: "", phone: "", preferred_language: locale }, boat: { make_or_description: "" } });
+const empty = (locale: Locale): QuickDraft => ({ seller: { full_name: "", email: "", phone: "", preferred_language: locale }, boat: { make_or_description: "" } });
 function SelectedPhoto({ file }: { file: File }) {
   const [url, setUrl] = useState("");
   useEffect(() => { const next = URL.createObjectURL(file); setUrl(next); return () => URL.revokeObjectURL(next); }, [file]);
   return url ? <img src={url} alt={file.name} style={{ width: 100, height: 75, objectFit: "cover" }} /> : null;
 }
-export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false, modern = false }: { initialLocale?: "nl" | "en" | "de"; intakeId?: string; embed?: boolean; modern?: boolean }) {
+export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false, modern = false }: { initialLocale?: Locale; intakeId?: string; embed?: boolean; modern?: boolean }) {
   const [draft, setDraft] = useState<QuickDraft>(empty(initialLocale));
   const [access, setAccess] = useState<Resume | null>(null);
   const [savedId, setSavedId] = useState(intakeId ?? "");
@@ -161,7 +162,7 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
       </>}
       {editable && (!thanks || showChecklist) && <form onSubmit={savedId ? event => { event.preventDefault(); void run(saveChanges); } : submit}>
         <fieldset disabled={busy}><legend>{savedId ? "Gegevens aanvullen" : "Jij en je boot"}</legend><div className="seller-fields">{sellerField("full_name", "Volledige naam")}{sellerField("email", "E-mailadres", "email")}{sellerField("phone", "Telefoonnummer", "tel")}
-          {!modern && <label>Voorkeurstaal<select value={draft.seller.preferred_language} onChange={event => edit({ ...draft, seller: { ...draft.seller, preferred_language: event.target.value as "nl" | "en" | "de" } })}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>}
+          {!modern && <label>Voorkeurstaal<select value={draft.seller.preferred_language} onChange={event => edit({ ...draft, seller: { ...draft.seller, preferred_language: event.target.value as Locale } })}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>}
           <label>Merk of omschrijving van je boot<input required maxLength={200} value={draft.boat.make_or_description} onChange={event => edit({ ...draft, boat: { ...draft.boat, make_or_description: event.target.value } })} /></label>
         </div><details open={!!savedId}><summary>Meer bootgegevens, adres en ligplaats (optioneel)</summary><div className="seller-fields">
           {([ ["model", "Model (optioneel)"], ["name", "Bootnaam (optioneel)"], ["type", "Boottype (optioneel)"] ] as const).map(([key, label]) => <label key={key}>{label}<input maxLength={key === "type" ? 40 : 120} value={draft.boat[key] ?? ""} onChange={event => edit({ ...draft, boat: { ...draft.boat, [key]: event.target.value } })} /></label>)}

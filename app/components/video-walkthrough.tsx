@@ -3,6 +3,7 @@
 import { ArrowUpRight, CirclePlay } from "lucide-react";
 import { useState } from "react";
 import { pwaBrandName } from "../navigation-brand";
+import type { Locale } from "../i18n";
 
 const videoId = "koC0ajOFESw";
 const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
@@ -12,7 +13,7 @@ const audiences = [
   { label: "Verkopers", title: "Verkoperstraject", text: "Bekijk welke begeleiding beschikbaar is tijdens de presentatie en verkoop van je boot." },
 ];
 
-export function VideoWalkthrough({ initialAudience = 0, locale = "nl" }: { initialAudience?: 0 | 1 | 2; locale?: "nl" | "en" | "de" }) {
+export function VideoWalkthrough({ initialAudience = 0, locale = "nl" }: { initialAudience?: 0 | 1 | 2; locale?: Locale }) {
   const [active, setActive] = useState<number>(initialAudience);
   const [playing, setPlaying] = useState(false);
   const en = locale === "en";

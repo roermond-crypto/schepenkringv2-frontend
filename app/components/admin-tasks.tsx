@@ -9,8 +9,9 @@ import { AdminEmpty, AdminModule } from "./admin-module";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
 import { MfaRedirect } from "./mfa-redirect";
+import type { Locale } from "../i18n";
 
-type Locale = "nl" | "en";
+
 type Task = {
   id: string;
   type: string;

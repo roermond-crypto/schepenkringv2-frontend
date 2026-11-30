@@ -1,6 +1,13 @@
-import { BrandLogo } from "./brand-logo";
+"use client";
 
-export function LoadingRows({ label = "Loading data…" }: { label?: string }) {
+import { BrandLogo } from "./brand-logo";
+import { translate } from "../i18n";
+import { useLocale } from "./locale-context";
+import type { Locale } from "../i18n";
+
+export function LoadingRows({ label }: { label?: string }) {
+  const locale = useLocale();
+  label ??= translate(locale, {nl: "Gegevens laden…", en: "Loading data…", de: "Daten werden geladen…"});
   return <div className="workspace-loading-rows" role="status">
     <span className="workspace-visually-hidden">{label}</span>
     <span className="workspace-skeleton" aria-hidden="true" />
@@ -9,8 +16,8 @@ export function LoadingRows({ label = "Loading data…" }: { label?: string }) {
   </div>;
 }
 
-export function WorkspaceLoading({ overview, locale, logo }: { overview: boolean; locale: "en" | "nl"; logo?: string }) {
-  const label = locale === "nl" ? "Dashboard laden…" : "Loading dashboard…";
+export function WorkspaceLoading({ overview, locale, logo }: { overview: boolean; locale: Locale; logo?: string }) {
+  const label = translate(locale, {nl: "Dashboard laden…", en: "Loading dashboard…", de: "Dashboard wird geladen…"});
 
   if (!overview) return <main className="workspace" lang={locale}>
     <section className="workspace-panel"><LoadingRows label={label} /></section>

@@ -10,6 +10,7 @@ import { useSession } from "./session-workspace";
 import { LoadingRows } from "./workspace-loading";
 import { DashboardAppointments, DashboardGraph, DashboardProgress } from "./dashboard-visuals";
 import { dashboardRefreshEvent, RefreshButton, trackDashboardRequest } from "./dashboard-refresh";
+import type { Locale } from "../i18n";
 
 type Summary = {
   period: { currency: string };
@@ -75,7 +76,7 @@ function useMetricTrend(today: string, days: number, enabled: boolean) {
   return result?.key === requestKey ? result.buckets : undefined;
 }
 
-export function AdminOverview({ name, locale }: { name: string; locale: "en" | "nl" }) {
+export function AdminOverview({ name, locale }: { name: string; locale: Locale }) {
   const [days, setDays] = useState(7);
   const [now] = useState(() => new Date());
   const base = `/${locale}/dashboard`;
@@ -200,7 +201,7 @@ function MetricTrend({ buckets, metric, days, locale, loading }: {
   buckets?: TrendBucket[];
   metric: string;
   days: number;
-  locale: "en" | "nl";
+  locale: Locale;
   loading: boolean;
 }) {
   const caption = days === 7 ? "Daily totals" : "Totals by 5-day period";

@@ -8,9 +8,10 @@ import { AddressMarinaPicker } from "./address-marina-picker";
 import { intakeApi, readResume, resumeFragment, resumeKey, type IntakeStatus, type Resume, type Upload } from "../seller-intake";
 import "../seller-intake.css";
 import { intakeText } from "../seller-intake-copy";
+import type { Locale } from "../i18n";
 
-export function SellerIntake({initialLocale = "nl", modern = false}: {initialLocale?:"nl"|"en"|"de"; modern?: boolean} = {}) {
-  const [locale, setLocale] = useState<"nl" | "en" | "de">(initialLocale);
+export function SellerIntake({initialLocale = "nl", modern = false}: {initialLocale?:Locale; modern?: boolean} = {}) {
+  const [locale, setLocale] = useState<Locale>(initialLocale);
   const t = (value: string) => intakeText(locale, value);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [harbour, setHarbour] = useState("");

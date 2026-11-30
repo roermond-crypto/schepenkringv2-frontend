@@ -5,6 +5,7 @@ import { mutation } from "../api-client";
 import { ApiState } from "./api-state";
 import "../forms.css";
 import { FormInput, type Answer } from "./participant-kyc";
+import type { Locale } from "../i18n";
 
 type Labels = Record<string, string>;
 type Rule = boolean | { field: string; op: string; value: unknown } | { all: Rule[] } | { any: Rule[] };
@@ -107,7 +108,7 @@ export function FormPreview({ formId, versionId }: { formId: string; versionId: 
     <label>Preview language<select value={locale} onChange={e => { setLocale(e.target.value); setResult(undefined); }}>{locales.map(l => <option key={l}>{l}</option>)}</select></label>
     <JsonSetting name="Preview values (country, entity_type and other field keys)" value={values} onChange={setValues} />
     <button type="button" disabled={pending} onClick={() => void preview()}>Render preview</button>
-    {error !== undefined && <ApiState error={error} />}{result && <div>{result.schema.fields.filter(f => result.visible_fields.includes(f.key)).map(f => <FormInput key={f.key} field={{ ...f, validation: undefined }} value={(values[f.key] ?? null) as Answer} locale={locale as "nl" | "en" | "de"} fallback={result.schema.default_locale} required={result.missing_required.includes(f.key)} redacted={false}
+    {error !== undefined && <ApiState error={error} />}{result && <div>{result.schema.fields.filter(f => result.visible_fields.includes(f.key)).map(f => <FormInput key={f.key} field={{ ...f, validation: undefined }} value={(values[f.key] ?? null) as Answer} locale={locale as Locale} fallback={result.schema.default_locale} required={result.missing_required.includes(f.key)} redacted={false}
       readOnly={["file", "image", "address"].includes(f.type) || !!f.access_rule?.write_roles && !f.access_rule.write_roles.includes(role)} onChange={value => setValues(current => ({ ...current, [f.key]: value }))} onFile={() => {}} onAddressPending={() => {}} />)}{Object.entries(result.errors).map(([key, codes]) => <p key={key}>{key}: {codes.join(", ")}</p>)}</div>}
   </section>;
 }

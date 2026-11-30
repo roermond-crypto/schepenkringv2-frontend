@@ -9,9 +9,10 @@ import { pwaBrand } from "../pwa-brand";
 import "../account.css";
 import "../template-auth.css";
 import "../authentication.css";
+import type { Locale } from "../i18n";
 
 export function AuthenticationSecurity({ settings = false, passkeys = false }: { settings?: boolean; passkeys?: boolean }) {
-  const [locale, setLocale] = useState<"nl" | "en">("nl");
+  const [locale, setLocale] = useState<Locale>("nl");
   const [status, setStatus] = useState<MfaStatus>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

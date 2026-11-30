@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { RefreshCw } from "lucide-react";
+import { translate, translator, type Locale } from "../i18n";
 
 let pending = 0;
 const subscribers = new Set<() => void>();
@@ -22,7 +23,7 @@ export function refreshDashboard() { window.dispatchEvent(new Event(dashboardRef
 export function RefreshButton({ onRefresh = refreshDashboard, label, locale = "en", iconOnly = false }: {
   onRefresh?: () => void | Promise<void>;
   label?: string;
-  locale?: "en" | "nl";
+  locale?: Locale;
   iconOnly?: boolean;
 }) {
   const pending = useDashboardPending();
@@ -31,19 +32,21 @@ export function RefreshButton({ onRefresh = refreshDashboard, label, locale = "e
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const busy = pending || animating;
-  const text = busy ? (locale === "nl" ? "Vernieuwen…" : "Refreshing…") : label ?? (locale === "nl" ? "Vernieuwen" : "Refresh");
+  const t = translator(locale);
+  const failed = t({nl: "Vernieuwen mislukt.", en: "Refresh failed. Please try again.", de: "Aktualisierung fehlgeschlagen. Bitte erneut versuchen."});
+  const text = busy ? t({nl: "Vernieuwen…", en: "Refreshing…", de: "Wird aktualisiert…"}) : label ?? t({nl: "Vernieuwen", en: "Refresh", de: "Aktualisieren"});
   return <span className="dashboard-refresh-control"><button type="button" className={`dashboard-refresh-button${iconOnly ? " dashboard-refresh-icon" : ""}`}
-    aria-label={iconOnly ? (locale === "nl" ? "Dashboard vernieuwen" : "Refresh dashboard") : text}
+    aria-label={iconOnly ? t({nl: "Dashboard vernieuwen", en: "Refresh dashboard", de: "Dashboard aktualisieren"}) : text}
     aria-busy={busy} disabled={busy} data-refreshing={busy}
     onClick={() => {
       setAnimating(true); setError("");
-      try { Promise.resolve(onRefresh()).catch(() => setError(locale === "nl" ? "Vernieuwen mislukt." : "Refresh failed. Please try again.")); }
-      catch { setError(locale === "nl" ? "Vernieuwen mislukt." : "Refresh failed. Please try again."); }
+      try { Promise.resolve(onRefresh()).catch(() => setError(failed)); }
+      catch { setError(failed); }
       timer.current = setTimeout(() => setAnimating(false), 600);
     }}><RefreshCw size={16} aria-hidden="true" />{!iconOnly && <span>{text}</span>}</button>{error && <small role="alert">{error}</small>}</span>;
 }
 
-export function DashboardLoadingIndicator({ locale }: { locale: "en" | "nl" }) {
+export function DashboardLoadingIndicator({ locale }: { locale: Locale }) {
   const busy = useDashboardPending();
-  return <><span className="dashboard-connection" role="status" aria-live="polite" data-loading={busy}><i />{busy ? (locale === "nl" ? "Bijwerken" : "Updating") : (locale === "nl" ? "Werkruimte gereed" : "Workspace ready")}</span>{busy && <span className="dashboard-load-progress" aria-hidden="true"><i /></span>}</>;
+  return <><span className="dashboard-connection" role="status" aria-live="polite" data-loading={busy}><i />{translate(locale, busy ? {nl: "Bijwerken", en: "Updating", de: "Wird aktualisiert"} : {nl: "Werkruimte gereed", en: "Workspace ready", de: "Arbeitsbereich bereit"})}</span>{busy && <span className="dashboard-load-progress" aria-hidden="true"><i /></span>}</>;
 }

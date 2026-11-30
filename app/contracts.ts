@@ -1,4 +1,5 @@
-export type ContractLocale = "en" | "nl" | "de";
+import type { Locale } from "./i18n";
+export type ContractLocale = Locale;
 export type ContractBlock = {type: string; text?: string; level?: number; align?: string; style?: string; ordered?: boolean; items?: string[]; rows?: string[][]; header?: boolean; role?: string; label?: string; height_mm?: number};
 export type ContractTemplate = {id: string; type: string; title: string; locale: string; status: string; active_version_id: string | null; version: number};
 export type ContractVersion = {id: string; template_id: string; version_number: number; status: string; source_reference: string; sha256: string; required_signer_roles: string[]; signature_policy: {order: string; authentication_level: string; four_eyes: boolean; expires_days: number}; variables: {key: string; required: boolean}[]; document: ContractBlock[] | null; layout: {letterhead?: string; footer?: string; logo_asset_id?: string | null; page_numbers?: boolean; margin_mm?: number} | null; read_only: boolean};

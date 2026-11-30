@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 // Files stay in IndexedDB until the API confirms receipt, including across refreshes.
 export async function photoDraft(files?: File[]): Promise<File[]> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -21,7 +22,7 @@ export async function photoDraft(files?: File[]): Promise<File[]> {
 
 export type Place = Record<string, string | number | boolean | null>;
 export type QuickDraft = {
-  seller: { full_name: string; email: string; phone: string; preferred_language: "nl" | "en" | "de"; address?: Place | null };
+  seller: { full_name: string; email: string; phone: string; preferred_language: Locale; address?: Place | null };
   boat: { make_or_description: string; model?: string | null; name?: string | null; year?: number | null; type?: string | null; asking_price_minor?: number | null; mooring?: Place | null; notes?: string | null };
   branch_location_id?: string | null;
   version?: number;

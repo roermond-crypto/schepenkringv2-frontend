@@ -5,10 +5,11 @@ import {api, ApiError, errorMessage, mutation} from "../api-client";
 import type {Asset, Scope} from "../cms";
 import {uploadImage, type ImageUploadIntent} from "./cms-upload";
 import {useUnsavedChanges} from "./unsaved-changes";
+import type { Locale } from "../i18n";
 
 type Entry = {key: string; finalizeKey: string; file: File; assetId?: string; intent?: ImageUploadIntent; uploaded?: boolean; state: "pending" | "uploading" | "processing" | "attached" | "failed"; progress: number; error?: string};
 
-export function YachtPhotoUpload({path, scope, locale, onChanged}: {path: string; scope: Scope; locale: "nl" | "en"; onChanged: () => void}) {
+export function YachtPhotoUpload({path, scope, locale, onChanged}: {path: string; scope: Scope; locale: Locale; onChanged: () => void}) {
   const nl = locale === "nl", t = (en: string, dutch: string) => nl ? dutch : en;
   const [entries, setEntries] = useState<Entry[]>([]);
   const [reason, setReason] = useState("");

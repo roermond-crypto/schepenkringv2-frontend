@@ -15,7 +15,8 @@ import { officeGerman } from "./office-translations";
 import { useSession } from "./session-workspace";
 import "./office.css";
 
-export type Locale = "en" | "nl" | "de";
+export type { Locale } from "../i18n";
+import type { Locale } from "../i18n";
 export const tr = (locale: Locale) => (en: string, nl: string) => locale === "nl" ? nl : locale === "de" ? officeGerman[en] ?? en : en;
 export const datetime = (value: string | null | undefined, locale: Locale) => value
   ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Amsterdam" }).format(new Date(value))

@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 const copy: Record<string, [string, string]> = {
   "JE BOOT VERKOPEN": ["SELL YOUR BOAT", "BOOT VERKAUFEN"],
   "Bedankt voor je aanmelding": ["Thank you for your submission", "Vielen Dank für Ihre Anmeldung"],
@@ -44,6 +45,6 @@ const copy: Record<string, [string, string]> = {
   "Bestanden veilig opgeslagen. We controleren ze voordat je kunt verzenden.": ["Files saved securely. We check them before you can submit.", "Dateien sicher gespeichert. Wir prüfen sie vor dem Einreichen."],
 };
 
-export function intakeText(locale: "nl" | "en" | "de", value: string) {
+export function intakeText(locale: Locale, value: string) {
   return locale === "nl" ? value : copy[value]?.[locale === "de" ? 1 : 0] ?? value;
 }

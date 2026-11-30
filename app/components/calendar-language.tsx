@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { ScheduleLocale } from "../calendar";
+import type { Locale } from "../i18n";
 
 const German: Record<string, string> = {
   "Day": "Tag", "Week": "Woche", "Month": "Monat", "Agenda": "Agenda", "Today": "Heute",
@@ -48,9 +49,9 @@ const German: Record<string, string> = {
   "Assigned yacht": "Zugewiesene Yacht", "No spaces configured.": "Keine Liegeplätze eingerichtet.", "Preparation tasks": "Vorbereitungsaufgaben", "Open task workspace": "Aufgabenbereich öffnen",
   "No due date": "Keine Frist", "No preparation tasks in this period.": "Keine Vorbereitungsaufgaben in diesem Zeitraum.", "Edit capacity": "Kapazität ändern", "Save": "Speichern",
 };
-const Language = createContext<"nl" | "en" | "de" | null>(null);
+const Language = createContext<Locale | null>(null);
 export function CalendarLanguage({ locale, children }: { locale: ScheduleLocale; children: ReactNode }) {
-  const [language, setLanguage] = useState<"nl" | "en" | "de">(locale);
+  const [language, setLanguage] = useState<Locale>(locale);
   return <Language.Provider value={language}><div lang={language}>
     <label className="schedule-language">{language === "de" ? "Kalendersprache" : language === "nl" ? "Kalendertaal" : "Calendar language"}
       <select value={language} onChange={event => setLanguage(event.target.value as typeof language)}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select>

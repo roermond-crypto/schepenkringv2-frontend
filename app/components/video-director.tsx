@@ -5,9 +5,10 @@ import { Sparkles } from "lucide-react";
 import { api, errorMessage, mutation } from "../api-client";
 import type { VideoProject } from "../video-studio";
 import { ApiState, useApi } from "./api-state";
+import type { Locale } from "../i18n";
 
 type Proposal = {id: string; entity: {id: string}; version: number; review_status: string; expires_at: string | null; suggestion: {scene_order: string[]; effects: {scene_id: string; effect: string}[]} | null};
-export function VideoDirector({project, locale, disabled, onApplied}: {project: VideoProject; locale: "nl" | "en"; disabled: boolean; onApplied: (project: VideoProject) => void}) {
+export function VideoDirector({project, locale, disabled, onApplied}: {project: VideoProject; locale: Locale; disabled: boolean; onApplied: (project: VideoProject) => void}) {
   const t = (en: string, nl: string) => locale === "nl" ? nl : en;
   const proposals = useApi<Proposal[]>("/ai/proposals?task_code=video.plan&status=pending");
   const [selected, setSelected] = useState<Proposal>();

@@ -11,11 +11,12 @@ import { useSession } from "./session-workspace";
 import { useUnsavedChanges } from "./unsaved-changes";
 import { VideoDirector } from "./video-director";
 import "../video-studio.css";
+import type { Locale } from "../i18n";
 
 type Listing = {id: string; title: string; slug: string; active_revision_id: string | null};
 type Photo = {asset_id: string; url: string; usage?: string};
 
-export function VideoStudio({locale}: {locale: "nl" | "en"}) {
+export function VideoStudio({locale}: {locale: Locale}) {
   const {account, scopeQuery, revision} = useSession();
   const nl = locale === "nl";
   const t = (en: string, dutch: string) => nl ? dutch : en;

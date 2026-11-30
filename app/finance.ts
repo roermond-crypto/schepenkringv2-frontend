@@ -1,4 +1,5 @@
-export type FinanceLocale = "en" | "nl" | "de";
+import type { Locale } from "./i18n";
+export type FinanceLocale = Locale;
 export function paymentLoginReturn(query: string | URLSearchParams, forLogin = true) {
   const intent = new URLSearchParams(query).get("intent");
   if (!intent || !/^[0-9a-hjkmnp-tv-z]{26}$/i.test(intent)) return "";

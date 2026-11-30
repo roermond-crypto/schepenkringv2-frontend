@@ -5,10 +5,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, errorMessage, ApiError } from "../api-client";
 import { pwaBrandName } from "../navigation-brand";
 import "../public-assistant.css";
+import type { Locale } from "../i18n";
 
 type Message = {id: string; from: string; body: string | null; sent_at: string | null};
 type Conversation = {id: string; status: string; messages: Message[]};
-export function PublicAssistant({locale}: {locale: "nl" | "en"}) {
+export function PublicAssistant({locale}: {locale: Locale}) {
   const nl = locale === "nl";
   const [open, setOpen] = useState(false);
   const [conversation, setConversation] = useState<Conversation>();

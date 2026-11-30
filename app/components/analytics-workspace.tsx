@@ -8,6 +8,7 @@ import { api, errorMessage } from "../api-client";
 import { useSession } from "./session-workspace";
 import { ApiState, useApi } from "./api-state";
 import "../analytics.css";
+import type { Locale } from "../i18n";
 
 type Row = Record<string, unknown>;
 type Report = { period?: { from: string; to: string; timezone: string; currency: string; branch_scope?: string[] | null }; freshness?: Record<string, { status: string; stale: boolean; last_success_at: string | null }>; [key: string]: unknown };
@@ -32,7 +33,7 @@ function Table({ title, value, columns, action, currency, locale }: { title: str
   return <section className="analytics-panel"><h2>{title}</h2>{!Array.isArray(value) ? <p className="analytics-notice">{display(value ?? "INSUFFICIENT_DATA")}</p> : !data.length ? <p>{locale === "nl" ? "Geen resultaten voor deze filters." : "No results for these filters."}</p> : <div className="analytics-table" role="region" tabIndex={0} aria-label={title}><table><thead><tr>{columns.map(key => <th key={key} scope="col">{label(key)}</th>)}{action && <th scope="col">{locale === "nl" ? "Details" : "Details"}</th>}</tr></thead><tbody>{data.map((row, index) => <tr key={String(row.listing_id ?? row.branch_id ?? index)}>{columns.map(key => <td key={key}>{display(row[key], key, currency, locale)}</td>)}{action && <td>{action(row)}</td>}</tr>)}</tbody></table></div>}</section>;
 }
 
-export function AnalyticsWorkspace({ locale = "en" }: { locale?: "en" | "nl" }) {
+export function AnalyticsWorkspace({ locale = "en" }: { locale?: Locale }) {
   const { account, revision } = useSession();
   const nl = locale === "nl", params = useSearchParams(), path = usePathname(), router = useRouter();
   const t = (en: string, dutch: string) => nl ? dutch : en;

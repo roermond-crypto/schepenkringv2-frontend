@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage, mutation } from "../api-client";
 import "../location-picker.css";
+import type { Locale } from "../i18n";
 
-type Locale = "nl" | "en" | "de";
+
 export type AddressAnswer = Record<string, string | number | boolean>;
 type Prediction = { place_id: string; label: string };
 type Resolution = { place_id: string; address: Record<string, string | null> };

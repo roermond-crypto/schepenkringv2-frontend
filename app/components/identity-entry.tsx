@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
 import { LockKeyhole, Mail, UserRound } from "lucide-react";
+import type { Locale } from "../i18n";
 
 export type IdentityMode = "register" | "verify" | "recover" | "reset" | "invite";
 const labels = {
@@ -39,7 +40,7 @@ const labels = {
 };
 
 export function IdentityEntry({ locale, mode, setMode, completed }: {
-  locale: "en" | "nl" | "de"; mode: IdentityMode; setMode: (mode: IdentityMode) => void; completed: (notice: string) => void;
+  locale: Locale; mode: IdentityMode; setMode: (mode: IdentityMode) => void; completed: (notice: string) => void;
 }) {
   const copy = labels[locale];
   const [email, setEmail] = useState("");
@@ -123,7 +124,7 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
   </>;
 }
 
-export function IdentityEntryLinks({ locale, select }: { locale: "en" | "nl"; select: (mode: IdentityMode) => void }) {
+export function IdentityEntryLinks({ locale, select }: { locale: Locale; select: (mode: IdentityMode) => void }) {
   const copy = labels[locale];
   return <div className="account-auth-switch account-identity-links">
     {(["verify", "recover", "invite"] as const).map((mode) => <button type="button" key={mode} onClick={() => select(mode)}>{copy[mode]}</button>)}

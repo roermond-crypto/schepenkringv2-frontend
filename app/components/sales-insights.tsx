@@ -3,8 +3,9 @@
 import {ApiState,useApi} from "./api-state";
 import {CountCards,InsightCard,ValueChart} from "./workspace-insights";
 import type {Offer} from "./deal-workspace";
+import type { Locale } from "../i18n";
 
-export function SalesSummary({offers,locale}:{offers:Offer[];locale:"en"|"nl"}) {
+export function SalesSummary({offers,locale}:{offers:Offer[];locale:Locale}) {
   const nl=locale==="nl";
   return <CountCards items={[
     {label:nl?"Biedingen in dossier":"Offers in this case",value:offers.length,hint:nl?"Alle gekoppelde biedingen":"All associated offers",icon:"records"},
@@ -15,7 +16,7 @@ export function SalesSummary({offers,locale}:{offers:Offer[];locale:"en"|"nl"}) 
 }
 
 type Revision={revision:number;action:string;amount_minor:number;currency:string;occurred_at:string};
-export function OfferFacts({offer,locale}:{offer:Offer;locale:"en"|"nl"}) {
+export function OfferFacts({offer,locale}:{offer:Offer;locale:Locale}) {
   const nl=locale==="nl";
   return <section className="ns-card ns-form-card"><h2>{nl?"Gegevens van de bieding":"Offer information"}</h2><p className="ns-muted">{nl?"De vastgelegde gegevens van dit bod.":"The recorded details of this offer."}</p><dl className="ns-detail">{[
     [nl?"Geboden bedrag":"Offer amount",new Intl.NumberFormat(locale,{style:"currency",currency:offer.currency}).format(offer.amount_minor/100)],
@@ -24,7 +25,7 @@ export function OfferFacts({offer,locale}:{offer:Offer;locale:"en"|"nl"}) {
     [nl?"Versie":"Version",offer.version],
   ].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>;
 }
-export function OfferHistory({offer,locale}:{offer:Offer;locale:"en"|"nl"}) {
+export function OfferHistory({offer,locale}:{offer:Offer;locale:Locale}) {
   const nl=locale==="nl",state=useApi<Revision[]>("/offers/"+encodeURIComponent(offer.id)+"/versions");
   const rows=state.result?.data.slice().sort((a,b)=>a.revision-b.revision);
   const currencies=new Set(rows?.map(row=>row.currency));

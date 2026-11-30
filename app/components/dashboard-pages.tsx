@@ -30,6 +30,7 @@ import { YachtWorkspace } from "./yacht-workspace";
 import { ContractStudio } from "./contract-studio";
 import { DealWorkspace } from "./deal-workspace";
 import { AccountIdentity, ReferenceDashboard, ReferenceMetrics } from "./reference-dashboard";
+import type { Locale } from "../i18n";
 
 type RecordRow = Record<string, unknown>;
 type Column = [key: string, label: string];
@@ -60,16 +61,16 @@ const lists: Partial<Record<AdminViewKey, List>> = {
   },
 };
 
-export function DashboardHome({ locale = "en" }: { locale?: "en" | "nl" }) {
+export function DashboardHome({ locale = "en" }: { locale?: Locale }) {
   const { account, platformAdmin } = useSession();
   return platformAdmin ? <AdminOverview name={account.display_name} locale={locale} /> : <PortalHome locale={locale} />;
 }
 
-export function DashboardPageContent({page, locale = "en"}: {page: AdminViewKey; locale?: "en" | "nl"}) {
+export function DashboardPageContent({page, locale = "en"}: {page: AdminViewKey; locale?: Locale}) {
   return <ReferenceDashboard page={page} locale={locale}><ExistingDashboardPageContent page={page} locale={locale} /></ReferenceDashboard>;
 }
 
-function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: "en" | "nl" }) {
+function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: Locale }) {
   if (page === "admin/finance" || page === "invoices") return <Suspense fallback={<ApiState />}><FinanceWorkspace locale={locale} personal={page === "invoices"} /></Suspense>;
   if (page === "admin/contracts" || page === "documents") return <AdminModule title={page === "documents" ? (locale === "nl" ? "Mijn documenten" : "My documents") : "Contract Studio"} description={adminViews[page].description}><Suspense fallback={<ApiState />}><ContractStudio locale={locale} personal={page === "documents"} /></Suspense></AdminModule>;
   if (page === "admin") return <DashboardHome locale={locale} />;
@@ -92,13 +93,13 @@ function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminView
   </AdminModule>;
 }
 
-function YachtPage({locale}: {locale: "en" | "nl"}) {
+function YachtPage({locale}: {locale: Locale}) {
   const listing = useSearchParams().get("listing") ?? "";
   const initialListing = /^[0-9a-hjkmnp-tv-z]{26}$/i.test(listing) ? listing : undefined;
   return <YachtWorkspace key={initialListing ?? "registry"} locale={locale} initialListing={initialListing} />;
 }
 
-function DashboardSection({ page, locale }: { page: AdminViewKey; locale: "en" | "nl" }) {
+function DashboardSection({ page, locale }: { page: AdminViewKey; locale: Locale }) {
   const { account, activeRole } = useSession();
   const list = lists[page];
   if (page === "admin/biddings") return <DealWorkspace locale={locale} />;

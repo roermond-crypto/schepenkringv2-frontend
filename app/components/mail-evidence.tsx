@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, signedApiPath } from "../api-client";
 import { ApiState } from "./api-state";
+import type { Locale } from "../i18n";
 
-type Locale = "en" | "nl";
+
 type Attachment = { id: string; filename: string; scan_status: string; bytes: number; mime?: string; media_asset_id?: string | null; inline_cid?: string | null };
 export type EvidenceMessage = { id: string; direction: string; author_id: string | number | null; text: string | null; html?: string | null; created_at: string | null; received_at?: string | null; sent_at?: string | null; channel?: string; subject?: string; from?: { name?: string; address?: string } | null; to?: unknown; status?: string; attachments?: Attachment[] };
 
