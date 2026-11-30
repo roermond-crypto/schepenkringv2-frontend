@@ -52,8 +52,7 @@ export function visibleNavigation(bootstrap: PublicBootstrap | undefined, placem
 export function languageHref(pathname: string, locale: CmsLocale) {
   const suffix = pathname.replace(/^\/(nl|en|de)(?=\/|$)/, "");
   // Resource details and private flows without translations retain their valid route.
-  const shared = /^(?:\/?|\/(?:aankopen|verkopen|yachts|harbors|contact|faq|auth(?:\/register)?|login|signup(?:\/buyer|\/seller)?|forgot-password|reset-password|verify-email|invitations\/accept|verkopen\/start)|\/legal\/(?:privacy-policy|terms-of-service|cookie-policy))$/;
+  const shared = /^(?:\/?|\/(?:aankopen|verkopen|yachts|harbors|contact|faq|auth(?:\/register)?|login|signup(?:\/buyer|\/seller)?|forgot-password|reset-password|verify-email|invitations\/accept|verkopen\/start)|\/jachten\/[^/]+|\/legal\/(?:privacy-policy|terms-of-service|cookie-policy))$/;
   if (!shared.test(suffix) && !/^\/dashboard(?:\/|$)/.test(suffix)) return pathname;
-  const target = locale === "de" && /^\/dashboard(?:\/|$)/.test(suffix) ? "en" : locale;
-  return `/${target}${suffix === "/" ? "" : suffix}`;
+  return `/${locale}${suffix === "/" ? "" : suffix}`;
 }
