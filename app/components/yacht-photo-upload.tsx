@@ -1,6 +1,6 @@
 "use client";
 
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {api, ApiError, errorMessage, mutation} from "../api-client";
 import type {Asset, Scope} from "../cms";
 import {uploadImage, type ImageUploadIntent} from "./cms-upload";
@@ -18,6 +18,13 @@ export function YachtPhotoUpload({path, scope, locale, onChanged}: {path: string
   const lock = useRef(false);
   useUnsavedChanges(entries.some(row => row.state !== "attached"), nl);
   const update = (key: string, values: Partial<Entry>) => setEntries(rows => rows.map(row => row.key === key ? {...row, ...values} : row));
+  // While the server scans and processes photos, re-check automatically so they attach without extra clicks.
+  const waiting = !busy && reason.trim().length >= 3 && entries.some(row => row.state === "processing");
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setTimeout(() => { void process(); }, 3000);
+    return () => window.clearTimeout(timer);
+  });
 
   async function process() {
     if (lock.current || reason.trim().length < 3) return;
