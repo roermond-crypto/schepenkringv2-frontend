@@ -194,7 +194,7 @@ test("form validation renders server field errors",async({page})=>{
   await go(page,`/admin/forms/${recordId}/edit`);await page.getByLabel("Change reason",{exact:true}).fill("Validation check");failure=422;await page.getByRole("button",{name:"Save draft",exact:true}).click();await expect(page.locator('[data-field-error="reason"]')).toContainText("A reason is required");
 });
 for(const status of [403,404,500])test(`form detail handles API ${status}`,async({page})=>{
-  failure=status;await go(page,`/admin/forms/${recordId}`);await expect(page.getByRole("alert").filter({hasText:status>=500?"The API is unavailable":"Backend rejected this request"})).toBeVisible();
+  failure=status;await go(page,`/admin/forms/${recordId}`);await expect(page.getByRole("alert").filter({hasText:status>=500?"De server is tijdelijk niet bereikbaar":"Backend rejected this request"})).toBeVisible();
 });
 test("form archive requires destructive confirmation",async({page})=>{
   await go(page,`/admin/forms/${recordId}/edit`);await page.getByRole("combobox",{name:"Action",exact:true}).selectOption("archive");await page.getByLabel("Change reason",{exact:true}).fill("Archive test");
