@@ -181,31 +181,31 @@ for(const [resource,text] of [["forms","Inspection form"],["workflows","Inspecti
   });
 }
 test("form create submits existing API and opens a record URL",async({page})=>{
-  await go(page,"/admin/forms/new");await page.getByLabel("Form name",{exact:true}).fill("Created form");await page.getByLabel("Form key",{exact:true}).fill("created_form");await page.getByLabel("Change reason",{exact:true}).fill("Local contract test");
-  const request=page.waitForRequest(r=>r.method()==="POST" && new URL(r.url()).pathname==="/api/v1/forms");await page.getByRole("button",{name:"Create",exact:true}).click();
+  await go(page,"/admin/forms/new");await page.getByLabel("Formuliernaam",{exact:true}).fill("Created form");await page.getByLabel("Formuliersleutel",{exact:true}).fill("created_form");await page.getByLabel("Reden van wijziging",{exact:true}).fill("Local contract test");
+  const request=page.waitForRequest(r=>r.method()==="POST" && new URL(r.url()).pathname==="/api/v1/forms");await page.getByRole("button",{name:"Aanmaken",exact:true}).click();
   expect((await request).postDataJSON()).toMatchObject({name:"Created form",key:"created_form"});await expect(page).toHaveURL(new RegExp(`/admin/forms/${recordId}$`));
   await page.reload();await expect(page.getByText("Created form",{exact:true}).first()).toBeVisible();
 });
 test("form edits warn before Cancel and preserve input when dismissed",async({page})=>{
-  await go(page,`/admin/forms/${recordId}/edit`);await page.getByLabel("Change reason",{exact:true}).fill("Unsaved reason");
-  page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("link",{name:"Cancel",exact:true}).click();await expect(page.getByLabel("Change reason",{exact:true})).toHaveValue("Unsaved reason");
+  await go(page,`/admin/forms/${recordId}/edit`);await page.getByLabel("Reden van wijziging",{exact:true}).fill("Unsaved reason");
+  page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("link",{name:"Annuleren",exact:true}).click();await expect(page.getByLabel("Reden van wijziging",{exact:true})).toHaveValue("Unsaved reason");
 });
 test("form validation renders server field errors",async({page})=>{
-  await go(page,`/admin/forms/${recordId}/edit`);await page.getByLabel("Change reason",{exact:true}).fill("Validation check");failure=422;await page.getByRole("button",{name:"Save draft",exact:true}).click();await expect(page.locator('[data-field-error="reason"]')).toContainText("A reason is required");
+  await go(page,`/admin/forms/${recordId}/edit`);await page.getByLabel("Reden van wijziging",{exact:true}).fill("Validation check");failure=422;await page.getByRole("button",{name:"Concept opslaan",exact:true}).click();await expect(page.locator('[data-field-error="reason"]')).toContainText("A reason is required");
 });
 for(const status of [403,404,500])test(`form detail handles API ${status}`,async({page})=>{
   failure=status;await go(page,`/admin/forms/${recordId}`);await expect(page.getByRole("alert").filter({hasText:status>=500?"De server is tijdelijk niet bereikbaar":"Backend rejected this request"})).toBeVisible();
 });
 test("form archive requires destructive confirmation",async({page})=>{
-  await go(page,`/admin/forms/${recordId}/edit`);await page.getByRole("combobox",{name:"Action",exact:true}).selectOption("archive");await page.getByLabel("Change reason",{exact:true}).fill("Archive test");
-  let called=false;page.on("request",r=>{if(r.url().endsWith("/archive"))called=true;});page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("button",{name:"Archive",exact:true}).click();expect(called).toBe(false);
+  await go(page,`/admin/forms/${recordId}/edit`);await page.getByRole("combobox",{name:"Actie",exact:true}).selectOption("archive");await page.getByLabel("Reden van wijziging",{exact:true}).fill("Archive test");
+  let called=false;page.on("request",r=>{if(r.url().endsWith("/archive"))called=true;});page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("button",{name:"Archiveren",exact:true}).click();expect(called).toBe(false);
 });
 test("workflow edit preloads existing record and warns on exit",async({page})=>{
-  await go(page,`/admin/workflows/${recordId}/edit`);await expect(page.getByLabel("Name",{exact:true})).toHaveValue("Inspection workflow");await page.getByLabel("Name",{exact:true}).fill("Unsaved workflow");
-  page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("link",{name:"Cancel",exact:true}).click();await expect(page.getByLabel("Name",{exact:true})).toHaveValue("Unsaved workflow");
+  await go(page,`/admin/workflows/${recordId}/edit`);await expect(page.getByLabel("Naam",{exact:true})).toHaveValue("Inspection workflow");await page.getByLabel("Naam",{exact:true}).fill("Unsaved workflow");
+  page.once("dialog",dialog=>dialog.dismiss());await page.getByRole("link",{name:"Annuleren",exact:true}).click();await expect(page.getByLabel("Naam",{exact:true})).toHaveValue("Unsaved workflow");
 });
 test("workflow detail is read only and links to separate edit page",async({page})=>{
-  await go(page,`/admin/workflows/${recordId}`);await expect(page.getByLabel("Name",{exact:true})).toBeDisabled();await page.getByRole("link",{name:"Bewerken",exact:true}).click();await expect(page.getByLabel("Name",{exact:true})).toBeEnabled();
+  await go(page,`/admin/workflows/${recordId}`);await expect(page.getByLabel("Naam",{exact:true})).toBeDisabled();await page.getByRole("link",{name:"Bewerken",exact:true}).click();await expect(page.getByLabel("Naam",{exact:true})).toBeEnabled();
 });
 test("CMS new record has a dedicated full page form",async({page})=>{
   await go(page,"/admin/content/new");await expect(page.getByLabel("Paginakop",{exact:true})).toBeVisible();await expect(page.getByLabel("Sleutel",{exact:true})).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -217,7 +217,7 @@ test("roles create has a full page required field form",async({page})=>{
   await go(page,"/admin/roles-permissions/new");await expect(page.getByLabel("Technische sleutel",{exact:true})).toBeVisible();await expect(page.getByLabel("Weergavenaam",{exact:true})).toHaveAttribute("required","");
 });
 test("legacy administration record bookmarks migrate without losing context",async({page})=>{
-  await go(page,`/admin?section=forms/${recordId}/edit&location_id=${recordId}#record`);await expect(page).toHaveURL(new RegExp(`/admin/forms/${recordId}/edit\\?location_id=${recordId}#record$`));await expect(page.getByLabel("Change reason",{exact:true})).toBeVisible();
+  await go(page,`/admin?section=forms/${recordId}/edit&location_id=${recordId}#record`);await expect(page).toHaveURL(new RegExp(`/admin/forms/${recordId}/edit\\?location_id=${recordId}#record$`));await expect(page.getByLabel("Reden van wijziging",{exact:true})).toBeVisible();
 });
 
 async function kycFixture(page:Page){

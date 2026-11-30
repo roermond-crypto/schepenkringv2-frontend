@@ -249,7 +249,7 @@ test("demo email sections keep their identity when reordered and removed",async(
   await page.route("**/api/v1/email-templates**",route=>route.fulfill({json:{data:new URL(route.request().url()).pathname.endsWith(template.id)?template:[template],meta:{last_page:1}}}));
   await go(page,"/admin?section=email-templates");
   await page.getByRole("button",{name:/NS2 Demo bezichtigingsbericht/}).click();
-  const editor=page.getByRole("region",{name:"Email editor"});
+  const editor=page.getByRole("region",{name:"E-maileditor"});
   await expect(editor.locator("details.cms-card summary")).toContainText(["NS2 Demo bezichtiging"]);
   await editor.getByRole("button",{name:"Sectie toevoegen",exact:true}).click();
   const added=editor.locator("details.cms-card").last();

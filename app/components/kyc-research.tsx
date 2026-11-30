@@ -1,4 +1,6 @@
 "use client";
+import { useLocale as useWorkspaceLocale } from "./locale-context";
+import { translate as translateText } from "../i18n";
 
 import {FilterPanel} from "./filter-panel";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -108,12 +110,14 @@ function CandidateReview({ candidate, sources, stale, pending, onDecision }: { c
 
 export function KycResearchWorkspace() {
   const [open, setOpen] = useState(false);
-  return <section className="workspace-panel kyc-research"><h2>CRM person research</h2><p>Select existing clients. Buyer and Seller eligibility is checked separately by the server.</p><button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Close CRM research" : "Open CRM research"}</button>{open && <CrmResearch />}</section>;
+  const locale = useWorkspaceLocale(); const t = (nl: string, en: string, de: string) => translateText(locale, { nl, en, de });
+  return <section className="workspace-panel kyc-research"><h2>{t("Persoonsonderzoek in CRM", "CRM person research", "Personenrecherche im CRM")}</h2><p>{t("Kies bestaande klanten. De server controleert de geschiktheid voor kopers en verkopers apart.", "Select existing clients. Buyer and Seller eligibility is checked separately by the server.", "Wählen Sie bestehende Kunden. Die Eignung für Käufer und Verkäufer prüft der Server getrennt.")}</p><button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t("CRM-onderzoek sluiten", "Close CRM research", "CRM-Recherche schließen") : t("CRM-onderzoek openen", "Open CRM research", "CRM-Recherche öffnen")}</button>{open && <CrmResearch />}</section>;
 }
 
 function CrmResearch() {
   const [search, setSearch] = useState(""); const [query, setQuery] = useState<string>(); const [page, setPage] = useState(1);
   const { account } = useSession();
+  const locale = useWorkspaceLocale(); const t = (nl: string, en: string, de: string) => translateText(locale, { nl, en, de });
   const context = account.active_context; const params = new URLSearchParams({ search: query ?? "", per_page: "25", page: String(page) });
   if (context.scope_id && ["organization", "location"].includes(context.scope_type)) params.set(context.scope_type + "_id", context.scope_id);
   const users = useApi<{ id: number; name: string }[]>(query !== undefined ? "/users?" + params : null);
@@ -123,13 +127,13 @@ function CrmResearch() {
     if (start) { const { data } = await mutation<{ runs: RunSummary[] }>("/kyc/research-runs/bulk", "POST", { records, purpose: "kyc_due_diligence" }); setStarted(data.runs); setEligibility(undefined); }
     else setEligibility((await mutation<{ records: Eligibility[] }>("/kyc/research-runs/eligibility", "POST", { records, purpose: "kyc_due_diligence" })).data.records);
   } catch (e) { setError(e); setEligibility(undefined); } finally { setPending(false); } }
-  return <><p>Online match ≠ verified identity. Namesakes and conflicts require manual review. No new clients are created.</p>
-    <FilterPanel><form className="workspace-actions" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}><label>Find existing CRM client<input maxLength={100} value={search} onChange={e => setSearch(e.target.value)} /></label><button>Search clients</button></form></FilterPanel>
+  return <><p>{t("Online overeenkomst ≠ geverifieerde identiteit. Naamgenoten en tegenstrijdigheden vereisen handmatige controle. Er worden geen nieuwe klanten aangemaakt.", "Online match ≠ verified identity. Namesakes and conflicts require manual review. No new clients are created.", "Online-Treffer ≠ verifizierte Identität. Namensvettern und Widersprüche erfordern eine manuelle Prüfung. Es werden keine neuen Kunden angelegt.")}</p>
+    <FilterPanel><form className="workspace-actions" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}><label>{t("Bestaande CRM-klant zoeken", "Find existing CRM client", "Bestehenden CRM-Kunden suchen")}<input maxLength={100} value={search} onChange={e => setSearch(e.target.value)} /></label><button>{t("Klanten zoeken", "Search clients", "Kunden suchen")}</button></form></FilterPanel>
     {query !== undefined && <ApiState error={users.error} retry={users.reload}>{users.result && <><ul>{users.result.data.map(user => <li key={user.id}>{user.name}{["buyer", "seller"].map(role => <label key={role}><input type="checkbox" disabled={pending || (!records.some(r => r.user_id === Number(user.id) && r.role === role) && records.length >= 20)} checked={records.some(r => r.user_id === Number(user.id) && r.role === role)} onChange={e => { setEligibility(undefined); setStarted([]); setRecords(current => e.target.checked ? [...current, { user_id: Number(user.id), role }] : current.filter(r => r.user_id !== Number(user.id) || r.role !== role)); }} />{role}</label>)}</li>)}</ul><button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous clients</button><button type="button" disabled={page >= (users.result.meta?.last_page ?? page)} onClick={() => setPage(page + 1)}>Next clients</button></>}</ApiState>}
-    <p>{records.length}/20 person-role records selected.</p><button type="button" disabled={pending || !records.length} onClick={() => void check(false)}>Check eligibility</button>
-    {eligibility && <><ul>{eligibility.map((r, i) => <li key={i}>{r.display_name ?? "Selected client"} · {r.role} · {r.eligible ? "Eligible" : readable(r.reason_code ?? "blocked")}</li>)}</ul><p>All selected records must be eligible. Costs follow the server's configured USD daily person budget.</p><button type="button" disabled={pending || !eligibility.length || eligibility.some(r => !r.eligible)} onClick={() => void check(true)}>Start selected research</button></>}
-    {error !== undefined && <ApiState error={error} />}{started.length > 0 && <p role="status">{started.length} research runs queued.</p>}
-    {started.map(run => <button type="button" key={run.id} onClick={() => setRunId(run.id)}>Open queued run {run.id}</button>)}
+    <p>{records.length}/20 {t("persoon-rolrecords geselecteerd.", "person-role records selected.", "Personen-Rollen-Einträge ausgewählt.")}</p><button type="button" disabled={pending || !records.length} onClick={() => void check(false)}>{t("Geschiktheid controleren", "Check eligibility", "Eignung prüfen")}</button>
+    {eligibility && <><ul>{eligibility.map((r, i) => <li key={i}>{r.display_name ?? t("Geselecteerde klant", "Selected client", "Ausgewählter Kunde")} · {r.role} · {r.eligible ? t("Geschikt", "Eligible", "Geeignet") : readable(r.reason_code ?? "blocked")}</li>)}</ul><p>{t("Alle geselecteerde records moeten geschikt zijn. Kosten volgen het ingestelde dagbudget per persoon (USD) op de server.", "All selected records must be eligible. Costs follow the server's configured USD daily person budget.", "Alle ausgewählten Einträge müssen geeignet sein. Die Kosten folgen dem auf dem Server konfigurierten Tagesbudget pro Person (USD).")}</p><button type="button" disabled={pending || !eligibility.length || eligibility.some(r => !r.eligible)} onClick={() => void check(true)}>{t("Geselecteerd onderzoek starten", "Start selected research", "Ausgewählte Recherche starten")}</button></>}
+    {error !== undefined && <ApiState error={error} />}{started.length > 0 && <p role="status">{started.length} {t("onderzoeken in de wachtrij.", "research runs queued.", "Recherchen in der Warteschlange.")}</p>}
+    {started.map(run => <button type="button" key={run.id} onClick={() => setRunId(run.id)}>{t("Onderzoek openen", "Open queued run", "Recherche öffnen")} {run.id}</button>)}
     <RunHistory onSelect={setRunId} />{runId && <ResearchRun key={runId} runId={runId} />}
   </>;
 }
