@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import DutchInteriorPage, { generateMetadata } from "../nl/[slug]/page";
+import DutchInteriorPage, { generateMetadata } from "./interior-page";
 import type { CmsLocale } from "../cms";
 
 export async function serviceParams(params: Promise<{slug: string}>, locale: CmsLocale) {

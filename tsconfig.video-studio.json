@@ -7,8 +7,7 @@
     "app/components/video-studio.tsx",
     "app/components/video-director.tsx",
     "app/components/yacht-video-player.tsx",
-    "app/nl/dashboard/video-studio/page.tsx",
-    "app/en/dashboard/video-studio/page.tsx",
+    "app/[locale]/dashboard/video-studio/page.tsx",
     "video-studio.spec.ts",
     "video-studio.playwright.config.ts"
   ],

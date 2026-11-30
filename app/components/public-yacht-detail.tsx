@@ -10,7 +10,7 @@ import { approvedListingPath, listingHref, marketplace } from "../marketplace";
 import { ListingPresentation } from "./listing-presentation";
 import { YachtAnalytics } from "./yacht-analytics";
 import { PublicBuyerActions } from "./public-buyer-actions";
-import "../nl/yacht-market.css";
+import "../yacht-market.css";
 
 type Props = { params: Promise<{slug: string}> };
 const valid = (slug: string) => slug.length <= 191 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);

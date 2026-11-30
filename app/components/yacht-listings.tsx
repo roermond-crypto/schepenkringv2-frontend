@@ -9,7 +9,7 @@ import { AdminEmpty, AdminStatus } from "./admin-module";
 import { ApiState, useApi } from "./api-state";
 import { ListingPresentation, type ListingPresentationData } from "./listing-presentation";
 import { ListingFeeds } from "./yacht-feeds";
-import "../nl/yacht-market.css";
+import "../yacht-market.css";
 import { Blockers, CursorButtons, pretty, useYachtAction, YachtActionState, type Blocker, type Locale } from "./yacht-actions";
 
 type Listing = {id: string; yacht_id: string; version: number; status: string; title: string; slug: string; locale: string; description: string | null;
