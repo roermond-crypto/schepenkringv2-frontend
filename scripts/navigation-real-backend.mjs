@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 const brand=process.argv[2]??"nauticsecure";
 const runtime=JSON.parse(readFileSync(resolve(".navigation-real-test-results",brand,"runtime.json"),"utf8"));
 const fd=openSync(resolve(runtime.root,"http.log"),"a");
-const child=spawn("php",["-S",`127.0.0.1:${runtime.backendPort}`,"-t","public","tests/Fixtures/cms-browser-runtime.php"],{cwd:runtime.backend,env:{...process.env,...runtime.env},stdio:["ignore",fd,fd]});
+const child=spawn("php",["-S",`127.0.0.1:${runtime.backendPort}`,"-t","public",runtime.entry??"tests/Fixtures/cms-browser-runtime.php"],{cwd:runtime.backend,env:{...process.env,...runtime.env},stdio:["ignore",fd,fd]});
 child.on("exit",code=>process.exit(code??0));
 for(const signal of ["SIGINT","SIGTERM"])process.on(signal,()=>{child.kill();process.exit();});
 console.log(`Isolated ${brand} Laravel HTTP on ${runtime.backendPort}. No provider workers enabled.`);

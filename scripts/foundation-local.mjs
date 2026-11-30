@@ -25,8 +25,8 @@ if (process.argv[2] === "setup") {
     }
     file_put_contents(getenv('TASK03_QA_ROOT').'/foundation-accounts.json',json_encode($accounts));
   `;
-  execFileSync("php", ["tests/Fixtures/cms-browser-runtime.php", "db:seed", "--class=Database\\Seeders\\IdentitySeeder", "--force", "--no-interaction"], {cwd:runtime.backend, env:{...process.env,...runtime.env}, stdio:"pipe"});
-  execFileSync("php", ["tests/Fixtures/cms-browser-runtime.php", "tinker", "--execute", code], {cwd:runtime.backend, env:{...process.env,...runtime.env}, stdio:"pipe"});
+  execFileSync("php", [runtime.entry ?? "tests/Fixtures/cms-browser-runtime.php", "db:seed", "--class=Database\\Seeders\\IdentitySeeder", "--force", "--no-interaction"], {cwd:runtime.backend, env:{...process.env,...runtime.env}, stdio:"pipe"});
+  execFileSync("php", [runtime.entry ?? "tests/Fixtures/cms-browser-runtime.php", "tinker", "--execute", code], {cwd:runtime.backend, env:{...process.env,...runtime.env}, stdio:"pipe"});
   console.log(`Created six disposable ${brand} role accounts; credentials stay in ignored local fixtures.`);
 } else if (process.argv[2] === "isolate-secrets") {
   const path=resolve(".navigation-real-test-results",brand,"runtime.json");
