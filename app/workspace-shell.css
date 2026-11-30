@@ -212,3 +212,4 @@
   .admin-shell.ns-template .admin-workspace .ns-gallery-actions { grid-template-columns: repeat(3, 28px) minmax(0, 1fr) 28px; gap: 6px 2px; }
   .admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only { width: 28px; }
 }
+.admin-shell.ns-template .admin-workspace .ns-file-ready { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 10px; background: #e6f6ee; color: #1f7a4f; font-weight: 600; font-size: 14px; }

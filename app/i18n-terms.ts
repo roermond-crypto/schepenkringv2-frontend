@@ -56,6 +56,17 @@ const terms = {
     resolved: { nl: "Afgehandeld", en: "Resolved", de: "Erledigt" },
     pending: { nl: "In afwachting", en: "Pending", de: "Ausstehend" },
   },
+  documentType: {
+    ownership_proof: { nl: "Eigendomsbewijs", en: "Proof of ownership", de: "Eigentumsnachweis" },
+    registration: { nl: "Registratiebewijs", en: "Registration", de: "Registrierung" },
+    ce_certificate: { nl: "CE-certificaat", en: "CE certificate", de: "CE-Zertifikat" },
+    survey: { nl: "Keuringsrapport", en: "Survey report", de: "Gutachten" },
+    broker_mandate: { nl: "Makelaarsmandaat", en: "Broker mandate", de: "Maklermandat" },
+    vat_proof: { nl: "Btw-bewijs", en: "VAT proof", de: "Mehrwertsteuernachweis" },
+    insurance: { nl: "Verzekering", en: "Insurance", de: "Versicherung" },
+    manual: { nl: "Handleiding", en: "Manual", de: "Handbuch" },
+    other: { nl: "Overig", en: "Other", de: "Sonstiges" },
+  },
   role: {
     buyer: { nl: "Koper", en: "Buyer", de: "Käufer" },
     seller: { nl: "Verkoper", en: "Seller", de: "Verkäufer" },
@@ -99,6 +110,10 @@ const terms = {
     inactive: { nl: "Inactief", en: "Inactive", de: "Inaktiv" },
     disabled: { nl: "Uitgeschakeld", en: "Disabled", de: "Deaktiviert" },
     enabled: { nl: "Ingeschakeld", en: "Enabled", de: "Aktiviert" },
+    verified: { nl: "Geverifieerd", en: "Verified", de: "Verifiziert" },
+    unverified: { nl: "Niet geverifieerd", en: "Not verified", de: "Nicht verifiziert" },
+    private: { nl: "Privé", en: "Private", de: "Privat" },
+    public: { nl: "Openbaar", en: "Public", de: "Öffentlich" },
   },
 } satisfies Record<string, Record<string, Translation>>;
 

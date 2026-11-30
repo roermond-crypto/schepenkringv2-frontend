@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, GripVertical, ImageIcon, Star, Unlink } from "lucide-react";
-import { translate } from "../i18n";
+import { ArrowLeft, ArrowRight, CheckCircle2, GripVertical, ImageIcon, Star, Unlink } from "lucide-react";
+import { translate, type Locale as UiLocale } from "../i18n";
+import { statusLabel, term } from "../i18n-terms";
 import { mutation, signedApiPath } from "../api-client";
 import { mediaPath, platformScope, type Asset, type Scope } from "../cms";
 import { labelFor, type Labels } from "../marketplace";
@@ -155,6 +156,16 @@ export function DossierRecords({locale, path, editable, reviewer}: {locale: Loca
   const action = useYachtAction();
   const [privateUpload, setPrivateUpload] = useState(false);
   const [privateId, setPrivateId] = useState("");
+  // The upload hands the file over before the server has scanned it; only a ready asset can be attached.
+  const privateAsset = useApi<Asset>(privateId ? "/media/" + encodeURIComponent(privateId) : null);
+  const privateStatus = privateAsset.result?.data.status;
+  const privateReady = privateStatus === "ready";
+  const privateBlocked = !!privateStatus && ["failed", "rejected", "quarantined"].includes(privateStatus);
+  useEffect(() => {
+    if (!privateId || privateReady || privateBlocked) return;
+    const timer = window.setTimeout(() => privateAsset.reload(), 2000);
+    return () => window.clearTimeout(timer);
+  });
   const documentTypes = ["ownership_proof","registration","ce_certificate","survey","broker_mandate","vat_proof","insurance","manual","other"];
   const reload = () => {ownerships.reload();documents.reload();};
   return <div>
@@ -194,7 +205,7 @@ export function DossierRecords({locale, path, editable, reviewer}: {locale: Loca
     <ApiState error={documents.error} retry={documents.reload}>{documents.result && <>
       {!documents.result.data.length && <p>{nl ? "Geen toegankelijke documenten." : "No accessible documents."}</p>}
       <ul>{documents.result.data.map(doc => <li key={doc.id}>
-        <p>{pretty(doc.document_type)} · {pretty(doc.verification_status)} · {pretty(doc.visibility)}</p>
+        <p><strong>{term(locale,"documentType",doc.document_type)}</strong> · <AdminStatusText value={doc.verification_status} locale={locale}/> · {statusLabel(locale,doc.visibility)}</p>
         <button type="button" disabled={action.busy} onClick={() => void action.run(async () => {
           const privatePath = path + "/documents/" + encodeURIComponent(doc.id);
           const {data} = await mutation<{download_url: string}>(privatePath + "/download-intents", "POST", {});
@@ -220,9 +231,12 @@ export function DossierRecords({locale, path, editable, reviewer}: {locale: Loca
         });
       }}><fieldset className="workspace-form" disabled={action.busy}>
         <legend>{nl ? "Documentgegevens" : "Document details"}</legend>
-        <label>{nl ? "Verwerkt privébestand (media-ID)" : "Processed private file (media ID)"}<input key={privateId} name="asset" defaultValue={privateId} pattern="[A-Za-z0-9]{26}" required /></label>
-        <label>Type<select name="type">{documentTypes.map(type => <option value={type} key={type}>{pretty(type)}</option>)}</select></label>
-        <button>{nl ? "Document koppelen" : "Attach document"}</button>
+        {privateId && privateBlocked ? <p role="alert">{translate(locale,{nl:"Het bestand is geweigerd bij de controle. Upload een ander bestand.",en:"The file was rejected by the security check. Upload a different file.",de:"Die Datei wurde bei der Prüfung abgelehnt. Laden Sie eine andere Datei hoch."})}</p>
+          : privateId && !privateReady ? <p className="ns-muted" role="status">{translate(locale,{nl:"Bestand wordt gecontroleerd…",en:"Checking file…",de:"Datei wird geprüft…"})}</p>
+          : privateId ? <p className="ns-file-ready" role="status"><CheckCircle2 size={18} aria-hidden="true"/>{translate(locale,{nl:"Bestand gereed om te koppelen",en:"File ready to attach",de:"Datei bereit zum Verknüpfen"})}<input type="hidden" name="asset" value={privateId}/></p>
+          : <p className="ns-muted">{translate(locale,{nl:"Upload eerst het document via ‘Privéafbeelding uploaden’. Daarna kun je het hier koppelen.",en:"First upload the document with ‘Upload private image’, then attach it here.",de:"Laden Sie das Dokument zuerst über „Private Datei hochladen“ hoch und verknüpfen Sie es dann hier."})}</p>}
+        <label>{translate(locale,{nl:"Soort document",en:"Document type",de:"Dokumentart"})}<select name="type">{documentTypes.map(type => <option value={type} key={type}>{term(locale,"documentType",type)}</option>)}</select></label>
+        <button disabled={!privateReady}>{nl ? "Document koppelen" : "Attach document"}</button>
       </fieldset></form></details>}
     <YachtActionState action={action} locale={locale} reload={reload} />
   </div>;
@@ -243,4 +257,8 @@ function ReviewRecord({choices, locale, disabled, review, ownership}: {choices: 
     <label>{nl ? "Reden" : "Reason"}<input name="reason" required minLength={3} maxLength={500} /></label>
     <button>{nl ? "Beoordeling opslaan" : "Save decision"}</button>
   </fieldset></form></details>;
+}
+
+function AdminStatusText({value, locale}: {value: string; locale: UiLocale}) {
+  return <span className="admin-status" data-status={value}>{statusLabel(locale, value)}</span>;
 }
