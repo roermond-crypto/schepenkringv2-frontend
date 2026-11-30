@@ -7,6 +7,7 @@ import { ApiState } from "./api-state";
 export type { Locale } from "../i18n";
 import type { Locale } from "../i18n";
 import { translate, type Translation } from "../i18n";
+import { humanize } from "../i18n-terms";
 import { useLocale } from "./locale-context";
 export type Blocker = {field: string; code: string; action: string};
 export type Cursor = {next_cursor?: string | null; prev_cursor?: string | null};
@@ -74,7 +75,7 @@ export function Blockers({items}: {items?: Blocker[]}) {
   return items?.length ? <ul className="ns-blockers">{items.map((item, index) => {
     const reason = blockerReasons[item.code];
     return <li key={index} title={item.code}>
-      <strong>{blockerFields[item.field] ? translate(locale, blockerFields[item.field]) : pretty(item.field)}</strong>
+      <strong>{item.field.startsWith("attributes.") ? `${translate(locale, blockerFields.attributes)}: ${humanize(item.field.slice(11))}` : blockerFields[item.field] ? translate(locale, blockerFields[item.field]) : pretty(item.field)}</strong>
       {" — "}{blockerActions[item.action] ? translate(locale, blockerActions[item.action]) : pretty(item.action)}
       {reason && <span className="ns-muted"> ({translate(locale, reason)})</span>}
     </li>;

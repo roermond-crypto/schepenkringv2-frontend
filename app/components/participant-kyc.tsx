@@ -6,6 +6,7 @@ import { ApiState, useApi } from "./api-state";
 import { AddressMarinaPicker, type AddressAnswer } from "./address-marina-picker";
 import { useSession } from "./session-workspace";
 import type { Locale } from "../i18n";
+import { translate } from "../i18n";
 
 
 type Labels = Record<string, string>;
@@ -358,7 +359,9 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
   field: Field; value: Answer; locale: Locale; fallback: string; required: boolean; redacted: boolean; readOnly: boolean;
   onChange: (value: Answer) => void; onFile: (file: File) => void; onAddressPending: (pending: boolean) => void;
 }) {
-  const title = label(field.label_i18n, locale, fallback, field.key) + (required ? " *" : "");
+  const name = label(field.label_i18n, locale, fallback, field.key);
+  // Visual asterisk only; assistive technology hears "(required)" in the interface language.
+  const title = required ? <>{name}<span aria-hidden="true"> *</span><span className="workspace-visually-hidden"> ({translate(locale, {nl: "verplicht", en: "required", de: "erforderlich"})})</span></> : name;
   const help = label(field.help_i18n, locale, fallback, "");
   const scalar = typeof value === "string" || typeof value === "number" ? value : "";
   const object = value && typeof value === "object" && !Array.isArray(value) ? value : {};
@@ -380,7 +383,7 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
     accept={field.validation?.file_mimes?.join(",") || (field.type === "image" ? "image/jpeg,image/png,image/webp" : "application/pdf,image/jpeg,image/png,image/webp")}
     onChange={(event) => { const file = event.target.files?.[0]; if (file) onFile(file); event.target.value = ""; }} /></label>;
   if (field.type === "address") return <>
-    <AddressMarinaPicker kind="address" title={title} locale={locale} value={object} onConfirm={onChange} onPendingChange={onAddressPending} />
+    <AddressMarinaPicker kind="address" title={name + (required ? " *" : "")} locale={locale} value={object} onConfirm={onChange} onPendingChange={onAddressPending} />
     {help && <small>{help}</small>}
   </>;
   if (field.type === "money") return <fieldset><legend>{title}</legend>

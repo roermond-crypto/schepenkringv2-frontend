@@ -115,9 +115,9 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
   return <div>
     <h3>{nl ? "Jachtspecificaties" : "Yacht specifications"}</h3>
     {!schema ? <p>{nl ? "Er is nog geen dossierschema gepubliceerd." : "No dossier schema has been published."}</p> :
-      <form onSubmit={event => {event.preventDefault();void save();}}><fieldset className="workspace-form" disabled={action.busy}>
+      <form onSubmit={event => {event.preventDefault();void save();}}><fieldset className="ns-spec-form" disabled={action.busy}>
         <legend>{nl ? "Specificaties per groep" : "Specifications by group"}</legend>
-        {editable && <label className="workspace-checkbox"><input type="checkbox" checked={autoSave}
+        {editable && <label className="ns-autosave"><input type="checkbox" checked={autoSave}
           onChange={event => setAutoSave(event.target.checked)} />{nl ? "Automatisch opslaan" : "Save automatically"}</label>}
         {schema.sections.slice().sort((a,b) => a.sort_order-b.sort_order).map(section => {
           const fields = schema.fields.filter(field => field.section_key === section.key && field.visible_rule !== false).sort((a,b) => a.sort_order-b.sort_order);
@@ -126,9 +126,9 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
           const rows: (string | null)[] = section.repeatable
             ? [...new Set([...data.values.filter(value => fields.some(field => field.key === value.field_key)).map(value => value.repeat_instance_key).filter((row): row is string => !!row), ...(added[section.key] ?? [])])]
             : [null];
-          return <fieldset className="workspace-form" key={section.key}><legend>{title}</legend>
+          return <fieldset className="ns-spec-section" key={section.key}><legend>{title}</legend>
             {!rows.length && <p>{nl ? "Geen regels toegevoegd." : "No rows added."}</p>}
-            {rows.map((row,index) => <div className="workspace-form" key={row ?? ""}>
+            {rows.map((row,index) => <div className="ns-spec-row" key={row ?? ""}>
               {row && <h4>{title} · {index+1}</h4>}
               {fields.map(field => {
                 if (!visible(field,row)) return null;
@@ -141,13 +141,13 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
                   (!field.access_rule?.write_roles || field.access_rule.write_roles.includes(role));
                 const title = labelFor(field.label_i18n,locale,field.key);
                 const required = matches(field.required_rule ?? false, answer(row,new Set([field.key])));
-                return <div className="workspace-form" key={key}>
+                return <div className="ns-spec-field" key={key}>
                   {writable ? <FormInput field={field} value={value} locale={locale} fallback={schema.default_locale} required={required} redacted={false}
                     readOnly={!!unknown} onChange={next => edit(field,row,next)} onFile={() => {}} onAddressPending={() => {}} /> :
                     <p>{title}: {stored?.redacted ? (nl ? "Afgeschermd" : "Protected") : unknown ? (nl ? "Onbekend" : "Unknown") : displayValue(value)}</p>}
-                  {writable && field.required_rule === false && <label className="workspace-checkbox"><input type="checkbox" checked={!!unknown}
+                  {writable && field.required_rule === false && <label className="ns-spec-unknown"><input type="checkbox" aria-label={(nl ? "Onbekend" : "Unknown") + " · " + title} checked={!!unknown}
                     onChange={event => edit(field,row,event.target.checked ? null : stored?.value ?? null,event.target.checked)} />
-                    {nl ? "Onbekend" : "Unknown"} · {title}</label>}
+                    {nl ? "Onbekend" : "Unknown"}</label>}
                   {stored && !stored.redacted && <small>{nl ? "Bron" : "Source"}: {pretty(stored.source_type)}{stored.unit ? " · " + stored.unit : ""}</small>}
                 </div>;
               })}
