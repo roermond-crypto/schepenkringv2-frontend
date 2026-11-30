@@ -39,6 +39,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const [signingOut, setSigningOut] = useState(false);
   const [selection, setSelection] = useState(() => typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("portal_role") ?? "");
   const [locations, setLocations] = useState<ScopeRecord[]>([]);
+  const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([]);
   const [context, setContext] = useState(() => {
     if (typeof window === "undefined") return "";
     const cmsParent=/\/(nl|en|de)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
@@ -169,6 +170,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   }, [offlineMessage]);
 
   const hasLocationRoles = Boolean(account?.roles.some(({ scope_type }) => scope_type === "location"));
+  const hasOrganizationRoles = Boolean(account?.roles.some(({ scope_type }) => scope_type === "organization"));
   const permissionVersion = account?.permission_version;
   useEffect(() => {
     if (!hasLocationRoles) return;
@@ -180,6 +182,16 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
     });
     return () => controller.abort();
   }, [hasLocationRoles, permissionVersion]);
+
+  // Company names for organization-scoped roles in the role switcher (the API only returns the user's own companies).
+  useEffect(() => {
+    if (!hasOrganizationRoles) return;
+    const controller = new AbortController();
+    api<{ id: string; name: string }[]>("/organizations", { signal: controller.signal }).then(({ data }) => {
+      if (!controller.signal.aborted && Array.isArray(data)) setOrganizations(data);
+    }).catch(() => { /* Fall back to the identifier; the role itself still works. */ });
+    return () => controller.abort();
+  }, [hasOrganizationRoles, permissionVersion]);
 
   async function signOut() {
     setSigningOut(true);
@@ -247,7 +259,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       {account.roles.map((role) => {
         const location = locations.find(({ id }) => id === role.scope_id);
         return <option key={roleId(role)} value={roleId(role)} disabled={role.scope_type === "location" && !location?.organization_id}>
-          {term(locale, "role", role.key)}{role.scope_id ? " · " + (location?.name ?? role.scope_id) : ""}
+          {term(locale, "role", role.key)}{role.scope_id ? " · " + (location?.name ?? organizations.find(({ id }) => id === role.scope_id)?.name ?? role.scope_id) : ""}
         </option>;
       })}
     </select></label>
