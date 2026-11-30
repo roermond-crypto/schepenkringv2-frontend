@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, GripVertical, ImageIcon, Star, Unlink } from "lucide-react";
+import { translate } from "../i18n";
 import { mutation, signedApiPath } from "../api-client";
 import { mediaPath, platformScope, type Asset, type Scope } from "../cms";
 import { labelFor, type Labels } from "../marketplace";
@@ -47,7 +49,7 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
     ids.splice(index, 1); ids.splice(next, 0, photo.id);
     void action.run(async () => {
       await mutation(path + "/media/order", "PATCH", {media_ids:ids, ...(hero ? {hero_media_id:photo.id} : {})}, yacht.version);
-      onChanged();
+      media.reload(); onChanged();
     });
   }
   return <div>
@@ -59,31 +61,37 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
     <h3>{nl ? "Jachtfoto’s" : "Yacht photos"}</h3>
     <ApiState error={media.error} retry={media.reload}>{photos && <>
       {!photos.length && <p>{nl ? "Nog geen foto’s gekoppeld." : "No photos attached yet."}</p>}
-      <ol>{photos.map((photo,index) => {
+      <ol className="ns-gallery">{photos.map((photo,index) => {
         const src = mediaPath(photo.variants.find(variant => variant.format === "webp" && variant.profile === "display")?.url ?? photo.variants[0]?.url);
         const title = labelFor(photo.alt_i18n,locale,(nl ? "Jachtfoto " : "Yacht photo ") + (index+1));
-        return <li key={photo.id} onDragOver={event => {if (editable && !action.busy) event.preventDefault();}} onDrop={event => {
+        const cover = photo.usage === "hero";
+        return <li key={photo.id} className="ns-gallery-item" data-cover={cover} onDragOver={event => {if (editable && !action.busy) event.preventDefault();}} onDrop={event => {
           event.preventDefault(); const id = dragging.current; dragging.current = null;
           const from = photos.findIndex(row => row.id === id);
           if (editable && !action.busy && from >= 0 && from !== index) order(photos[from], from, index);
         }}>
-          {src && <img src={src} alt={title} width={180} loading="lazy" style={{maxWidth:"100%",height:"auto"}} />}
-          <p>{title} · {photo.usage === "hero" ? (nl ? "Omslagfoto" : "Cover") : pretty(photo.usage)}</p>
-          {editable && <div className="workspace-actions">
-            <button type="button" draggable={!action.busy} disabled={action.busy} aria-label={(nl ? "Sleep foto: " : "Drag photo: ") + title} onDragStart={event => {dragging.current = photo.id; event.dataTransfer.setData("text/plain", photo.id);}} onDragEnd={() => {dragging.current = null;}}>↕</button>
-            <button type="button" disabled={action.busy || index === 0} aria-label={(nl ? "Omhoog: " : "Move up: ") + title} onClick={() => order(photo,index,index-1)}>↑</button>
-            <button type="button" disabled={action.busy || index === photos.length-1} aria-label={(nl ? "Omlaag: " : "Move down: ") + title} onClick={() => order(photo,index,index+1)}>↓</button>
-            {photo.usage !== "hero" && photo.visibility === "public" && <button type="button" disabled={action.busy} onClick={() => order(photo,index,index,true)}>{nl ? "Instellen als omslagfoto" : "Make cover"}</button>}
-            <button type="button" disabled={action.busy} onClick={() => void action.run(async () => {
-              await mutation(path + "/media/" + encodeURIComponent(photo.id), "DELETE", undefined, yacht.version); onChanged();
-            })}>{nl ? "Foto ontkoppelen" : "Unlink photo"}</button>
+          <figure>
+            {src ? <img src={src} alt={title} loading="lazy" /> : <span className="ns-gallery-empty" aria-hidden="true"><ImageIcon size={28}/></span>}
+            <span className="ns-gallery-index" aria-hidden="true">{index+1}</span>
+            {cover && <span className="ns-gallery-badge"><Star size={13} aria-hidden="true"/>{translate(locale,{nl:"Omslagfoto",en:"Cover",de:"Titelbild"})}</span>}
+            {photo.visibility !== "public" && <span className="ns-gallery-badge ns-gallery-private">{translate(locale,{nl:"Privé",en:"Private",de:"Privat"})}</span>}
+          </figure>
+          <p className="ns-gallery-title">{title}</p>
+          {editable && <div className="ns-gallery-actions">
+            <button type="button" className="ns-icon-only" draggable={!action.busy} disabled={action.busy} title={translate(locale,{nl:"Slepen om te ordenen",en:"Drag to reorder",de:"Zum Sortieren ziehen"})} aria-label={(nl ? "Sleep foto: " : "Drag photo: ") + title} onDragStart={event => {dragging.current = photo.id; event.dataTransfer.setData("text/plain", photo.id);}} onDragEnd={() => {dragging.current = null;}}><GripVertical size={16} aria-hidden="true"/></button>
+            <button type="button" className="ns-icon-only" disabled={action.busy || index === 0} title={translate(locale,{nl:"Eerder tonen",en:"Move earlier",de:"Nach vorne"})} aria-label={(nl ? "Omhoog: " : "Move up: ") + title} onClick={() => order(photo,index,index-1)}><ArrowLeft size={16} aria-hidden="true"/></button>
+            <button type="button" className="ns-icon-only" disabled={action.busy || index === photos.length-1} title={translate(locale,{nl:"Later tonen",en:"Move later",de:"Nach hinten"})} aria-label={(nl ? "Omlaag: " : "Move down: ") + title} onClick={() => order(photo,index,index+1)}><ArrowRight size={16} aria-hidden="true"/></button>
+            {!cover && photo.visibility === "public" && <button type="button" className="ns-gallery-cover" disabled={action.busy} onClick={() => order(photo,index,index,true)}><Star size={14} aria-hidden="true"/>{translate(locale,{nl:"Als omslagfoto",en:"Make cover",de:"Als Titelbild"})}</button>}
+            <button type="button" className="ns-icon-only ns-gallery-unlink" disabled={action.busy} title={translate(locale,{nl:"Foto ontkoppelen",en:"Unlink photo",de:"Foto entfernen"})} aria-label={translate(locale,{nl:"Foto ontkoppelen",en:"Unlink photo",de:"Foto entfernen"}) + ": " + title} onClick={() => void action.run(async () => {
+              await mutation(path + "/media/" + encodeURIComponent(photo.id), "DELETE", undefined, yacht.version); media.reload(); onChanged();
+            })}><Unlink size={16} aria-hidden="true"/></button>
           </div>}
         </li>;
       })}</ol>
     </>}</ApiState>
     {editable && account.capabilities.includes("media.upload") && <>
       <button type="button" aria-expanded={upload} onClick={() => setUpload(!upload)}>{nl ? "Foto uploaden" : "Upload photo"}</button>
-      {upload && <YachtPhotoUpload scope={scope} path={path} locale={locale} onChanged={onChanged} />}
+      {upload && <YachtPhotoUpload scope={scope} path={path} locale={locale} onChanged={() => { media.reload(); onChanged(); }} />}
     </>}
     {editable && <form className="workspace-form" onSubmit={event => {
       event.preventDefault(); const form = fields(event);

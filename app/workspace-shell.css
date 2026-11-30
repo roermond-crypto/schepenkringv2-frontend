@@ -178,3 +178,37 @@
   .admin-shell.ns-template .admin-workspace .ns-spec-section { padding: 16px; }
   .admin-shell.ns-template .admin-workspace .ns-spec-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Yacht photo gallery: responsive thumbnail grid with cover badge and compact actions. */
+.admin-shell.ns-template .admin-workspace .ns-gallery { list-style: none; margin: 14px 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 16px; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-item { display: grid; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--ns-border); border-radius: 14px; background: var(--ns-surface); }
+.admin-shell.ns-template .admin-workspace .ns-gallery-item[data-cover=true] { border-color: #0b8fb6; box-shadow: 0 0 0 1px #0b8fb6; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-item figure { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--ns-page); }
+.admin-shell.ns-template .admin-workspace .ns-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-empty { display: grid; place-items: center; height: 100%; color: var(--ns-muted); }
+.admin-shell.ns-template .admin-workspace .ns-gallery-index { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 8px; background: #0b2a3dcc; color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-badge { position: absolute; bottom: 8px; left: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; background: #fff; color: #0b6c8f; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px #0003; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-private { left: auto; right: 8px; color: #8a5a0b; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-title { margin: 0; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > button { min-height: 34px; margin: 0; border: 1px solid var(--ns-border); border-radius: 9px; background: var(--ns-surface); color: var(--ns-text); box-shadow: none; font-size: 12.5px; font-weight: 600; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > button:hover:not(:disabled) { border-color: #9fcbdd; background: #f3f9fc; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > button:disabled { opacity: .45; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only { display: inline-grid; place-items: center; width: 34px; padding: 0; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only[draggable=true] { cursor: grab; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-gallery-cover { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-gallery-unlink { margin-left: auto; color: #b3343f; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-gallery-unlink:hover:not(:disabled) { border-color: #f1c9cd; background: #fdf1f2; }
+@media (max-width: 560px) { .admin-shell.ns-template .admin-workspace .ns-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions { display: grid; grid-template-columns: repeat(3, 34px) minmax(0, 1fr) 34px; gap: 6px 4px; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-gallery-unlink { grid-column: 5; grid-row: 1; margin-left: 0; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-gallery-cover { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
+@media (max-width: 560px) {
+  .admin-shell.ns-template .admin-workspace .ns-gallery-item { padding: 6px; }
+  .admin-shell.ns-template .admin-workspace .ns-gallery-actions { grid-template-columns: repeat(3, 30px) minmax(0, 1fr) 30px; gap: 6px 3px; }
+  .admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only { width: 30px; min-height: 32px; }
+}
+@media (max-width: 380px) {
+  .admin-shell.ns-template .admin-workspace .ns-gallery-actions { grid-template-columns: repeat(3, 28px) minmax(0, 1fr) 28px; gap: 6px 2px; }
+  .admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only { width: 28px; }
+}
