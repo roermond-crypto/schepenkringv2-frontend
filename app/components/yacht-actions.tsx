@@ -28,6 +28,15 @@ export function useYachtAction() {
 }
 const blockerFields: Record<string, Translation> = {
   attributes: { nl: "Specificaties", en: "Specifications", de: "Spezifikationen" },
+  "yacht.build_year": { nl: "Bouwjaar", en: "Build year", de: "Baujahr" },
+  "yacht.make": { nl: "Merk", en: "Make", de: "Marke" },
+  "yacht.model": { nl: "Model", en: "Model", de: "Modell" },
+  "yacht.name": { nl: "Jachtnaam", en: "Yacht name", de: "Yachtname" },
+  "yacht.type": { nl: "Type", en: "Type", de: "Typ" },
+  "yacht.length_overall_mm": { nl: "Lengte over alles", en: "Length overall", de: "Länge über alles" },
+  "yacht.beam_mm": { nl: "Breedte", en: "Beam", de: "Breite" },
+  "yacht.draft_mm": { nl: "Diepgang", en: "Draft", de: "Tiefgang" },
+  "yacht.location_id": { nl: "Ligplaats", en: "Berth", de: "Liegeplatz" },
   gallery: { nl: "Foto’s", en: "Photos", de: "Fotos" },
   ownership: { nl: "Eigendom", en: "Ownership", de: "Eigentum" },
   listing: { nl: "Advertentie", en: "Listing", de: "Inserat" },
@@ -75,7 +84,7 @@ export function Blockers({items}: {items?: Blocker[]}) {
   return items?.length ? <ul className="ns-blockers">{items.map((item, index) => {
     const reason = blockerReasons[item.code];
     return <li key={index} title={item.code}>
-      <strong>{item.field.startsWith("attributes.") ? `${translate(locale, blockerFields.attributes)}: ${humanize(item.field.slice(11))}` : blockerFields[item.field] ? translate(locale, blockerFields[item.field]) : pretty(item.field)}</strong>
+      <strong>{item.field.startsWith("attributes.") ? `${translate(locale, blockerFields.attributes)}: ${humanize(item.field.slice(11))}` : blockerFields[item.field] ? translate(locale, blockerFields[item.field]) : item.field.startsWith("yacht.") ? humanize(item.field.slice(6)) : pretty(item.field)}</strong>
       {" — "}{blockerActions[item.action] ? translate(locale, blockerActions[item.action]) : pretty(item.action)}
       {reason && <span className="ns-muted"> ({translate(locale, reason)})</span>}
     </li>;
@@ -83,8 +92,8 @@ export function Blockers({items}: {items?: Blocker[]}) {
 }
 export function YachtActionState({action, reload, locale}: {action: ReturnType<typeof useYachtAction>; reload?: () => void; locale: Locale}) {
   const {error, saved, busy} = action;
-  if (busy) return <p role="status">{locale === "nl" ? "Bezig…" : "Working…"}</p>;
-  if (!error) return saved ? <p role="status">{locale === "nl" ? "Opgeslagen." : "Saved."}</p> : null;
+  if (busy) return <p role="status">{translate(locale, { nl: "Bezig…", en: "Working…", de: "Wird bearbeitet…" })}</p>;
+  if (!error) return saved ? <p role="status">{translate(locale, { nl: "Opgeslagen.", en: "Saved.", de: "Gespeichert." })}</p> : null;
   const details = error instanceof ApiError ? error.details : null;
   const blockers = Array.isArray(details) && details.every(item => item && typeof item.action === "string") ? details as Blocker[] : undefined;
   const fields = details && typeof details === "object" && !Array.isArray(details) ? Object.entries(details) : [];
@@ -96,7 +105,7 @@ export function YachtActionState({action, reload, locale}: {action: ReturnType<t
 export function CursorButtons({meta, setCursor, locale}: {meta?: Cursor; setCursor:(cursor: string | null) => void; locale: Locale}) {
   if (!meta?.next_cursor && !meta?.prev_cursor) return null;
   return <div className="workspace-actions">
-    <button type="button" disabled={!meta.prev_cursor} onClick={() => setCursor(meta.prev_cursor ?? null)}>{locale === "nl" ? "Vorige" : "Previous"}</button>
-    <button type="button" disabled={!meta.next_cursor} onClick={() => setCursor(meta.next_cursor ?? null)}>{locale === "nl" ? "Volgende" : "Next"}</button>
+    <button type="button" disabled={!meta.prev_cursor} onClick={() => setCursor(meta.prev_cursor ?? null)}>{translate(locale, { nl: "Vorige", en: "Previous", de: "Zurück" })}</button>
+    <button type="button" disabled={!meta.next_cursor} onClick={() => setCursor(meta.next_cursor ?? null)}>{translate(locale, { nl: "Volgende", en: "Next", de: "Weiter" })}</button>
   </div>;
 }
