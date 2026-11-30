@@ -114,7 +114,7 @@ test("specialized permission matrix has distinct detail and edit pages",async({p
   await specialized(page);const base=`/admin/roles-permissions/matrix/${recordId}`;await go(page,base);await expect(page.getByRole("checkbox",{name:"yachts.view: platform"})).toBeDisabled();await page.getByRole("link",{name:"Bewerken",exact:true}).click();await expect(page).toHaveURL(new RegExp(base+"/edit$"));await page.reload();await expect(page.getByRole("checkbox",{name:"yachts.view: platform"})).toBeEnabled();await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(info.project.use.viewport!.width);await page.screenshot({path:info.outputPath("permission-matrix.png"),fullPage:true});
 });
 test("specialized assignment create restores user and role from URL",async({page})=>{
-  await specialized(page);await go(page,`/admin/roles-permissions/assignments/new?user_id=${recordId}&role_id=${recordId}`);await expect(page.getByText("Grant to Inspection user")).toBeVisible();await page.reload();await expect(page.getByText("Grant to Inspection user")).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await specialized(page);await go(page,`/admin/roles-permissions/assignments/new?user_id=${recordId}&role_id=${recordId}`);await expect(page.getByText("Toekennen aan Inspection user")).toBeVisible();await page.reload();await expect(page.getByText("Toekennen aan Inspection user")).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);
 });
 test("specialized QA scenario edit saves to existing API",async({page})=>{
   await specialized(page);const base=`/admin/ops/quality/scenarios/${recordId}`;await go(page,base+"/edit");await page.getByLabel("Eigenaar",{exact:true}).fill("Local QA");const request=page.waitForRequest(r=>r.method()==="PATCH"&&new URL(r.url()).pathname===`/api/v1/admin/qa/scenarios/${recordId}`);await page.getByRole("button",{name:"Resultaat opslaan"}).click();expect((await request).postDataJSON()).toMatchObject({owner:"Local QA"});await expect(page).toHaveURL(new RegExp(base+"$"));await page.reload();await expect(page.getByText("Local QA",{exact:true}).last()).toBeVisible();
@@ -214,7 +214,7 @@ test("media upload has a dedicated full page form",async({page})=>{
   await go(page,"/admin/media/new");await expect(page.getByLabel("Bestand (JPEG, PNG, WebP)")).toBeVisible();await expect(page.getByRole("button",{name:"Uploaden",exact:true})).toBeDisabled();
 });
 test("roles create has a full page required field form",async({page})=>{
-  await go(page,"/admin/roles-permissions/new");await expect(page.getByLabel("Machine key",{exact:true})).toBeVisible();await expect(page.getByLabel("Display name",{exact:true})).toHaveAttribute("required","");
+  await go(page,"/admin/roles-permissions/new");await expect(page.getByLabel("Technische sleutel",{exact:true})).toBeVisible();await expect(page.getByLabel("Weergavenaam",{exact:true})).toHaveAttribute("required","");
 });
 test("legacy administration record bookmarks migrate without losing context",async({page})=>{
   await go(page,`/admin?section=forms/${recordId}/edit&location_id=${recordId}#record`);await expect(page).toHaveURL(new RegExp(`/admin/forms/${recordId}/edit\\?location_id=${recordId}#record$`));await expect(page.getByLabel("Change reason",{exact:true})).toBeVisible();

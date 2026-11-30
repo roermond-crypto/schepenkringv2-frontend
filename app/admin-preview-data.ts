@@ -1,4 +1,4 @@
-import type { Locale } from "./i18n";
+import type { Locale, Translation } from "./i18n";
 export type AdminView = {
   label: string;
   title: string;
@@ -136,6 +136,55 @@ const germanLabels: Record<AdminViewKey, string> = {
 
 export function adminLabel(key: AdminViewKey, locale: Locale) {
   return locale === "nl" ? dutchLabels[key] : locale === "de" ? germanLabels[key] : adminViews[key].label;
+}
+
+/** Page titles and one-line descriptions per language (English lives in adminViews). */
+const copy: Record<AdminViewKey, { title: Omit<Translation, "en">; description: Omit<Translation, "en"> }> = {
+  "admin/finance": { title: { nl: "Financieel beheer", de: "Finanzkontrolle" }, description: { nl: "Facturen, betalingen, terugbetalingen en reconciliatie.", de: "Rechnungen, Zahlungen, Erstattungen und Abgleich." } },
+  invoices: { title: { nl: "Mijn facturen en betalingen", de: "Meine Rechnungen und Zahlungen" }, description: { nl: "Je facturen en de geverifieerde betaalstatus.", de: "Ihre Rechnungen und der bestätigte Zahlungsstatus." } },
+  "admin/contracts": { title: { nl: "Contract Studio", de: "Vertragsstudio" }, description: { nl: "Goedgekeurde juridische sjablonen, onveranderlijke pdf’s en geverifieerd ondertekeningsbewijs.", de: "Freigegebene Rechtsvorlagen, unveränderliche PDFs und geprüfte Signaturnachweise." } },
+  documents: { title: { nl: "Mijn documenten", de: "Meine Dokumente" }, description: { nl: "Je privé-overeenkomsten en de geverifieerde ondertekeningsstatus.", de: "Ihre privaten Vereinbarungen und der geprüfte Signaturstatus." } },
+  admin: { title: { nl: "Beheeroverzicht", de: "Verwaltungsübersicht" }, description: { nl: "Platformactiviteit en snelkoppelingen voor de dagelijkse operatie.", de: "Plattformaktivität und Verknüpfungen für den Betrieb." } },
+  "admin/tasks": { title: { nl: "Takenoverzicht", de: "Aufgabenübersicht" }, description: { nl: "Bekijk toewijzingen en volg de voortgang van het team.", de: "Zuweisungen prüfen und den Fortschritt des Teams verfolgen." } },
+  "admin/schedule": { title: { nl: "Vaarplanning", de: "Törnplanung" }, description: { nl: "Bekijk komende afspraken, boekingen en proefvaarten.", de: "Anstehende Termine, Buchungen und Probefahrten ansehen." } },
+  "admin/users": { title: { nl: "Gebruikers", de: "Benutzer" }, description: { nl: "Bekijk platformgebruikers, rollen en verificatiestatus.", de: "Plattformbenutzer, Rollen und Verifizierungsstatus ansehen." } },
+  "admin/roles-permissions": { title: { nl: "Rollen en rechten", de: "Rollen und Berechtigungen" }, description: { nl: "Beheer de toegang tot dit platform.", de: "Den Zugriff auf diese Plattform verwalten." } },
+  "admin/biddings": { title: { nl: "Biedingen", de: "Angebote" }, description: { nl: "Bekijk biedingen en volg de voortgang.", de: "Angebote ansehen und ihren Fortschritt verfolgen." } },
+  "admin/harbors": { title: { nl: "Jachthavens", de: "Yachthäfen" }, description: { nl: "Bekijk jachthavens en hun gegevens in het overzicht.", de: "Yachthäfen und ihre Verzeichnisdaten ansehen." } },
+  "admin/keywords": { title: { nl: "Zoekwoorden", de: "Suchbegriffe" }, description: { nl: "Bekijk zoektermen op de site en organische zoekopdrachten.", de: "Suchbegriffe auf der Website und organische Suchanfragen ansehen." } },
+  "admin/yachts": { title: { nl: "Jachtregister", de: "Yachtregister" }, description: { nl: "Bekijk jachtadvertenties en de status van aanmeldingen.", de: "Yachtinserate und den Status der Anmeldungen ansehen." } },
+  chat: { title: { nl: "Berichten", de: "Nachrichten" }, description: { nl: "Bekijk gesprekken en opvolging.", de: "Gespräche und Nachverfolgung ansehen." } },
+  account: { title: { nl: "Profiel", de: "Profil" }, description: { nl: "Bekijk account- en profielinstellingen.", de: "Konto- und Profileinstellungen ansehen." } },
+  "admin/social": { title: { nl: "Sociale media", de: "Soziale Medien" }, description: { nl: "Bekijk de leads en verkopen die aan socialemediacampagnes worden toegeschreven.", de: "Leads und Verkäufe ansehen, die Social-Media-Kampagnen zugeordnet sind." } },
+  "admin/timeline-settings": { title: { nl: "Tijdlijninstellingen", de: "Zeitleisteneinstellungen" }, description: { nl: "Filter de audittijdlijn en bekijk deze met of zonder request-ID’s.", de: "Die Audit-Zeitleiste filtern und mit oder ohne Request-IDs ansehen." } },
+  "admin/observability": { title: { nl: "Systeemoverzicht", de: "Systemübersicht" }, description: { nl: "Bekijk activiteit van AI, webhooks, jobs en gekoppelde diensten.", de: "Aktivität von KI, Webhooks, Jobs und verbundenen Diensten ansehen." } },
+  "admin/integrations": { title: { nl: "Integraties", de: "Integrationen" }, description: { nl: "Bekijk gekoppelde tools en platformfeeds.", de: "Verbundene Tools und Plattform-Feeds ansehen." } },
+  "admin/marketing": { title: { nl: "Marketingpagina’s", de: "Marketingseiten" }, description: { nl: "Bekijk de homepage en de pagina’s voor kopen en verkopen.", de: "Die Startseite sowie die Kauf- und Verkaufsseiten ansehen." } },
+  "admin/errors": { title: { nl: "Foutenoverzicht", de: "Fehlerübersicht" }, description: { nl: "Bekijk mislukte jobs, verzoeken en runtimeproblemen.", de: "Fehlgeschlagene Jobs, Anfragen und Laufzeitprobleme ansehen." } },
+  "admin/translations": { title: { nl: "Vertalingen", de: "Übersetzungen" }, description: { nl: "Bekijk de taaldekking en inhoud die op goedkeuring wacht.", de: "Sprachabdeckung und Inhalte, die auf Freigabe warten, ansehen." } },
+  "admin/audit": { title: { nl: "Audittijdlijn", de: "Audit-Zeitleiste" }, description: { nl: "Bekijk activiteit en wijzigingen die het platform heeft vastgelegd.", de: "Von der Plattform erfasste Aktivitäten und Änderungen ansehen." } },
+  "admin/legal-pages": { title: { nl: "Juridische pagina’s", de: "Rechtliche Seiten" }, description: { nl: "Bekijk de privacy-, cookie- en voorwaardenpagina’s per taal.", de: "Datenschutz-, Cookie- und AGB-Seiten pro Sprache ansehen." } },
+  "admin/forms": { title: { nl: "Formulieren", de: "Formulare" }, description: { nl: "Maak formulierdefinities en beheer hun versies en gepubliceerde schema’s.", de: "Formulardefinitionen erstellen und ihre Versionen und veröffentlichten Schemata verwalten." } },
+  "admin/workflows": { title: { nl: "Workflows en onboarding", de: "Workflows und Onboarding" }, description: { nl: "Bouw, valideer en publiceer trajecten per rol.", de: "Rollenspezifische Abläufe erstellen, prüfen und veröffentlichen." } },
+  "admin/workflows/reviews": { title: { nl: "Wachtrij workflowgoedkeuringen", de: "Warteschlange für Workflow-Freigaben" }, description: { nl: "Leg onafhankelijke workflowbesluiten vast.", de: "Unabhängige Workflow-Entscheidungen erfassen." } },
+  "admin/email-templates": { title: { nl: "E-mailtemplates", de: "E-Mail-Vorlagen" }, description: { nl: "Maak vertaalde berichten met versiebeheer.", de: "Übersetzte, versionierte Nachrichten erstellen." } },
+  "admin/forms/reviews": { title: { nl: "KYC-beoordelingen", de: "KYC-Prüfungen" }, description: { nl: "Beoordeel aanvragen van kopers en verkopers en leg verificatiebesluiten vast.", de: "Einreichungen von Käufern und Verkäufern prüfen und Verifizierungsentscheidungen erfassen." } },
+  office: { title: { nl: "AI-kantoor", de: "KI-Büro" }, description: { nl: "Bekijk het werk dat je kantoor moet doen.", de: "Die Arbeit ansehen, die Ihr Büro erledigen muss." } },
+  "admin/ops": { title: { nl: "Beheer en kwaliteit", de: "Betrieb und Qualität" }, description: { nl: "Controleer integraties, wachtrijen, incidenten en kwaliteitsbewijs.", de: "Integrationen, Warteschlangen, Vorfälle und Qualitätsnachweise prüfen." } },
+  "admin/ops/integrations": { title: { nl: "Status integraties", de: "Integrationsstatus" }, description: { nl: "Bekijk vastgelegde beheergegevens.", de: "Erfasste Betriebsdaten ansehen." } },
+  "admin/ops/incidents": { title: { nl: "Incidenten", de: "Vorfälle" }, description: { nl: "Bekijk vastgelegde beheergegevens.", de: "Erfasste Betriebsdaten ansehen." } },
+  "admin/ops/queues": { title: { nl: "Wachtrijen", de: "Warteschlangen" }, description: { nl: "Bekijk vastgelegde beheergegevens.", de: "Erfasste Betriebsdaten ansehen." } },
+  "admin/ops/webhooks": { title: { nl: "Webhookleveringen", de: "Webhook-Zustellungen" }, description: { nl: "Bekijk vastgelegde beheergegevens.", de: "Erfasste Betriebsdaten ansehen." } },
+  "admin/ops/quality": { title: { nl: "Kwaliteitscentrum", de: "Qualitätszentrum" }, description: { nl: "Bekijk vastgelegde beheergegevens.", de: "Erfasste Betriebsdaten ansehen." } },
+  "admin/ai": { title: { nl: "Modelrouter", de: "Modell-Router" }, description: { nl: "Beheer routering, budgetten en vastgelegd gebruik.", de: "Routing, Budgets und erfasste Nutzung verwalten." } },
+};
+
+export function adminTitle(key: AdminViewKey, locale: Locale) {
+  return locale === "en" ? adminViews[key].title : copy[key].title[locale];
+}
+
+export function adminDescription(key: AdminViewKey, locale: Locale) {
+  return locale === "en" ? adminViews[key].description : copy[key].description[locale];
 }
 
 export const sidebarViews = [

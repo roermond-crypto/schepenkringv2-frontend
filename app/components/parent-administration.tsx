@@ -12,10 +12,10 @@ import {MediaStudio} from "./cms-media-studio";
 import {AnalyticsWorkspace} from "./analytics-workspace";
 import {YachtFeedManagement} from "./yacht-feeds";
 import "../cms.css";
-import type { Locale } from "../i18n";
+import { translate, type Locale, type Translation } from "../i18n";
 
 export function ParentAdministration({parts,locale,overview}:{parts:string[];locale:Locale;overview:ReactNode}){
-  const {account}=useSession(),query=useSearchParams(),nl=locale==="nl";
+  const {account}=useSession(),query=useSearchParams(),tr=(text:Translation)=>translate(locale,text);
   const requested=parts.slice(1).join("/");
   const aliases:Record<string,string>={marketing:"content",integrations:"ops/integrations",errors:"ops/incidents",observability:"ops/webhooks"};
   const selected=aliases[requested]??requested;
@@ -32,11 +32,11 @@ export function ParentAdministration({parts,locale,overview}:{parts:string[];loc
   const selectedResource=item?suffix(item.path):selected;
   const key=(selectedResource==="office"?"office":selectedResource==="system"?"admin/ops":Object.hasOwn(adminViews,"admin/"+selected)?"admin/"+selected:Object.keys(adminViews).filter(candidate=>selected.startsWith(candidate.replace(/^admin\//,"")+"/")).sort((a,b)=>b.length-a.length)[0]??"admin/"+selectedResource) as AdminViewKey;
   return <>
-    <nav className="ns-parent-tabs" aria-label={nl?"Beheergroepen":"Administration groups"}><Link scroll={false} href={href("")} aria-current={!selected?"page":undefined}>{nl?"Alle onderdelen":"All sections"}</Link>{groups.map(candidate=><Link scroll={false} key={candidate.en} href={href(suffix(candidate.items[0].path))} aria-current={group?.en===candidate.en?"page":undefined}>{nl?candidate.nl:candidate.en}</Link>)}</nav>
-    {group&&<nav className="ns-parent-tabs ns-child-tabs" aria-label={nl?"Beheeronderdelen":"Administration sections"}>{adminTree(group.items).map(candidate=><Link scroll={false} key={candidate.path} href={href(suffix(candidate.path))} aria-current={item?.path===candidate.path||ancestors.some(ancestor=>ancestor.path===candidate.path)?"page":undefined}>{nl?candidate.nl:candidate.en}</Link>)}</nav>}
-    {subpages.length>0&&<nav className="ns-parent-tabs ns-subpage-tabs" aria-label={nl?"Subpagina’s":"Subpages"}><Link scroll={false} href={href(suffix((parent??item)!.path))} aria-current={children.length?"page":undefined}>{nl?"Overzicht":"Overview"}</Link>{subpages.map(candidate=><Link scroll={false} key={candidate.path} href={href(suffix(candidate.path))} aria-current={item?.path===candidate.path?"page":undefined}>{nl?candidate.nl:candidate.en}</Link>)}</nav>}
-    {!selected?overview:!item?<p role="alert">{nl?"Dit onderdeel is niet beschikbaar in je huidige rol.":"This section is unavailable in your current role."}</p>:<section className="ns-admin-child" aria-label={nl?item.nl:item.en} key={selected}>
-      {selectedResource==="ops/integrations/feeds"?<YachtFeedManagement locale={locale}/>:selectedResource==="analytics"?<AnalyticsWorkspace locale={locale}/>:selectedResource==="content"?<ContentManager/>:selectedResource==="media"?<MediaStudio/>:Object.hasOwn(adminViews,key)?<DashboardPageContent page={key} locale={locale}/>:<p role="alert">{nl?"Onderdeel niet gevonden.":"Section not found."}</p>}
+    <nav className="ns-parent-tabs" aria-label={tr({nl:"Beheergroepen",en:"Administration groups",de:"Verwaltungsgruppen"})}><Link scroll={false} href={href("")} aria-current={!selected?"page":undefined}>{tr({nl:"Alle onderdelen",en:"All sections",de:"Alle Bereiche"})}</Link>{groups.map(candidate=><Link scroll={false} key={candidate.en} href={href(suffix(candidate.items[0].path))} aria-current={group?.en===candidate.en?"page":undefined}>{candidate[locale]}</Link>)}</nav>
+    {group&&<nav className="ns-parent-tabs ns-child-tabs" aria-label={tr({nl:"Beheeronderdelen",en:"Administration sections",de:"Verwaltungsbereiche"})}>{adminTree(group.items).map(candidate=><Link scroll={false} key={candidate.path} href={href(suffix(candidate.path))} aria-current={item?.path===candidate.path||ancestors.some(ancestor=>ancestor.path===candidate.path)?"page":undefined}>{candidate[locale]}</Link>)}</nav>}
+    {subpages.length>0&&<nav className="ns-parent-tabs ns-subpage-tabs" aria-label={tr({nl:"Subpagina’s",en:"Subpages",de:"Unterseiten"})}><Link scroll={false} href={href(suffix((parent??item)!.path))} aria-current={children.length?"page":undefined}>{tr({nl:"Overzicht",en:"Overview",de:"Übersicht"})}</Link>{subpages.map(candidate=><Link scroll={false} key={candidate.path} href={href(suffix(candidate.path))} aria-current={item?.path===candidate.path?"page":undefined}>{candidate[locale]}</Link>)}</nav>}
+    {!selected?overview:!item?<p role="alert">{tr({nl:"Dit onderdeel is niet beschikbaar in je huidige rol.",en:"This section is unavailable in your current role.",de:"Dieser Bereich ist in Ihrer aktuellen Rolle nicht verfügbar."})}</p>:<section className="ns-admin-child" aria-label={item[locale]} key={selected}>
+      {selectedResource==="ops/integrations/feeds"?<YachtFeedManagement locale={locale}/>:selectedResource==="analytics"?<AnalyticsWorkspace locale={locale}/>:selectedResource==="content"?<ContentManager/>:selectedResource==="media"?<MediaStudio/>:Object.hasOwn(adminViews,key)?<DashboardPageContent page={key} locale={locale}/>:<p role="alert">{tr({nl:"Onderdeel niet gevonden.",en:"Section not found.",de:"Bereich nicht gefunden."})}</p>}
     </section>}
   </>;
 }

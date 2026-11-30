@@ -8,7 +8,7 @@ import Link from "next/link";
 import {ResourcePage,useResourcePage} from "./resource-page";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { adminViews, type AdminViewKey } from "../admin-preview-data";
+import { adminDescription, adminLabel, adminTitle, type AdminViewKey } from "../admin-preview-data";
 import { ApiState, useApi } from "./api-state";
 import { AdminOverview } from "./admin-overview";
 import { AdminEmpty, AdminModule, AdminStatus } from "./admin-module";
@@ -30,7 +30,22 @@ import { YachtWorkspace } from "./yacht-workspace";
 import { ContractStudio } from "./contract-studio";
 import { DealWorkspace } from "./deal-workspace";
 import { AccountIdentity, ReferenceDashboard, ReferenceMetrics } from "./reference-dashboard";
-import type { Locale } from "../i18n";
+import { translate, type Locale } from "../i18n";
+
+/** Dutch and German text for the fixed English labels used in the record lists below. */
+const listCopy: Record<string, { nl: string; de: string }> = {
+  Email: { nl: "E-mail", de: "E-Mail" }, Status: { nl: "Status", de: "Status" }, Stage: { nl: "Fase", de: "Phase" },
+  "Last activity": { nl: "Laatste activiteit", de: "Letzte Aktivität" }, Provider: { nl: "Provider", de: "Anbieter" },
+  Event: { nl: "Gebeurtenis", de: "Ereignis" }, Attempts: { nl: "Pogingen", de: "Versuche" }, Updated: { nl: "Bijgewerkt", de: "Aktualisiert" },
+  "Delivery issues": { nl: "Leveringsproblemen", de: "Zustellprobleme" }, Retry: { nl: "Opnieuw proberen", de: "Erneut versuchen" },
+  "Dead letter": { nl: "Niet afleverbaar", de: "Nicht zustellbar" }, Rejected: { nl: "Afgewezen", de: "Abgelehnt" }, Processed: { nl: "Verwerkt", de: "Verarbeitet" },
+  Capability: { nl: "Functie", de: "Funktion" }, Checked: { nl: "Gecontroleerd", de: "Geprüft" }, "Page key": { nl: "Paginasleutel", de: "Seitenschlüssel" },
+  Route: { nl: "Route", de: "Route" }, Version: { nl: "Versie", de: "Version" }, Source: { nl: "Bron", de: "Quelle" }, Severity: { nl: "Ernst", de: "Schweregrad" },
+  Occurrences: { nl: "Aantal keer", de: "Vorkommen" }, "Last seen": { nl: "Laatst gezien", de: "Zuletzt gesehen" },
+  "Active incidents": { nl: "Actieve incidenten", de: "Aktive Vorfälle" }, Open: { nl: "Open", de: "Offen" },
+  Acknowledged: { nl: "In behandeling", de: "Bestätigt" }, Resolved: { nl: "Opgelost", de: "Gelöst" },
+};
+const listText = (text: string, locale: Locale) => locale === "en" ? text : listCopy[text]?.[locale] ?? text;
 
 type RecordRow = Record<string, unknown>;
 type Column = [key: string, label: string];
@@ -72,23 +87,22 @@ export function DashboardPageContent({page, locale = "en"}: {page: AdminViewKey;
 
 function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: Locale }) {
   if (page === "admin/finance" || page === "invoices") return <Suspense fallback={<ApiState />}><FinanceWorkspace locale={locale} personal={page === "invoices"} /></Suspense>;
-  if (page === "admin/contracts" || page === "documents") return <AdminModule title={page === "documents" ? (locale === "nl" ? "Mijn documenten" : "My documents") : "Contract Studio"} description={adminViews[page].description}><Suspense fallback={<ApiState />}><ContractStudio locale={locale} personal={page === "documents"} /></Suspense></AdminModule>;
+  if (page === "admin/contracts" || page === "documents") return <AdminModule title={adminTitle(page, locale)} description={adminDescription(page, locale)}><Suspense fallback={<ApiState />}><ContractStudio locale={locale} personal={page === "documents"} /></Suspense></AdminModule>;
   if (page === "admin") return <DashboardHome locale={locale} />;
-  if (page === "admin/yachts") return <AdminModule title={locale === "nl" ? "Jachten" : "Yachts"}
-    description={locale === "nl" ? "Beheer jachtdossiers en advertenties." : "Manage yacht dossiers and listings."}>
-    <Suspense fallback={<p role="status">{locale === "nl" ? "Jachten laden…" : "Loading yachts…"}</p>}><YachtPage locale={locale} /></Suspense>
+  if (page === "admin/yachts") return <AdminModule title={translate(locale, { nl: "Jachten", en: "Yachts", de: "Yachten" })}
+    description={translate(locale, { nl: "Beheer jachtdossiers en advertenties.", en: "Manage yacht dossiers and listings.", de: "Yachtdossiers und Inserate verwalten." })}>
+    <Suspense fallback={<p role="status">{translate(locale, { nl: "Jachten laden…", en: "Loading yachts…", de: "Yachten werden geladen…" })}</p>}><YachtPage locale={locale} /></Suspense>
   </AdminModule>;
   if (page === "admin/roles-permissions") return <IdentityAdmin />;
   if (page === "admin/tasks") return <ApiAdminTasks locale={locale} />;
-  if (page === "admin/schedule") return <AdminModule title={locale === "nl" ? "Kalender" : "Calendar"}
-    description={locale === "nl" ? "Afspraken, bezichtigingen en havenplanning." : "Appointments, viewings and harbour planning."}>
+  if (page === "admin/schedule") return <AdminModule title={translate(locale, { nl: "Kalender", en: "Calendar", de: "Kalender" })}
+    description={translate(locale, { nl: "Afspraken, bezichtigingen en havenplanning.", en: "Appointments, viewings and harbour planning.", de: "Termine, Besichtigungen und Hafenplanung." })}>
     <Suspense fallback={<ApiState />}><AdminSchedule locale={locale} /></Suspense>
   </AdminModule>;
   if (page === "office") return <AiOffice locale={locale} />;
   if (page === "admin/ops" || page === "admin/ai") return <OfficeAdmin locale={locale} view={page === "admin/ops" ? "overview" : "router"} />;
   if (page.startsWith("admin/ops/")) return <OfficeAdmin locale={locale} view={page.slice("admin/ops/".length) as OpsView} />;
-  const { title, description, kind } = adminViews[page];
-  return <AdminModule title={title} description={description} kind={kind === "marketing" ? kind : undefined}>
+  return <AdminModule title={adminTitle(page, locale)} description={adminDescription(page, locale)} kind={page === "admin/marketing" ? "marketing" : undefined}>
     <DashboardSection page={page} locale={locale} />
   </AdminModule>;
 }
@@ -106,11 +120,11 @@ function DashboardSection({ page, locale }: { page: AdminViewKey; locale: Locale
   if (page === "account") return <AccountIdentity locale={locale}><SecuritySettingsLink locale={locale} /></AccountIdentity>;
   if (page === "chat") {
     if (activeRole && ["buyer", "seller"].includes(activeRole.key) && account.readiness[activeRole.key]?.mode !== "full") {
-      return <AdminEmpty>{locale === "nl" ? "Voltooi eerst de onboarding voor deze rol." : "Complete onboarding for this role before opening messages."}</AdminEmpty>;
+      return <AdminEmpty>{translate(locale, { nl: "Voltooi eerst de onboarding voor deze rol.", en: "Complete onboarding for this role before opening messages.", de: "Schließen Sie zuerst das Onboarding für diese Rolle ab." })}</AdminEmpty>;
     }
     return account.capabilities.includes("conversations.read")
       ? <AdminInbox locale={locale} key={account.active_context.scope_type + ":" + account.active_context.scope_id} />
-      : <AdminEmpty>No message access in this context.</AdminEmpty>;
+      : <AdminEmpty>{translate(locale, { nl: "Geen toegang tot berichten in deze context.", en: "No message access in this context.", de: "Kein Zugriff auf Nachrichten in diesem Kontext." })}</AdminEmpty>;
   }
   if (page === "admin/forms") return <FormsManager />;
   if (page === "admin/workflows") return <WorkflowManager />;
@@ -123,10 +137,10 @@ function DashboardSection({ page, locale }: { page: AdminViewKey; locale: Locale
   if (page === "admin/social") return <SocialWorkspace />;
   if (page === "admin/harbors") return <HarbourWorkspace locale={locale} />;
   if (page === "admin/translations") return account.capabilities.includes("pages.view")
-    ? <Link href="/admin/content">{locale === "nl" ? "Vertalingen beheren in Inhoud" : "Manage translations in Content"}</Link>
-    : <AdminEmpty>No content access in this context.</AdminEmpty>;
+    ? <Link href="/admin/content">{translate(locale, { nl: "Vertalingen beheren in Inhoud", en: "Manage translations in Content", de: "Übersetzungen unter Inhalte verwalten" })}</Link>
+    : <AdminEmpty>{translate(locale, { nl: "Geen toegang tot inhoud in deze context.", en: "No content access in this context.", de: "Kein Zugriff auf Inhalte in diesem Kontext." })}</AdminEmpty>;
   if (page === "admin/legal-pages") return <CmsLanguageWorkspace legal />;
-  if (list) return <DashboardList key={page} page={page} list={list} />;
+  if (list) return <DashboardList key={page} page={page} list={list} locale={locale} />;
   return null;
 }
 
@@ -135,7 +149,8 @@ function renderCell(value: unknown) {
   return value === null || value === undefined ? "–" : String(value);
 }
 
-function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
+function DashboardList({ page, list, locale }: { page: AdminViewKey; list: List; locale: Locale }) {
+  const t = (nl: string, en: string, de: string) => translate(locale, { nl, en, de });
   const [term, setTerm] = useState("");
   const [index, setIndex] = useState(1);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -153,41 +168,41 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
   const payload = state.result?.data;
   const rows = Array.isArray(payload) ? payload : payload && list.collection ? payload[list.collection] : undefined;
   const meta = state.result?.meta;
-  const title = page === "admin/biddings" ? "Offers by case" :
-    page === "admin/observability" ? "Webhook deliveries" : undefined;
+  const title = page === "admin/biddings" ? t("Biedingen per dossier", "Offers by case", "Angebote nach Vorgang") :
+    page === "admin/observability" ? t("Webhookleveringen", "Webhook deliveries", "Webhook-Zustellungen") : undefined;
 
-  if(page==="admin/users" && selected) return <ResourcePage title="User details" back={route.href()}><RecordDetails page={page} id={selected}/></ResourcePage>;
+  if(page==="admin/users" && selected) return <ResourcePage title={t("Gebruikersgegevens", "User details", "Benutzerdetails")} back={route.href()}><RecordDetails page={page} id={selected} locale={locale}/></ResourcePage>;
   return <>
     {page === "admin/users" && rows && <ReferenceMetrics items={[
-      {label:"Users on this page",value:rows.length},
-      {label:"Active",value:rows.filter(row=>row.status === "active").length},
-      {label:"Suspended",value:rows.filter(row=>row.status === "suspended").length},
-      {label:"Invited",value:rows.filter(row=>row.status === "invited").length},
+      {label:t("Gebruikers op deze pagina", "Users on this page", "Benutzer auf dieser Seite"),value:rows.length},
+      {label:t("Actief", "Active", "Aktiv"),value:rows.filter(row=>row.status === "active").length},
+      {label:t("Geschorst", "Suspended", "Gesperrt"),value:rows.filter(row=>row.status === "suspended").length},
+      {label:t("Uitgenodigd", "Invited", "Eingeladen"),value:rows.filter(row=>row.status === "invited").length},
     ]}/>}
     <section className="workspace-panel">
       {title && <h2>{title}</h2>}
-      {(list.statusFilter || list.search) && <FilterPanel>{list.statusFilter && <div className="workspace-actions"><label>Status
+      {(list.statusFilter || list.search) && <FilterPanel>{list.statusFilter && <div className="workspace-actions"><label>{t("Status", "Status", "Status")}
         <select value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value="">{list.statusFilter.initial}</option>
-          {list.statusFilter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <option value="">{listText(list.statusFilter.initial, locale)}</option>
+          {list.statusFilter.options.map(([value, label]) => <option key={value} value={value}>{listText(label, locale)}</option>)}
         </select>
       </label></div>}
       {list.search && <form className="workspace-actions" onSubmit={(event) => {
         event.preventDefault();
         setTerm(String(new FormData(event.currentTarget).get("query")).trim());
         setIndex(1); setCursor(null); setSelected(undefined);
-      }}><div className="admin-search"><Search size={17} aria-hidden="true" /><input aria-label={adminViews[page].label + " search"}
-        type="search" name="query" placeholder="Search records" maxLength={100} /></div><button>Search</button></form>}</FilterPanel>}
+      }}><div className="admin-search"><Search size={17} aria-hidden="true" /><input aria-label={t(`Zoeken in ${adminLabel(page, locale).toLowerCase()}`, `${adminLabel(page, locale)} search`, `${adminLabel(page, locale)} durchsuchen`)}
+        type="search" name="query" placeholder={t("Zoeken", "Search records", "Datensätze suchen")} maxLength={100} /></div><button>{t("Zoeken", "Search", "Suchen")}</button></form>}</FilterPanel>}
       <ApiState error={state.error} retry={state.reload}>
         {rows && <>
           {rows.length > 0 ? page === "admin/marketing" ? <div className="admin-module-grid">
             {rows.map((row) => <article key={String(row.id)} className="admin-marketing-headline">
               <AdminStatus value={String(row.status)} /><h2>{renderCell(row.key)}</h2>
-              <p>{renderCell(row.path)} · Version {renderCell(row.version)}</p>
+              <p>{renderCell(row.path)} · {t("Versie", "Version", "Version")} {renderCell(row.version)}</p>
             </article>)}
-          </div> : <div className="workspace-table" tabIndex={0} role="region" aria-label={adminViews[page].label}><table className="admin-table">
-            <thead><tr>{list.labelKey && <th>{page === "admin/biddings" ? "Case" : "Name"}</th>}
-              {list.columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
+          </div> : <div className="workspace-table" tabIndex={0} role="region" aria-label={adminLabel(page, locale)}><table className="admin-table">
+            <thead><tr>{list.labelKey && <th>{page === "admin/biddings" ? t("Dossier", "Case", "Vorgang") : t("Naam", "Name", "Name")}</th>}
+              {list.columns.map(([key, label]) => <th key={key}>{listText(label, locale)}</th>)}</tr></thead>
             <tbody>{rows.map((row) => <tr key={String(row.id ?? [row.provider, row.connection_ref, row.capability].join(":"))}>
               {list.labelKey && <td><button className="admin-row-link" type="button" aria-pressed={selected === String(row.id)} onClick={() => setSelected(String(row.id))}>{page === "admin/users" ? <span className="reference-person-name"><span className="reference-person-avatar" aria-hidden="true">{String(row[list.labelKey] ?? "?").split(" ").map(part=>part[0]).slice(0,2).join("")}</span>{renderCell(row[list.labelKey])}</span> : renderCell(row[list.labelKey])}</button></td>}
               {list.columns.map(([key]) => {
@@ -196,41 +211,42 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
                   ? <AdminStatus value={value} /> : renderCell(value)}</td>;
               })}
             </tr>)}</tbody>
-          </table></div> : <AdminEmpty>No records found.</AdminEmpty>}
+          </table></div> : <AdminEmpty>{t("Geen records gevonden.", "No records found.", "Keine Datensätze gefunden.")}</AdminEmpty>}
           <div className="workspace-actions">
             {list.pagination === "page" && <>
-              <button className="admin-plain-button" type="button" disabled={index <= 1} onClick={() => { setIndex(index - 1); setSelected(undefined); }}>Previous page</button>
-              <span>Page {index}</span>
-              <button className="admin-plain-button" type="button" disabled={index >= (meta?.last_page ?? index)} onClick={() => { setIndex(index + 1); setSelected(undefined); }}>Next page</button>
+              <button className="admin-plain-button" type="button" disabled={index <= 1} onClick={() => { setIndex(index - 1); setSelected(undefined); }}>{t("Vorige pagina", "Previous page", "Vorherige Seite")}</button>
+              <span>{t("Pagina", "Page", "Seite")} {index}</span>
+              <button className="admin-plain-button" type="button" disabled={index >= (meta?.last_page ?? index)} onClick={() => { setIndex(index + 1); setSelected(undefined); }}>{t("Volgende pagina", "Next page", "Nächste Seite")}</button>
             </>}
             {list.pagination === "cursor" && <>
-              <button className="admin-plain-button" type="button" disabled={!meta?.prev_cursor} onClick={() => { setCursor(meta?.prev_cursor ?? null); setSelected(undefined); }}>Previous page</button>
-              <button className="admin-plain-button" type="button" disabled={!meta?.next_cursor} onClick={() => { setCursor(meta?.next_cursor ?? null); setSelected(undefined); }}>Next page</button>
+              <button className="admin-plain-button" type="button" disabled={!meta?.prev_cursor} onClick={() => { setCursor(meta?.prev_cursor ?? null); setSelected(undefined); }}>{t("Vorige pagina", "Previous page", "Vorherige Seite")}</button>
+              <button className="admin-plain-button" type="button" disabled={!meta?.next_cursor} onClick={() => { setCursor(meta?.next_cursor ?? null); setSelected(undefined); }}>{t("Volgende pagina", "Next page", "Nächste Seite")}</button>
             </>}
           </div>
         </>}
       </ApiState>
     </section>
-    {selected && <RecordDetails page={page} id={selected} />}
+    {selected && <RecordDetails page={page} id={selected} locale={locale} />}
   </>;
 }
 
-function RecordDetails({ page, id }: { page: AdminViewKey; id: string }) {
+function RecordDetails({ page, id, locale }: { page: AdminViewKey; id: string; locale: Locale }) {
+  const t = (nl: string, en: string, de: string) => translate(locale, { nl, en, de });
   const identifier = encodeURIComponent(id);
   const path = page === "admin/users" ? "/users/" + identifier : "/cases/" + identifier + "/offers";
   const state = useApi<RecordRow | RecordRow[]>(path);
   const result = state.result?.data;
 
   return <section className="workspace-panel">
-    <h2>{page === "admin/users" ? "User details" : "Case offers"}</h2>
+    <h2>{page === "admin/users" ? t("Gebruikersgegevens", "User details", "Benutzerdetails") : t("Biedingen in dit dossier", "Case offers", "Angebote zu diesem Vorgang")}</h2>
     <ApiState error={state.error} retry={state.reload}>
       {result && (Array.isArray(result) ? (result.length ? <ul>{result.map((offer) => <li key={String(offer.id)}>
         {renderCell(offer.status)} · {typeof offer.amount_minor === "number" && typeof offer.currency === "string"
           ? new Intl.NumberFormat(undefined, { style: "currency", currency: offer.currency }).format(offer.amount_minor / 100) : "–"}
-      </li>)}</ul> : <p>No offers recorded.</p>) : <>
-          <dl><dt>Name</dt><dd>{renderCell(result.name)}</dd><dt>Email</dt><dd>{renderCell(result.email)}</dd><dt>Status</dt><dd>{renderCell(result.status)}</dd></dl>
+      </li>)}</ul> : <p>{t("Geen biedingen vastgelegd.", "No offers recorded.", "Keine Angebote erfasst.")}</p>) : <>
+          <dl><dt>{t("Naam", "Name", "Name")}</dt><dd>{renderCell(result.name)}</dd><dt>{t("E-mail", "Email", "E-Mail")}</dt><dd>{renderCell(result.email)}</dd><dt>{t("Status", "Status", "Status")}</dt><dd>{renderCell(result.status)}</dd></dl>
           {Array.isArray(result.assignments) && <ul>{(result.assignments as RecordRow[]).map((assignment) => <li key={String(assignment.id)}>
-            {renderCell(assignment.role_key)} · {renderCell(assignment.scope_type)}{assignment.revoked_at ? " · Revoked" : ""}
+            {renderCell(assignment.role_key)} · {renderCell(assignment.scope_type)}{assignment.revoked_at ? ` · ${t("Ingetrokken", "Revoked", "Widerrufen")}` : ""}
           </li>)}</ul>}
         </>)}
     </ApiState>
