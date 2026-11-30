@@ -17,6 +17,8 @@ import { DossierMedia, DossierRecords } from "./yacht-files";
 import { ListingWorkspace } from "./yacht-listings";
 import { YachtFeeds } from "./yacht-feeds";
 import { ReferenceMetrics } from "./reference-dashboard";
+import { translate } from "../i18n";
+import { term } from "../i18n-terms";
 import { Anchor, CalendarDays, MapPin } from "lucide-react";
 import { RefreshButton } from "./dashboard-refresh";
 import { CountCards, InsightCard, CompletionRing, ValueChart } from "./workspace-insights";
@@ -58,15 +60,15 @@ export function YachtWorkspace({locale, initialListing}: {locale: Locale; initia
     </nav>}
     {management ? <ListingWorkspace locale={locale} editable={can("update")} reviewer={review} publisher={can("publish")} initialListing={initialListing} /> : <>
       <section className="workspace-panel">
-        {yachts.result && <ReferenceMetrics items={[
-          {label:nl ? "Op deze pagina" : "Vessels on this page",value:yachts.result.data.length},
-          ...Array.from(new Set(yachts.result.data.map(item=>item.status))).map(status=>({label:status.replaceAll("_"," "),value:yachts.result!.data.filter(item=>item.status===status).length})),
+        {yachts.result && yachts.result.data.length > 0 && <ReferenceMetrics items={[
+          {label:translate(locale,{nl:"Jachten op deze pagina",en:"Yachts on this page",de:"Yachten auf dieser Seite"}),value:yachts.result.data.length},
+          ...Array.from(new Set(yachts.result.data.map(item=>item.status))).map(status=>({label:term(locale,"listingStatus",status),value:yachts.result!.data.filter(item=>item.status===status).length})),
         ]} />}
         <h2>{activeRole?.key === "seller" ? (nl ? "Mijn jachten" : "My yachts") : (nl ? "Jachtdossiers" : "Yacht dossiers")}</h2>
         <FilterPanel><form className="workspace-actions" onSubmit={event => {
           event.preventDefault(); setQ(String(new FormData(event.currentTarget).get("q")).trim()); setCursor(null); setSelected("");
         }}><label>{nl ? "Zoek dossier" : "Find dossier"}<input type="search" name="q" maxLength={100} /></label><button>{nl ? "Zoeken" : "Search"}</button></form>
-        <div className="workspace-actions"><label>Status<select value={status} onChange={event => {setStatus(event.target.value);setCursor(null);}}><option value="">{nl ? "Alle statussen" : "All statuses"}</option>{["draft","active","archived"].map(value => <option key={value}>{value}</option>)}</select></label><label>{nl ? "Sorteer deze pagina" : "Sort this page"}<select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">{nl ? "Nieuwste" : "Newest"}</option><option value="name">{nl ? "Naam" : "Name"}</option></select></label></div></FilterPanel>
+        <div className="workspace-actions"><label>Status<select value={status} onChange={event => {setStatus(event.target.value);setCursor(null);}}><option value="">{nl ? "Alle statussen" : "All statuses"}</option>{["draft","active","archived"].map(value => <option key={value} value={value}>{term(locale,"listingStatus",value)}</option>)}</select></label><label>{nl ? "Sorteer deze pagina" : "Sort this page"}<select value={sort} onChange={event => setSort(event.target.value)}><option value="newest">{nl ? "Nieuwste" : "Newest"}</option><option value="name">{nl ? "Naam" : "Name"}</option></select></label></div></FilterPanel>
         <div className="workspace-actions reference-registry-tools"><div className="admin-segments" role="group" aria-label={nl ? "Jachtweergave" : "Vessel view"}><button type="button" aria-pressed={layout === "grid"} onClick={()=>setLayout("grid")}>{nl ? "Raster" : "Grid"}</button><button type="button" aria-pressed={layout === "list"} onClick={()=>setLayout("list")}>{nl ? "Lijst" : "List"}</button><button type="button" aria-pressed={layout === "table"} onClick={()=>setLayout("table")}>{nl ? "Tabel" : "Table"}</button></div><RefreshButton locale={locale} onRefresh={yachts.reload}/></div>
         {create && <YachtCoreForm locale={locale} onSaved={item => { setSelected(item.id); setCreate(false); yachts.reload(); }} />}
         <ApiState error={yachts.error} retry={yachts.reload}>{yachts.result && <>

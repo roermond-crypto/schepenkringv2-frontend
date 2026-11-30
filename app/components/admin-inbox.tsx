@@ -16,13 +16,22 @@ import { ContractStudio } from "./contract-studio";
 import { CaseOffers } from "./deal-workspace";
 import { InboxReplies } from "./inbox-replies";
 import { MailReview, MailboxHealth } from "./mail-review";
-import type { Locale } from "../i18n";
+import { translate, translator, type Locale, type Translation } from "../i18n";
+import { term } from "../i18n-terms";
 
 type Conversation = { id: string; subject: string | null; channel: string; status: string; unread: number; review_status?: string | null; communication_mode?: string; case_id?: string | null };
 type Message = EvidenceMessage;
-const filters = [
-  ["All", ""], ["Unread", "unread=1"], ["Chat", "channel=site_chat"], ["Email", "channel=email"], ["Assigned to me", "view=assigned"], ["Needs review", "review_status=needs_review"], ["Unassigned", "view=unassigned"], ["Needs action", "view=needs_action"],
+const filters: [Translation, string][] = [
+  [{ nl: "Alles", en: "All", de: "Alle" }, ""],
+  [{ nl: "Ongelezen", en: "Unread", de: "Ungelesen" }, "unread=1"],
+  [{ nl: "Chat", en: "Chat", de: "Chat" }, "channel=site_chat"],
+  [{ nl: "E-mail", en: "Email", de: "E-Mail" }, "channel=email"],
+  [{ nl: "Aan mij toegewezen", en: "Assigned to me", de: "Mir zugewiesen" }, "view=assigned"],
+  [{ nl: "Te beoordelen", en: "Needs review", de: "Zu prüfen" }, "review_status=needs_review"],
+  [{ nl: "Niet toegewezen", en: "Unassigned", de: "Nicht zugewiesen" }, "view=unassigned"],
+  [{ nl: "Actie nodig", en: "Needs action", de: "Aktion nötig" }, "view=needs_action"],
 ];
+const untitled: Translation = { nl: "Gesprek zonder onderwerp", en: "Untitled conversation", de: "Gespräch ohne Betreff" };
 
 export function AdminNotificationList({ locale }: { locale: Locale }) {
   const notifications = useApi<Conversation[]>("/conversations?unread=1&limit=5");
@@ -30,9 +39,9 @@ export function AdminNotificationList({ locale }: { locale: Locale }) {
   return <ApiState error={notifications.error} retry={notifications.reload}>
     {unread && (unread.length ? <ul className="admin-demo-list">
       {unread.map((item) => <li key={item.id}>
-        <Link href={"/" + locale + "/dashboard/chat?conversation=" + encodeURIComponent(item.id)}><strong>{item.subject || (locale === "nl" ? "Gesprek zonder onderwerp" : "Untitled conversation")}</strong></Link><span>{item.channel.replaceAll("_", " ")}</span>
+        <Link href={"/" + locale + "/dashboard/chat?conversation=" + encodeURIComponent(item.id)}><strong>{item.subject || translate(locale, untitled)}</strong></Link><span>{term(locale, "channel", item.channel)}</span>
       </li>)}
-    </ul> : <p>{locale === "nl" ? "Geen ongelezen berichten." : "No unread messages."}</p>)}
+    </ul> : <p>{translate(locale, { nl: "Geen ongelezen berichten.", en: "No unread messages.", de: "Keine ungelesenen Nachrichten." })}</p>)}
   </ApiState>;
 }
 
@@ -63,6 +72,9 @@ function InboxContents({ linked, linkedCase, locale }: { linked?: string; linked
   if (scope_id && scope_type === "case") params.set("case_id", scope_id);
   else if (linkedCase) params.set("case_id", linkedCase);
   if (cursor) params.set("cursor", cursor);
+  const t = translator(locale);
+  const subject = (item: Conversation) => item.subject || t(untitled);
+  const visible = (items: Conversation[]) => items.filter(item => subject(item).toLowerCase().includes(search.toLowerCase()));
   const state = useApi<Conversation[]>("/conversations" + (params.size ? "?" + params : ""));
   const meta = state.result?.meta;
   const openedCase = useRef(false);
@@ -74,36 +86,36 @@ function InboxContents({ linked, linkedCase, locale }: { linked?: string; linked
   }, [linkedCase, state.result]);
 
   return <div className="admin-panel admin-chat" data-thread-open={!!selected}>
-    <section className="admin-chat-inbox" aria-label="Inbox">
-      <FilterPanel><label className="reference-inbox-search"><Search size={16} aria-hidden="true"/><input aria-label={locale === "nl" ? "Gesprekken op deze pagina zoeken" : "Search conversations on this page"} type="search" placeholder={locale === "nl" ? "Gesprekken zoeken…" : "Search conversations…"} value={search} onChange={event=>setSearch(event.target.value)} /></label>
-      <div className="admin-chat-filters" role="group" aria-label="Filter conversations">
+    <section className="admin-chat-inbox" aria-label={t({ nl: "Inbox", en: "Inbox", de: "Posteingang" })}>
+      <FilterPanel><label className="reference-inbox-search"><Search size={16} aria-hidden="true"/><input aria-label={t({ nl: "Gesprekken op deze pagina zoeken", en: "Search conversations on this page", de: "Gespräche auf dieser Seite suchen" })} type="search" placeholder={t({ nl: "Gesprekken zoeken…", en: "Search conversations…", de: "Gespräche suchen…" })} value={search} onChange={event=>setSearch(event.target.value)} /></label>
+      <div className="admin-chat-filters" role="group" aria-label={t({ nl: "Gesprekken filteren", en: "Filter conversations", de: "Gespräche filtern" })}>
         {filters.map(([label, value]) => <button type="button" key={value} aria-pressed={filter === value}
-          onClick={() => { setFilter(value); setCursor(null); setSelected(undefined); }}>{label}</button>)}
+          onClick={() => { setFilter(value); setCursor(null); setSelected(undefined); }}>{t(label)}</button>)}
       </div></FilterPanel>
       <InboxScopeFilters locale={locale} value={scopeFilters} onChange={value => {setScopeFilters(value); setCursor(null);}} />
       <MailboxHealth locale={locale} />
       <ApiState error={state.error} retry={state.reload}>
         {state.result && <>
-          {state.result.data.filter(item=>(item.subject || "Untitled conversation").toLowerCase().includes(search.toLowerCase())).length ? <ul className="admin-conversation-list">
-            {state.result.data.filter(item=>(item.subject || "Untitled conversation").toLowerCase().includes(search.toLowerCase())).map((item) => <li key={item.id}>
+          {visible(state.result.data).length ? <ul className="admin-conversation-list">
+            {visible(state.result.data).map((item) => <li key={item.id}>
               <button type="button" aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
-                <strong>{item.subject || "Untitled conversation"}</strong>
-                <span>{item.channel.replaceAll("_", " ")} · {item.status}{item.unread ? " · Unread" : ""}</span>
+                <strong>{subject(item)}</strong>
+                <span>{term(locale, "channel", item.channel)} · {term(locale, "conversationStatus", item.status)}{item.unread ? " · " + t({ nl: "Ongelezen", en: "Unread", de: "Ungelesen" }) : ""}</span>
               </button>
             </li>)}
-          </ul> : <AdminEmpty>No conversations match this filter.</AdminEmpty>}
+          </ul> : <AdminEmpty>{t({ nl: "Geen gesprekken gevonden met dit filter.", en: "No conversations match this filter.", de: "Keine Gespräche für diesen Filter gefunden." })}</AdminEmpty>}
           {(meta?.prev_cursor || meta?.next_cursor) && <div className="workspace-actions">
             <button className="admin-plain-button" type="button" disabled={!meta?.prev_cursor}
-              onClick={() => setCursor(meta?.prev_cursor ?? null)}>Previous</button>
+              onClick={() => setCursor(meta?.prev_cursor ?? null)}>{t({ nl: "Vorige", en: "Previous", de: "Zurück" })}</button>
             <button className="admin-plain-button" type="button" disabled={!meta?.next_cursor}
-              onClick={() => setCursor(meta?.next_cursor ?? null)}>Next</button>
+              onClick={() => setCursor(meta?.next_cursor ?? null)}>{t({ nl: "Volgende", en: "Next", de: "Weiter" })}</button>
           </div>}
         </>}
       </ApiState>
     </section>
-    {selected ? <div className="inbox-thread-pane"><button className="inbox-back" type="button" onClick={() => setSelected(undefined)}>{locale === "nl" ? "Terug naar inbox" : "Back to inbox"}</button><ConversationThread key={selected} id={selected} locale={locale} onRead={state.reload} /></div> : <div className="admin-chat-detail">
-      <span><MessageSquare size={28} aria-hidden="true" /></span><h2>Select a conversation</h2>
-      <p>Choose a conversation from the inbox to see its messages.</p>
+    {selected ? <div className="inbox-thread-pane"><button className="inbox-back" type="button" onClick={() => setSelected(undefined)}>{t({ nl: "Terug naar inbox", en: "Back to inbox", de: "Zurück zum Posteingang" })}</button><ConversationThread key={selected} id={selected} locale={locale} onRead={state.reload} /></div> : <div className="admin-chat-detail">
+      <span><MessageSquare size={28} aria-hidden="true" /></span><h2>{t({ nl: "Kies een gesprek", en: "Select a conversation", de: "Gespräch auswählen" })}</h2>
+      <p>{t({ nl: "Kies links een gesprek om de berichten te bekijken.", en: "Choose a conversation from the inbox to see its messages.", de: "Wählen Sie links ein Gespräch, um die Nachrichten zu sehen." })}</p>
     </div>}
   </div>;
 }

@@ -165,8 +165,8 @@ test("dimension and workflow blockers prevent confirmation and German calendar k
   const pending = { ...viewing, status: "pending_approval", needs_assignment: false, dimension_review: true, workflow_blocker: "KYC_REQUIRED" };
   await page.route("**/calendar/events?**", route => respond(route, { events: [pending], busy: [] }));
   await page.route("**/appointments/" + appointmentId, route => respond(route, pending));
-  await page.goto(path);
-  await page.getByLabel("Kalendertaal").selectOption("de");
+  // German comes from the workspace language (URL), like every other dashboard page.
+  await page.goto(path.replace("/nl/", "/de/"));
   await expect(page.locator(".admin-calendar-grid > strong").first()).toHaveText("Mo");
   await expect(page.getByRole("button", { name: "Heute", exact: true })).toBeVisible();
   await page.locator(".schedule-event").first().click();

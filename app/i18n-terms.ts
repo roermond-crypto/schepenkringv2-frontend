@@ -44,6 +44,18 @@ const terms = {
     information: { nl: "Informatiegesprek", en: "Information call", de: "Informationsgespräch" },
     offer: { nl: "Biedingsgesprek", en: "Offer meeting", de: "Angebotsgespräch" },
   },
+  channel: {
+    site_chat: { nl: "Websitechat", en: "Website chat", de: "Website-Chat" },
+    email: { nl: "E-mail", en: "Email", de: "E-Mail" },
+    whatsapp: { nl: "WhatsApp", en: "WhatsApp", de: "WhatsApp" },
+    phone: { nl: "Telefoon", en: "Phone", de: "Telefon" },
+  },
+  conversationStatus: {
+    open: { nl: "Open", en: "Open", de: "Offen" },
+    closed: { nl: "Gesloten", en: "Closed", de: "Geschlossen" },
+    resolved: { nl: "Afgehandeld", en: "Resolved", de: "Erledigt" },
+    pending: { nl: "In afwachting", en: "Pending", de: "Ausstehend" },
+  },
   role: {
     buyer: { nl: "Koper", en: "Buyer", de: "Käufer" },
     seller: { nl: "Verkoper", en: "Seller", de: "Verkäufer" },

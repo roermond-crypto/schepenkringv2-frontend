@@ -75,7 +75,8 @@ export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];loc
   const tabs:{label:string;suffix:string}[]=[];
   const add=(label:string,suffix="")=>tabs.push({label,suffix});
   if(module==="yachts"){
-    add(nl?"Alle jachten":"All yachts");if(capabilities.includes("yachts.create"))add(nl?"Nieuw jacht":"New yacht","new");
+    // Create actions live in the page header (PageActions), not in the tab rows.
+    add(nl?"Alle jachten":"All yachts");
     if(resource&&!["new","harbors"].includes(resource)){
       add(nl?"Details":"Details",resource);if(capabilities.includes("yachts.update"))add(nl?"Bewerken":"Edit",resource+"/edit");
       add(nl?"Foto’s":"Photos",resource+"/media");add("Feeds",resource+"/feeds");
@@ -83,12 +84,9 @@ export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];loc
     add(nl?"Jachthavens":"Harbors","harbors");
   }else if(module==="sales"){
     add(nl?"Biedingen":"Offers","bids");add(nl?"Verkoopdossiers":"Sales dossiers","dossiers");
-    if(resource==="bids"&&capabilities.includes("offers.submit")&&query.get("case"))add(nl?"Nieuw bod":"New offer","bids/new");
     if(id&&id!=="new"){add(nl?"Details":"Details",resource+"/"+id);if(resource==="bids")add(nl?"Bewerken":"Edit",resource+"/"+id+"/edit");}
   }else if(module==="planning"){
     add(nl?"Afspraken":"Appointments");add(nl?"Taken":"Tasks","tasks");
-    if(capabilities.includes("appointments.schedule"))add(nl?"Nieuwe afspraak":"New appointment","appointments/new");
-    if(capabilities.includes("operational_tasks.manage"))add(nl?"Nieuwe taak":"New task","tasks/new");
     if(id&&id!=="new"){add(nl?"Details":"Details",resource+"/"+id);add(nl?"Bewerken":"Edit",resource+"/"+id+"/edit");}
   }
   if(!tabs.length)return null;

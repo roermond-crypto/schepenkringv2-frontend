@@ -41,7 +41,7 @@ export function ModulePageHeading({sections,locale,capabilities=[]}:{sections:st
   const t=(en:string,nl:string,de:string)=>tr({nl,en,de});
   const [module,resource,id,action]=sections;
   const names:Record<string,string>={yachts:t("Yachts","Jachten","Yachten"),sales:t("Sales","Verkoop","Verkauf"),planning:t("Planning","Planning","Planung"),messages:t("Messages","Berichten","Nachrichten"),admin:t("Administration","Beheercentrum","Verwaltungszentrum"),account:t("Security","Beveiliging","Sicherheit")};
-  const kickers:Record<string,string>={yachts:t("Yacht management","Jachtbeheer","Yachtverwaltung"),sales:t("Sales","Verkoop","Verkauf"),planning:t("Appointments & tasks","Agenda & taken","Termine & Aufgaben"),messages:t("Unified inbox","Unified inbox","Zentraler Posteingang"),admin:t("Platform settings","Platforminstellingen","Plattformeinstellungen"),account:t("My account","Mijn account","Mein Konto")};
+  const kickers:Record<string,string>={yachts:t("Yacht management","Jachtbeheer","Yachtverwaltung"),sales:t("Sales","Verkoop","Verkauf"),planning:t("Appointments & tasks","Agenda & taken","Termine & Aufgaben"),messages:t("Unified inbox","Centrale inbox","Zentraler Posteingang"),admin:t("Platform settings","Platforminstellingen","Plattformeinstellungen"),account:t("My account","Mijn account","Mein Konto")};
   let title=names[module],description="";
   const items:Crumb[]=[{label:t("Overview","Overzicht","Übersicht"),href:base},{label:title,href:sections.length>1?base+"/"+module:undefined}];
   if(module==="yachts") {

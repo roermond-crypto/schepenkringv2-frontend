@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { ScheduleLocale } from "../calendar";
 import type { Locale } from "../i18n";
 
@@ -50,12 +50,9 @@ const German: Record<string, string> = {
   "No due date": "Keine Frist", "No preparation tasks in this period.": "Keine Vorbereitungsaufgaben in diesem Zeitraum.", "Edit capacity": "Kapazität ändern", "Save": "Speichern",
 };
 const Language = createContext<Locale | null>(null);
+/** Calendar copy follows the workspace language (NL/EN/DE), chosen in the dashboard header. */
 export function CalendarLanguage({ locale, children }: { locale: ScheduleLocale; children: ReactNode }) {
-  const [language, setLanguage] = useState<Locale>(locale);
-  return <Language.Provider value={language}><div lang={language}>
-    <label className="schedule-language">{language === "de" ? "Kalendersprache" : language === "nl" ? "Kalendertaal" : "Calendar language"}
-      <select value={language} onChange={event => setLanguage(event.target.value as typeof language)}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select>
-    </label>{children}</div></Language.Provider>;
+  return <Language.Provider value={locale}><div lang={locale}>{children}</div></Language.Provider>;
 }
 export function useCalendarCopy(locale: ScheduleLocale) {
   const language = useContext(Language) ?? locale;
