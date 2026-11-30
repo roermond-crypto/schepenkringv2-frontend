@@ -1,10 +1,42 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { api, type Account, type PublicBootstrap } from "../api-client";
 
-export function PublicSiteChrome({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
+const PublicBrand = createContext<PublicBootstrap | undefined>(undefined);
+export const usePublicBrand = () => useContext(PublicBrand);
+const PublicSession = createContext<{account?: Account; loading: boolean; refresh: () => void}>({loading:true, refresh: () => {}});
+export const usePublicSession = () => useContext(PublicSession);
+
+export function PublicSiteChrome({ header, footer, children, bootstrap }: { header: ReactNode; footer: ReactNode; children: ReactNode; bootstrap?: PublicBootstrap }) {
   const pathname = usePathname();
-  const dashboard = pathname === "/nl/dashboard" || pathname.startsWith("/nl/dashboard/");
-  return <>{!dashboard && header}{children}{!dashboard && footer}</>;
+  const [account, setAccount] = useState<Account>();
+  const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision(value => value + 1), []);
+  useEffect(() => {
+    const controller = new AbortController();
+    api<Account>("/me", {signal: controller.signal}).then(({data}) => {
+      if (!controller.signal.aborted) setAccount(data);
+    }).catch(() => { if (!controller.signal.aborted) setAccount(undefined); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [pathname, revision]);
+  useEffect(() => {
+    const channel = typeof BroadcastChannel === "undefined" ? undefined : new BroadcastChannel("nauticsecure.session");
+    const update = (event: MessageEvent) => {
+      if (event.data === "signed-out") { setAccount(undefined); setLoading(true); }
+      refresh();
+    };
+    channel?.addEventListener("message", update);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    const timer = window.setInterval(refresh, 60_000);
+    return () => { channel?.close(); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); window.clearInterval(timer); };
+  }, [refresh]);
+  const sellerSignup = /^\/(nl|en|de)\/signup\/seller\/?$/.test(pathname);
+  const dashboard = !sellerSignup && /^\/(nl|en|de)\/(dashboard(?:\/|$)|auth(?:\/|$)|signup(?:\/|$)|login(?:\/|$)|forgot-password(?:\/|$)|reset-password(?:\/|$)|verify-email(?:\/|$)|invitations(?:\/|$)|account\/security(?:\/|$))/.test(pathname);
+  useEffect(() => { document.documentElement.lang = pathname.match(/^\/(nl|en|de)(?:\/|$)/)?.[1] ?? "nl"; }, [pathname]);
+  return <PublicBrand.Provider value={bootstrap}><PublicSession.Provider value={{account, loading, refresh}}>{!dashboard && header}{children}{!dashboard && footer}</PublicSession.Provider></PublicBrand.Provider>;
 }

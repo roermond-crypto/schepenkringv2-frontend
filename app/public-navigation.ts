@@ -1,0 +1,59 @@
+import type { PublicBootstrap } from "./api-client";
+import type { CmsLocale } from "./cms";
+
+export const navigationCopy = {
+  nl: { home: "Home", buy: "Boot kopen", sell: "Boot verkopen", yachts: "Jachten", harbors: "Jachthavens", contact: "Contact", faq: "Veelgestelde vragen", login: "Inloggen", signup: "Registreren", dashboard: "Dashboard", recover: "Wachtwoord vergeten", reset: "Wachtwoord herstellen", verify: "E-mail verifiëren", invite: "Uitnodiging accepteren", start: "Start met verkopen", privacy: "Privacybeleid", terms: "Algemene voorwaarden", cookies: "Cookiebeleid", public: "Website", account: "Account", legal: "Juridisch", workspace: "Werkruimte", skip: "Naar inhoud", top: "Terug naar boven", guidance: "Begeleiding bij de aan- en verkoop van pleziervaartuigen." },
+  en: { home: "Home", buy: "Buy a boat", sell: "Sell a boat", yachts: "Yachts", harbors: "Marinas", contact: "Contact", faq: "FAQ", login: "Sign in", signup: "Register", dashboard: "Dashboard", recover: "Forgot password", reset: "Reset password", verify: "Verify email", invite: "Accept invitation", start: "Start selling", privacy: "Privacy policy", terms: "Terms of service", cookies: "Cookie policy", public: "Website", account: "Account", legal: "Legal", workspace: "Workspace", skip: "Skip to content", top: "Back to top", guidance: "Guidance when buying and selling pleasure craft." },
+  de: { home: "Startseite", buy: "Boot kaufen", sell: "Boot verkaufen", yachts: "Yachten", harbors: "Yachthäfen", contact: "Kontakt", faq: "Häufige Fragen", login: "Anmelden", signup: "Registrieren", dashboard: "Dashboard", recover: "Passwort vergessen", reset: "Passwort zurücksetzen", verify: "E-Mail bestätigen", invite: "Einladung annehmen", start: "Verkauf starten", privacy: "Datenschutz", terms: "Nutzungsbedingungen", cookies: "Cookie-Richtlinie", public: "Website", account: "Konto", legal: "Rechtliches", workspace: "Arbeitsbereich", skip: "Zum Inhalt", top: "Nach oben", guidance: "Begleitung beim Kauf und Verkauf von Freizeitbooten." },
+} as const;
+
+export type PublicLink = { href: string; label: string };
+export const navigationHeadings = {
+  nl: { buy: "Aankopen", sell: "Verkopen", quick: "Snelle links" },
+  en: { buy: "Buy", sell: "Sell", quick: "Quick links" },
+  de: { buy: "Kaufen", sell: "Verkaufen", quick: "Schnellzugriff" },
+} as const;
+export function localizedHref(href: string, locale: CmsLocale) {
+  return href.replace(/^\/(nl|en|de)(?=\/|$)/, `/${locale}`);
+}
+
+export function publicNavigation(locale: CmsLocale) {
+  const t = navigationCopy[locale];
+  const headings = navigationHeadings[locale];
+  const link = (path: string, label: string) => ({ href: `/${locale}${path}`, label });
+  return {
+    header: [link("/verkopen", headings.sell), link("/aankopen", headings.buy)],
+    account: [link("/auth", t.login), link("/signup", t.signup)],
+    footer: [link("/aankopen", t.buy), link("/verkopen", t.sell), link("/yachts", t.yachts), link("/harbors", t.harbors), link("/faq", t.faq), link("/contact", t.contact)],
+    legal: [link("/legal/privacy-policy", t.privacy), link("/legal/terms-of-service", t.terms), link("/legal/cookie-policy", t.cookies)],
+    help: [link("/forgot-password", t.recover), link("/reset-password", t.reset), link("/verify-email", t.verify), link("/invitations/accept", t.invite), link("/verkopen/start", t.start)],
+  };
+}
+
+/** Keep essential routes visible even before CMS navigation has been published. */
+export function visibleNavigation(bootstrap: PublicBootstrap | undefined, placement: "header" | "account" | "footer" | "legal", locale: CmsLocale): PublicLink[] {
+  const defaults = publicNavigation(locale)[placement];
+  const result: PublicLink[] = [];
+  for (const item of bootstrap?.navigation ?? []) {
+    if (item.placement !== placement || !/^\/(?!\/)/.test(item.href) || /[\\\x00-\x20]/.test(item.href)) continue;
+    const href = localizedHref(item.href, locale)
+      .replace(/^\/(nl|en|de)\/(?:auth\/register|signup\/buyer)\/?$/, "/$1/signup")
+      .replace(/^\/(nl|en|de)\/login\/?$/, "/$1/auth");
+    if (/^\/(nl|en|de)\/pages(?:[/?#]|$)/.test(href)) continue;
+    if (!result.some(link => link.href === href)) result.push({ href, label: item.label ?? item.key });
+  }
+  for (const item of defaults) {
+    if (!result.some(link => link.href === item.href)) result.push(item);
+  }
+  return result;
+}
+
+/** German workspace screens explicitly use the existing English implementation. */
+export function languageHref(pathname: string, locale: CmsLocale) {
+  const suffix = pathname.replace(/^\/(nl|en|de)(?=\/|$)/, "");
+  // Resource details and private flows without translations retain their valid route.
+  const shared = /^(?:\/?|\/(?:aankopen|verkopen|yachts|harbors|contact|faq|auth(?:\/register)?|login|signup(?:\/buyer|\/seller)?|forgot-password|reset-password|verify-email|invitations\/accept|verkopen\/start)|\/legal\/(?:privacy-policy|terms-of-service|cookie-policy))$/;
+  if (!shared.test(suffix) && !/^\/dashboard(?:\/|$)/.test(suffix)) return pathname;
+  const target = locale === "de" && /^\/dashboard(?:\/|$)/.test(suffix) ? "en" : locale;
+  return `/${target}${suffix === "/" ? "" : suffix}`;
+}

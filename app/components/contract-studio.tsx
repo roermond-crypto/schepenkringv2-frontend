@@ -1,6 +1,9 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import { useRef, useState } from "react";
+import Link from "next/link";
+import {ResourcePage,useResourcePage} from "./resource-page";
 import { useSearchParams } from "next/navigation";
 import { api, errorMessage, signedApiPath } from "../api-client";
 import { contractLabel, contractText, contractTypes, type Contract, type ContractLocale } from "../contracts";
@@ -13,7 +16,9 @@ import "../contracts.css";
 
 export function ContractStudio({locale: initialLocale = "en", personal = false, caseId}: {locale?: ContractLocale; personal?: boolean; caseId?: string}) {
   const {account, revision} = useSession();
-  return <ContractWorkspace key={revision + ":" + account.active_context.scope_type + ":" + account.active_context.scope_id} locale={initialLocale} personal={personal} caseId={caseId} />;
+  const linkedCase = useSearchParams().get("case");
+  const selectedCase = caseId ?? (!personal && linkedCase && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(linkedCase) ? linkedCase : undefined);
+  return <ContractWorkspace key={revision + ":" + account.active_context.scope_type + ":" + account.active_context.scope_id + ":" + selectedCase} locale={initialLocale} personal={personal} caseId={selectedCase} />;
 }
 
 function ContractWorkspace({locale: initialLocale, personal, caseId}: {locale: ContractLocale; personal: boolean; caseId?: string}) {
@@ -25,38 +30,47 @@ function ContractWorkspace({locale: initialLocale, personal, caseId}: {locale: C
   const [legalLocale, setLegalLocale] = useState("");
   const [cursor, setCursor] = useState<string | null>(null);
   const linked = useSearchParams().get("contract");
-  const [selected, setSelected] = useState<string | null>(linked && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(linked) ? linked : null);
+  const route=useResourcePage("contracts");
+  const selected=(route.id==="templates"?undefined:route.id) ?? (linked && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(linked) ? linked : null);
+  const setSelected=(value:string|null)=>{if(value)route.open(value);};
   const can = (cap: string) => account.capabilities.includes("contracts." + cap);
   const templates = !personal && !caseId && ["templates", "versions", "review"].includes(tab);
   const params = new URLSearchParams();
   if (type) params.set("type", type);
-  const filterStatus = status || (tab === "completed" ? "completed" : "");
+  const activeTab = personal || caseId ? "all" : tab;
+  const allowedStatuses = activeTab === "drafts" ? ["draft", "awaiting_internal_approval", "approved"] : activeTab === "completed" ? ["completed"] : activeTab === "sent" ? ["issuing", "sent", "partially_signed", "verification_pending"] : activeTab === "issues" ? ["failed", "declined", "expired", "voided"] : ["draft", "awaiting_internal_approval", "approved", "issuing", "sent", "partially_signed", "verification_pending", "completed", "declined", "voided", "expired", "failed"];
+  const filterStatus = status;
+  if (!templates) params.set("tab", activeTab);
+  if (legalLocale) params.set("locale", legalLocale);
   if (filterStatus) params.set("status", filterStatus);
   if (cursor) params.set("cursor", cursor);
   if (account.active_context.scope_id && ["location", "organization"].includes(account.active_context.scope_type)) params.set(account.active_context.scope_type + "_id", account.active_context.scope_id);
   const path = caseId ? "/cases/" + encodeURIComponent(caseId) + "/contracts" : "/contracts?" + params;
   const list = useApi<Contract[]>(!templates && can("view") ? path : null);
   const t = (en: string, nl: string, de: string) => contractText(locale, en, nl, de);
-  const rows = list.result?.data.filter(row => (!caseId || (!type || row.type === type) && (!filterStatus || row.status === filterStatus)) && (!legalLocale || row.locale === legalLocale) && (tab !== "issues" || ["declined", "voided", "expired", "failed", "verification_pending"].includes(row.status)));
+  const rows = caseId ? list.result?.data.filter(row => (!type || row.type === type) && (!filterStatus || row.status === filterStatus) && (!legalLocale || row.locale === legalLocale)) : list.result?.data;
+  if(route.id==="templates")return <ResourcePage title={t("Legal templates","Juridische sjablonen","Rechtliche Vorlagen")} back={route.href()}>{can("template_manage")?<ContractTemplates locale={locale} type={type} legalLocale={legalLocale} review={false}/>:<p role="alert">No template access in this context.</p>}</ResourcePage>;
+  if(selected) return <ResourcePage title={t("Agreement details","Contractdetails","Vertragsdetails")} back={route.href()} edit={!route.editing && can("draft") ? route.href(selected,true) : undefined}><ContractDetails key={selected} id={selected} locale={locale} refresh={list.reload} open={setSelected}/></ResourcePage>;
+  if(route.creating) return <ResourcePage title={t("New agreement","Nieuw contract","Neuer Vertrag")} back={route.href()}>{!personal && can("draft") ? <ContractDraft locale={locale} caseId={caseId} created={route.saved} pageMode/> : <p role="alert">No permission to draft contracts.</p>}</ResourcePage>;
   return <div className="contract-studio">
     <header className="contract-heading"><div><p className="contract-eyebrow">{personal ? t("Private agreements", "Privéovereenkomsten", "Private Vereinbarungen") : "Contract Studio"}</p><h2>{personal ? t("My documents", "Mijn documenten", "Meine Dokumente") : t("From approved text to signed evidence", "Van goedgekeurde tekst tot ondertekend bewijs", "Vom freigegebenen Text zum signierten Nachweis")}</h2></div>
       <label>{t("Interface language", "Interfacetaal", "Oberflächensprache")}<select value={locale} onChange={e => setLocale(e.target.value as ContractLocale)}><option value="en">English</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></select></label></header>
     <p className="contract-notice">{t("Completion requires provider verification and an archived signed PDF and certificate. A contract does not confirm payment or a sale.", "Voltooiing vereist providerverificatie en een gearchiveerde ondertekende PDF met certificaat. Een contract bevestigt geen betaling of verkoop.", "Der Abschluss erfordert die Verifizierung durch den Anbieter sowie ein archiviertes signiertes PDF und Zertifikat. Ein Vertrag bestätigt keine Zahlung oder einen Verkauf.")}</p>
-    {!personal && !caseId && <div className="contract-tabs" role="group" aria-label="Contract sections">{[["templates", t("Templates", "Sjablonen", "Vorlagen")], ["versions", t("Versions", "Versies", "Versionen")], ["review", t("Review", "Beoordeling", "Prüfung")], ["sent", t("Sent", "Verzonden", "Gesendet")], ["completed", t("Completed", "Voltooid", "Abgeschlossen")], ["issues", t("Issues", "Problemen", "Probleme")]].filter(([key]) => !["templates", "versions", "review"].includes(key) || can("template_manage")).map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key} onClick={() => {setTab(key); setStatus(""); setCursor(null); setSelected(null);}}>{label}</button>)}</div>}
-    <div className="workspace-actions"><label>{t("Agreement type", "Contracttype", "Vertragsart")}<select value={type} onChange={e => {setType(e.target.value); setCursor(null);}}><option value="">{t("All types", "Alle typen", "Alle Arten")}</option>{contractTypes.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
+    {!personal && !caseId && <div className="contract-tabs" role="group" aria-label="Contract sections">{[["drafts", t("Drafts & approval", "Concepten en goedkeuring", "Entwürfe und Freigabe")], ["templates", t("Templates", "Sjablonen", "Vorlagen")], ["versions", t("Versions", "Versies", "Versionen")], ["review", t("Review", "Beoordeling", "Prüfung")], ["sent", t("Sent", "Verzonden", "Gesendet")], ["completed", t("Completed", "Voltooid", "Abgeschlossen")], ["issues", t("Issues", "Problemen", "Probleme")]].filter(([key]) => !["templates", "versions", "review"].includes(key) || can("template_manage")).map(([key, label]) => <button data-leave-form type="button" key={key} aria-pressed={tab === key} onClick={() => {if(["templates","versions","review"].includes(key)){route.open("templates");return;}setTab(key); setStatus(""); setCursor(null); setSelected(null);}}>{label}</button>)}</div>}
+    <FilterPanel><div className="workspace-actions"><label>{t("Agreement type", "Contracttype", "Vertragsart")}<select value={type} onChange={e => {setType(e.target.value); setCursor(null);}}><option value="">{t("All types", "Alle typen", "Alle Arten")}</option>{contractTypes.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}</select></label>
       <label>{t("Legal locale", "Juridische taal", "Vertragssprache")}<select value={legalLocale} onChange={e => {setLegalLocale(e.target.value); setCursor(null);}}><option value="">{t("All languages", "Alle talen", "Alle Sprachen")}</option>{["nl-NL", "en-GB", "de-DE"].map(value => <option key={value}>{value}</option>)}</select></label>
-      {!templates && <label>Status<select value={status} onChange={e => {setStatus(e.target.value); setCursor(null);}}><option value="">{t("All statuses", "Alle statussen", "Alle Status")}</option>{["draft", "awaiting_internal_approval", "approved", "issuing", "sent", "partially_signed", "verification_pending", "completed", "declined", "voided", "expired", "failed"].map(value => <option key={value} value={value}>{contractLabel(value, locale)}</option>)}</select></label>}</div>
+      {!templates && <label>Status<select value={status} onChange={e => {setStatus(e.target.value); setCursor(null);}}><option value="">{t("All statuses", "Alle statussen", "Alle Status")}</option>{allowedStatuses.map(value => <option key={value} value={value}>{contractLabel(value, locale)}</option>)}</select></label>}</div></FilterPanel>
     {!personal && !caseId && account.roles.some(role => role.key === "super_admin" && role.scope_type === "platform") && account.capabilities.includes("integrations.manage") && <ContractProviderHealth locale={locale} />}
-    {!templates && !personal && can("draft") && <ContractDraft locale={locale} caseId={caseId} created={id => {setSelected(id); list.reload();}} />}
+    {!templates && !personal && can("draft") && <Link className="ns-button ns-primary" href={route.href("new")}>{t("New agreement","Nieuw contract","Neuer Vertrag")}</Link>}
     {templates ? <ContractTemplates key={tab + type + legalLocale} locale={locale} type={type} legalLocale={legalLocale} review={tab === "review"} /> : !can("view") ? <p role="alert">{t("No contract access in this context.", "Geen toegang tot contracten in deze context.", "Kein Vertragszugriff in diesem Kontext.")}</p> : <>
       <ApiState error={list.error} retry={list.reload}>{rows && <div className="contract-grid">{rows.length ? rows.map(row => <button className="contract-card" type="button" key={row.id} aria-pressed={selected === row.id} onClick={() => setSelected(row.id)}><span className="contract-status" data-status={row.status}>{contractLabel(row.label || row.status, locale)}</span><strong>{row.type.replaceAll("_", " ")}</strong><span>{row.locale} · {row.amount_minor !== null && row.currency ? new Intl.NumberFormat(locale, {style: "currency", currency: row.currency}).format(row.amount_minor / 100) : "—"}</span><small>{row.id}</small></button>) : <p>{t("No accessible contracts match these filters.", "Geen toegankelijke contracten voor deze filters.", "Keine zugänglichen Verträge für diese Filter.")}</p>}</div>}</ApiState>
       {!caseId && <div className="workspace-actions"><button disabled={!cursor} onClick={() => setCursor(null)}>{t("First page", "Eerste pagina", "Erste Seite")}</button><button disabled={!list.result?.meta?.next_cursor} onClick={() => setCursor(list.result?.meta?.next_cursor ?? null)}>{t("Next page", "Volgende pagina", "Nächste Seite")}</button></div>}
-      {selected && <ContractDetails key={selected} id={selected} locale={locale} refresh={list.reload} />}
+      {selected && <ContractDetails key={selected} id={selected} locale={locale} refresh={list.reload} open={setSelected} />}
     </>}
   </div>;
 }
 
-export function ContractDetails({id, locale, refresh}: {id: string; locale: ContractLocale; refresh: () => void}) {
+export function ContractDetails({id, locale, refresh, open}: {id: string; locale: ContractLocale; refresh: () => void; open?: (id: string) => void}) {
   const {account} = useSession();
   const state = useApi<Contract>("/contracts/" + encodeURIComponent(id));
   const timeline = useApi<{id: string; type: string; occurred_at: string; status: string | null}[]>("/contracts/" + encodeURIComponent(id) + "/timeline");
@@ -78,8 +92,9 @@ export function ContractDetails({id, locale, refresh}: {id: string; locale: Cont
     await run(async () => {
       const identity = action + ":" + contract.version + ":" + reason;
       if (!keys.current.has(identity)) keys.current.set(identity, crypto.randomUUID());
-      await api("/contracts/" + id + "/" + action, {method: "POST", body: ["void", "resend"].includes(action) ? {reason} : {}, version: contract.version, idempotencyKey: keys.current.get(identity)});
+      const result = await api<Contract>("/contracts/" + id + "/" + action, {method: "POST", body: ["void", "resend", "reissue"].includes(action) ? {reason} : {}, version: contract.version, idempotencyKey: keys.current.get(identity)});
       state.reload(); timeline.reload(); refresh(); setReason("");
+      if (action === "reissue") open?.(result.data.id);
     });
   }
   async function download(document: string) {
@@ -104,6 +119,9 @@ export function ContractDetails({id, locale, refresh}: {id: string; locale: Cont
         {account.roles.some(role => role.key === "super_admin" && role.scope_type === "platform") && account.capabilities.includes("integrations.manage") && <button disabled={busy} onClick={() => void action("reconcile")}>{t("Reconcile provider", "Provider synchroniseren", "Anbieter abgleichen")}</button>}
       </div>
       {(can("void") || can("send")) && !["completed", "voided", "declined", "expired"].includes(contract.status) && <div className="workspace-actions"><label>{t("Reason for action", "Reden voor actie", "Grund der Aktion")}<input value={reason} minLength={5} maxLength={500} onChange={e => setReason(e.target.value)} /></label>{can("send") && ["sent", "partially_signed"].includes(contract.status) && <button disabled={busy || reason.trim().length < 5} onClick={() => void action("resend")}>{t("Resend invitation", "Uitnodiging opnieuw sturen", "Einladung erneut senden")}</button>}{can("void") && <button disabled={busy || reason.trim().length < 5} onClick={() => void action("void")}>{t("Void agreement", "Contract ongeldig maken", "Vertrag annullieren")}</button>}</div>}
+      {can("draft") && open && contract.status !== "completed" && !contract.links?.superseded_by_contract_id && (["voided", "declined", "expired", "failed"].includes(contract.status) || can("void")) && <div className="workspace-actions"><label>{t("Reason for reissue", "Reden voor heruitgifte", "Grund der Neuausstellung")}<input value={reason} maxLength={500} onChange={e => setReason(e.target.value)} /></label><p>{t("Reissue replaces an open agreement and creates a linked draft using current verified parties. Existing evidence is retained.", "Heruitgifte vervangt een open overeenkomst en maakt een gekoppeld concept met de huidige geverifieerde partijen. Bestaand bewijs blijft bewaard.", "Die Neuausstellung ersetzt einen offenen Vertrag durch einen verknüpften Entwurf mit aktuellen verifizierten Parteien. Vorhandene Nachweise bleiben erhalten.")}</p><button disabled={busy || reason.trim().length < 5} onClick={() => void action("reissue")}>{t("Reissue as linked draft", "Opnieuw uitgeven als gekoppeld concept", "Als verknüpften Entwurf neu ausstellen")}</button></div>}
+      {contract.links && <div className="workspace-actions">{[contract.links.supersedes_contract_id, contract.links.superseded_by_contract_id, contract.links.amends_contract_id, ...contract.links.amendment_ids].filter((value): value is string => !!value).map(link => <button key={link} disabled={!open || busy} onClick={() => open?.(link)}>{t("Related agreement", "Gerelateerde overeenkomst", "Verknüpfter Vertrag")} · {link}</button>)}</div>}
+      {contract.annexes?.map(annex => <button key={annex.id} disabled={busy} onClick={() => void download(annex.id)}>{t("Download annex", "Bijlage downloaden", "Anlage herunterladen")} · {annex.title}</button>)}
       <details><summary>SHA-256 · {t("Immutable evidence", "Onveranderlijk bewijs", "Unveränderlicher Nachweis")}</summary><code>{contract.rendered_sha256}</code>{contract.documents.map(doc => <p key={doc.id}>{doc.kind}<br /><code>{doc.sha256}</code></p>)}</details>
       {contract.provenance && <details><summary>{t("Source provenance", "Bronverwijzingen", "Datenherkunft")}</summary><dl>{Object.entries(contract.provenance).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value.source} · {value.source_id}</dd></div>)}</dl></details>}
       {contract.envelope?.error_code && <p role="alert">{contract.envelope.error_code}</p>}

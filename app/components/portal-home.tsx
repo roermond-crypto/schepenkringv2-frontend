@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { mutation } from "../api-client";
 import { calendarHref } from "../calendar";
 import { ApiState, useApi } from "./api-state";
@@ -9,12 +9,13 @@ import { SubmissionEditor, type Submission } from "./participant-kyc";
 import { AccountDetails, useSession } from "./session-workspace";
 import { UpcomingSchedule } from "./viewing-flow";
 import { DealSummary } from "./deal-workspace";
+import { DeliveryRecovery } from "./workflow-delivery";
 import "../workflows.css";
 
 type Locale = "en" | "nl";
-type Instance = {
+export type Instance = {
   id: string; workflow_id: string; version: number; status: string; active_step_key: string | null;
-  active_step?: { type: string; label_i18n: Record<string, string>; form_id?: string | null; form_actions?: { action_key: string }[] } | null;
+  active_step?: { type: string; label_i18n: Record<string, string>; deadline_at?: string | null; email_delivery_ids?: string[]; form_id?: string | null; form_actions?: { action_key: string }[] } | null;
   blockers: { code: string; action: string }[]; allowed_actions: string[];
   history?: { id: string; step_key: string; status: string; finished_at?: string | null }[];
   wake_at?: string | null;
@@ -26,6 +27,8 @@ type Discovery = {
 
 export function PortalHome({ locale }: { locale: Locale }) {
   const { account, activeRole } = useSession();
+  const [linkedInstance, setLinkedInstance] = useState("");
+  useEffect(() => { const id = new URLSearchParams(window.location.search).get("workflow_instance"); if (id && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(id)) setLinkedInstance(id); }, []);
   const nl = locale === "nl";
   if (!activeRole) return <><AccountDetails locale={locale} /><section className="workspace-panel">
     <p>{nl ? "Kies een toegewezen rol om verder te gaan." : "Choose an assigned role to continue."}</p>
@@ -55,12 +58,18 @@ export function PortalHome({ locale }: { locale: Locale }) {
       <UpcomingSchedule locale={locale} viewingsOnly={participant} />
       <Link href={calendarHref(locale)}>{nl ? "Volledige kalender" : "Open full calendar"}</Link>
     </section>}
-    {onboarding && <Onboarding key={[role, activeRole.scope_type, activeRole.scope_id].join(":")} role={role} locale={locale} />}
+    {linkedInstance && <LinkedWorkflow key={[linkedInstance, role, activeRole.scope_type, activeRole.scope_id].join(":")} id={linkedInstance} locale={locale} />}
+    {onboarding && <Onboarding key={[role, activeRole.scope_type, activeRole.scope_id].join(":")} role={role} locale={locale} linkedInstance={linkedInstance} />}
     <AccountDetails locale={locale} heading="h2" />
   </>;
 }
 
-function Onboarding({ role, locale }: { role: string; locale: Locale }) {
+function LinkedWorkflow({ id, locale }: {id: string; locale: Locale}) {
+  const state = useApi<Instance>(`/workflow-instances/${encodeURIComponent(id)}`);
+  return <section className="workspace-panel"><h2>{locale === "nl" ? "Geselecteerde workflow" : "Workflow from your notification"}</h2><ApiState error={state.error} retry={state.reload}>{state.result && <OnboardingStep instance={state.result.data} locale={locale} />}</ApiState></section>;
+}
+
+function Onboarding({ role, locale, linkedInstance }: { role: string; locale: Locale; linkedInstance: string }) {
   const { account, activeRole, refresh } = useSession();
   const nl = locale === "nl";
   const [availablePage, setAvailablePage] = useState(1);
@@ -97,8 +106,7 @@ function Onboarding({ role, locale }: { role: string; locale: Locale }) {
             {canAct && !started && <button type="button" disabled={pending} onClick={() => void start(workflow.workflow_id)}>{nl ? "Onboarding starten" : "Start onboarding"}</button>}
           </div>;
         })}
-        {result.instances.filter((instance) => result.available.some((workflow) =>
-          workflow.category === "onboarding" && workflow.workflow_id === instance.workflow_id)).map((instance) =>
+        {result.instances.filter(instance => instance.id !== linkedInstance).map((instance) =>
           <OnboardingStep key={instance.id} instance={instance} locale={locale} />)}
         {result.available.length === 0 && <p>{nl ? "Er is nog geen onboarding gepubliceerd." : "Onboarding hasn’t been published for this role yet."}</p>}
         <WorkflowPages label={nl ? "Trajecten" : "Workflows"} page={availablePage} last={result.pagination.available_last_page} select={setAvailablePage} />
@@ -117,8 +125,8 @@ function WorkflowPages({ label, page, last, select }: { label: string; page: num
   </div> : null;
 }
 
-function OnboardingStep({ instance, locale }: { instance: Instance; locale: Locale }) {
-  const { refresh } = useSession();
+export function OnboardingStep({ instance, locale }: { instance: Instance; locale: Locale }) {
+  const { refresh, account } = useSession();
   const [formId, setFormId] = useState("");
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<unknown>();
@@ -138,7 +146,7 @@ function OnboardingStep({ instance, locale }: { instance: Instance; locale: Loca
         setFormId(data.id);
       } else {
         await mutation(path + "/advance", "POST", { action_key: action, change_reason: "Advance own onboarding" }, state.version);
-        setFormId(""); refresh();
+        setFormId(""); current.reload(); refresh();
       }
     } catch (error) { setFailure(error); current.reload(); }
     finally { setPending(false); }
@@ -151,14 +159,17 @@ function OnboardingStep({ instance, locale }: { instance: Instance; locale: Loca
     <p>{state.status.replaceAll("_", " ")}</p>
     {current.error != null && <ApiState error={current.error} retry={current.reload} />}
     {state.history && <ol className="flow-progress" aria-label={nl ? "Voortgang per stap" : "Step progress"}>{state.history.map(run => <li key={run.id}><strong>{run.step_key.replaceAll("_", " ")}</strong><small>{run.status.replaceAll("_", " ")}{run.finished_at ? " · " + new Date(run.finished_at).toLocaleString(locale) : ""}</small></li>)}</ol>}
+    {currentStep?.deadline_at && <p>{nl ? "Deadline actieve stap" : "Active step deadline"}: <time dateTime={currentStep.deadline_at}>{new Date(currentStep.deadline_at).toLocaleString(locale)}</time></p>}
     {state.wake_at && <p>{nl ? "Volgende controle" : "Next scheduled check"}: <time dateTime={state.wake_at}>{new Date(state.wake_at).toLocaleString(locale)}</time></p>}
-    {state.blockers.length > 0 && <ul>{state.blockers.map(({ code }, index) => <li key={code + index}>{code.toLowerCase().replaceAll("_", " ")}</li>)}</ul>}
+    {state.blockers.length > 0 && <ul>{state.blockers.map(({ code, action }, index) => <li key={code + index}>{code.toLowerCase().replaceAll("_", " ")}{action === "verify_contact" ? <> · <Link href={`/${locale}/auth`}>{nl ? "E-mail verifiëren" : "Verify your email"}</Link></> : action === "await_review" ? <p>{nl ? "Je gegevens wachten op beoordeling. Vernieuw de status na bericht van je beoordelaar." : "Your evidence is awaiting review. Refresh after your reviewer responds."}</p> : action === "wait" ? <p>{nl ? "Deze stap gaat verder na de geplande controle." : "This step resumes after the scheduled check."}</p> : action === "check_email_delivery" ? <p>{nl ? "Controleer je inbox. Bij een onzekere bezorging moet een beheerder de provider controleren." : "Check your inbox. If delivery is uncertain, an administrator must verify provider acceptance."}</p> : action === "open_form" || action === "open_kyc" ? <p>{nl ? "Open het vereiste formulier hieronder en voltooi je gegevens." : "Open the required form below and complete your evidence."}</p> : <button type="button" onClick={current.reload}>{nl ? "Status opnieuw controleren" : "Recheck step status"}</button>}</li>)}</ul>}
     <div className="workspace-actions">
       {canContinue && currentStep?.form_id && <button type="button" disabled={pending} onClick={() => void act("form")}>{nl ? "Formulier openen" : "Open form"}</button>}
       {canContinue && currentStep?.form_actions?.map(({ action_key: key }) => <button key={key} type="button" disabled={pending} onClick={() => void act("form", key)}>{key.replaceAll("_", " ")}</button>)}
       {canContinue && <button type="button" disabled={pending} onClick={() => void act("continue")}>{nl ? "Doorgaan" : "Continue"}</button>}
       {!current.error && !!current.result && state.allowed_actions.includes("skip") && <button type="button" disabled={pending} onClick={() => void act("skip")}>{nl ? "Overslaan" : "Skip"}</button>}
     </div>
+    <button type="button" onClick={current.reload}>{nl ? "Stap vernieuwen" : "Refresh step"}</button>
+    {account.capabilities.includes("integrations.manage") && currentStep?.email_delivery_ids?.map(id => <DeliveryRecovery key={id} deliveryId={id} />)}
     {failure != null && <ApiState error={failure} retry={() => { setFailure(undefined); refresh(); }} />}
     {formId && <ApiState error={submission.error} retry={submission.reload}>{submission.result &&
       <SubmissionEditor key={formId + ":" + submission.result.data.version} submission={submission.result.data} locale={locale}

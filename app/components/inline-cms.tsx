@@ -1,17 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, errorMessage, type Account } from "../api-client";
-import { fieldText, platformScope, query, type Binding, type DocumentRow, type Snapshot } from "../cms";
-import { CmsDialog } from "./cms-dialog";
+import { api, errorMessage } from "../api-client";
+import { usePublicSession } from "./public-site-chrome";
+import { fieldText, platformScope, query, type Binding, type CmsLocale, type DocumentRow, type Snapshot } from "../cms";
 import { CmsEditor } from "./cms-editor";
 import { PublishedSections } from "./cms-sections";
 import "../cms.css";
 
-const Inline = createContext<{snapshot?: Snapshot; editing?: boolean; preview?: boolean; canUseMedia?: boolean; open?: (key: string) => void}>({});
+const Inline = createContext<{snapshot?: Snapshot; fallbackLocale?: CmsLocale; editing?: boolean; preview?: boolean; canUseMedia?: boolean; open?: (key: string) => void}>({});
 export const useInlineCms = () => useContext(Inline);
 
 export function EditField({ name, label }: {name: string; label: string}) {
@@ -21,7 +21,8 @@ export function EditField({ name, label }: {name: string; label: string}) {
 }
 
 export function InlineText({ name, fallback, label }: {name: string; fallback: string; label: string}) {
-  return <>{fieldText(useInlineCms().snapshot?.fields, name, fallback)}<EditField name={name} label={label}/></>;
+  const {snapshot, fallbackLocale} = useInlineCms();
+  return <><span lang={typeof snapshot?.fields[name] === "string" ? snapshot.locale : fallbackLocale ?? "nl"}>{fieldText(snapshot?.fields, name, fallback)}</span><EditField name={name} label={label}/></>;
 }
 
 export function InlineSections() {
@@ -29,9 +30,9 @@ export function InlineSections() {
   return <PublishedSections snapshot={snapshot} privatePreview={preview} />;
 }
 
-export function InlineCms({ binding, published, children }: {binding: Binding; published?: Snapshot; children: ReactNode}) {
+export function InlineCms({ binding, published, children, locale = "nl", nativeFallback = false }: {binding: Binding; published?: Snapshot; children: ReactNode; locale?: CmsLocale; nativeFallback?: boolean}) {
   const router = useRouter();
-  const [account, setAccount] = useState<Account>();
+  const {account} = usePublicSession();
   const [editing, setEditing] = useState(false);
   const [focus, setFocus] = useState<string>();
   const [preview, setPreview] = useState<Snapshot>();
@@ -40,25 +41,8 @@ export function InlineCms({ binding, published, children }: {binding: Binding; p
   const [error, setError] = useState("");
   const [guard, setGuard] = useState({dirty: false, busy: false});
   const authorized = Boolean(account?.capabilities.includes("pages.view") && account.capabilities.includes("pages.update") &&
-    account.roles.some(role => role.scope_type === "platform") && account.active_context?.scope_type === "platform");
-
-  useEffect(() => {
-    let controller: AbortController | undefined;
-    function refresh() {
-      controller?.abort();
-      const request = new AbortController();
-      controller = request;
-      api<Account>("/me", {signal: request.signal}).then(({data}) => {
-        if (!request.signal.aborted) setAccount(data);
-      }).catch(() => { if (!request.signal.aborted) setAccount(undefined); });
-    }
-    refresh();
-    const session = typeof BroadcastChannel === "undefined" ? undefined : new BroadcastChannel("nauticsecure.session");
-    session?.addEventListener("message", refresh);
-    window.addEventListener("focus", refresh);
-    const timer = window.setInterval(refresh, 60_000);
-    return () => { controller?.abort(); session?.close(); window.removeEventListener("focus", refresh); window.clearInterval(timer); };
-  }, []);
+    account.roles.some(role => role.scope_type === "platform" && role.key === "super_admin") && account.active_context?.scope_type === "platform");
+  const t = locale === "de" ? {edit:"Bearbeiten",view:"Ansehen",seo:"SEO und Veröffentlichung",manage:"Inhalte verwalten",preview:"Private Vorschau",discard:"Nicht gespeicherte Änderungen verwerfen?"} : locale === "en" ? {edit:"Edit",view:"View",seo:"SEO and publishing",manage:"Manage content",preview:"Private preview",discard:"Discard unsaved changes?"} : {edit:"Bewerken",view:"Bekijken",seo:"SEO en publicatie",manage:"Inhoud beheren",preview:"Privévoorbeeld",discard:"Niet opgeslagen wijzigingen weggooien?"};
 
   useEffect(() => {
     if (!authorized) { setEditing(false); setFocus(undefined); setPreview(undefined); setResolved(false); setRow(undefined); }
@@ -82,23 +66,38 @@ export function InlineCms({ binding, published, children }: {binding: Binding; p
     return () => controller.abort();
   }, [focus, authorized, binding.path]);
 
-  const close = () => { setFocus(undefined); setResolved(false); setError(""); setGuard({dirty:false,busy:false}); };
-  const requestClose = () => { if (!guard.dirty || window.confirm("Niet opgeslagen wijzigingen weggooien?")) close(); };
+  function openField(key:string) {
+    const url=new URL(window.location.href);url.searchParams.set("cms_edit",key);
+    window.history.pushState(null,"",url.pathname+url.search+url.hash);setFocus(key);
+  }
+  useEffect(()=>{
+    const sync=()=>{const value=new URLSearchParams(window.location.search).get("cms_edit");setFocus(value && /^[a-z][a-z0-9_.-]{0,80}$/i.test(value)?value:undefined);};
+    sync();window.addEventListener("popstate",sync);return()=>window.removeEventListener("popstate",sync);
+  },[]);
+  const close = () => {const url=new URL(window.location.href);url.searchParams.delete("cms_edit");window.history.replaceState(null,"",url.pathname+url.search+url.hash); setFocus(undefined); setResolved(false); setError(""); setGuard({dirty:false,busy:false}); };
+  const requestClose = () => { if (!guard.dirty || window.confirm(t.discard)) close(); };
   const activePreview = authorized ? preview : undefined;
   const snapshot = activePreview ? {...activePreview, fields: {...binding.fields, ...activePreview.fields}} : published;
-  return <Inline.Provider value={{snapshot, editing: authorized && editing && !activePreview, preview: Boolean(activePreview),
-    canUseMedia: account?.capabilities.includes("media.view") && account.capabilities.includes("media.edit"), open: setFocus}}>
-    {authorized && <div className="cms-ui cms-toolbar">
-      {activePreview ? <><strong>Privévoorbeeld · NL</strong><button type="button" onClick={() => {setPreview(undefined); setFocus("hero.title");}}>Terug naar bewerken</button></> :
-        <><button type="button" aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Bewerken stoppen" : "Pagina bewerken"}</button>
-          {editing && <><button type="button" onClick={() => setFocus("seo.title")}>SEO en publicatie</button><Link href="/admin/content">Inhoud beheren</Link></>}</>}
-    </div>}
-    {children}
-    {authorized && focus && !activePreview && <CmsDialog title="Pagina bewerken" close={guard.busy ? undefined : requestClose}>
+  const editMode = editing || Boolean(focus);
+  const toolbar = authorized && <div className="cms-ui cms-toolbar" role="toolbar" aria-label="Inline CMS">
+    <strong>Inline CMS</strong>
+    <button type="button" aria-pressed={editMode && !activePreview} disabled={guard.busy} onClick={() => { setEditing(true); if (activePreview) {setPreview(undefined); openField("hero.title");} }}><Pencil size={16} aria-hidden="true" /> {t.edit}</button>
+    <button type="button" aria-pressed={!editMode || Boolean(activePreview)} disabled={guard.busy} onClick={() => { if (guard.dirty && !window.confirm(t.discard)) return; setEditing(false); setPreview(undefined); close(); }}><Eye size={16} aria-hidden="true" /> {t.view}</button>
+    {activePreview && <strong>{t.preview} · {locale.toUpperCase()}</strong>}
+    {editMode && !activePreview && <><button type="button" onClick={() => openField("seo.title")} disabled={guard.busy}>{t.seo}</button><Link href={`/${locale === "de" ? "en" : locale}/dashboard/admin?section=content`}>{t.manage}</Link></>}
+  </div>;
+  if(authorized && focus && !activePreview) return <main className="workspace cms-ui cms-stack">{toolbar}<header className="ns-page-head"><h1>Pagina bewerken</h1><button type="button" disabled={guard.busy} onClick={requestClose}>Terug naar pagina</button></header>
       {error ? <p role="alert">{error}</p> : !resolved ? <p role="status">Inhoud laden…</p> : !row && !account?.capabilities.includes("pages.create") ? <p>Voor deze pagina bestaat nog geen concept.</p> :
-        <CmsEditor row={row} binding={binding} initialSeo={published?.seo} scope={platformScope} locale="nl" capabilities={account!.capabilities}
+        <CmsEditor row={row} binding={binding} initialSeo={published?.locale === locale ? published.seo : undefined} scope={platformScope} locale={locale} capabilities={account!.capabilities}
           platformAdmin={account?.roles.some(role => role.scope_type === "platform" && role.key === "super_admin")}
           onGuardChange={setGuard} focus={focus} close={close} onPreview={value => {setPreview(value); close();}} onChange={() => router.refresh()}/>}
-    </CmsDialog>}
+  </main>;
+  return <Inline.Provider value={{snapshot, fallbackLocale: nativeFallback ? locale : "nl", editing: authorized && editing && !activePreview, preview: Boolean(activePreview),
+    canUseMedia: account?.capabilities.includes("media.view") && account.capabilities.includes("media.edit"), open: openField}}>
+    {toolbar}
+    {locale !== "nl" && (!nativeFallback || (published && published.locale !== locale)) && <p className="cms-translation-note" role="status" lang={locale}>
+      {locale === "en" ? (published?.locale === locale || activePreview ? "CMS fields are in English. Additional site content may still be in Dutch." : "English translation missing. Showing Dutch fallback content.") : (published?.locale === locale || activePreview ? "CMS-Felder auf Deutsch. Weitere Seiteninhalte können noch auf Niederländisch sein." : "Deutsche Übersetzung fehlt. Niederländische Inhalte werden angezeigt.")}
+    </p>}
+    {children}
   </Inline.Provider>;
 }

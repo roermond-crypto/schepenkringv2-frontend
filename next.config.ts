@@ -4,17 +4,36 @@ const config: NextConfig = {
   typescript: {tsconfigPath: process.env.NAUTICSECURE_TSCONFIG ?? "tsconfig.json"},
   ...(process.env.NAUTICSECURE_NEXT_DIST ? {
     distDir: process.env.NAUTICSECURE_NEXT_DIST,
-    experimental: { turbopackFileSystemCacheForDev: false },
+    experimental: { turbopackFileSystemCacheForDev: false, ...((process.env.NAUTICSECURE_NEXT_DIST?.startsWith(".next-foundation-") || [".next-analytics", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST ?? "")) ? {cpus: 1} : {}) },
   } : {}),
+  env: { NEXT_PUBLIC_PLATFORM_BRAND: process.env.PLATFORM_BRAND ?? "nauticsecure" },
   agentRules: false,
   devIndicators: false,
   turbopack: {},
   webpack(config) {
-    if (process.env.NAUTICSECURE_NEXT_DIST === ".next-task11") config.cache = false;
+    if (process.env.NAUTICSECURE_NEXT_DIST === ".next-navigation-redesign") { config.cache = false; config.devtool = false; }
+    if (process.env.NAUTICSECURE_NEXT_DIST === ".next-authentication") { config.cache = false; config.devtool = false; }
+    if (process.env.NAUTICSECURE_NEXT_DIST === ".next-task15-live") { config.cache = false; config.devtool = false; }
+    if (process.env.NAUTICSECURE_NEXT_DIST === ".next-analytics") { config.cache = false; config.devtool = false; }
+    if (process.env.NAUTICSECURE_NEXT_DIST?.startsWith(".next-foundation-")) { config.cache = false; config.devtool = false; }
+    if ([".next-task11", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST ?? "")) config.cache = false;
     return config;
   },
   async redirects() {
-    return [{
+    const aliases = [
+      ["/login", "/nl/login"],
+      ["/forgot-password", "/nl/forgot-password"],
+      ["/reset-password", "/nl/reset-password"],
+      ...["content","media","forms","forms/reviews","contracts","finance","roles-permissions","workflows","workflows/reviews","email-templates"].map(section=>["/admin/"+section,"/nl/dashboard/admin?section="+section]),
+      ["/:locale(en|nl)/dashboard/admin/yachts/:path*", "/:locale/dashboard/yachts/:path*"],
+      ["/:locale(en|nl)/dashboard/admin/biddings/:path*", "/:locale/dashboard/sales/bids/:path*"],
+      ["/:locale(en|nl)/dashboard/admin/tasks/:path*", "/:locale/dashboard/planning/tasks/:path*"],
+      ["/:locale(en|nl)/dashboard/admin/schedule", "/:locale/dashboard/planning"],
+      ["/:locale(en|nl)/dashboard/admin/schedule/:path+", "/:locale/dashboard/planning/appointments/:path+"],
+      ["/:locale(en|nl)/dashboard/admin/harbors", "/:locale/dashboard/yachts/harbors"],
+      ["/:locale(en|nl)/dashboard/chat", "/:locale/dashboard/messages"],
+    ].map(([source, destination]) => ({source, destination, permanent:false}));
+    return [...aliases, {
       source: "/admin/listings/:listing/review",
       destination: "/nl/dashboard/admin/yachts?listing=:listing",
       permanent: false,
@@ -38,21 +57,31 @@ const config: NextConfig = {
         source: "/sw.js",
         headers: [
           { key: "Cache-Control", value: "no-store" },
-          { key: "Content-Security-Policy", value: "default-src 'none'; connect-src 'self'" },
+          { key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self'; connect-src 'self'" },
           { key: "X-Content-Type-Options", value: "nosniff" },
         ],
       },
+      { source: "/pwa-version.js", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
       { source: "/admin/:path*", headers: privatePage },
+      ...["/login/:path*", "/account/security/:path*"].map(source => ({ source, headers: [...privatePage, { key: "Referrer-Policy", value: "no-referrer" }] })),
       { source: "/payments/:path*", headers: privatePage },
-      { source: "/:locale(en|nl)/dashboard/:path*", headers: privatePage },
-      { source: "/:locale(en|nl)/auth/:path*", headers: privatePage },
+      { source: "/workflow-instances/:path*", headers: privatePage },
+      { source: "/:locale(en|nl|de)/dashboard/:path*", headers: privatePage },
+      { source: "/:locale(en|nl|de)/auth/:path*", headers: privatePage },
+      ...["signup", "login", "forgot-password", "reset-password", "verify-email", "invitations", "account/security", "yachts/drafts"].map(path => ({ source: `/:locale(en|nl|de)/${path}/:path*`, headers: [...privatePage, { key: "Referrer-Policy", value: "no-referrer" }] })),
+      { source: "/dashboard/intakes/:path*", headers: [...privatePage, { key: "Referrer-Policy", value: "no-referrer" }] },
+      ...["/m", "/verkopen/aanmelding/:path*", "/mijn/zaken/:path*", "/inbox/zaken/:path*", "/embed/seller"].map(source => ({ source, headers: [...privatePage, { key: "Referrer-Policy", value: "no-referrer" }] })),
+      { source: "/nl/verkopen/:path*", headers: [...privatePage, { key: "Referrer-Policy", value: "no-referrer" }] },
     ];
   },
   async rewrites() {
     const backend = process.env.NAUTICSECURE_API_ORIGIN ??
       (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : undefined);
     if (!backend) return [];
-    return [{ source: "/api/v1/:path*", destination: new URL("/api/v1/:path*", backend).href }];
+    return [
+      { source: "/api/v1/:path*", destination: new URL("/api/v1/:path*", backend).href },
+      { source: "/super-admin/api-docs/:path*", destination: new URL("/super-admin/api-docs/:path*", backend).href },
+    ];
   },
 };
 

@@ -1,0 +1,87 @@
+name: Foundation real API browser evidence
+on:
+  workflow_dispatch:
+    inputs:
+      backend_repository:
+        description: Backend owner/repository accessible to this workflow
+        required: true
+        type: string
+      backend_ref:
+        description: Reviewed backend commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: [nauticsecure, schepenkring]
+    env:
+      FOUNDATION_BRAND: ${{ matrix.brand }}
+      FOUNDATION_PRODUCTION: '1'
+      PLATFORM_BRAND: ${{ matrix.brand }}
+      NAUTICSECURE_NEXT_DIST: .next-foundation-build-${{ matrix.brand }}
+      NAUTICSECURE_API_ORIGIN: http://127.0.0.1:${{ matrix.brand == 'schepenkring' && '4424' || '4422' }}
+      CI: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: nauticsecure
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.backend_repository }}
+          ref: ${{ inputs.backend_ref }}
+          path: nauticsecure2-backend
+          token: ${{ secrets.FOUNDATION_REPOSITORY_TOKEN || github.token }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, gd, mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: nauticsecure/package-lock.json
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: nauticsecure2-backend
+      - run: php artisan api:types --check --no-interaction
+        working-directory: nauticsecure2-backend
+      - run: npm ci
+        working-directory: nauticsecure
+      - run: npm run api:check
+        working-directory: nauticsecure
+      - run: npm run test:foundation-client
+        working-directory: nauticsecure
+      - run: npm run typecheck
+        working-directory: nauticsecure
+      - run: npx playwright install --with-deps chrome
+        working-directory: nauticsecure
+      - run: node scripts/foundation-local.mjs setup "$FOUNDATION_BRAND"
+        working-directory: nauticsecure
+      - run: node scripts/foundation-local.mjs setup "$([ "$FOUNDATION_BRAND" = nauticsecure ] && echo schepenkring || echo nauticsecure)"
+        working-directory: nauticsecure
+      - run: npm run build -- --webpack
+        working-directory: nauticsecure
+      - run: npm run test:foundation
+        working-directory: nauticsecure
+      - run: node scripts/foundation-api.mjs "$FOUNDATION_BRAND"
+        working-directory: nauticsecure
+      - name: Record source provenance
+        if: always()
+        working-directory: nauticsecure
+        env:
+          BACKEND_REF: ${{ inputs.backend_ref }}
+        run: |
+          mkdir -p test-results
+          node -e 'require("node:fs").writeFileSync("test-results/foundation-provenance.json",JSON.stringify({frontend:process.env.GITHUB_SHA,backend:process.env.BACKEND_REF,brand:process.env.FOUNDATION_BRAND,environment:"isolated local SQLite; providers disabled"},null,2))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundation-${{ matrix.brand }}-${{ github.sha }}
+          path: |
+            nauticsecure/test-results/foundation-*
+            nauticsecure/playwright-report/foundation-*

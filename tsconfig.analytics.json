@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "incremental": false, "allowJs": true },
+  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "analytics.spec.ts", "analytics.playwright.config.ts", ".next-analytics/types/**/*.ts", ".next-analytics/dev/types/**/*.ts"],
+  "exclude": ["node_modules"]
+}

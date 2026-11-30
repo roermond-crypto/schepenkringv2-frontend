@@ -1,5 +1,6 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import { useState } from "react";
 import { AdminEmpty, AdminStatus } from "./admin-module";
 import { ApiState, useApi } from "./api-state";
@@ -34,7 +35,7 @@ export function AuditWorkspace({ timelinePreview = false }: { timelinePreview?: 
 
   return <section className="workspace-panel">
     {timelinePreview && <h2>Timeline preview</h2>}
-    <form className="workspace-actions" onSubmit={(event) => {
+    <FilterPanel><form className="workspace-actions" onSubmit={(event) => {
       event.preventDefault();
       const filters = new FormData(event.currentTarget);
       setResource(String(filters.get("resource")).trim().toLowerCase());
@@ -45,7 +46,7 @@ export function AuditWorkspace({ timelinePreview = false }: { timelinePreview?: 
       <label>Outcome <select name="outcome"><option value="">All outcomes</option><option value="success">Success</option>
         <option value="denied">Denied</option><option value="failed">Failed</option></select></label>
       <button>Filter</button>
-    </form>
+    </form></FilterPanel>
     {timelinePreview && <label className="workspace-checkbox"><input type="checkbox" checked={showRequestId}
       onChange={(event) => setShowRequestId(event.target.checked)} />Show request IDs in this preview</label>}
     <ApiState error={events.error} retry={events.reload}>{events.result && <>
@@ -74,7 +75,7 @@ export function KeywordsWorkspace() {
   const [source, setSource] = useState("all");
   const internal = state.result?.data.internal_search;
   const organic = state.result?.data.organic_search;
-  return <><div className="workspace-actions"><label>Search keyword<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search keyword…" maxLength={100}/></label><label>Source<select value={source} onChange={event => setSource(event.target.value)}><option value="all">All sources</option><option value="internal">Site searches</option><option value="organic">Organic search queries</option></select></label><button type="button" onClick={state.reload}>Refresh</button></div>
+  return <><FilterPanel><div className="workspace-actions"><label>Search keyword<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search keyword…" maxLength={100}/></label><label>Source<select value={source} onChange={event => setSource(event.target.value)}><option value="all">All sources</option><option value="internal">Site searches</option><option value="organic">Organic search queries</option></select></label><button type="button" onClick={state.reload}>Refresh</button></div></FilterPanel>
     {state.result && <ReferenceMetrics items={[{label:"Site search terms",value:Array.isArray(internal)?internal.length:"Not connected"},{label:"Organic queries",value:Array.isArray(organic)?organic.length:"Not connected"}]} />}
     <ApiState error={state.error} retry={state.reload}>
     {state.result && <div className="admin-module-grid">
@@ -132,7 +133,7 @@ export function CmsLanguageWorkspace({ legal = false }: { legal?: boolean }) {
 
   return <>
     <section className="workspace-panel">
-    <div className="workspace-actions">
+    <FilterPanel><div className="workspace-actions">
       {legal ? <label>Policy <select value={legalPolicy.path} onChange={(event) => {
         setLegalPolicy(legalRoutes.find(({ path }) => path === event.target.value) ?? legalRoutes[0]);
         setPage(1); setSelected("");
@@ -145,7 +146,7 @@ export function CmsLanguageWorkspace({ legal = false }: { legal?: boolean }) {
       <label>Language <select value={locale} onChange={(event) => setLocale(event.target.value)}>
         <option value="nl">Dutch</option><option value="en">English</option><option value="de">German</option>
       </select></label>
-    </div>
+    </div></FilterPanel>
     <ApiState error={documents.error} retry={documents.reload}>
       {records && (records.length ? <div className="admin-module-grid">{records.map((document) => <article key={document.id} className="admin-panel">
         <h2><button className="admin-row-link" type="button" aria-pressed={selected === document.id}

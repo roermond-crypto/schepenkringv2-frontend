@@ -2,8 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
-import { Authenticator, useSession } from "./session-workspace";
+import { useSession } from "./session-workspace";
+import { MfaRedirect } from "./mfa-redirect";
 import { LoadingRows } from "./workspace-loading";
+import { dashboardRefreshEvent, trackDashboardRequest } from "./dashboard-refresh";
 
 type Result<T> = Awaited<ReturnType<typeof api<T>>>;
 type State<T> = { path: string; revision: number; result?: Result<T>; error?: unknown };
@@ -15,19 +17,26 @@ export function useApi<T>(path: string | null) {
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
+    const finish = trackDashboardRequest();
     api<T>(path, { signal: controller.signal }).then((result) => {
       if (!controller.signal.aborted) setState({ path, revision, result });
     }).catch((error) => {
       if (!controller.signal.aborted) setState({ path, revision, error });
-    });
-    return () => controller.abort();
+    }).finally(finish);
+    return () => { controller.abort(); finish(); };
   }, [path, attempt, revision]);
+  useEffect(() => {
+    if (!path) return;
+    const refresh = () => { setState(undefined); setAttempt(value => value + 1); };
+    window.addEventListener(dashboardRefreshEvent, refresh);
+    return () => window.removeEventListener(dashboardRefreshEvent, refresh);
+  }, [path]);
   const active = path === state?.path && revision === state.revision ? state : undefined;
-  return { ...active, reload: () => { setState(undefined); setAttempt((value) => value + 1); } };
+  return { ...active, refresh: () => setAttempt(value => value + 1), reload: () => { setState(undefined); setAttempt((value) => value + 1); } };
 }
 
 export function ApiState({ error, retry, children }: { error?: unknown; retry?: () => void; children?: ReactNode }) {
-  if (error instanceof ApiError && error.code === "MFA_REQUIRED") return <Authenticator />;
+  if (error instanceof ApiError && error.code === "MFA_REQUIRED") return <MfaRedirect />;
   if (error) return <div><p role="alert">{errorMessage(error)}</p>
     {retry && <button type="button" onClick={retry}>Try again</button>}
   </div>;

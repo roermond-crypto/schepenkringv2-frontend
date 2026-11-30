@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { BrandLogo } from "./brand-logo";
 
 export function LoadingRows({ label = "Loading data…" }: { label?: string }) {
   return <div className="workspace-loading-rows" role="status">
@@ -9,7 +9,7 @@ export function LoadingRows({ label = "Loading data…" }: { label?: string }) {
   </div>;
 }
 
-export function WorkspaceLoading({ overview, locale }: { overview: boolean; locale: "en" | "nl" }) {
+export function WorkspaceLoading({ overview, locale, logo }: { overview: boolean; locale: "en" | "nl"; logo?: string }) {
   const label = locale === "nl" ? "Dashboard laden…" : "Loading dashboard…";
 
   if (!overview) return <main className="workspace" lang={locale}>
@@ -20,7 +20,7 @@ export function WorkspaceLoading({ overview, locale }: { overview: boolean; loca
     <span className="workspace-visually-hidden" role="status">{label}</span>
     <header className="admin-topbar">
       <div className="admin-topbar-brand">
-        <Image src="/brand/nauticsecure-logo.png" alt="NauticSecure" width={124} height={42} unoptimized />
+        <BrandLogo url={logo} width={124} height={42} />
       </div>
       <div className="admin-topbar-tools" aria-hidden="true">
         <span className="workspace-skeleton admin-loading-theme" />

@@ -1,23 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useCalendarCopy } from "./calendar-language";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
+import { consentedAttribution } from "../analytics-tracking";
 import { appointmentLabel, calendarHref, dayIn, localFormat, scheduleZone, shiftDay, type AppointmentCase, type CalendarEvents, type ScheduleLocale, type SlotData } from "../calendar";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
+import { useCalendarOnline } from "./calendar-connection";
 
 export function CaseAgenda({ caseId, locale }: { caseId: string; locale: ScheduleLocale }) {
   const [expanded, setExpanded] = useState(false);
   const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
   return <aside className="schedule-agenda" aria-label="Agenda">
     <h3>Agenda</h3>
     <div className="workspace-actions">
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {nl ? "Bezichtiging inplannen" : "Schedule viewing"}
+        {t("Schedule viewing", "Bezichtiging inplannen")}
       </button>
       <Link href={calendarHref(locale) + "?case=" + encodeURIComponent(caseId)}>
-        {nl ? "Volledige kalender" : "Open full calendar"}
+        {t("Open full calendar", "Volledige kalender")}
       </Link>
     </div>
     <UpcomingSchedule caseId={caseId} locale={locale} />
@@ -27,6 +31,7 @@ export function CaseAgenda({ caseId, locale }: { caseId: string; locale: Schedul
 
 export function UpcomingSchedule({ caseId, locale, viewingsOnly = false }: { caseId?: string; locale: ScheduleLocale; viewingsOnly?: boolean }) {
   const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
   const { account } = useSession();
   const today = dayIn(new Date());
   const query = new URLSearchParams({ from: shiftDay(today, -1) + "T00:00:00Z", to: shiftDay(today, 32) + "T00:00:00Z" });
@@ -42,10 +47,10 @@ export function UpcomingSchedule({ caseId, locale, viewingsOnly = false }: { cas
     Date.parse(item.ends_at_utc) > Date.now()).slice(0, 3);
   return <ApiState error={state.error} retry={state.reload}>{next && (next.length ? <ul>{next.map((item) => <li key={item.id}>
       <Link href={calendarHref(locale) + "?appointment=" + item.id}>
-        {localFormat(locale, item.timezone).format(new Date(item.starts_at_utc))} · {appointmentLabel(item.appointment_type, locale)}
-      </Link> · {appointmentLabel(item.status, locale)}
-    </li>)}</ul> : <p>{viewingsOnly ? (nl ? "Geen komende bezichtigingen." : "No upcoming viewings.")
-      : (nl ? "Geen afspraken in de komende 31 dagen." : "No appointments in the next 31 days.")}</p>)}</ApiState>;
+        {localFormat(language, item.timezone).format(new Date(item.starts_at_utc))} · {appointmentLabel(item.appointment_type, language)}
+      </Link> · {appointmentLabel(item.status, language)}
+    </li>)}</ul> : <p>{viewingsOnly ? (t("No upcoming viewings.", "Geen komende bezichtigingen."))
+      : (t("No appointments in the next 31 days.", "Geen afspraken in de komende 31 dagen."))}</p>)}</ApiState>;
 }
 
 export function ViewingFlow({ locale, caseId, listingId, requestId, preferred }: {
@@ -53,20 +58,23 @@ export function ViewingFlow({ locale, caseId, listingId, requestId, preferred }:
 }) {
   const [opened, setOpened] = useState<string>();
   const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
   const active = caseId ?? opened;
   const state = useApi<AppointmentCase>(active ? "/cases/" + encodeURIComponent(active) : null);
   const item = state.result?.data;
   const [failure, setFailure] = useState<unknown>();
   const [busy, setBusy] = useState(false);
-  const openingKey = useRef<string>(null);
+  const openingAttempt = useRef<{ signature: string; key: string }>(null);
 
   async function openCase() {
     if (!listingId || busy) return;
     setFailure(undefined); setBusy(true);
     try {
-      openingKey.current ??= crypto.randomUUID();
+      const body = { listing_id: listingId, intent: "viewing", attribution: consentedAttribution() };
+      const signature = JSON.stringify(body);
+      if (openingAttempt.current?.signature !== signature) openingAttempt.current = { signature, key: crypto.randomUUID() };
       const result = await api<{ case: AppointmentCase }>("/inquiries", {
-        method: "POST", idempotencyKey: openingKey.current, body: { listing_id: listingId, intent: "viewing" },
+        method: "POST", idempotencyKey: openingAttempt.current.key, body,
       });
       setOpened(result.data.case.id);
     } catch (error) { setFailure(error); }
@@ -75,12 +83,12 @@ export function ViewingFlow({ locale, caseId, listingId, requestId, preferred }:
 
   if (active) return <ApiState error={state.error} retry={state.reload}>{item && (
     item.status === "open" ? <CaseSlots key={item.id} item={item} locale={locale} refreshCase={state.reload} requestId={requestId} preferred={preferred} />
-      : <p>{nl ? "Dit dossier is gesloten." : "This case is closed."}</p>
+      : <p>{t("This case is closed.", "Dit dossier is gesloten.")}</p>
   )}</ApiState>;
 
   return <div className="schedule-agenda">
-    <p>{nl ? "Open een dossier om tijden te bekijken en een bezichtiging aan te vragen." : "Open a case to see times and request a viewing."}</p>
-    <button type="button" disabled={busy} onClick={() => void openCase()}>{nl ? "Aanvraag starten" : "Start viewing request"}</button>
+    <p>{t("Open a case to see times and request a viewing.", "Open een dossier om tijden te bekijken en een bezichtiging aan te vragen.")}</p>
+    <button type="button" disabled={busy} onClick={() => void openCase()}>{t("Start viewing request", "Aanvraag starten")}</button>
     {failure != null && <p role="alert">{errorMessage(failure)}</p>}
   </div>;
 }
@@ -90,6 +98,9 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
 }) {
   const { account, platformAdmin } = useSession();
   const nl = locale === "nl";
+  const { language, t } = useCalendarCopy(locale);
+  const online = useCalendarOnline();
+  const [queued, setQueued] = useState<{ preferred: string }>();
   const [from, setFrom] = useState(() => preferred && Date.parse(preferred) > Date.now() ? dayIn(preferred) : "");
   const [chosen, setChosen] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -109,7 +120,7 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
   const availabilityParticipants = new Set(participants.map((participant) => String(participant.user_id)));
   if (requestId) availabilityParticipants.add(String(account.id));
   for (const id of availabilityParticipants) query.append("participant_ids[]", id);
-  const state = useApi<SlotData>(item.location_id && !submitted ? "/availability/slots?" + query : null);
+  const state = useApi<SlotData>(online && item.location_id && !submitted ? "/availability/slots?" + query : null);
   const result = state.result?.data;
   const zone = result?.timezone ?? scheduleZone;
   const currentDay = from || dayIn(new Date(), zone);
@@ -118,6 +129,8 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
     : preferred ? Date.parse(slot.starts_at) === Date.parse(preferred) : false);
   if (chosenSlot && !slots.includes(chosenSlot)) slots.push(chosenSlot);
   const selected = chosenSlot?.starts_at ?? result?.first_available_at ?? "";
+  const lastSelection = useRef("");
+  useEffect(() => { if (online) lastSelection.current = selected; }, [online, selected]);
   const canBook = Boolean(requestId && (platformAdmin ||
     (account.capabilities.includes("appointments.schedule") && account.capabilities.includes("appointments.approve"))));
   const mayBook = canBook && !!selected;
@@ -125,6 +138,7 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (!online || queued) return;
     const book = Boolean(requestId);
     if (book && !mayBook) return;
     setBusy(true); setFailure(undefined);
@@ -150,35 +164,44 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
   const alternatives = Array.isArray(details?.alternatives) ? details.alternatives.filter((time): time is string =>
     typeof time === "string" && Number.isFinite(Date.parse(time))) : [];
   if (submitted) return <p role="status">{booked ? <Link href={calendarHref(locale) + "?appointment=" + booked.id}>
-    {appointmentLabel(booked.status, locale)}
-  </Link> : nl ? "Bezichtiging aangevraagd. Er is nog geen afspraak geboekt." : "Viewing requested. No appointment has been booked yet."}</p>;
+    {appointmentLabel(booked.status, language)}
+  </Link> : t("Viewing requested. No appointment has been booked yet.", "Bezichtiging aangevraagd. Er is nog geen afspraak geboekt.")}</p>;
 
   return <form className="workspace-fields schedule-form" onSubmit={submit}>
+    {!online && <p role="status">{t("Offline. Requests are not submitted and do not reserve a time. Save a draft and review availability when online. Drafts are kept only in this screen.", "Offline. Aanvragen worden niet verzonden en reserveren geen tijd. Bewaar een concept en controleer de beschikbaarheid zodra je online bent. Concepten blijven alleen in dit scherm bewaard.")}</p>}
+    {queued && <section className="schedule-agenda" aria-label={t("Unsent requests", "Niet verzonden aanvragen")}>
+      <h3>{t("Not submitted · viewing request", "Niet verzonden · bezichtigingsaanvraag")}</h3>
+      <p>{queued.preferred ? localFormat(language, zone).format(new Date(queued.preferred)) : t("No preferred time", "Zonder voorkeurstijd")}</p>
+      <p>{t("No appointment is booked. Review live availability, then explicitly submit.", "Er is geen afspraak geboekt. Online beschikbaarheid controleren en daarna expliciet verzenden.")}</p>
+      <button type="button" disabled={!online} onClick={() => { setChosen(queued.preferred); if (queued.preferred) setFrom(dayIn(queued.preferred, zone)); setQueued(undefined); state.reload(); }}>{t("Review availability", "Beschikbaarheid controleren")}</button>
+      <button type="button" onClick={() => setQueued(undefined)}>{t("Discard draft", "Concept verwijderen")}</button>
+    </section>}
     {item.location_id && <>
-      <label>{nl ? "Zoeken vanaf" : "Search from"} <input type="date" value={currentDay} min={dayIn(new Date(), zone)}
+      <label>{t("Search from", "Zoeken vanaf")} <input type="date" value={currentDay} min={dayIn(new Date(), zone)}
         onChange={(event) => { if (event.target.value) setFrom(event.target.value); }} /></label>
       <div className="workspace-actions">{[10, 14, 30].map((days) => <button type="button" key={days}
-        onClick={() => setFrom(shiftDay(currentDay, days))}>+{days} {nl ? "dagen" : "days"}</button>)}</div>
+        onClick={() => setFrom(shiftDay(currentDay, days))}>+{days} {t("days", "dagen")}</button>)}</div>
       <ApiState error={state.error} retry={state.reload}>{result && (slots.length ? <fieldset>
-        <legend>{nl ? "Beschikbare tijden" : "Available times"} · {zone}</legend>
+        <legend>{t("Available times", "Beschikbare tijden")} · {zone}</legend>
         {slots.map((slot) => <label className="schedule-radio" key={slot.starts_at}><input type="radio" name="slot"
           value={slot.starts_at} checked={selected === slot.starts_at} onChange={() => setChosen(slot.starts_at)} />
-          <span>{localFormat(locale, zone).format(new Date(slot.starts_at))}{slot.starts_at === result.first_available_at && (nl ? " · Eerst beschikbaar" : " · Earliest available")}</span></label>)}
-      </fieldset> : <p>{nl ? "Geen tijden in deze periode." : "There are no available times in this period."}</p>)}</ApiState>
+          <span>{localFormat(language, zone).format(new Date(slot.starts_at))}{slot.starts_at === result.first_available_at && (t(" · Earliest available", " · Eerst beschikbaar"))}</span></label>)}
+      </fieldset> : <p>{t("There are no available times in this period.", "Geen tijden in deze periode.")}</p>)}</ApiState>
     </>}
-    {!selected && !requestId && <p>{nl ? "Vraag een bezichtiging aan zonder voorkeurstijd." : "Request a viewing without a preferred time."}</p>}
+    {!selected && !requestId && <p>{t("Request a viewing without a preferred time.", "Vraag een bezichtiging aan zonder voorkeurstijd.")}</p>}
     {failure != null && <p role="alert">{alternatives.length ? (failure as ApiError).message : errorMessage(failure)}</p>}
     {failure instanceof ApiError && failure.code === "VERSION_CONFLICT" && <button type="button" onClick={refreshCase}>
-      {nl ? "Dossier vernieuwen" : "Reload case"}
+      {t("Reload case", "Dossier vernieuwen")}
     </button>}
-    {!!alternatives.length && <div className="workspace-actions" aria-label={nl ? "Andere tijden" : "Alternative times"}>
+    {!!alternatives.length && <div className="workspace-actions" aria-label={t("Alternative times", "Andere tijden")}>
       {alternatives.map((time) => <button type="button" key={time} onClick={() => {
         setFrom(dayIn(time, zone)); setChosen(time); setFailure(undefined); state.reload();
-      }}>{localFormat(locale, zone).format(new Date(time))}</button>)}
+      }}>{localFormat(language, zone).format(new Date(time))}</button>)}
     </div>}
     <div className="workspace-actions">
-      {!requestId && <button disabled={busy || Boolean(item.location_id && !result && !state.error)} type="submit">{nl ? "Bezichtiging aanvragen" : "Request viewing"}</button>}
-      {canBook && <button disabled={busy || !mayBook} type="submit">{nl ? "Afspraak boeken" : "Book appointment"}</button>}
+      {!requestId && !online && <button type="button" disabled={!!queued} onClick={() => setQueued({ preferred: selected || chosen || lastSelection.current })}>{t("Save as unsent request", "Bewaren als niet verzonden aanvraag")}</button>}
+      {!requestId && <button disabled={!online || !!queued || busy || Boolean(item.location_id && !result && !state.error)} type="submit">{t("Request viewing", "Bezichtiging aanvragen")}</button>}
+      {canBook && <button disabled={!online || busy || !mayBook} type="submit">{t("Book appointment", "Afspraak boeken")}</button>}
     </div>
   </form>;
 }

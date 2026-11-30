@@ -1,0 +1,70 @@
+.ns-auth{display:grid;grid-template-columns:1.05fr 1fr;min-height:100dvh;background:#fff;color:#18364d;font-family:Inter,ui-sans-serif,system-ui,sans-serif}.ns-auth-visual{background:linear-gradient(135deg,#0c2f47ed,#0c3a4f9c),url('/brand/dashboard-yacht.webp') center/cover;color:#fff;padding:56px 65px;display:flex;flex-direction:column;justify-content:space-between;min-height:100dvh}.ns-auth-brand{font-size:24px;font-weight:850;letter-spacing:-1px;display:flex;flex-direction:column}.ns-auth-brand small{font-size:9px;letter-spacing:3px;color:#a9d1e3;margin-top:7px}.ns-auth-visual h1{font-size:clamp(36px,4vw,58px);font-weight:700;letter-spacing:-2px;line-height:1.12;max-width:550px;margin:16px 0 24px}.ns-auth-visual p{color:#d5eaf4;max-width:490px;line-height:1.75}.ns-auth-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#278cb0}.ns-auth-footer{display:flex;align-items:center;gap:10px;font-size:13px}.ns-auth-panel{display:grid;place-items:center;padding:55px 40px}.ns-auth-inner{width:100%;max-width:430px}.ns-auth .account-login-card{padding:0;border:0;box-shadow:none;background:transparent}.ns-auth .account-login-card h1{font:700 34px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-1px;margin:25px 0}.ns-auth .account-auth-switch{margin:18px 0}.ns-auth .account-fields label{font-size:13px;font-weight:700}.ns-auth .account-field{border:1px solid #e2eaf1;border-radius:10px;min-height:48px}.ns-auth .account-field input{color:#18364d}.ns-auth .account-primary{background:#087fa6;border-color:#087fa6;border-radius:10px}.ns-auth-back{display:block;text-align:center;font-size:13px;color:#6b7e91;margin-top:30px}.ns-auth :focus-visible{outline:3px solid #74c1db;outline-offset:3px}@media(max-width:900px){.ns-auth-visual{padding:40px}.ns-auth-panel{padding:40px 25px}}@media(max-width:650px){.ns-auth{grid-template-columns:1fr}.ns-auth-visual{min-height:260px;padding:28px}.ns-auth-visual h1{font-size:34px;max-width:360px;margin:28px 0 14px}.ns-auth-visual>div>p:not(.ns-auth-kicker),.ns-auth-footer{display:none}.ns-auth-panel{padding:35px 24px}.ns-auth-brand{font-size:20px}}
+.auth-page-navigation { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+.auth-page-navigation > a { text-decoration: underline; text-underline-offset: 4px; }
+.ns-auth-brand small { display: block; }
+
+/* Login and registration only; other account flows retain their existing layout. */
+.ns-auth-modern { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); padding: 20px; gap: 20px; background: #f5f8fb; }
+.ns-auth-modern .ns-auth-visual { position: relative; overflow: hidden; min-height: calc(100dvh - 40px); padding: 40px; border-radius: 24px; background: linear-gradient(180deg, #082b3b80 0%, #082b3b14 28%, #082b3be8 65%, #082b3b 100%), url('/brand/dashboard-yacht.webp') 61% center / cover; }
+.ns-auth-modern .ns-auth-brand { flex-direction: row; align-items: center; gap: 12px; font-size: 24px; font-weight: 750; letter-spacing: -.7px; }
+.ns-auth-modern .ns-auth-brand small { margin-top: 3px; font-size: 9px; letter-spacing: .2em; color: #d3e9ee; }
+.ns-auth-modern .auth-brand-mark { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid #ffffff65; border-radius: 14px; background: #ffffff12; }
+.ns-auth-modern .auth-story { margin-top: auto; padding-top: 160px; padding-bottom: 32px; }
+.ns-auth-modern .auth-story .ns-auth-kicker { max-width: 38ch; color: #8edbdb; font-size: 11px; letter-spacing: .16em; line-height: 1.7; }
+.ns-auth-modern .auth-story h2 { max-width: 530px; margin: 18px 0 20px; font-size: clamp(34px, 3.65vw, 55px); font-weight: 600; letter-spacing: -.045em; line-height: 1.12; text-wrap: balance; }
+.ns-auth-modern .auth-story > p:not(.ns-auth-kicker) { max-width: 42ch; color: #d6e7ec; font-size: 16px; line-height: 1.7; }
+.auth-story-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.auth-story-tags > span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #ffffff36; border-radius: 8px; color: #e8f3f5; background: #ffffff0c; font-size: 13px; }
+.ns-auth-modern .ns-auth-footer { max-width: none; padding-top: 22px; border-top: 1px solid #ffffff26; color: #bad0d9; font-size: 13px; }
+.ns-auth-modern .ns-auth-footer svg { flex-shrink: 0; color: #8edbdb; }
+.ns-auth-modern .ns-auth-panel { min-width: 0; padding: 28px clamp(8px, 3vw, 48px); }
+.ns-auth-modern .ns-auth-inner { max-width: 480px; padding: 32px 36px; border: 1px solid #e5ebf1; border-radius: 24px; background: #fff; box-shadow: 0 12px 50px #102f4610; }
+.ns-auth-modern .auth-page-navigation { margin-bottom: 30px; color: #627587; font-size: 14px; }
+.ns-auth-modern .auth-page-navigation > a { text-decoration: none; }
+.ns-auth-modern .auth-page-navigation > a:hover { color: #075f72; text-decoration: underline; }
+.ns-auth-modern .language-toggle { min-width: 42px; min-height: 38px; border: 1px solid #e5ebf1; border-radius: 10px; background: #f7f9fb; }
+.ns-auth-modern .ns-auth-inner > .ns-auth-kicker { font-size: 10px; letter-spacing: .15em; color: #086f7d; }
+.ns-auth-modern .account-login-card { border-radius: 0; }
+.ns-auth-modern .auth-mode-switch { display: grid; grid-template-columns: 1fr 1fr; margin: 22px 0 28px; padding: 4px; border: 1px solid #e7edf2; border-radius: 12px; background: #f2f6f9; }
+.ns-auth-modern .auth-mode-switch > a { min-height: 42px; padding: 9px 6px; border: 1px solid transparent; border-radius: 9px; color: #52697a; font-size: 14px; font-weight: 600; }
+.ns-auth-modern .auth-mode-switch > a[aria-current="page"] { color: #123449; border-color: #e3eaf0; background: white; box-shadow: 0 2px 5px #12344908; }
+.ns-auth-modern .account-login-card h1 { margin: 0 0 10px; font-size: clamp(27px, 2.5vw, 33px); line-height: 1.2; letter-spacing: -.035em; font-weight: 650; text-wrap: balance; }
+.ns-auth-modern .auth-form-description { color: #627587; font-size: 15px; line-height: 1.6; }
+.ns-auth-modern .account-fields { gap: 8px; margin-block: 26px 22px; }
+.ns-auth-modern .account-fields label { margin-top: 0; color: #294557; font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: 0; text-transform: none; }
+.ns-auth-modern .account-fields > label:not(:first-child) { margin-top: 10px; }
+.ns-auth-modern .account-field { min-height: 54px; padding-inline: 14px; border: 1px solid #dce5ed; border-radius: 11px; background: #fbfcfd; color: #7b8f9f; transition: border-color .15s, box-shadow .15s; }
+.ns-auth-modern .account-field:focus-within { border-color: #16899a; box-shadow: 0 0 0 3px #16899a16; background: white; }
+.ns-auth-modern .account-field input { min-height: 50px; font-size: 16px; outline: none; }
+.ns-auth-modern .auth-password-label { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ns-auth-modern .auth-password-label a { color: #08788a; font-size: 14px; font-weight: 500; }
+.ns-auth-modern .auth-password-hint { color: #627587; font-size: 13px; }
+.ns-auth-modern .account-primary { min-height: 54px; border: 1px solid #08788a; border-radius: 11px; background: #08788a; box-shadow: 0 5px 14px #08788a19; font-size: 15px; font-weight: 650; transition: background .15s, box-shadow .15s; }
+.ns-auth-modern .account-primary:hover:not(:disabled) { border-color: #075f70; background: #075f70; box-shadow: 0 6px 18px #08788a2b; }
+.ns-auth-modern .account-primary:disabled { opacity: .65; cursor: wait; }
+.ns-auth-modern .account-login-card > p:not(.auth-form-description):not([role]) { margin-top: 18px; color: #627587; font-size: 14px; }
+.ns-auth-modern .auth-seller-link { padding-top: 18px; border-top: 1px solid #e8eef3; }
+.ns-auth-modern .auth-seller-link a { color: #08788a; font-weight: 600; }
+.ns-auth-modern .account-identity-links { margin: 14px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; gap: 4px 12px; }
+.ns-auth-modern .account-identity-links > a { min-height: 32px; padding: 4px 0; border-radius: 0; color: #627587; font-size: 13px; font-weight: 450; text-align: left; }
+.ns-auth-modern .account-identity-links a:hover { color: #08788a; text-decoration: underline; text-underline-offset: 3px; }
+.ns-auth-modern .ns-auth-back { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e8eef3; font-size: 13px; color: #627587; }
+.ns-auth-modern .account-preview-note[role="alert"] { margin-block: 12px; padding: 12px; border: 1px solid #efc7c7; border-radius: 10px; background: #fff5f5; color: #9b3030; font-size: 14px; }
+@media (max-width: 1100px) {
+  .ns-auth-modern { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); padding: 16px; gap: 8px; }
+  .ns-auth-modern .ns-auth-visual { min-height: calc(100dvh - 32px); padding: 30px; }
+  .ns-auth-modern .ns-auth-panel { padding: 20px 12px; }
+  .ns-auth-modern .ns-auth-inner { padding: 28px; }
+}
+@media (max-width: 760px) {
+  .ns-auth-modern { grid-template-columns: 1fr; padding: 0; gap: 0; }
+  .ns-auth-modern .ns-auth-visual { min-height: auto; padding: 22px 24px; border-radius: 0; background: #0c3245; }
+  .ns-auth-modern .auth-story, .ns-auth-modern .ns-auth-footer { display: none; }
+  .ns-auth-modern .ns-auth-brand { font-size: 21px; }
+  .ns-auth-modern .auth-brand-mark { width: 42px; height: 42px; border-radius: 12px; }
+  .ns-auth-modern .ns-auth-panel { display: block; padding: 24px 16px 36px; }
+  .ns-auth-modern .ns-auth-inner { max-width: 480px; margin-inline: auto; padding: 24px; border-radius: 20px; }
+  .ns-auth-modern .auth-page-navigation { margin-bottom: 24px; }
+  .ns-auth-modern .account-login-card h1 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .ns-auth-modern .account-field, .ns-auth-modern .account-primary { transition: none; } }

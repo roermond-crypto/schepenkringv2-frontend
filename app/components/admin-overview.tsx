@@ -8,6 +8,8 @@ import { api } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
 import { LoadingRows } from "./workspace-loading";
+import { DashboardAppointments, DashboardGraph, DashboardProgress } from "./dashboard-visuals";
+import { dashboardRefreshEvent, RefreshButton, trackDashboardRequest } from "./dashboard-refresh";
 
 type Summary = {
   period: { currency: string };
@@ -40,13 +42,20 @@ type TrendBucket = ReturnType<typeof analyticsDates> & { counts?: Summary["count
 
 function useMetricTrend(today: string, days: number, enabled: boolean) {
   const { revision } = useSession();
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const reload = () => setRefresh(value => value + 1);
+    window.addEventListener(dashboardRefreshEvent, reload);
+    return () => window.removeEventListener(dashboardRefreshEvent, reload);
+  }, []);
   const step = days === 30 ? 5 : 1;
-  const requestKey = `${today}:${days}:${revision}`;
+  const requestKey = `${today}:${days}:${revision}:${refresh}`;
   const [result, setResult] = useState<{ key: string; buckets: TrendBucket[] }>();
 
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
+    const finish = trackDashboardRequest();
     const windows = Array.from({ length: days / step }, (_, index) =>
       analyticsDates(today, step, days - (index + 1) * step));
     const requests = windows.map(range =>
@@ -59,8 +68,8 @@ function useMetricTrend(today: string, days: number, enabled: boolean) {
         return { ...range, counts: response.status === "fulfilled" ? response.value.data.counts : undefined };
       });
       setResult({ key: requestKey, buckets });
-    });
-    return () => controller.abort();
+    }).finally(finish);
+    return () => { controller.abort(); finish(); };
   }, [days, enabled, requestKey, step, today]);
 
   return result?.key === requestKey ? result.buckets : undefined;
@@ -101,11 +110,13 @@ export function AdminOverview({ name, locale }: { name: string; locale: "en" | "
   return (
     <div className="admin-page admin-overview">
       <section className="admin-welcome" aria-labelledby="admin-overview-title">
-        <div><p>{locale === "nl" ? "Welkom terug" : "Welcome back"}, {name}</p><h1 id="admin-overview-title">Admin Overview</h1></div>
+        <div><p className="dashboard-eyebrow">{locale === "nl" ? "JOUW WERKRUIMTE" : "YOUR COMMAND CENTER"}</p><h1 id="admin-overview-title">Admin Overview</h1><p>{locale === "nl" ? "Welkom terug" : "Welcome back"}, {name}. {locale === "nl" ? "Dit is je vloot in één oogopslag." : "Here’s your fleet at a glance."}</p></div>
+        <div className="dashboard-overview-actions"><Link href={`${base}/admin?section=analytics`}>{locale === "nl" ? "Analytics & AI-inzichten" : "Analytics & AI insights"}</Link><span className="dashboard-date"><CalendarDays size={15}/>{new Intl.DateTimeFormat(locale, {day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Amsterdam"}).format(now)}</span><RefreshButton locale={locale}/>
         <div className="admin-segments" role="group" aria-label="Reporting period">
           {[7, 30].map((period) => <button type="button" key={period} aria-pressed={period === days} onClick={() => setDays(period)}>
             {period} {locale === "nl" ? "dagen" : "days"}
           </button>)}
+        </div>
         </div>
       </section>
       <div className="admin-metrics" aria-label="Key metrics" aria-busy={loadingSummary || !trend && Boolean(data)}>
@@ -120,14 +131,19 @@ export function AdminOverview({ name, locale }: { name: string; locale: "en" | "
           </Link>;
         })}
       </div>
+      <div className="dashboard-insights-grid">
+        <DashboardGraph buckets={trend} metrics={metrics} days={days} locale={locale} loading={loadingSummary || (!trend && Boolean(data))}/>
+        <DashboardProgress counts={data?.counts} metrics={metrics} locale={locale}/>
+      </div>
       <section className="admin-panel admin-performance" aria-labelledby="performance-title">
         <header><div><p>Business insights</p><h2 id="performance-title">Performance Snapshot</h2></div><Sparkles size={21} aria-hidden="true" /></header>
         <ApiState error={summary.error} retry={summary.reload}>
           {snapshots && <div className="admin-snapshots">
-            {snapshots.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
+            {snapshots.map(([label, value], index) => <div key={label}><span>{label}</span><strong>{value}</strong>{(index === 1 || index === 2) && <progress aria-label={label} max={100} value={Math.min(100, Math.max(0, (index === 1 ? data?.kpis.viewing_attendance_pct?.value : data?.kpis.offer_to_sale_pct?.value) ?? 0))}/>}</div>)}
           </div>}
         </ApiState>
       </section>
+      {upcoming.error ? <section className="admin-panel"><h2>{locale === "nl" ? "Afspraken & proefvaarten" : "Appointments & test sails"}</h2><ApiState error={upcoming.error} retry={upcoming.reload}/></section> : <DashboardAppointments events={appointments} locale={locale} base={base} loading={!appointments}/>}
       <div className="admin-overview-pair">
         <section className="admin-panel"><h2>Yesterday’s Performance</h2>
           <ApiState error={yesterday.error} retry={yesterday.reload}>

@@ -1,12 +1,14 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import { ArrowDown, ArrowDownUp, ArrowUp, ChevronDown, ClipboardList, Pencil, Plus, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { TaskWorkspace } from "./task-workspace";
+import { TaskPages } from "./task-pages";
 import { api, ApiError, errorMessage } from "../api-client";
 import { AdminEmpty, AdminModule } from "./admin-module";
 import { ApiState, useApi } from "./api-state";
-import { Authenticator, useSession } from "./session-workspace";
+import { useSession } from "./session-workspace";
+import { MfaRedirect } from "./mfa-redirect";
 
 type Locale = "nl" | "en";
 type Task = {
@@ -52,7 +54,7 @@ function options(labels: Record<string, string[]>, language: number) {
 }
 
 export function AdminTasks({ locale }: { locale: Locale }) {
-  return <div lang={locale}><TaskWorkspace /></div>;
+  return <TaskPages parts={[]} locale={locale} />;
 }
 
 export function ApiAdminTasks({ locale }: { locale: Locale }) {
@@ -106,7 +108,7 @@ export function ApiAdminTasks({ locale }: { locale: Locale }) {
   return <AdminModule title={nl ? "Taken toewijzen" : "Task Oversight"}
     label={<><ClipboardList size={16} aria-hidden="true" />{nl ? "Taakbeheer" : "Assign Tasks"}</>}
     description={nl ? "Beheer taaktoewijzingen en volg de voortgang van je team." : "Review assignments and track progress across the team."}>
-    <div className="admin-filters admin-task-filters">
+    <FilterPanel><div className="admin-filters admin-task-filters">
       <label className="admin-search"><Search size={17} aria-hidden="true" />
         <input type="search" aria-label={nl ? "Taken zoeken" : "Search tasks"} placeholder={nl ? "Taken zoeken…" : "Search tasks…"}
           value={query} onChange={event => setQuery(event.target.value)} />
@@ -119,7 +121,7 @@ export function ApiAdminTasks({ locale }: { locale: Locale }) {
       <select aria-label={nl ? "Filter op status" : "Filter by status"} value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">{nl ? "Alle statussen" : "All statuses"}</option>{options(statuses, language)}
       </select>
-    </div>
+    </div></FilterPanel>
     {locations.error ? <ApiState error={locations.error} retry={locations.reload} /> : null}
     <div className="admin-record-tools">
       <p>{rows ? (nl ? `${rows.length} ${rows.length === 1 ? "taak" : "taken"}` : `${rows.length} ${rows.length === 1 ? "task" : "tasks"}`) : ""}</p>
@@ -312,6 +314,6 @@ function TaskEditor({ task, locale, location, canAssign, assignee, cancel, refre
         {nl ? "Taken opnieuw laden" : "Reload tasks"}
       </button>}
     </div>
-  </form>{(error instanceof ApiError && error.code === "MFA_REQUIRED" || staff.error instanceof ApiError && staff.error.code === "MFA_REQUIRED") && <Authenticator />}</>;
+  </form>{(error instanceof ApiError && error.code === "MFA_REQUIRED" || staff.error instanceof ApiError && staff.error.code === "MFA_REQUIRED") && <MfaRedirect />}</>;
 }
 

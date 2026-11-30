@@ -1,9 +1,11 @@
 "use client";
 
+import {FilterPanel} from "./filter-panel";
 import { FinanceWorkspace } from "./finance-workspace";
 
 import { Search } from "lucide-react";
 import Link from "next/link";
+import {ResourcePage,useResourcePage} from "./resource-page";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { adminViews, type AdminViewKey } from "../admin-preview-data";
@@ -11,7 +13,7 @@ import { ApiState, useApi } from "./api-state";
 import { AdminOverview } from "./admin-overview";
 import { AdminEmpty, AdminModule, AdminStatus } from "./admin-module";
 import { AdminSchedule } from "./admin-schedule";
-import { AdminTasks } from "./admin-tasks";
+import { ApiAdminTasks } from "./admin-tasks";
 import { FormsManager } from "./forms-manager";
 import { WorkflowManager } from "./workflow-manager";
 import { WorkflowReviews } from "./workflow-reviews";
@@ -21,13 +23,13 @@ import { PortalHome } from "./portal-home";
 import { AdminInbox } from "./admin-inbox";
 import { AiOffice } from "./ai-office";
 import { OfficeAdmin, type OpsView } from "./office-admin";
-import { Authenticator, useSession } from "./session-workspace";
+import { useSession } from "./session-workspace";
+import { SecuritySettingsLink } from "./mfa-redirect";
 import { AuditWorkspace, CmsLanguageWorkspace, HarbourWorkspace, KeywordsWorkspace, SocialWorkspace } from "./remaining-admin-pages";
 import { YachtWorkspace } from "./yacht-workspace";
 import { ContractStudio } from "./contract-studio";
 import { DealWorkspace } from "./deal-workspace";
 import { AccountIdentity, ReferenceDashboard, ReferenceMetrics } from "./reference-dashboard";
-import { ScreenshotTools } from "./screenshot-actions";
 
 type RecordRow = Record<string, unknown>;
 type Column = [key: string, label: string];
@@ -63,12 +65,8 @@ export function DashboardHome({ locale = "en" }: { locale?: "en" | "nl" }) {
   return platformAdmin ? <AdminOverview name={account.display_name} locale={locale} /> : <PortalHome locale={locale} />;
 }
 
-export function DashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: "en" | "nl" }) {
-  const { platformAdmin, account } = useSession();
-  const areas:Partial<Record<AdminViewKey,Parameters<typeof ScreenshotTools>[0]["area"]>>={"admin/users":"users","admin/yachts":"yachts","admin/biddings":"bids","admin/harbors":"harbors","admin/keywords":"keywords","admin/schedule":"appointments",chat:"conversations"};
-  const permissions:Partial<Record<AdminViewKey,string>>={"admin/users":"users.view","admin/yachts":"yachts.view","admin/biddings":"cases.view",chat:"conversations.read","admin/schedule":"appointments.view"};
-  const area=areas[page];
-  return <ReferenceDashboard page={page} locale={locale}>{area&&platformAdmin&&(!permissions[page]||account.capabilities.includes(permissions[page]!))&&<ScreenshotTools area={area}/>}<ExistingDashboardPageContent page={page} locale={locale} /></ReferenceDashboard>;
+export function DashboardPageContent({page, locale = "en"}: {page: AdminViewKey; locale?: "en" | "nl"}) {
+  return <ReferenceDashboard page={page} locale={locale}><ExistingDashboardPageContent page={page} locale={locale} /></ReferenceDashboard>;
 }
 
 function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminViewKey; locale?: "en" | "nl" }) {
@@ -80,7 +78,7 @@ function ExistingDashboardPageContent({ page, locale = "en" }: { page: AdminView
     <Suspense fallback={<p role="status">{locale === "nl" ? "Jachten laden…" : "Loading yachts…"}</p>}><YachtPage locale={locale} /></Suspense>
   </AdminModule>;
   if (page === "admin/roles-permissions") return <IdentityAdmin />;
-  if (page === "admin/tasks") return <AdminTasks locale={locale} />;
+  if (page === "admin/tasks") return <ApiAdminTasks locale={locale} />;
   if (page === "admin/schedule") return <AdminModule title={locale === "nl" ? "Kalender" : "Calendar"}
     description={locale === "nl" ? "Afspraken, bezichtigingen en havenplanning." : "Appointments, viewings and harbour planning."}>
     <Suspense fallback={<ApiState />}><AdminSchedule locale={locale} /></Suspense>
@@ -104,7 +102,7 @@ function DashboardSection({ page, locale }: { page: AdminViewKey; locale: "en" |
   const { account, activeRole } = useSession();
   const list = lists[page];
   if (page === "admin/biddings") return <DealWorkspace locale={locale} />;
-  if (page === "account") return <AccountIdentity locale={locale}><Authenticator /></AccountIdentity>;
+  if (page === "account") return <AccountIdentity locale={locale}><SecuritySettingsLink locale={locale} /></AccountIdentity>;
   if (page === "chat") {
     if (activeRole && ["buyer", "seller"].includes(activeRole.key) && account.readiness[activeRole.key]?.mode !== "full") {
       return <AdminEmpty>{locale === "nl" ? "Voltooi eerst de onboarding voor deze rol." : "Complete onboarding for this role before opening messages."}</AdminEmpty>;
@@ -140,7 +138,9 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
   const [term, setTerm] = useState("");
   const [index, setIndex] = useState(1);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string>();
+  const route=useResourcePage("users");
+  const selected=page==="admin/users"?route.id:undefined;
+  const setSelected=(value?:string)=>{if(page==="admin/users"&&value)route.open(value);};
   const [status, setStatus] = useState("");
   const [base, query] = list.path.split("?");
   const params = new URLSearchParams(query);
@@ -155,6 +155,7 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
   const title = page === "admin/biddings" ? "Offers by case" :
     page === "admin/observability" ? "Webhook deliveries" : undefined;
 
+  if(page==="admin/users" && selected) return <ResourcePage title="User details" back={route.href()}><RecordDetails page={page} id={selected}/></ResourcePage>;
   return <>
     {page === "admin/users" && rows && <ReferenceMetrics items={[
       {label:"Users on this page",value:rows.length},
@@ -164,7 +165,7 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
     ]}/>}
     <section className="workspace-panel">
       {title && <h2>{title}</h2>}
-      {list.statusFilter && <div className="workspace-actions"><label>Status
+      {(list.statusFilter || list.search) && <FilterPanel>{list.statusFilter && <div className="workspace-actions"><label>Status
         <select value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="">{list.statusFilter.initial}</option>
           {list.statusFilter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -175,7 +176,7 @@ function DashboardList({ page, list }: { page: AdminViewKey; list: List }) {
         setTerm(String(new FormData(event.currentTarget).get("query")).trim());
         setIndex(1); setCursor(null); setSelected(undefined);
       }}><div className="admin-search"><Search size={17} aria-hidden="true" /><input aria-label={adminViews[page].label + " search"}
-        type="search" name="query" placeholder="Search records" maxLength={100} /></div><button>Search</button></form>}
+        type="search" name="query" placeholder="Search records" maxLength={100} /></div><button>Search</button></form>}</FilterPanel>}
       <ApiState error={state.error} retry={state.reload}>
         {rows && <>
           {rows.length > 0 ? page === "admin/marketing" ? <div className="admin-module-grid">

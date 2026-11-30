@@ -1,6 +1,7 @@
 export type ScheduleLocale = "en" | "nl";
+export type CalendarLanguageCode = ScheduleLocale | "de";
 export const scheduleZone = "Europe/Amsterdam";
-export const calendarHref = (locale: ScheduleLocale) => `/${locale}/dashboard/admin/schedule`;
+export const calendarHref = (locale: ScheduleLocale) => `/${locale}/dashboard/planning`;
 export const isRecordId = (value: string | null): value is string => !!value && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(value);
 export function calendarReturn(input: string | URLSearchParams, forLogin = true) {
   const source = new URLSearchParams(input);
@@ -19,7 +20,7 @@ export const shiftDay = (value: string, days: number) => {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 };
-export const localFormat = (locale: ScheduleLocale, timeZone = scheduleZone) =>
+export const localFormat = (locale: CalendarLanguageCode, timeZone = scheduleZone) =>
   new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium", timeStyle: "short" });
 export function timeIn(value: string, timeZone: string) {
   const format = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit",
@@ -33,6 +34,8 @@ export type CalendarAppointment = {
   timezone: string; location_id: string; case_id: string | null; yacht_id: string | null;
   organizer_id: string | number; version: number; notes_private: string | null; needs_assignment: boolean;
   dimension_review: boolean; hold_expires_at: string | null;
+  workflow_blocker?: string | null; workflow_instance_id?: string | null;
+  email_deliveries?: { id: string; status: string; reason_code: string | null }[];
   participants: { id: string; role: string; user_id: number | string; attendance: string }[];
   resources: { resource_id: string; status: string }[];
 };
@@ -55,5 +58,11 @@ export const appointmentLabels = {
   new: ["Requested", "Aangevraagd"], proposed: ["Proposed", "Voorgesteld"], converted: ["Booked", "Ingepland"],
   todo: ["To do", "Te doen"], in_progress: ["In progress", "Bezig"], blocked: ["Blocked", "Geblokkeerd"], done: ["Done", "Afgerond"],
 } as const;
-export const appointmentLabel = (value: string, locale: ScheduleLocale) =>
-  appointmentLabels[value as keyof typeof appointmentLabels]?.[locale === "nl" ? 1 : 0] ?? value.replaceAll("_", " ");
+const germanLabels: Record<string, string> = {
+  viewing: "Besichtigung", call: "Anruf", sea_trial: "Probefahrt", inspection: "Inspektion", handover: "Übergabe", harbour_service: "Hafendienst",
+  confirmed: "Bestätigt", pending_approval: "Freigabe ausstehend", hold: "Reserviert", cancelled: "Abgesagt", declined: "Abgelehnt", completed: "Abgeschlossen",
+  no_show: "Nicht erschienen", busy: "Belegt", new: "Angefragt", requested: "Angefragt", proposed: "Vorgeschlagen", converted: "Eingeplant",
+  todo: "Zu erledigen", in_progress: "In Bearbeitung", blocked: "Gesperrt", done: "Erledigt", broker: "Makler", staff: "Mitarbeiter", manager: "Manager",
+};
+export const appointmentLabel = (value: string, locale: CalendarLanguageCode) =>
+  (locale === "de" ? germanLabels[value] : appointmentLabels[value as keyof typeof appointmentLabels]?.[locale === "nl" ? 1 : 0]) ?? value.replaceAll("_", " ");

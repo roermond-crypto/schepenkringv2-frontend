@@ -1,5 +1,7 @@
 node_modules/
 .next/
+.navigation-real-test-results/
+.next-foundation-*/
 out/
 .npm-cache/
 *.tsbuildinfo
@@ -24,12 +26,20 @@ test-results/
 *.spec.tsx
 *.spec.js
 *.spec.mjs
+!navigation.spec.ts
+!navigation-real.spec.ts
 *.test.ts
 *.test.tsx
 *.test.js
 *.test.mjs
 playwright.config.*
 *.playwright.config.*
+!navigation.playwright.config.ts
+!navigation-real.playwright.config.ts
+!redesign.spec.ts
+!redesign.playwright.config.ts
+.next-navigation-redesign/
+tsconfig.navigation-local.json
 *-fixture.*
 *.fixture.*
 *.fixtures.*
@@ -57,3 +67,94 @@ coverage/
 *.trace.zip
 .next-*/
 .task*-test-results/
+
+# Task 03 frontend regression coverage
+!cms-gaps.spec.ts
+!cms-gaps.playwright.config.ts
+!scripts/cms-qa-fixture.mjs
+
+# Task 05 frontend regression coverage
+!workflows.spec.ts
+!workflows.playwright.config.ts
+
+# Task 12 frontend regression coverage
+!office.spec.ts
+!office.playwright.config.ts
+
+# Task 10 frontend regression coverage
+!contracts.spec.ts
+!contracts.playwright.config.ts
+
+# Video Studio frontend regression coverage
+!video-studio.spec.ts
+!video-studio.playwright.config.ts
+.video-studio-test-results/
+
+# Reproducible Task 14 release checks
+!pwa.spec.ts
+!playwright.config.ts
+!release.spec.ts
+!release.playwright.config.ts
+public/pwa-version.js
+.lighthouseci/
+npm-audit.json
+
+# Seller intake frontend regression coverage
+!seller-intake.spec.ts
+!seller-intake.playwright.config.ts
+
+# Shared location picker frontend regression coverage
+!places.spec.ts
+!places.playwright.config.ts
+
+# Task 04 dynamic forms and research frontend coverage
+!forms.spec.ts
+!forms.playwright.config.ts
+
+# Task 02 identity frontend regression coverage
+!identity.spec.ts
+!identity.playwright.config.ts
+
+# Task 06 marketplace preview and notification regression coverage
+.next-task06-gaps/
+!marketplace-gaps.spec.ts
+!marketplace-gaps.playwright.config.ts
+!marketplace-gaps-fixture.mjs
+
+# Task 09 calendar frontend regression coverage
+!calendar.spec.ts
+!calendar.playwright.config.ts
+
+# Task 01 foundation browser regression coverage
+!foundation.spec.ts
+!foundation.playwright.config.ts
+!scripts/foundation-client.test.mjs
+!scripts/feed-client.test.mjs
+
+# Local development logs
+*.log
+
+# Task 16 frontend analytics regression coverage
+!analytics.spec.ts
+!analytics.playwright.config.ts
+!scripts/analytics-fixture.mjs
+
+# Task 08 inbox and deal workspace regression coverage
+!deals.spec.ts
+!deals.playwright.config.ts
+!tsconfig.deals.json
+
+# Task 15 API-backed seller and buyer regression coverage
+!task15.spec.ts
+!task15.playwright.config.ts
+!scripts/task15-fixture.mjs
+!tsconfig.task15.json
+
+# Central authentication regression coverage
+!authentication.spec.ts
+!authentication.playwright.config.ts
+
+# Seller signup and public marketplace regression coverage
+!marketplace-refresh.spec.ts
+!marketplace-refresh.playwright.config.ts
+!marketplace-refresh-fixture.mjs

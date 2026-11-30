@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import {useUnsavedChanges} from "./unsaved-changes";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, errorMessage, mutation } from "../api-client";
 import { fieldText, previewImage, query, seoFields, textFields, type Binding, type CmsDocument, type CmsImage, type CmsLocale, type DocumentRow, type Fields, type HistoryRow, type Scope, type Section, type Seo, type Snapshot } from "../cms";
 import { MediaPicker } from "./cms-media-picker";
 import { SectionsEditor, SnapshotDetails } from "./cms-sections";
+import { CmsConflict } from "./cms-conflict";
 
 export type EditorProps = {
   row?: DocumentRow; binding?: Binding; initialSeo?: Seo; locale: CmsLocale; scope: Scope; context?: string; capabilities: string[];
   focus?: string; onPreview?: (snapshot?: Snapshot) => void; onChange: () => void; close: () => void;
+  onCreated?: (id: string) => void;
   platformAdmin?: boolean; onGuardChange?: (guard: {dirty: boolean; busy: boolean}) => void;
 };
 const initialReason = "Redactionele wijziging";
@@ -31,7 +34,7 @@ export async function revisionPreview(id: string, revision: string): Promise<Sna
   return {...data, media};
 }
 
-export function CmsEditor({ row, binding, initialSeo, locale, scope, context, capabilities, focus, onPreview, onChange, close, platformAdmin, onGuardChange }: EditorProps) {
+export function CmsEditor({ row, binding, initialSeo, locale, scope, context, capabilities, focus, onPreview, onChange, close, platformAdmin, onGuardChange, onCreated }: EditorProps) {
   const [record, setRecord] = useState<CmsDocument>();
   const [fields, setFields] = useState<Fields>(binding?.fields ?? {});
   const [seo, setSeo] = useState<Seo>({});
@@ -41,6 +44,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
   const [newType, setType] = useState<"page"|"block">(row?.type ?? "page");
   const [ready, setReady] = useState(!row);
   const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty,locale === "nl");
   const [history, setHistory] = useState<HistoryRow[]>();
   const [historyPage, setHistoryPage] = useState(1);
   const [historyLast, setHistoryLast] = useState(1);
@@ -95,7 +99,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
   function failure(e: unknown) {
     setError(errorMessage(e)); setStatus("");
     if (e instanceof ApiError) {
-      if (e.status === 409) setConflict(true);
+      if (e.status === 409 && e.code === "CONTENT_VERSION_CONFLICT") setConflict(true);
       if ([401,403,404].includes(e.status) && e.code !== "MFA_REQUIRED") {
         setBlocked(true); setPreview(undefined); setFields({}); setSeo({}); setDirty(false); onPreview?.();
       }
@@ -118,13 +122,14 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
 
     inFlight.current = true; setBusy(true); setError(""); setStatus("Concept opslaan…");
     try {
-      const data = {locale, change_reason: reason.trim(), ...(changes.length ? {changes} : {}), ...(Object.keys(changedSeo).length ? {seo: changedSeo} : {})};
+      const data = {locale, base_revision_id: record?.draft?.revision_id, change_reason: reason.trim(), ...(changes.length ? {changes} : {}), ...(Object.keys(changedSeo).length ? {seo: changedSeo} : {})};
       const {data: result} = record
         ? await mutation<CmsDocument>(`/content/${record.id}${localeQuery}`, "PATCH", data, record.version)
         : await mutation<CmsDocument>("/content" + localeQuery, "POST", {...data, ...scope, path: newPath, key: newKey, type: newType});
       setRecord(result); saved.current = {fields, seo}; setDirty(false);
       setStatus("Concept opgeslagen. De live pagina is niet gewijzigd.");
       setHistory(undefined);
+      if (!record) onCreated?.(result.id);
     } catch (e) { failure(e); }
     finally { inFlight.current = false; setBusy(false); }
   }
@@ -178,9 +183,25 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
     close();
   }
 
+  async function submitReview() {
+    if (!record?.draft || inFlight.current || dirty || conflict || reason.trim().length < 3) return;
+    inFlight.current = true; setBusy(true); setError(""); setStatus("");
+    try {
+      await mutation(`/content/${record.id}/reviews`, "POST", {locale, revision_id: record.draft.revision_id, note: reason.trim()}, record.version);
+      setStatus("Concept ingediend voor review. De live pagina is niet gewijzigd.");
+    } catch (e) {failure(e);}
+    finally {inFlight.current = false; setBusy(false);}
+  }
+
   const canPublish = can("pages.publish") && (platformAdmin || scope.scope_type !== "platform");
   return <div className="cms-stack">
     {error && <p className="cms-error" role="alert">{error}</p>}
+    {conflict && record && !blocked && <CmsConflict id={record.id} locale={locale} base={saved.current} local={{fields, seo}} defaults={binding?.fields}
+      revoke={failure} reconcile={(current, baseline, merged) => {
+        setRecord(current); saved.current = baseline; setFields(merged.fields); setSeo(merged.seo);
+        setSelectedImage(undefined); setPicker(undefined); setPreview(undefined); setHistory(undefined);
+        setDirty(JSON.stringify(baseline) !== JSON.stringify(merged)); setConflict(false); setError(""); setStatus("Keuzes toegepast op concept.");
+      }} />}
     {conflict && <button type="button" disabled={busy} onClick={() => {
       if (window.confirm("Laatste versie laden en lokale wijzigingen weggooien?")) {
         setPreview(undefined); setStatus(""); if (row) setReload(reload + 1); else close();
@@ -190,7 +211,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
       <p>{locale.toUpperCase()} · {record?.path ?? binding?.path ?? "Nieuw item"} · {live ? "Gepubliceerd" : "Geen live vertaling"}
         {record?.draft && live?.revision_id !== record.draft.revision_id ? " · Nieuw concept" : ""}</p>
       {record && !record.draft && <p>Er is nog geen concept voor deze taal. De website behoudt haar bestaande inhoud.</p>}
-      <fieldset className="cms-stack cms-fieldset" ref={form} disabled={busy || !editable || conflict}>
+      <fieldset className="cms-stack cms-fieldset" ref={form} disabled={busy || !editable || conflict} onChange={()=>setDirty(true)}>
         {!record && !binding && <div className="cms-fields">
           <label>Type <select value={newType} onChange={e => setType(e.target.value as typeof newType)}><option value="page">Pagina</option><option value="block">Blok</option></select></label>
           <label>Route <input placeholder="/voorbeeld" value={newPath} onChange={e => setPath(e.target.value)} /></label>
@@ -226,6 +247,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
       <div className="cms-actions">
         {editable && <button type="button" disabled={busy || conflict || reason.trim().length < 3 || (record && !dirty) || (!record && (!title.trim() || !newPath || !newKey))} onClick={save}>Concept opslaan</button>}
         {record?.draft && <button type="button" disabled={busy || dirty} onClick={() => showPreview(record.draft!.revision_id)}>Concept bekijken</button>}
+        {editable && record?.draft && record.draft.revision_id !== live?.revision_id && <button type="button" disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={submitReview}>Indienen voor review</button>}
         {canPublish && record?.draft && record.status === "active" && record.draft.revision_id !== live?.revision_id && <button type="button"
           disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("publish", record.draft!.revision_id)}>Publiceren</button>}
         {record && <button type="button" disabled={busy} onClick={() => loadHistory(1)}>Geschiedenis</button>}
@@ -246,7 +268,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
           <span>{historyPage} / {historyLast}</span><button type="button" disabled={busy || historyPage >= historyLast} onClick={() => loadHistory(historyPage + 1)}>Volgende</button></div>
       </div>}
       {preview && <section className="cms-card"><h3>Privévoorbeeld · {preview.locale.toUpperCase()}</h3><SnapshotDetails snapshot={preview}/><button type="button" onClick={() => setPreview(undefined)}>Voorbeeld sluiten</button></section>}
-      {row?.type === "page" && row.scope_type === "platform" && ["/","/aankopen","/verkopen"].includes(row.path) && <Link href={"/nl" + (row.path === "/" ? "" : row.path)}>Op de website openen</Link>}
+      {row?.type === "page" && row.scope_type === "platform" && ["/","/aankopen","/verkopen"].includes(row.path) && <Link href={"/" + locale + (row.path === "/" ? "" : row.path)}>Op de website openen</Link>}
     </>}
   </div>;
 }

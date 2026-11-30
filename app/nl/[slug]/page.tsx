@@ -1,5 +1,6 @@
 import { Anchor, ArrowRight, ArrowUpRight, BadgeCheck, Mail, MapPin, Phone, Plus } from "lucide-react";
 import type { Metadata } from "next";
+import type { CmsLocale } from "../../cms";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,10 +8,13 @@ import { PublicHero } from "../../components/public-hero";
 import { InlineCms, InlineSections, InlineText } from "../../components/inline-cms";
 import { publishedMetadata, publishedPage } from "../../cms-public";
 import { VideoWalkthrough } from "../../components/video-walkthrough";
-import { liveSite, questions, routes } from "../../content";
+import { BrokerContact } from "../../components/broker-contact";
+import { questions, routes } from "../../content";
+import { pwaBrandName } from "../../navigation-brand";
 import { discoveryPages, servicePages } from "../../interior-content";
 import "../../reference-home.css";
 import "../../reference-interior.css";
+import { localizedHref } from "../../public-navigation";
 
 const pages = {
   ...servicePages,
@@ -19,7 +23,7 @@ const pages = {
   faq: { label: "Veelgestelde vragen" },
 };
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = { params: Promise<{ slug: string; locale?: CmsLocale }> };
 type Action = { label: string; href: string };
 type DirectoryIntroProps = {
   label: string;
@@ -35,13 +39,13 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, locale = "nl" } = await params;
   if (!Object.hasOwn(pages, slug)) notFound();
   const page = pages[slug as keyof typeof pages];
   return {
-    title: `${page.label} | NauticSecure`,
+    title: `${page.label} | ${pwaBrandName}`,
     description: "description" in page ? page.description : undefined,
-    ...((slug === "aankopen" || slug === "verkopen") ? publishedMetadata(await publishedPage("/nl/" + slug)) : {}),
+    ...((slug === "aankopen" || slug === "verkopen") ? publishedMetadata(await publishedPage("/" + locale + "/" + slug, locale)) : {}),
   };
 }
 
@@ -72,21 +76,23 @@ function QuestionList() {
 }
 
 export default async function InteriorPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { slug, locale = "nl" } = await params;
+  const local = (href: string) => localizedHref(href, locale);
   if (slug === "aankopen" || slug === "verkopen") {
-    const page = servicePages[slug];
-    const published = await publishedPage("/nl/" + slug);
+    const source = servicePages[slug];
+    const page = {...source, action: {...source.action, href: local(source.action.href)}, secondary: {...source.secondary, href: local(source.secondary.href)}};
+    const published = await publishedPage("/" + locale + "/" + slug, locale);
     const binding = {path: "/" + slug, key: slug === "aankopen" ? "buying" : "selling", fields: {
       "hero.title": page.title, "hero.description": page.description, "cta.label": page.action.label, "cta.href": page.action.href,
       "body.title": page.overviewTitle, "body.description": page.overview,
     }};
     return (
-      <InlineCms binding={binding} published={published}>
+      <InlineCms locale={locale} binding={binding} published={published}>
       <main id="inhoud" className="reference-home reference-interior">
         <PublicHero {...page} variant="reference" photoFirst={slug === "aankopen"} />
         {slug === "verkopen" && <section className="reference-width" style={{ paddingBlock: 30, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", justifyContent: "space-between" }} aria-labelledby="quick-start-title">
           <div><p className="eyebrow">Eenvoudig beginnen</p><h2 id="quick-start-title">Verkoop mijn boot — Start in 1 minuut</h2><p>Een kort formulier. Details en foto's kun je later aanvullen.</p></div>
-          <Link className="button button-dark" href="/nl/verkopen/start">Start mijn aanmelding <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="button button-dark" href={`/${locale}/verkopen/start`}>Start mijn aanmelding <ArrowRight size={17} aria-hidden="true" /></Link>
         </section>}
         <section className="reference-width reference-service-overview" aria-labelledby="overview-title">
           <div className="reference-service-heading">
@@ -134,7 +140,7 @@ export default async function InteriorPage({ params }: PageProps) {
           <div><p className="eyebrow">{page.label}</p><h2 id="next-step-title">Zet de volgende stap.</h2></div>
           <div className="button-group">
             <Link className="button button-primary" href={page.action.href}>{page.action.label}<ArrowRight size={17} aria-hidden="true" /></Link>
-            <Link className="button button-outline" href={routes.contact}>Neem contact op</Link>
+            <Link className="button button-outline" href={local(routes.contact)}>Neem contact op</Link>
           </div>
         </section>
       </main>
@@ -157,7 +163,7 @@ export default async function InteriorPage({ params }: PageProps) {
               </article>
             ))}
           </div>
-          <Link className="text-link" href={page.followUp.href}>{page.followUp.label} <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="text-link" href={local(page.followUp.href)}>{page.followUp.label} <ArrowRight size={17} aria-hidden="true" /></Link>
         </section>
       </main>
     );
@@ -170,23 +176,23 @@ export default async function InteriorPage({ params }: PageProps) {
           <Image src="/images/hero-harbor.webp" alt="" fill sizes="100vw" preload />
           <div className="reference-width">
             <p className="eyebrow">Contact</p>
-            <h1 id="contact-page-title">Vandaag informeren</h1>
-            <p>Neem contact op over de aankoop of verkoop van een boot, of over samenwerken met NauticSecure.</p>
+            <h1 id="contact-page-title">{locale === "en" ? "Get in touch today" : "Vandaag informeren"}</h1>
+            <p>{locale === "en" ? "Contact us about buying or selling a boat, or working together." : "Neem contact op over de aankoop of verkoop van een boot, of over samenwerken."}</p>
           </div>
         </section>
         <section className="reference-width reference-contact-grid" aria-labelledby="contact-title">
           <div className="reference-contact-card">
-            <h2 id="contact-title">Een aanvraag sturen</h2>
-            <p>Stel je vraag via e-mail, bel ons of gebruik het contactformulier.</p>
-            <Link className="button button-dark" href={liveSite + routes.contact}>Open het contactformulier <ArrowUpRight size={17} aria-hidden="true" /></Link>
+            <h2 id="contact-title">{locale === "en" ? "Send an enquiry" : "Een aanvraag sturen"}</h2>
+            <p>{locale === "en" ? "Ask your question using the contact form." : "Stel je vraag via het contactformulier."}</p>
+            <BrokerContact locale={locale} />
           </div>
           <div className="reference-contact-card">
             <h2>Contactgegevens</h2>
-            <ul className="contact-list">
+            {pwaBrandName === "NauticSecure" ? <ul className="contact-list">
               <li><Mail size={22} aria-hidden="true" /><div><h3>E-mail</h3><a href="mailto:info@nauticsecure.nl">info@nauticsecure.nl</a></div></li>
               <li><Phone size={22} aria-hidden="true" /><div><h3>Telefoon</h3><a href="tel:+31320711340">+31 320 711 340</a></div></li>
               <li><MapPin size={22} aria-hidden="true" /><div><h3>Adres</h3><address>Hertenerweg 2<br />6049 AA Herten</address></div></li>
-            </ul>
+            </ul> : <p>{locale === "en" ? "Use the form to contact Schepenkring." : "Gebruik het formulier om contact op te nemen met Schepenkring."}</p>}
           </div>
         </section>
       </main>
@@ -200,7 +206,7 @@ export default async function InteriorPage({ params }: PageProps) {
         <section className="reference-width reference-service-faq" aria-labelledby="answers-title">
           <h2 id="answers-title">Kopen en verkopen</h2>
           <QuestionList />
-          <Link className="text-link" href={routes.contact}>Stel een andere vraag <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="text-link" href={local(routes.contact)}>Stel een andere vraag <ArrowRight size={17} aria-hidden="true" /></Link>
         </section>
       </main>
     );

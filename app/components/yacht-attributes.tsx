@@ -5,6 +5,7 @@ import { mutation } from "../api-client";
 import { labelFor, type Labels } from "../marketplace";
 import { ApiState, useApi } from "./api-state";
 import { FormInput, newRowKey, type Answer, type Field } from "./participant-kyc";
+import { useUnsavedChanges } from "./unsaved-changes";
 import { useSession } from "./session-workspace";
 import { pretty, useYachtAction, YachtActionState, type Locale } from "./yacht-actions";
 
@@ -66,6 +67,7 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
   const [added, setAdded] = useState<Record<string, string[]>>({});
   const [migration, setMigration] = useState(false);
   const [approved, setApproved] = useState<string[]>([]);
+  useUnsavedChanges(Object.keys(changes).length > 0, locale === "nl");
   const preview = useApi<MigrationPreview>(migration ? path + "/migration" : null);
   const current = useMemo(() => new Map(data.values.map(value => [cell(value.field_key,value.repeat_instance_key), value])), [data.values]);
   const schema = data.schema;

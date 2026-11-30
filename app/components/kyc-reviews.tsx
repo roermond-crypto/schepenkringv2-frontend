@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import {FilterPanel} from "./filter-panel";
+import Link from "next/link";
+import {ResourcePage,useResourcePage} from "./resource-page";
+import {useUnsavedChanges} from "./unsaved-changes";
+import { useEffect, useState, type FormEvent } from "react";
 import { errorMessage, mutation, signedApiPath } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
+import { KycResearch } from "./kyc-research";
 
 type QueueItem = { submission_id: string; role_key: string; status: string; submitted_at: string | null };
 type Review = QueueItem & {
@@ -20,7 +25,10 @@ function readable(value: string) {
 }
 
 export function KycReviews() {
-  const [selected, setSelected] = useState<string>();
+  const route=useResourcePage("forms/reviews");
+  const selected=route.id;
+  const setSelected=(value?:string)=>{if(value)route.open(value);};
+  useEffect(() => { const id = new URLSearchParams(window.location.search).get("submission"); if (!selected && id && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(id)) route.saved(id); }, []);
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -30,9 +38,10 @@ export function KycReviews() {
   const list = useApi<QueueItem[]>("/kyc/reviews?" + params);
   const detail = useApi<Review>(selected ? "/kyc/reviews/" + selected : null);
 
+  if(selected) return <ResourcePage title="KYC review" back={route.href()} edit={!route.editing ? route.href(selected,true) : undefined}><ApiState error={detail.error} retry={detail.reload}>{detail.result && <ReviewDetails key={selected+":"+detail.result.data.version} review={detail.result.data} editable={route.editing} reload={detail.reload}/>}</ApiState></ResourcePage>;
   return <>
     <section className="workspace-panel">
-      <div className="workspace-actions">
+      <FilterPanel><div className="workspace-actions">
         <label>Role <select value={role} onChange={(event) => { setRole(event.target.value); setPage(1); setSelected(undefined); }}>
           <option value="">All</option><option value="buyer">Buyer</option><option value="seller">Seller</option>
         </select></label>
@@ -40,13 +49,13 @@ export function KycReviews() {
           <option value="">All</option><option value="submitted">Submitted</option><option value="under_review">Under review</option>
           <option value="needs_correction">Needs correction</option><option value="approved">Approved</option><option value="rejected">Rejected</option>
         </select></label>
-      </div>
+      </div></FilterPanel>
       <ApiState error={list.error} retry={list.reload}>
         {list.result && <>
           {list.result.data.length ? <div className="workspace-table"><table>
             <thead><tr><th>Submission</th><th>Role</th><th>Status</th><th>Submitted</th></tr></thead>
             <tbody>{list.result.data.map((item) => <tr key={item.submission_id}>
-              <td><button type="button" onClick={() => setSelected(item.submission_id)}>{item.submission_id}</button></td>
+              <td><Link href={route.href(item.submission_id)}>{item.submission_id}</Link></td>
               <td>{readable(item.role_key)}</td><td>{readable(item.status)}</td>
               <td>{item.submitted_at ? new Date(item.submitted_at).toLocaleDateString() : "–"}</td>
             </tr>)}</tbody>
@@ -67,11 +76,13 @@ export function KycReviews() {
   </>;
 }
 
-function ReviewDetails({ review, reload }: { review: Review; reload: () => void }) {
+function ReviewDetails({ review, reload, editable=true }: { review: Review; reload: () => void; editable?: boolean }) {
   const { account } = useSession();
   const [revealed, setRevealed] = useState<Review>();
   const [decision, setDecision] = useState("approved");
   const [pending, setPending] = useState(false);
+  const [dirty,setDirty]=useState(false);
+  useUnsavedChanges(dirty);
   const [error, setError] = useState<unknown>();
   const path = "/kyc/reviews/" + review.submission_id;
   const label = (key: string) => {
@@ -79,6 +90,7 @@ function ReviewDetails({ review, reload }: { review: Review; reload: () => void 
     return labels?.en ?? labels?.nl ?? readable(key);
   };
   const canDecide = review.status === "under_review" && String(review.reviewer_id) === account.id;
+  const evidenceNotReady = review.evidence.some(item => item.status !== "ready");
   const canReadSensitive = account.capabilities.includes("kyc.sensitive.read") || account.roles.some(({ key }) => key === "super_admin");
 
   async function act(operation: () => Promise<void>) {
@@ -100,7 +112,7 @@ function ReviewDetails({ review, reload }: { review: Review; reload: () => void 
         ...(decision === "needs_correction" ? { field_keys: form.getAll("field_keys") } : {}),
         ...(expires ? { expires_at: new Date(expires).toISOString().replace(/\.\d{3}Z$/, "Z") } : {}),
       }, review.version);
-      reload();
+      setDirty(false);reload();
     });
   }
 
@@ -131,11 +143,11 @@ function ReviewDetails({ review, reload }: { review: Review; reload: () => void 
     {review.reviews.length > 0 && <><h3>Decision history</h3><ul>{review.reviews.map((item) => <li key={item.id}>
       {readable(item.decision)} · {readable(item.reason_code)} · {new Date(item.reviewed_at).toLocaleDateString()}
     </li>)}</ul></>}
-    {review.status === "submitted" && <button type="button" disabled={pending} onClick={() => void act(async () => {
+    {editable && review.status === "submitted" && <button type="button" disabled={pending} onClick={() => void act(async () => {
       await mutation(path + "/claim", "POST", {}, review.version);
       reload();
     })}>Claim review</button>}
-    {canDecide && <form className="workspace-fields" onSubmit={decide}>
+    {editable && canDecide && <form className="workspace-fields" onSubmit={decide} onChange={()=>setDirty(true)}>
       <label>Decision <select value={decision} onChange={(event) => setDecision(event.target.value)}>
         <option value="approved">Approve</option><option value="needs_correction">Request correction</option><option value="rejected">Reject</option>
       </select></label>
@@ -148,24 +160,10 @@ function ReviewDetails({ review, reload }: { review: Review; reload: () => void 
       </fieldset>}
       {decision === "approved" && <label>Expiry (optional, local time)<input name="expires" type="datetime-local" /></label>}
       <label>Private notes (optional)<textarea name="notes" maxLength={4000} /></label>
-      <button disabled={pending}>Record decision</button>
+      {evidenceNotReady && decision === "approved" && <p role="status">Approval is blocked until all evidence scans are ready.</p>}
+      <button disabled={pending || (decision === "approved" && evidenceNotReady)}>Record decision</button>
     </form>}
     {error !== undefined && <ApiState error={error} retry={reload} />}
-    <ResearchAvailability path={path} />
-  </section>;
-}
-
-function ResearchAvailability({ path }: { path: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const state = useApi<{ status: "unavailable"; reason_code: string }>(expanded ? path + "/research-availability" : null);
-  const reason = state.result?.data.reason_code;
-  const text = reason === "POLICY_APPROVAL_REQUIRED" ? "AI research requires a recorded privacy policy approval."
-    : reason === "SUBJECT_NOT_ELIGIBLE" ? "This submission is outside the scope for individual Buyer or Seller research."
-      : "The person-research pipeline is unavailable.";
-
-  return <section>
-    <h3>AI Research &amp; Sources</h3>
-    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? "Close research status" : "Check research status"}</button>
-    {expanded && <ApiState error={state.error} retry={state.reload}>{state.result && <p role="status">{text}</p>}</ApiState>}
+    <KycResearch submissionId={review.submission_id} />
   </section>;
 }

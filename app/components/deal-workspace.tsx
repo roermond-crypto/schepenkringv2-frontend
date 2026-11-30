@@ -1,5 +1,7 @@
 "use client";
+import {FilterPanel} from "./filter-panel";
 
+import { useSectionRouter as useRouter } from "./parent-section";
 import { useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
 import { ApiState, useApi } from "./api-state";
@@ -7,10 +9,11 @@ import { AdminStatus } from "./admin-module";
 import { useSession } from "./session-workspace";
 import { ReferenceMetrics } from "./reference-dashboard";
 import "../deals.css";
+import { SalesSummary } from "./sales-insights";
 
 type Locale = "en" | "nl";
-type Deal = { id: string; listing_id: string; stage: string; status: string; priority: string; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; last_activity_at: string | null };
-type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null };
+export type Deal = { id: string; listing_id: string; stage: string; status: string; priority: string; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; last_activity_at: string | null };
+export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };
 const stages = ["new", "qualified", "viewing_requested", "viewed", "offer_pending", "negotiating", "agreed", "contract_pending", "completed", "closed_lost"];
 const money = (amount: number, currency: string, locale: Locale) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount / 100);
@@ -25,8 +28,10 @@ export function cents(value: FormDataEntryValue | null) {
 }
 
 export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
-  const { account } = useSession();
+  const router = useRouter();
+  const { account, activeRole } = useSession();
   const [stage, setStage] = useState("");
+  const [view, setView] = useState(activeRole?.key === "broker" ? "board" : "list");
   const [cursor, setCursor] = useState<string | null>(null);
   const [selected, setSelected] = useState<string>();
   const params = new URLSearchParams({ limit: "25" });
@@ -45,14 +50,22 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
       {label:nl ? "Akkoord" : "Agreed",value:state.result.data.filter(item=>item.stage === "agreed").length},
       {label:nl ? "Afgerond" : "Completed",value:state.result.data.filter(item=>item.stage === "completed").length},
     ]}/>}
-    <section className="workspace-panel"><h2>{nl ? "Gedeelde verkoopdossiers" : "Shared deal CRM"}</h2>
-      <label>{nl ? "Fase" : "Stage"}<select value={stage} onChange={event => {setStage(event.target.value); setCursor(null); setSelected(undefined);}}>
+    <section className="workspace-panel"><h2>{nl ? "Gedeelde verkoopdossiers" : "Shared deals"}</h2>
+      <p>{activeRole?.key === "buyer" ? nl ? "Volg je aanvragen, biedingen en berichten." : "Track your inquiries, offers and messages." : activeRole?.key === "seller" ? nl ? "Bekijk aanvragen en biedingen voor je jachten." : "Review inquiries and offers for your yachts." : ["location_staff", "location_manager", "harbour"].includes(activeRole?.key || "") ? nl ? "Dossiers en bezichtigingsaanvragen op jouw locatie." : "Cases and viewing requests at your location." : nl ? "Beoordeel nieuwe aanvragen en volg de onderhandelingen." : "Triage new inquiries and follow negotiations."}</p>
+      <div className="workspace-actions" role="group" aria-label={nl ? "Dossierweergave" : "Case view"}>{[["list", nl ? "Lijst" : "List"], ["board", "Kanban"], ["triage", "Triage"]].map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div>
+      <FilterPanel locale={locale}><label>{nl ? "Fase" : "Stage"}<select value={stage} onChange={event => {setStage(event.target.value); setCursor(null); setSelected(undefined);}}>
         <option value="">{nl ? "Alle fasen" : "All stages"}</option>{stages.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-      </select></label>
+      </select></label></FilterPanel>
       <ApiState error={state.error} retry={state.reload}>{state.result && <>
-        <div className="deal-cards">{state.result.data.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>
+        <p className="mail-safety-note">{nl ? "Deze weergave toont de huidige pagina met toegankelijke dossiers. Open een dossier om de volgende stap te bevestigen." : "This view shows the current page of accessible cases. Open a case to confirm its next step."}</p>
+        {view === "list" ? <div className="deal-cards">{state.result.data.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}>
           <strong>{nl ? "Dossier" : "Case"} {item.id.slice(-8)}</strong><AdminStatus value={item.stage} /><span>{item.priority} · {item.last_activity_at ? new Date(item.last_activity_at).toLocaleString(locale) : "—"}</span>
-        </button>)}</div>
+        </button>)}</div> : <div className={view === "board" ? "deal-kanban" : "deal-triage"}>{(view === "board" ? stages.map(value => ({ label: value.replaceAll("_", " "), items: state.result!.data.filter(item => item.stage === value) })) : [
+          {label: nl ? "Niet toegewezen" : "Unassigned", items: state.result.data.filter(item => !item.broker_id)},
+          {label: nl ? "Hoge prioriteit" : "High priority", items: state.result.data.filter(item => ["high", "urgent"].includes(item.priority))},
+          {label: nl ? "Nieuwe aanvragen" : "New inquiries", items: state.result.data.filter(item => ["new", "qualified"].includes(item.stage))},
+          {label: nl ? "Biedingen beoordelen" : "Offers to review", items: state.result.data.filter(item => ["offer_pending", "negotiating"].includes(item.stage))},
+        ]).map(column => <section className="deal-board-column" key={column.label}><h3>{column.label} <span>{column.items.length}</span></h3><div className="deal-cards">{column.items.map(item => <button type="button" key={item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}><strong>{nl ? "Dossier" : "Case"} {item.id.slice(-8)}</strong><AdminStatus value={item.stage} /><span>{item.priority} · {item.broker_id ? `${nl ? "Makelaar" : "Broker"} ${item.broker_id}` : nl ? "Niet toegewezen" : "Unassigned"}</span><span>{item.last_activity_at ? new Date(item.last_activity_at).toLocaleString(locale) : "—"}</span></button>)}</div>{!column.items.length && <p>{nl ? "Geen dossiers op deze pagina" : "No cases on this page"}</p>}</section>)}</div>}
         {!state.result.data.length && <p>{nl ? "Geen dossiers gevonden." : "No cases match this filter."}</p>}
         <div className="workspace-actions"><button disabled={!state.result.meta?.prev_cursor} onClick={() => setCursor(state.result?.meta?.prev_cursor ?? null)}>{nl ? "Vorige" : "Previous"}</button><button disabled={!state.result.meta?.next_cursor} onClick={() => setCursor(state.result?.meta?.next_cursor ?? null)}>{nl ? "Volgende" : "Next"}</button></div>
       </>}</ApiState>
@@ -71,7 +84,7 @@ export function DealSummary({ locale }: { locale: Locale }) {
   </dl>}</ApiState></section>;
 }
 
-export function CaseOffers({ caseId, locale }: { caseId: string; locale: Locale }) {
+export function CaseOffers({ caseId, locale, pageMode = false }: { caseId: string; locale: Locale; pageMode?: boolean }) {
   const { account, platformAdmin } = useSession();
   const record = useApi<Deal>("/cases/" + encodeURIComponent(caseId));
   const offers = useApi<Offer[]>(account.capabilities.includes("offers.view") ? "/cases/" + encodeURIComponent(caseId) + "/offers" : null);
@@ -96,7 +109,7 @@ export function CaseOffers({ caseId, locale }: { caseId: string; locale: Locale 
       void act("/cases/" + deal.id + "/offers", {amount_minor: cents(data.get("amount")), currency: "EUR", expected_case_version: deal.version, conditions: {subject_to_survey: data.get("survey") === "on"}, ...(expiry ? {expires_at: new Date(expiry).toISOString()} : {})}, deal.version);
     } catch (error) {setFault(error);}
   }
-  return <section className="workspace-panel deal-details" aria-label={nl ? "Dossier en biedingen" : "Case and offers"}>
+  return <>{pageMode&&offers.result&&<SalesSummary offers={offers.result.data} locale={locale}/>}<section className="workspace-panel deal-details" aria-label={nl ? "Dossier en biedingen" : "Case and offers"}>
     <ApiState error={record.error} retry={record.reload}>{deal && <>
       <h2>{nl ? "Dossier" : "Case"} {deal.id.slice(-8)}</h2><AdminStatus value={deal.stage} />
       <dl><dt>{nl ? "Advertentie" : "Listing"}</dt><dd>{deal.listing_id}</dd><dt>{nl ? "Prioriteit" : "Priority"}</dt><dd>{deal.priority}</dd></dl>
@@ -109,9 +122,9 @@ export function CaseOffers({ caseId, locale }: { caseId: string; locale: Locale 
           const seller = !buyer && (platformAdmin || [deal.seller_id, deal.broker_id].some(id => id !== null && String(id) === String(account.id)) || account.capabilities.includes("offers.accept") || account.capabilities.includes("cases.advance"));
           const open = ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || new Date(offer.expires_at).getTime() > Date.now());
           const actions = !open ? [] : offer.status === "proposed" ? seller ? ["confirm", "reject"] : [] : buyer ? offer.status === "countered" ? ["accept", "reject", "counter", "withdraw"] : ["withdraw"] : seller && offer.status !== "countered" ? ["accept", "reject", "counter"] : [];
-          return <OfferCard key={offer.id + ":" + offer.version} offer={offer} actions={actions} busy={busy} locale={locale} respond={(action, amount) => void act("/offers/" + offer.id + "/respond", {action, expected_version: offer.version, ...(amount !== undefined ? {amount_minor: amount} : {})})} invalid={setFault} />;
+          return <OfferCard key={offer.id + ":" + offer.version} offer={offer} actions={pageMode ? [] : actions} busy={busy} locale={locale} respond={(action, amount) => void act("/offers/" + offer.id + "/respond", {action, expected_version: offer.version, ...(amount !== undefined ? {amount_minor: amount} : {})})} invalid={setFault} />;
         })}
-        {account.capabilities.includes("offers.submit") && (platformAdmin || String(deal.buyer_id) === String(account.id)) && !offers.result.data.some(offer => ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || new Date(offer.expires_at).getTime() > Date.now())) && <form className="deal-form" onSubmit={submit}>
+        {!pageMode && account.capabilities.includes("offers.submit") && (platformAdmin || String(deal.buyer_id) === String(account.id)) && !offers.result.data.some(offer => ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || new Date(offer.expires_at).getTime() > Date.now())) && <form className="deal-form" onSubmit={submit}>
           <h3>{nl ? "Bod indienen" : "Submit an offer"}</h3><label>{nl ? "Bedrag (EUR)" : "Amount (EUR)"}<input name="amount" type="number" min="1" max="999999999.99" step="0.01" required /></label>
           <label>{nl ? "Geldig tot (lokale tijd)" : "Valid until (local time)"}<input name="expires_at" type="datetime-local" /></label>
           <label><input name="survey" type="checkbox" /> {nl ? "Onder voorbehoud van keuring" : "Subject to survey"}</label><button disabled={busy}>{nl ? "Bod indienen" : "Submit offer"}</button>
@@ -119,10 +132,10 @@ export function CaseOffers({ caseId, locale }: { caseId: string; locale: Locale 
       </>}</ApiState>}
     </>}</ApiState>
     {!!fault && <div role="alert">{fault instanceof Error && !(fault instanceof ApiError) ? fault.message : errorMessage(fault)}<button type="button" onClick={() => {record.reload(); offers.reload(); setFault(undefined);}}>{nl ? "Laatste versie laden" : "Reload latest version"}</button></div>}
-  </section>;
+  </section></>;
 }
 
-function OfferCard({ offer, actions, locale, busy, respond, invalid }: {offer: Offer; actions: string[]; locale: Locale; busy: boolean; respond: (action: string, amount?: number) => void; invalid: (error: unknown) => void}) {
+export function OfferCard({ offer, actions, locale, busy, respond, invalid }: {offer: Offer; actions: string[]; locale: Locale; busy: boolean; respond: (action: string, amount?: number) => void; invalid: (error: unknown) => void}) {
   const [review, setReview] = useState("");
   const [history, setHistory] = useState(false);
   const versions = useApi<Revision[]>(history ? "/offers/" + offer.id + "/versions" : null);

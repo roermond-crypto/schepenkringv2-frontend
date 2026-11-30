@@ -1,4 +1,7 @@
 .office-area { min-width: 0; }
+.office-language { display: grid; gap: .35rem; width: min(100%, 16rem); margin-block: .75rem; }
+.office-evidence-image { display: block; max-width: 100%; height: auto; margin-block: .75rem; }
+.office-evidence-pdf { width: 100%; height: 32rem; border: 1px solid #91a9b6; }
 .office-area .office-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-block: .8rem; }
 .office-area .office-fields, .office-area label { display: grid; gap: .35rem; min-width: 0; }
 .office-area .office-fields { gap: .75rem; align-items: start; justify-items: start; }
@@ -14,7 +17,8 @@
   background: #fff; color: #0b5971; font: inherit; cursor: pointer; text-decoration: none; white-space: normal;
 }
 .office-area button:hover:not(:disabled), .office-area .office-nav a:hover,
-.office-area button[aria-pressed=true], .office-area .office-nav [aria-current=page] { background: #0b5971; color: #fff; }
+.office-area .office-nav [aria-current=page] { background: #0b5971; color: #fff; }
+.office-area button[aria-pressed=true] { background: #e5f4f8; color: #0b5971; border-color: #0b5971; }
 .office-area button:disabled { opacity: .6; cursor: default; }
 .office-area :focus-visible { outline: 3px solid #2784a7; outline-offset: 2px; }
 .office-area .office-metrics { display: flex; flex-wrap: wrap; gap: .65rem; }
@@ -29,9 +33,24 @@
 .office-area .office-json { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .office-area .office-plain-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .office-area .workspace-table { max-width: 100%; overflow: auto; }
+.office-area .workspace-table .admin-table { min-width: 48rem; }
+.office-area .office-run-review { min-width: 0; overflow-wrap: anywhere; }
 .office-area .workspace-table td { vertical-align: top; }
 .office-area .workspace-table .office-json { min-width: 12rem; max-width: 28rem; }
 @media (max-width: 560px) {
   .office-area .office-columns { grid-template-columns: 1fr; }
   .office-area .office-metrics > div { flex: 1 1 7rem; }
+}
+.release-review { min-width: 0; overflow-wrap: anywhere; }
+.release-review .workspace-table { margin-block: .75rem; }
+.release-review details { margin-block: 1rem; }
+.release-review summary { cursor: pointer; }
+.admin-shell.ns-template .admin-workspace .release-review button {
+  color: #0b5971; background: #fff; border: 1px solid #0b5971; min-height: 44px;
+}
+.admin-shell.ns-template .admin-workspace .release-review button:hover:not(:disabled) {
+  color: #fff; background: #0b5971;
+}
+.admin-shell.ns-template .admin-workspace .release-review .admin-table th {
+  color: var(--admin-text, #102440); background: var(--admin-surface, #f3f6fa);
 }

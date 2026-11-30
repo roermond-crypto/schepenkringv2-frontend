@@ -1,3 +1,5 @@
+.admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs { flex-wrap: wrap; overflow: visible; white-space: normal; }
+.admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs > button { white-space: normal; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .workspace { width: min(100% - 2rem, 76rem); margin: 0 auto; padding-bottom: 3rem; color: #08263d; }
 .workspace-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #d3e2ea; }
 .workspace-header nav, .workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
