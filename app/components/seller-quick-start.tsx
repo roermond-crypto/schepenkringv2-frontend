@@ -8,6 +8,7 @@ import { attemptKey, fileHash, photoDraft, quickDraftKey, type QuickDraft, type 
 import { IntakePlaceSearch } from "./intake-place-search";
 import "../seller-intake.css";
 import type { Locale } from "../i18n";
+import { isPhone, normalizePhone, phoneProblem } from "../phone";
 
 const empty = (locale: Locale): QuickDraft => ({ seller: { full_name: "", email: "", phone: "", preferred_language: locale }, boat: { make_or_description: "" } });
 function SelectedPhoto({ file }: { file: File }) {
@@ -80,7 +81,8 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
   async function saveChanges() {
     if (!savedId || !draft.version) return;
     const currentRevision = revision.current;
-    const { email: _email, ...seller } = draft.seller;
+    const { email: _email, ...rest } = draft.seller;
+    const seller = { ...rest, phone: normalizePhone(rest.phone, "+31") };
     const body = { seller, boat: draft.boat };
     const { data } = await api<QuickDraft>(`/seller-intakes/${savedId}/draft`, { method: "PATCH", body, headers: headers(access), version: draft.version, idempotencyKey: attemptKey(`quick-edit:${savedId}`, JSON.stringify({ body, version: draft.version })) });
     setDraft(value => revision.current === currentRevision ? { ...data, seller: { ...data.seller, email: draft.seller.email } } : { ...value, version: data.version });
@@ -89,7 +91,7 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
     await load(savedId, access, false);
   }
   useEffect(() => {
-    if (!savedId || !dirty || busy || draft.version !== status?.version || status?.status !== "uploading" || !draft.seller.full_name.trim() || !/^\+[1-9][0-9]{7,14}$/.test(draft.seller.phone) || !draft.boat.make_or_description.trim()) return;
+    if (!savedId || !dirty || busy || draft.version !== status?.version || status?.status !== "uploading" || !draft.seller.full_name.trim() || !isPhone(normalizePhone(draft.seller.phone, "+31")) || !draft.boat.make_or_description.trim()) return;
     const timer = setTimeout(() => { void run(saveChanges); }, 1200);
     return () => clearTimeout(timer);
   }, [draft, dirty, savedId, status?.status]);
@@ -109,7 +111,7 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
         if (typeof value === "object") Object.entries(value).forEach(([key, item]) => append(`${prefix}[${key}]`, item));
         else body.append(prefix, String(value));
       }
-      append("seller", draft.seller); append("boat", draft.boat);
+      append("seller", { ...draft.seller, phone: normalizePhone(draft.seller.phone, "+31") }); append("boat", draft.boat);
       append("consent", 1); append("consent_version", "quick-start-v1"); append("attribution", consentedAttribution());
       const hashes = await Promise.all(photos.map(fileHash));
       photos.forEach(photo => body.append("photos[]", photo));
@@ -141,7 +143,7 @@ export function SellerQuickStart({ initialLocale = "nl", intakeId, embed = false
     await load(savedId, access); setNotice("Foto's opgeslagen. De controle kan nog bezig zijn.");
   }
   const editable = !savedId || status?.status === "uploading";
-  const sellerField = (key: "full_name" | "email" | "phone", label: string, type = "text") => <label>{label}<input type={type} required value={draft.seller[key]} disabled={!!savedId && key === "email"} maxLength={key === "email" ? 254 : 200} pattern={key === "phone" ? "\\+[1-9][0-9]{7,14}" : undefined} placeholder={key === "phone" ? "+31612345678" : undefined} autoComplete={key === "full_name" ? "name" : key === "phone" ? "tel" : "email"} onChange={event => edit({ ...draft, seller: { ...draft.seller, [key]: event.target.value } })} /></label>;
+  const sellerField = (key: "full_name" | "email" | "phone", label: string, type = "text") => <label>{label}<input type={type} required value={draft.seller[key]} disabled={!!savedId && key === "email"} maxLength={key === "email" ? 254 : 200} ref={key === "phone" ? input => input?.setCustomValidity(phoneProblem(draft.seller.phone, "nl", { nationalPrefix: "+31" })) : undefined} inputMode={key === "phone" ? "tel" : undefined} placeholder={key === "phone" ? "+31 6 12345678" : undefined} onBlur={key === "phone" ? () => { const phone = normalizePhone(draft.seller.phone, "+31"); if (phone !== draft.seller.phone && isPhone(phone)) edit({ ...draft, seller: { ...draft.seller, phone } }); } : undefined} autoComplete={key === "full_name" ? "name" : key === "phone" ? "tel" : "email"} onChange={event => edit({ ...draft, seller: { ...draft.seller, [key]: event.target.value } })} /></label>;
   return <main id="inhoud" className={`seller-page quick-start${modern ? " seller-modern" : ""}`}><div className="seller-intro"><p className="seller-eyebrow">VERKOOP MIJN BOOT</p><h1>{thanks ? "Bedankt! Je boot is aangemeld." : savedId ? "Mijn aanmelding" : "Start in 1 minuut"}</h1><p>{thanks ? notice : "Vertel kort over jezelf en je boot. Foto's zijn optioneel. Je aanmelding blijft privé tot de vereiste controles en goedkeuringen zijn afgerond."}</p></div>
     {loading ? <p role="status">Je aanmelding openen…</p> : <section className="seller-card" aria-busy={busy}>
       {thanks && !showChecklist && <button onClick={() => setShowChecklist(true)}>Bekijk mijn aanmelding</button>}

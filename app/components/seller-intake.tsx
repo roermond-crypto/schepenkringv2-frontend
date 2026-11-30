@@ -9,6 +9,7 @@ import { intakeApi, readResume, resumeFragment, resumeKey, type IntakeStatus, ty
 import "../seller-intake.css";
 import { intakeText } from "../seller-intake-copy";
 import type { Locale } from "../i18n";
+import { normalizePhone, phoneProblem } from "../phone";
 
 export function SellerIntake({initialLocale = "nl", modern = false}: {initialLocale?:Locale; modern?: boolean} = {}) {
   const [locale, setLocale] = useState<Locale>(initialLocale);
@@ -75,7 +76,7 @@ export function SellerIntake({initialLocale = "nl", modern = false}: {initialLoc
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     void run(async () => {
-      const contact = { name: form.get("contact_name"), email: form.get("email"), ...(form.get("phone") ? { phone: form.get("phone") } : {}) };
+      const contact = { name: form.get("contact_name"), email: form.get("email"), ...(form.get("phone") ? { phone: normalizePhone(String(form.get("phone"))) } : {}) };
       const body = { name: form.get("name"), make: form.get("make"), model: form.get("model"), harbour, description: String(form.get("description") ?? "").replace(/\r?\n/g, " "), locale, contact, attribution: consentedAttribution() };
       const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(body))))).map(byte => byte.toString(16).padStart(2, "0")).join("");
       const createKey = "nauticsecure.intake-create";
@@ -136,7 +137,7 @@ export function SellerIntake({initialLocale = "nl", modern = false}: {initialLoc
           <label className="seller-wide">{t("Korte omschrijving")}<textarea defaultValue={draft.description ?? ""} name="description" maxLength={4000} rows={4} placeholder={t("Wat wil je ons over je boot vertellen?")} /></label>
           {modern && <h3 className="seller-wide seller-contact-heading">{locale === "de" ? "Ihre Kontaktdaten" : locale === "nl" ? "Je contactgegevens" : "Your contact details"}</h3>}
           <label>{t("Je naam")}<input defaultValue={draft.contact_name ?? ""} name="contact_name" required maxLength={200} autoComplete="name" /></label><label>{t("E-mailadres")}<input defaultValue={draft.email ?? ""} name="email" type="email" required maxLength={254} autoComplete="email" /></label>
-          <label>{t("Telefoonnummer (optioneel)")}<input defaultValue={draft.phone ?? ""} name="phone" type="tel" pattern="\+[1-9][0-9]{6,14}" placeholder="+31612345678" autoComplete="tel" /></label>
+          <label>{t("Telefoonnummer (optioneel)")}<input defaultValue={draft.phone ?? ""} name="phone" type="tel" placeholder="+31 6 12345678" onInput={event => event.currentTarget.setCustomValidity(phoneProblem(event.currentTarget.value, locale, { minDigits: 6 }))} autoComplete="tel" /></label>
         </div><button disabled={busy}>{t("Gegevens opslaan en foto's toevoegen")}</button>
       </form> : status && <>
         <h2>{t("Voeg je foto's en documenten toe")}</h2><p>{t("Je gegevens zijn opgeslagen. Elk bestand wordt direct privé bewaard. Voeg 1–50 foto's toe, plus eventuele PDF-documenten.")}</p>

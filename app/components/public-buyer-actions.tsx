@@ -4,6 +4,7 @@ import { api, ApiError, errorMessage } from "../api-client";
 import { consentedAttribution } from "../analytics-tracking";
 import { attemptKey } from "../quick-start";
 import "../seller-intake.css";
+import { normalizePhone, phoneProblem } from "../phone";
 
 export function PublicBuyerActions({ slug, currency }: { slug: string; currency: string | null }) {
   const [intent, setIntent] = useState("question");
@@ -19,7 +20,7 @@ export function PublicBuyerActions({ slug, currency }: { slug: string; currency:
     event.preventDefault(); if (lock.current) return;
     lock.current = true; setBusy(true); setError("");
     try {
-      const body: Record<string, unknown> = { email: values.email, ...(values.name ? { name: values.name } : {}), ...(values.phone ? { phone: values.phone } : {}), attribution: consentedAttribution() };
+      const body: Record<string, unknown> = { email: values.email, ...(values.name ? { name: values.name } : {}), ...(values.phone ? { phone: normalizePhone(values.phone) } : {}), attribution: consentedAttribution() };
       if (intent === "offer") {
         if (!currency) throw new Error("De valuta van deze advertentie is niet beschikbaar. Neem contact op met de makelaar.");
         if (!/^\d+(?:\.\d{1,2})?$/.test(values.amount ?? "")) throw new Error("Vul een bedrag met maximaal twee decimalen in.");
@@ -37,7 +38,7 @@ export function PublicBuyerActions({ slug, currency }: { slug: string; currency:
     } catch (failure) { setError(failure instanceof ApiError && failure.code === "OFFER_BELOW_MINIMUM" ? "Dit bod ligt onder het minimumbedrag dat voor deze boot wordt geaccepteerd en is daarom niet doorgestuurd. Je kunt direct een nieuw bod uitbrengen." : failure instanceof Error && !(failure instanceof ApiError) ? failure.message : errorMessage(failure)); }
     finally { lock.current = false; setBusy(false); }
   }
-  const field = (name: string, label: string, type = "text", required = false) => <label>{label}<input name={name} type={type} required={required} value={values[name] ?? ""} maxLength={name === "email" ? 254 : 200} pattern={name === "phone" ? "\\+[1-9][0-9]{7,14}" : undefined} min={type === "number" ? 1 : undefined} max={type === "number" ? 1000000000 : undefined} step={type === "number" ? "0.01" : undefined} onChange={event => save({ ...values, [name]: event.target.value })} /></label>;
+  const field = (name: string, label: string, type = "text", required = false) => <label>{label}<input name={name} type={type} required={required} value={values[name] ?? ""} maxLength={name === "email" ? 254 : 200} ref={name === "phone" ? input => input?.setCustomValidity(phoneProblem(values.phone ?? "", "nl")) : undefined} min={type === "number" ? 1 : undefined} max={type === "number" ? 1000000000 : undefined} step={type === "number" ? "0.01" : undefined} onChange={event => save({ ...values, [name]: event.target.value })} /></label>;
   return <section className="seller-page buyer-actions" aria-label="Reageren op dit jacht"><a className="button button-outline" href={`/api/v1/public/listings/${encodeURIComponent(slug)}/brochure`}>Brochure downloaden (PDF)</a>
     {receipt ? <div className="seller-card" role="status"><h2>Je aanvraag is opgeslagen</h2><p>{receipt.message}</p><p>Dossiernummer: {receipt.case_id}</p><p>{receipt.email_confirmation === "queued" ? "De e-mailbevestiging staat klaar voor verzending." : "Volg de beveiligde link in je e-mail om je dossier te openen."}</p><a href={`/mijn/zaken/${receipt.case_id}`}>Bekijk mijn dossier</a></div> : <div className="seller-card"><div role="group" aria-label="Kies je actie">{[["question", "Vraag stellen"], ["viewing", "Bezichtiging aanvragen"], ["offer", "Bod doen"]].map(([type, label]) => <button type="button" className={intent === type ? "" : "seller-secondary"} aria-pressed={intent === type} key={type} disabled={busy} onClick={() => { setIntent(type); save(values, type); setError(""); }}>{label}</button>)}</div>
       <form onSubmit={submit}><fieldset disabled={busy}><legend>{intent === "offer" ? "Breng een bod uit" : intent === "viewing" ? "Vraag een bezichtiging aan" : "Stel je vraag"}</legend><div className="seller-fields">{field("email", "E-mailadres", "email", true)}{field("name", intent === "offer" ? "Naam (optioneel)" : "Naam", "text", intent !== "offer")}{field("phone", "Telefoon (optioneel, +31…)", "tel")}{intent === "offer" && field("amount", `Bod in ${currency}`, "number", true)}</div>
