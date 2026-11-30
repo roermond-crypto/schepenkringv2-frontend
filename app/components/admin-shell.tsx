@@ -1,9 +1,9 @@
 "use client";
 
-import { Bell, Check, ChevronDown, Globe2, LogOut, Moon, Search, Settings, Sun, UserRound } from "lucide-react";
+import { Bell, Check, ChevronDown, Globe2, LogOut, Menu, Moon, Search, Settings, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { adminLabel } from "../admin-preview-data";
 import { pwaBrandName } from "../navigation-brand";
 import { BrandLogo } from "./brand-logo";
@@ -13,10 +13,13 @@ import "../navigation-template.css";
 import "../template-pages.css";
 import "../template-layout.css";
 import "../responsive-layout.css";
+import "../workspace-shell.css";
 import { LegacyPageBreadcrumbs } from "./workspace-page-heading";
 import { mainModules, adminGroups, permitted, adminDescription, adminHref, navLabel } from "../navigation";
 import { localeNames, locales, translator } from "../i18n";
 import { DashboardLoadingIndicator, RefreshButton } from "./dashboard-refresh";
+import { ModuleIcon } from "./module-icon";
+import { WorkspaceDrawer } from "./workspace-drawer";
 import type { Locale } from "../i18n";
 
 type Popover = "language" | "notifications" | "account" | "search";
@@ -32,9 +35,11 @@ type Props = {
   logo?: string;
   portalNavigation?: ReactNode;
   scopeQuery?: string;
+  accountName?: string;
+  accountEmail?: string;
 };
 
-export function AdminShell({ children, locale, signingOut, onSignOut, notifications, capabilities, logo, portalNavigation, scopeQuery="" }: Props) {
+export function AdminShell({ children, locale, signingOut, onSignOut, notifications, capabilities, logo, portalNavigation, scopeQuery="", accountName, accountEmail }: Props) {
   const pathname = usePathname();
   const adminBase = `/${locale}/dashboard`;
   const adminHome = adminBase + scopeQuery;
@@ -43,6 +48,8 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
   const [openPopover, setOpenPopover] = useState<Popover | null>(null);
   const [languageSuffix, setLanguageSuffix] = useState("");
   const [search, setSearch] = useState("");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const tools = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try { setDark(localStorage.getItem(themeKey) === "dark"); } catch { /* Storage can be disabled. */ }
@@ -88,7 +95,7 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
         <nav className="ns-main-nav" aria-label={t({nl: "Hoofdnavigatie", en: "Main navigation", de: "Hauptnavigation"})}>
           {portalNavigation ?? mainModules.map(item => <Link key={item.path} href={adminBase + item.path + scopeQuery}
             aria-current={(item.path ? pathname.startsWith(adminBase + item.path) : pathname === adminBase) ? "page" : undefined}>
-            {navLabel(item, locale)}
+            <ModuleIcon path={item.path} /><span className="ns-nav-label">{navLabel(item, locale)}</span>
           </Link>)}
         </nav>
         <div className="admin-topbar-tools" ref={tools}>
@@ -146,8 +153,14 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
               </div>
             </div>;
           })}
+          <button type="button" className="admin-icon-button ns-menu-button" aria-haspopup="dialog" aria-expanded={drawerOpen}
+            aria-label={t({nl: "Menu openen", en: "Open menu", de: "Menü öffnen"})} onClick={() => { setOpenPopover(null); setDrawerOpen(true); }}>
+            <Menu size={20} aria-hidden="true" />
+          </button>
         </div>
       </header>
+      <WorkspaceDrawer open={drawerOpen} onClose={closeDrawer} locale={locale} adminBase={adminBase} scopeQuery={scopeQuery} capabilities={capabilities}
+        accountName={accountName} accountEmail={accountEmail} dark={dark} onTheme={changeTheme} signingOut={signingOut} onSignOut={onSignOut} />
       <DashboardLoadingIndicator locale={locale} />
       <div className="admin-layout">
         <main id="admin-main" className="admin-main"><div className="workspace admin-workspace"><LegacyPageBreadcrumbs locale={locale}/>{children}</div></main>

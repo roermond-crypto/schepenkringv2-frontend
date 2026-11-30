@@ -1,0 +1,109 @@
+/* Workspace shell: one typeface, desktop tabs, tablet tab row, phone tab bar and drawer.
+   Loaded last by AdminShell so it settles the older layered layout rules.
+   Breakpoints: ≤760 phone (tab bar + drawer) · ≤1100 tablet (tab row) · desktop. */
+
+/* Typography — Inter for all workspace text, including form controls. */
+.admin-shell.ns-template,
+.admin-shell.ns-template :is(h1, h2, h3, h4, button, input, select, textarea, table) { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.admin-shell.ns-template { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+.admin-shell.ns-template :is(h1, h2, h3) { text-wrap: balance; }
+.admin-shell.ns-template p { text-wrap: pretty; }
+
+/* Desktop: icons and the menu button are phone-only. */
+.admin-shell.ns-template .ns-nav-icon,
+.admin-shell.ns-template .ns-menu-button { display: none; }
+.admin-shell.ns-template .ns-main-nav a { display: inline-flex; align-items: center; gap: 8px; }
+.admin-shell.ns-template .ns-main-nav a:focus-visible,
+.admin-shell.ns-template .admin-topbar :is(a, button):focus-visible { outline: 3px solid #8fd3ea; outline-offset: 2px; }
+
+/* Tablet: brand and tools on the first row, the five tabs share the full second row. */
+@media (max-width: 1100px) {
+  .admin-shell.ns-template .admin-topbar { height: auto; min-height: 0; flex-wrap: wrap; row-gap: 0; padding: 12px 20px 0; }
+  .admin-shell.ns-template .admin-topbar-brand { flex: 1; min-width: 0; }
+  .admin-shell.ns-template .ns-main-nav { order: 3; flex: 1 0 100%; width: 100%; height: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 10px 0 8px; overflow: visible; }
+  .admin-shell.ns-template .ns-main-nav a { justify-content: center; padding: 11px 6px; }
+}
+
+/* Phone: compact single-row header, bottom tab bar, everything else in the drawer. */
+@media (max-width: 760px) {
+  .admin-shell.ns-template .admin-topbar { flex-wrap: nowrap; min-height: 60px; height: 60px; padding: 0 12px 0 16px; gap: 8px; }
+  .admin-shell.ns-template .admin-topbar-brand img { width: 112px; height: auto; }
+  .admin-shell.ns-template .admin-topbar-tools { gap: 4px; margin-left: auto; }
+  .admin-shell.ns-template .admin-topbar-tools > :not(.ns-menu-button):not([data-panel=notifications]) { display: none !important; }
+  .admin-shell.ns-template .admin-topbar-tools > :is(.ns-menu-button, [data-panel=notifications]) { display: inline-flex !important; }
+  .admin-shell.ns-template .admin-topbar :is(.admin-icon-button) { width: 44px; height: 44px; min-height: 44px; }
+  .admin-shell.ns-template .ns-menu-button { display: inline-grid; place-items: center; }
+  /* Notification panel becomes a full-width sheet under the header. */
+  .admin-shell.ns-template .admin-header-popover[data-panel=notifications] .admin-header-panel { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 160px); overflow: auto; }
+
+  .admin-shell.ns-template .ns-main-nav {
+    position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; order: initial; flex: none; width: auto;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; height: auto;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--ns-surface) 92%, transparent); backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-top: 1px solid var(--ns-border); box-shadow: 0 -6px 24px #0f2a3c12; overflow: visible;
+  }
+  .admin-shell.ns-template .ns-main-nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 6px 2px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: .01em; box-shadow: none; background: transparent; }
+  .admin-shell.ns-template .ns-main-nav a[aria-current=page] { background: transparent; box-shadow: none; color: #087fa6; }
+  .admin-shell.ns-template .ns-main-nav a[aria-current=page] .ns-nav-icon { stroke-width: 2.3; }
+  .admin-shell.ns-template .ns-nav-icon { display: block; }
+  .admin-shell.ns-template .ns-nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-shell.ns-template .admin-main .admin-workspace { width: calc(100% - 32px); padding: 20px 0 calc(96px + env(safe-area-inset-bottom)); }
+}
+
+/* Drawer (phone sheet). Hidden above the phone breakpoint. */
+.admin-shell.ns-template .ns-drawer { position: fixed; inset: 0; z-index: 90; }
+.admin-shell.ns-template .ns-drawer[hidden] { display: none; }
+.admin-shell.ns-template .ns-drawer-backdrop { position: absolute; inset: 0; background: #06192699; animation: ns-fade .2s ease-out; }
+.admin-shell.ns-template .ns-drawer-panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(380px, 88vw); display: flex; flex-direction: column;
+  background: var(--ns-page); color: var(--ns-text); box-shadow: -12px 0 40px #06192640;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  animation: ns-slide .28s cubic-bezier(.32, .72, 0, 1);
+}
+.admin-shell.ns-template .ns-drawer-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px; padding: 18px 16px 16px 20px; background: var(--ns-surface); border-bottom: 1px solid var(--ns-border); }
+.admin-shell.ns-template .ns-drawer-head h2 { margin: 0; font-size: 17px; letter-spacing: -.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-shell.ns-template .ns-drawer-head p { margin: 2px 0 0; font-size: 13px; color: var(--ns-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-shell.ns-template .ns-drawer-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e3f1f8; color: #0b6c8f; font-weight: 700; font-size: 15px; }
+.admin-shell.ns-template .ns-drawer-close { display: grid; padding: 0; min-height: 0; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ns-page); color: var(--ns-text); cursor: pointer; }
+.admin-shell.ns-template .ns-drawer-close:hover { background: #e7eef3; }
+.admin-shell.ns-template .ns-drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 28px; display: grid; align-content: start; gap: 22px; }
+.admin-shell.ns-template .ns-drawer-search { display: flex; flex-direction: row; margin: 0; font-weight: 400; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--ns-border); border-radius: 14px; background: var(--ns-surface); color: var(--ns-muted); }
+.admin-shell.ns-template .ns-drawer-search input { flex: 1; width: auto; min-width: 0; min-height: 0; height: 46px; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--ns-text); font-size: 16px; }
+.admin-shell.ns-template .ns-drawer-search:focus-within { border-color: #8fd3ea; box-shadow: 0 0 0 3px #8fd3ea55; }
+.admin-shell.ns-template .ns-drawer-group { display: grid; border-radius: 16px; background: var(--ns-surface); border: 1px solid var(--ns-border); overflow: hidden; }
+.admin-shell.ns-template .ns-drawer-group h3 { margin: 0; padding: 14px 16px 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ns-muted); }
+.admin-shell.ns-template .ns-drawer-group > :is(a,
+.admin-shell.ns-template button) { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 52px; padding: 10px 16px; border: 0; background: transparent; color: var(--ns-text); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.admin-shell.ns-template .ns-drawer-group > :is(a,
+.admin-shell.ns-template button) + :is(a,
+.admin-shell.ns-template button) { border-top: 1px solid var(--ns-border); }
+.admin-shell.ns-template .ns-drawer-group > :is(a,
+.admin-shell.ns-template button):hover { background: var(--ns-page); }
+.admin-shell.ns-template .ns-drawer-group > :is(a,
+.admin-shell.ns-template button):focus-visible { outline: 3px solid #8fd3ea; outline-offset: -3px; }
+.admin-shell.ns-template .ns-drawer-group > :is(a,
+.admin-shell.ns-template button) > svg { color: #4f6c80; }
+.admin-shell.ns-template .ns-drawer-group > :is(a,
+.admin-shell.ns-template button) > svg:last-child:not(:first-child) { color: #9db0bf; }
+.admin-shell.ns-template .ns-drawer-group strong { display: block; font-size: 15px; font-weight: 600; }
+.admin-shell.ns-template .ns-drawer-group small { display: block; margin-top: 2px; font-size: 13px; color: var(--ns-muted); line-height: 1.4; }
+.admin-shell.ns-template .ns-drawer-group > nav,
+.admin-shell.ns-template .ns-drawer-group[aria-label] > a:first-child { border-top: 0; }
+.admin-shell.ns-template .ns-drawer-note { margin: 0; padding: 16px; color: var(--ns-muted); font-size: 14px; }
+.admin-shell.ns-template .ns-switch { position: relative; width: 46px; height: 28px; border-radius: 14px; background: #cfdbe3; transition: background .2s; }
+.admin-shell.ns-template .ns-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: transform .2s; }
+.admin-shell.ns-template [aria-checked=true] > .ns-switch { background: #0b8fb6; }
+.admin-shell.ns-template [aria-checked=true] > .ns-switch::after { transform: translateX(18px); }
+.admin-shell.ns-template .ns-drawer-languages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px 14px; border-top: 1px solid var(--ns-border); }
+.admin-shell.ns-template .ns-drawer-languages a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; border-radius: 11px; background: var(--ns-page); color: var(--ns-text); font-size: 14px; font-weight: 600; text-decoration: none; }
+.admin-shell.ns-template .ns-drawer-languages a[aria-current=true] { background: #e3f1f8; color: #0b6c8f; box-shadow: inset 0 0 0 1.5px #8fd3ea; }
+.admin-shell.ns-template .ns-drawer-signout { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 1px solid #f1c9cd; border-radius: 16px; background: var(--ns-surface); color: #b3343f; font: inherit; font-weight: 650; cursor: pointer; }
+.admin-shell.ns-template .ns-drawer-signout:hover { background: #fdf1f2; }
+.admin-shell.ns-template[data-theme=dark] .ns-drawer-avatar,
+.admin-shell.ns-template[data-theme=dark] .ns-drawer-languages a[aria-current=true] { background: #224c61; color: #d3edf9; }
+.admin-shell.ns-template[data-theme=dark] .ns-drawer-signout { border-color: #6b2f36; }
+@media (min-width: 761px) { .ns-drawer { display: none; } }
+@media (prefers-reduced-motion: reduce) { .admin-shell.ns-template :is(.ns-drawer-panel, .ns-drawer-backdrop) { animation: none; } }
+@keyframes ns-slide { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes ns-fade { from { opacity: 0; } to { opacity: 1; } }

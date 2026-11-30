@@ -263,7 +263,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       {<div onClickCapture={event => { if (calendarOffline && (event.target as HTMLElement).closest("a")) { event.preventDefault(); event.stopPropagation(); } }}><AdminShell locale={locale} signingOut={signingOut} onSignOut={signOut}
         portalNavigation={<PortalNavigation account={account} role={activeRole} locale={locale} scopeQuery={context} />}
         scopeQuery={context + (activeRole ? (context ? "&" : "?") + "portal_role=" + encodeURIComponent(roleId(activeRole)) : "")}
-        logo={logo} capabilities={account.capabilities} notifications={can("conversations.read") ? <AdminNotificationList locale={locale} /> : null}>
+        logo={logo} capabilities={account.capabilities} accountName={account.display_name} accountEmail={account.email} notifications={can("conversations.read") ? <AdminNotificationList locale={locale} /> : null}>
         {roleSwitcher && (!pathname.startsWith("/admin/") || cmsWorkspace) && <div className="workspace-actions">{roleSwitcher}</div>}
         {error && <p role="alert">{error}</p>}
         {content}
