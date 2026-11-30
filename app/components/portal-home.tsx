@@ -92,7 +92,11 @@ function Onboarding({ role, locale, linkedInstance }: { role: string; locale: Lo
     setPending(true); setError(undefined);
     try {
       await mutation<Instance>(path, "POST", {
-        workflow_id: workflowId, role_key: role, subject_type: "user", subject_id: account.id, change_reason: "Begin own onboarding",
+        // A seller acting for a company onboards that company: the form step then creates the company (KYB) application.
+        ...(role === "seller" && context === "organization" && scopeId
+          ? { subject_type: "organization", subject_id: scopeId, change_reason: "Begin company seller onboarding" }
+          : { subject_type: "user", subject_id: account.id, change_reason: "Begin own onboarding" }),
+        workflow_id: workflowId, role_key: role,
       });
       setInstancePage(1); refresh();
     } catch (failure) { setError(failure); }

@@ -225,19 +225,19 @@ async function kycFixture(page:Page){
   await page.route(`**/api/v1/kyc/reviews/${recordId}`,route=>route.fulfill({json:{data:{submission_id:recordId,role_key:"buyer",status:"under_review",version:1,reviewer_id:"1",answers:[],evidence:[],reviews:[]}}}));
 }
 test("KYC review detail and decision use separate full pages",async({page})=>{
-  await kycFixture(page);await go(page,`/admin/forms/reviews/${recordId}`);await expect(page.getByRole("heading",{name:"Review details",exact:true})).toBeVisible();
-  await expect(page.getByRole("button",{name:"Record decision"})).toHaveCount(0);await page.getByRole("link",{name:"Bewerken",exact:true}).click();
-  await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}/edit$`));await expect(page.getByRole("button",{name:"Record decision",exact:true})).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await kycFixture(page);await go(page,`/admin/forms/reviews/${recordId}`);await expect(page.getByRole("heading",{name:"Beoordelingsdetails",exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Besluit vastleggen"})).toHaveCount(0);await page.getByRole("link",{name:"Bewerken",exact:true}).click();
+  await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}/edit$`));await expect(page.getByRole("button",{name:"Besluit vastleggen",exact:true})).toBeVisible();await expect(page.locator("dialog[open]")).toHaveCount(0);
 });
 test("legacy KYC submission bookmarks resolve to the record page",async({page})=>{
-  await kycFixture(page);await go(page,`/admin?section=forms/reviews&submission=${recordId}`);await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}$`));await expect(page.getByRole("heading",{name:"Review details",exact:true})).toBeVisible();
+  await kycFixture(page);await go(page,`/admin?section=forms/reviews&submission=${recordId}`);await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}$`));await expect(page.getByRole("heading",{name:"Beoordelingsdetails",exact:true})).toBeVisible();
 });
 
 test("legacy KYC redirect preserves Back and Forward",async({page})=>{
   await kycFixture(page);await go(page,"/admin");await expect(page.getByLabel("Zoek een beheeronderdeel")).toBeVisible();
   await go(page,`/admin?section=forms/reviews&submission=${recordId}`);await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}$`));
   await page.goBack();await expect(page).toHaveURL(/\/nl\/dashboard\/admin$/);await expect(page.getByLabel("Zoek een beheeronderdeel")).toBeVisible();
-  await page.goForward();await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}$`));await expect(page.getByRole("heading",{name:"Review details",exact:true})).toBeVisible();
+  await page.goForward();await expect(page).toHaveURL(new RegExp(`/forms/reviews/${recordId}$`));await expect(page.getByRole("heading",{name:"Beoordelingsdetails",exact:true})).toBeVisible();
 });
 
 test("CMS metadata changes warn before leaving a new record",async({page})=>{
