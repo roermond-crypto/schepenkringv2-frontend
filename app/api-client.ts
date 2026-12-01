@@ -51,6 +51,8 @@ type Options = {
   signal?: AbortSignal;
 };
 
+const retries = new WeakMap<Options, number>();
+
 export async function api<T>(path: string, options: Options = {}): Promise<Envelope<T>> {
   const method = options.method ?? "GET";
   if (method !== "GET") foundationReads.clear();
@@ -83,6 +85,18 @@ export async function api<T>(path: string, options: Options = {}): Promise<Envel
     }
   }
   const response = (await pending).clone();
+  // Rate limited reads wait (Retry-After, capped) and try again up to twice before surfacing an error.
+  const attempt = retries.get(options) ?? 0;
+  if (response.status === 429 && method === "GET" && attempt < 2 && !options.signal?.aborted) {
+    const after = Number(response.headers.get("retry-after"));
+    const wait = Math.min(6000, Math.max(1500, Number.isFinite(after) && after > 0 ? after * 1000 : 2000 * (attempt + 1)));
+    await new Promise(resolve => setTimeout(resolve, wait));
+    if (!options.signal?.aborted) {
+      const next = { ...options };
+      retries.set(next, attempt + 1);
+      return api<T>(path, next);
+    }
+  }
   if (response.status === 204) return { data: undefined as T };
   const result: Envelope<T> | null = response.headers.get("content-type")?.includes("json")
     ? await response.json() : null;
