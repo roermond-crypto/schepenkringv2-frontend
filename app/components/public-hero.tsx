@@ -1,73 +1,64 @@
 "use client";
 
-import { Anchor, ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { fieldText, internalHref, mediaPath } from "../cms";
 import { CmsPicture } from "./cms-image";
 import { EditField, InlineText, useInlineCms } from "./inline-cms";
 
 type Action = { label: string; href: string };
-type Note = { title: string; text: string };
 
 export type PublicHeroProps = {
   label: string;
   title: string;
+  /** Italic display line under the title; hidden once an editor publishes a custom title. */
+  accent?: string;
   description: string;
-  action: Action;
-  secondary: Action;
+  action?: Action;
+  secondary?: Action;
   image: string;
   imageAlt: string;
-  highlights: readonly Note[];
-  notes: readonly [Note, Note];
-  variant?: "reference";
-  photoFirst?: boolean;
+  /** "full" = full viewport (home), "tall" = interior pages. */
+  size?: "full" | "tall";
+  /** Extra content under the actions, e.g. the yacht search bar. */
+  children?: ReactNode;
+  scrollLabel?: string;
+  /** Inline CMS keys; disable when the page has no CMS binding. */
+  editable?: boolean;
 };
 
-export function PublicHero({
-  label, title, description, action, secondary, image, imageAlt, highlights, notes, variant, photoFirst,
-}: PublicHeroProps) {
+/** Full-bleed cinematic hero with an editorial serif headline. Works inside and outside InlineCms. */
+export function PublicHero({ label, title, accent, description, action, secondary, image, imageAlt, size = "tall", children, scrollLabel, editable = true }: PublicHeroProps) {
   const { snapshot, preview } = useInlineCms();
-  const asset = snapshot?.media?.find(item => item.field_key === "hero.image");
-  const href = internalHref(fieldText(snapshot?.fields, "cta.href"), action.href);
+  const asset = editable ? snapshot?.media?.find(item => item.field_key === "hero.image") : undefined;
+  const customTitle = editable && typeof snapshot?.fields["hero.title"] === "string" && snapshot.fields["hero.title"] !== title;
+  const href = action ? (editable ? internalHref(fieldText(snapshot?.fields, "cta.href"), action.href) : action.href) : undefined;
   return (
-    <section className={variant === "reference" ? `public-hero reference-hero${photoFirst ? " reference-photo-first" : ""}` : "public-hero"} aria-labelledby="public-title">
-      <div className="public-hero-grid">
-        <div className="public-hero-copy">
-          <p className="public-hero-label"><Anchor size={15} aria-hidden="true" />{label}</p>
-          <h1 id="public-title"><InlineText name="hero.title" label="Paginakop" fallback={title} /></h1>
-          <p className="public-hero-description"><InlineText name="hero.description" label="Introductie" fallback={description} /></p>
-          <div className="button-group public-hero-actions">
-            <Link className="button button-primary" href={href}>{fieldText(snapshot?.fields, "cta.label", action.label)}<ArrowRight size={17} aria-hidden="true" /></Link>
-            <EditField name="cta.label" label="Hoofdknop" />
-            <Link className="button button-outline" href={secondary.href}>{secondary.label}</Link>
-          </div>
-          {variant === "reference" && (
-            <ul className="reference-hero-highlights">
-              {highlights.map(({ title, text }) => <li key={title}><strong>{title}</strong><p>{text}</p></li>)}
-            </ul>
-          )}
-        </div>
-        <div className="public-hero-visual">
-          <div className="public-hero-image">
-            {asset && snapshot && mediaPath(asset.url, preview)
-              ? <CmsPicture image={asset} locale={snapshot.locale} fallbackAlt={imageAlt} priority privatePreview={preview} />
-              : <Image src={image} alt={imageAlt} fill preload unoptimized />}
-            <EditField name="hero.image" label="Hoofdfoto" />
-          </div>
-          {variant === "reference" && (
-            <>
-              <div className="reference-note reference-note-top"><strong>{notes[0].title}</strong><p>{notes[0].text}</p></div>
-              <div className="reference-note reference-note-bottom"><BadgeCheck size={17} aria-hidden="true" /><div><strong>{notes[1].title}</strong><p>{notes[1].text}</p></div></div>
-            </>
-          )}
-        </div>
+    <section className={`pb-hero pb-hero-${size}`} aria-labelledby="public-title">
+      <div className="pb-hero-media">
+        {asset && snapshot && mediaPath(asset.url, preview)
+          ? <CmsPicture image={asset} locale={snapshot.locale} fallbackAlt={imageAlt} priority privatePreview={preview} />
+          : <Image src={image} alt={imageAlt} fill priority sizes="100vw" />}
+        {editable && <EditField name="hero.image" label="Hoofdfoto" />}
       </div>
-      {variant !== "reference" && <ul className="container public-hero-highlights">
-        {[...highlights, ...notes].map(({ title: heading, text }) => (
-          <li key={heading}><BadgeCheck size={20} aria-hidden="true" /><strong>{heading}</strong><p>{text}</p></li>
-        ))}
-      </ul>}
+      <div className="pb-hero-veil" aria-hidden="true" />
+      <div className="pb-wrap pb-hero-inner">
+        <p className="pb-kicker pb-kicker-light"><span className="pb-kicker-line" aria-hidden="true" />{label}</p>
+        <h1 id="public-title" className="pb-display">
+          {editable ? <InlineText name="hero.title" label="Paginakop" fallback={title} /> : title}
+          {accent && !customTitle && <> <em>{accent}</em></>}
+        </h1>
+        <p className="pb-hero-lead">{editable ? <InlineText name="hero.description" label="Introductie" fallback={description} /> : description}</p>
+        {(action || secondary) && <div className="pb-actions">
+          {action && href && <Link className="pb-btn pb-btn-light" href={href}>{editable ? fieldText(snapshot?.fields, "cta.label", action.label) : action.label}<ArrowRight size={17} aria-hidden="true" /></Link>}
+          {action && editable && <EditField name="cta.label" label="Hoofdknop" />}
+          {secondary && <Link className="pb-btn pb-btn-glass" href={secondary.href}>{secondary.label}</Link>}
+        </div>}
+        {children}
+      </div>
+      {scrollLabel && <a className="pb-hero-scroll" href="#pb-next"><span>{scrollLabel}</span><ArrowDown size={15} aria-hidden="true" /></a>}
     </section>
   );
 }

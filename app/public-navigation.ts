@@ -24,7 +24,7 @@ export function publicNavigation(locale: CmsLocale) {
   const headings = navigationHeadings[locale];
   const link = (path: string, label: string) => ({ href: `/${locale}${path}`, label });
   return {
-    header: [link("/verkopen", headings.sell), link("/aankopen", headings.buy)],
+    header: [link("/aankopen", headings.buy), link("/verkopen", headings.sell), link("/yachts", t.yachts), link("/harbors", t.harbors), link("/contact", t.contact)],
     account: [link("/auth", t.login), link("/signup", t.signup)],
     footer: [link("/aankopen", t.buy), link("/verkopen", t.sell), link("/yachts", t.yachts), link("/harbors", t.harbors), link("/faq", t.faq), link("/contact", t.contact)],
     legal: [link("/legal/privacy-policy", t.privacy), link("/legal/terms-of-service", t.terms), link("/legal/cookie-policy", t.cookies)],

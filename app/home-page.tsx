@@ -1,150 +1,215 @@
-import { Anchor, ArrowRight, BadgeCheck, Compass, FileCheck, Sparkles, Users } from "lucide-react";
+import { Anchor, ArrowRight, ArrowUpRight, MapPin, Plus, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { PublicHero } from "./components/public-hero";
 import { InlineCms, InlineSections, InlineText } from "./components/inline-cms";
 import { publishedPage } from "./cms-public";
-import { contentLocale, type Locale as CmsLocale } from "./i18n";
+import { contentLocale, intlLocale, type Locale as CmsLocale } from "./i18n";
 import { VideoWalkthrough } from "./components/video-walkthrough";
+import { publicYachtData } from "./marketplace-public";
+import { imageProps, listingPath, metres, money, type Facets, type ListingCard } from "./marketplace";
+import { home, questions, tx } from "./public-content";
 import { routes } from "./content";
 import "./reference-home.css";
-import { pwaBrandName } from "./navigation-brand";
 
-const overview = [
-  { icon: Anchor, title: "Wie wij zijn", text: "NauticSecure helpt particulieren bij de aan- en verkoop van pleziervaartuigen, met ervaring vanuit HISWA en NBMS." },
-  { icon: Compass, title: "Wat wij doen", text: "We brengen informatie over de boot, de belangstelling en het verkoopproces bij elkaar, zodat je weet wat de volgende stap is." },
-  { icon: BadgeCheck, title: "Waarom met ons werken", text: "Je weet welke afspraken zijn gemaakt en krijgt ondersteuning van ervaren makelaars op de momenten die ertoe doen." },
-];
-
-const advantages = [
-  "Een complete en duidelijke presentatie van de boot",
-  "Inzicht in de stappen van interesse tot aankoop",
-  "Ondersteuning voor verkopers en maritieme partners",
-  "Duidelijke informatie voordat het eerste gesprek begint",
-];
-
-const services = [
-  { title: "Professionele presentatie", text: "Foto’s, specificaties en informatie over de staat van de boot helpen kopers om het aanbod te beoordelen." },
-  { title: "Inzicht in belangstelling", text: "Houd overzicht over vragen en bezichtigingen en weet waar opvolging nodig is." },
-  { title: "Zekerheid bij de overdracht", text: "NauticSecure helpt bij de afspraken, de betaling en de overdracht van de boot." },
-];
+const typeNames: Record<string, Record<CmsLocale, string>> = {
+  motor_yacht: { nl: "Motorjacht", en: "Motor yacht", de: "Motoryacht", fr: "Yacht à moteur" },
+  sailing_yacht: { nl: "Zeiljacht", en: "Sailing yacht", de: "Segelyacht", fr: "Voilier" },
+  tender: { nl: "Sloep / tender", en: "Launch / tender", de: "Schaluppe / Tender", fr: "Chaloupe / annexe" },
+  rib: { nl: "RIB", en: "RIB", de: "RIB", fr: "Semi-rigide" },
+  catamaran: { nl: "Catamaran", en: "Catamaran", de: "Katamaran", fr: "Catamaran" },
+};
+const typeName = (value: string, locale: CmsLocale) => typeNames[value]?.[locale] ?? value.replaceAll("_", " ").replace(/^./, char => char.toUpperCase());
 
 const binding = {path: "/", key: "home", fields: {
-  "hero.title": "Koop en verkoop als particulier met de zekerheid van een professional.",
-  "hero.description": "Met een HISWA-contract, een onafhankelijke derdenrekening en NBMS-begeleiding houd je zelf de regie. Je krijgt professionele ondersteuning zonder de volledige makelaarskosten.",
-  "cta.label": "Start met kopen", "cta.href": routes.buy,
-  "body.title": "Een duidelijk proces voor koper en verkoper.",
-  "body.description": "Een complete bootpresentatie en heldere vervolgstappen helpen beide partijen beslissen. NauticSecure ondersteunt het traject vanaf de eerste interesse.",
+  "hero.title": home.title.nl,
+  "hero.description": home.description.nl,
+  "cta.label": home.cta.nl, "cta.href": routes.buy,
+  "body.title": home.bodyTitle.nl,
+  "body.description": home.bodyText.nl,
 }};
 
+type FacetsWithStats = Facets & { total?: number; build_year?: { min: number | null; max: number | null } };
+
 export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
-  const published = await publishedPage("/" + locale, locale);
-  const en = locale === "en";
-  const text = (nl: string, english: string) => (en ? english : nl).replaceAll("NauticSecure", pwaBrandName);
+  const [published, list, facetRead] = await Promise.all([
+    publishedPage("/" + locale, locale),
+    publicYachtData<ListingCard[]>("?sort=newest"),
+    publicYachtData<FacetsWithStats>("/filters"),
+  ]);
+  const t = (text: Parameters<typeof tx>[1]) => tx(locale, text);
   const local = (href: string) => href.replace(/^\/nl(?=\/|$)/, "/" + locale);
   const pageBinding = {...binding, fields: {...binding.fields,
-    "hero.title": text(binding.fields["hero.title"], "Buy and sell privately with professional guidance."),
-    "hero.description": text(binding.fields["hero.description"], "Stay in control with support for the agreement, payment and transfer of your boat."),
-    "cta.label": text(binding.fields["cta.label"], "Start buying"), "cta.href":local(routes.buy),
-    "body.title": text(binding.fields["body.title"], "A clear process for buyers and sellers."),
-    "body.description": text(binding.fields["body.description"], "A complete boat presentation and clear next steps help both parties make decisions."),
+    "hero.title": t(home.title), "hero.description": t(home.description), "cta.label": t(home.cta), "cta.href": local(routes.buy),
+    "body.title": t(home.bodyTitle), "body.description": t(home.bodyText),
   }};
-  const intro = en ? [
-    {icon:Anchor,title:"Who we are",text:`${pwaBrandName} supports private boat buyers and sellers.`},
-    {icon:Compass,title:"What we do",text:"We bring boat information, enquiries and the sales process together so you know what comes next."},
-    {icon:BadgeCheck,title:"Why work with us",text:"Keep track of agreements and get professional support when you need it."},
-  ] : overview;
-  const benefits = en ? ["A complete and clear boat presentation", "Visibility from first enquiry to purchase", "Support for sellers and maritime partners", "Clear information before the first conversation"] : advantages;
-  const offerings = en ? [
-    {title:"Professional presentation",text:"Photos, specifications and condition details help buyers assess the boat."},
-    {title:"Track enquiries",text:"Keep an overview of questions, viewings and follow-up."},
-    {title:"Confidence at transfer",text:"Get support with agreements, payment and transfer."},
-  ] : services;
+  const listings = (list.payload?.data ?? []).slice(0, 6);
+  const facets = facetRead.payload?.data;
+  const types = facets?.vessel_type ?? [];
+  const number = new Intl.NumberFormat(intlLocale[locale]);
+  const euro = (value: number) => new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "EUR", notation: value >= 1_000_000 ? "compact" : "standard", maximumFractionDigits: value >= 1_000_000 ? 1 : 0 }).format(value);
+  const years = facets?.build_year?.min && facets.build_year.max ? `${facets.build_year.min}–${facets.build_year.max}` : undefined;
+  const stats = [
+    facets?.total != null && { value: number.format(facets.total), label: t(home.stats.yachts) },
+    facets?.make?.length ? { value: number.format(facets.make.length), label: t(home.stats.brands) } : false,
+    facets?.location?.length ? { value: number.format(facets.location.length), label: t(home.stats.places) } : false,
+    years && { value: years, label: t(home.stats.years) },
+    { value: "4", label: t(home.stats.languages) },
+  ].filter(Boolean) as { value: string; label: string }[];
+
   return (
-    <InlineCms locale={contentLocale(locale)} nativeFallback={en} binding={pageBinding} published={published}>
-    <main id="inhoud" className="reference-home" lang={locale}>
+    <InlineCms locale={contentLocale(locale)} nativeFallback={locale !== "nl"} binding={pageBinding} published={published}>
+    <main id="inhoud" className="pb-page pb-home" lang={locale}>
       <PublicHero
-        label={text("Veilige aankoop en verkoopbegeleiding", "Guidance for buying and selling safely")}
+        size="full"
+        label={t(home.label)}
         title={pageBinding.fields["hero.title"]}
+        accent={t(home.accent)}
         description={pageBinding.fields["hero.description"]}
         action={{ label: pageBinding.fields["cta.label"], href: local(routes.buy) }}
-        secondary={{ label: text("Verkoop mijn boot", "Sell my boat"), href: local("/nl/verkopen/start") }}
-        image="/brand/home-hero.png"
-        imageAlt={text("Begeleiding bij een jachtoverdracht", "Guidance during a yacht transfer")}
-        highlights={[
-          { title: "HISWA", text: text("Aangesloten bij de brancheorganisatie voor watersportbedrijven.", "The trade association for watersports businesses.") },
-          { title: "NBMS", text: text("Begeleiding door gecertificeerde makelaars bij aankoop en verkoop.", "Guidance from certified brokers when buying and selling.") },
-          { title: text("Veiligheid", "Security"), text: text("De betaling verloopt via een onafhankelijke derdenrekening.", "Payment through an independent escrow account.") },
-        ]}
-        notes={[
-          { title: text("Begeleiding met zekerheid", "Guidance with confidence"), text: text("Van het eerste contact tot de overdracht weet je wat de volgende stap is.", "Know the next step from first contact to transfer.") },
-          { title: text("Zekerheid voor kopers", "Confidence for buyers"), text: text("Hulp bij de koopovereenkomst, betaling en overdracht.", "Support with the purchase agreement, payment and transfer.") },
-        ]}
-        variant="reference"
-      />
+        secondary={{ label: t(home.secondary), href: local("/nl/verkopen/start") }}
+        image="/images/hero-open-water.webp"
+        imageAlt={t(home.imageAlt)}
+      >
+        <form className="pb-search" action={`/${locale}/yachts`} role="search" aria-label={t(home.search.title)}>
+          <label><span>{t(home.search.type)}</span>
+            <select name="vessel_type[]" defaultValue="">
+              <option value="">{t(home.search.any)}</option>
+              {types.map(item => <option key={item.value} value={item.value}>{typeName(item.value, locale)} ({item.count})</option>)}
+            </select>
+          </label>
+          <label><span>{t(home.search.brand)}</span>
+            <select name="make" defaultValue="">
+              <option value="">{t(home.search.anyBrand)}</option>
+              {(facets?.make ?? []).map(item => <option key={item.value} value={item.value}>{item.value}</option>)}
+            </select>
+          </label>
+          <label><span>{t(home.search.price)}</span>
+            <select name="max_amount" defaultValue="">
+              <option value="">{t(home.search.anyBudget)}</option>
+              {[50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000].map(value => <option key={value} value={value}>{t(home.search.upTo)} {euro(value)}</option>)}
+            </select>
+          </label>
+          <label><span>{t(home.search.location)}</span>
+            <select name="location" defaultValue="">
+              <option value="">{t(home.search.anyLocation)}</option>
+              {(facets?.location ?? []).map(item => <option key={item.value} value={item.value}>{item.value}</option>)}
+            </select>
+          </label>
+          <input type="hidden" name="currency" value="EUR" />
+          <button className="pb-btn pb-btn-accent" type="submit"><Search size={17} aria-hidden="true" />{t(home.search.submit)}</button>
+        </form>
+      </PublicHero>
 
-      <div className="reference-width reference-overview">
-        {intro.map(({ icon: Icon, title, text }) => (
-          <article key={title}>
-            <span className="reference-icon"><Icon size={21} aria-hidden="true" /></span>
-            <h2>{title}</h2><p>{text.replaceAll("NauticSecure", pwaBrandName)}</p>
-          </article>
-        ))}
-      </div>
+      <section className="pb-trust" id="pb-next" aria-label="HISWA · NBMS">
+        <ul className="pb-wrap">
+          {home.trust.map(item => {
+            const title = typeof item.title === "string" ? item.title : t(item.title);
+            return <li key={title}><strong>{title}</strong><span>{t(item.text)}</span></li>;
+          })}
+        </ul>
+      </section>
 
-      <section className="reference-width reference-split reference-process" id="werkwijze" aria-labelledby="process-title">
-        <figure className="reference-image reference-image-dark">
-          <Image src="/brand/home-interior.png" alt="Interieur van een jacht" fill sizes="(max-width: 900px) 100vw, 50vw" />
-          <figcaption><strong>{text("Ontworpen voor duidelijkheid", "Designed for clarity")}</strong><p>{text("Een overzichtelijke bootpresentatie helpt serieuze kopers bij hun keuze.", "A clear boat presentation helps serious buyers decide.")}</p></figcaption>
-        </figure>
-        <div>
-          <p className="eyebrow">{text("Waarom dit werkt", "Why it works")}</p>
-          <h2 id="process-title"><InlineText name="body.title" label="Sectiekop" fallback={pageBinding.fields["body.title"]} /></h2>
-          <p><InlineText name="body.description" label="Sectietekst" fallback={pageBinding.fields["body.description"]} /></p>
-          <ul className="reference-checklist">
-            {benefits.map(text => <li key={text}><Sparkles size={19} aria-hidden="true" />{text}</li>)}
-          </ul>
+      <section className="pb-section pb-featured" aria-labelledby="featured-title">
+        <div className="pb-wrap">
+          <header className="pb-section-head pb-reveal">
+            <div><p className="pb-kicker"><span className="pb-kicker-line" aria-hidden="true" />{t(home.featured.kicker)}</p><h2 id="featured-title" className="pb-h2">{t(home.featured.title)}</h2></div>
+            <Link className="pb-link" href={`/${locale}/yachts`}>{t(home.featured.all)}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </header>
+        </div>
+        {listings.length ? <div className="pb-wrap"><div className="pb-yacht-grid">
+          {listings.map(listing => {
+            const image = listing.hero_image ? imageProps(listing.hero_image, listing.title, locale) : undefined;
+            const price = listing.status === "sold" ? undefined : money(listing.asking_price_minor, listing.currency, locale) ?? t(home.featured.onRequest);
+            const facts = [listing.build_year, metres(listing.loa_cm, locale), typeName(listing.vessel_type, locale)].filter(Boolean).join(" · ");
+            return <article className="pb-yacht-card" key={listing.id}>
+              <Link href={listingPath(locale, listing.slug)} className="pb-yacht-media" aria-label={listing.title}>
+                {image?.src ? <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 420px" alt={image.alt} loading="lazy" /> : <span className="pb-yacht-placeholder"><Anchor size={34} aria-hidden="true" />{t(home.featured.photoSoon)}</span>}
+                {price && <span className="pb-price-chip">{price}</span>}
+              </Link>
+              <div className="pb-yacht-body">
+                <p className="pb-yacht-make">{[listing.make, listing.model].filter(Boolean).join(" ")}</p>
+                <h3><Link href={listingPath(locale, listing.slug)}>{listing.title}</Link></h3>
+                <p className="pb-yacht-facts">{facts}</p>
+                {listing.location && <p className="pb-yacht-location"><MapPin size={14} aria-hidden="true" />{listing.location}</p>}
+              </div>
+            </article>;
+          })}
+        </div></div> : <div className="pb-wrap"><p className="pb-muted">{t(home.featured.empty)}</p></div>}
+      </section>
+
+      <section className="pb-section pb-audiences" aria-label={`${t(home.split.buy.kicker)} · ${t(home.split.sell.kicker)}`}>
+        <div className="pb-wrap pb-audience-grid">
+          {([["buy", "/brand/buyer-hero.png", local(routes.buy)], ["sell", "/brand/seller-hero.png", local("/nl/verkopen")]] as const).map(([key, image, href]) => {
+            const copy = home.split[key];
+            return <Link key={key} href={href} className="pb-audience pb-reveal">
+              <span className="pb-audience-media"><Image src={image} alt="" fill sizes="(max-width: 900px) 100vw, 40vw" /></span>
+              <span className="pb-audience-copy">
+                <span className="pb-kicker"><span className="pb-kicker-line" aria-hidden="true" />{t(copy.kicker)}</span>
+                <strong className="pb-h3">{t(copy.title)}</strong>
+                <span className="pb-muted">{t(copy.text)}</span>
+                <span className="pb-audience-cta">{t(copy.cta)}<ArrowRight size={16} aria-hidden="true" /></span>
+              </span>
+            </Link>;
+          })}
         </div>
       </section>
 
-      <section className="reference-services" aria-labelledby="services-title">
-        <div className="reference-width">
-          <div className="reference-split reference-services-intro">
-            <div><p className="eyebrow">{text("Hoe wij helpen", "How we help")}</p><h2 id="services-title">{text("Van bootpresentatie tot veilige overdracht.", "From boat presentation to a secure transfer.")}</h2></div>
-            <p>{text("NauticSecure helpt kopers, verkopers en maritieme partners van de eerste interesse tot betaling en overdracht.", "NauticSecure supports buyers, sellers and maritime partners from first enquiry to payment and transfer.")}</p>
+      <section className="pb-section pb-how" aria-labelledby="how-title">
+        <div className="pb-wrap pb-how-grid">
+          <div className="pb-how-sticky">
+            <p className="pb-kicker"><span className="pb-kicker-line" aria-hidden="true" />{t(home.how.kicker)}</p>
+            <h2 id="how-title" className="pb-h2"><InlineText name="body.title" label="Sectiekop" fallback={pageBinding.fields["body.title"]} /></h2>
+            <p className="pb-lead"><InlineText name="body.description" label="Sectietekst" fallback={pageBinding.fields["body.description"]} /></p>
+            <figure className="pb-how-photo"><Image src="/brand/home-interior.png" alt="" fill sizes="(max-width: 900px) 100vw, 40vw" /></figure>
           </div>
-          <div className="reference-service-grid">
-            {offerings.map(({ title, text }, index) => (
-              <article key={title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{text.replaceAll("NauticSecure", pwaBrandName)}</p></article>
-            ))}
+          <ol className="pb-steps">
+            {home.how.steps.map((step, index) => <li key={index} className="pb-reveal">
+              <span className="pb-step-number">{String(index + 1).padStart(2, "0")}</span>
+              <div><h3>{t(step.title)}</h3><p>{t(step.text)}</p></div>
+            </li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section className="pb-stats" aria-labelledby="stats-title">
+        <div className="pb-wrap">
+          <p className="pb-kicker" id="stats-title"><span className="pb-kicker-line" aria-hidden="true" />{t(home.stats.kicker)}</p>
+          <dl>
+            {stats.map(item => <div key={item.label} className="pb-reveal"><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+          </dl>
+        </div>
+      </section>
+
+      <div className="pb-cms-sections"><InlineSections /></div>
+      {(locale === "nl" || locale === "en") && <div className="pb-video"><VideoWalkthrough locale={locale} /></div>}
+
+      <section className="pb-section pb-faq" aria-labelledby="faq-title">
+        <div className="pb-wrap pb-faq-grid">
+          <div>
+            <h2 id="faq-title" className="pb-h2">{t(home.faqTitle)}</h2>
+            <Link className="pb-link" href={`/${locale}/faq`}>{t(home.faqMore)}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <div className="pb-accordion">
+            {questions.map(item => <details key={item.question.nl} name="home-faq">
+              <summary>{t(item.question)}<Plus size={20} aria-hidden="true" /></summary>
+              <p>{t(item.answer)}</p>
+            </details>)}
           </div>
         </div>
       </section>
 
-      <section className="reference-width reference-split reference-safety" aria-labelledby="transfer-title">
-        <div>
-          <p className="eyebrow">{text("Zekerheid en veiligheid", "Confidence and security")}</p>
-          <h2 id="transfer-title">{text("Afspraken vastleggen, veilig overdragen.", "Clear agreements and a secure transfer.")}</h2>
-          <p>{text("NauticSecure helpt je met de HISWA-overeenkomst en de betaling via een derdenrekening. Koper en verkoper houden zicht op de voortgang.", "NauticSecure supports the agreement and escrow payment. Buyers and sellers can follow progress.")}</p>
-          <div className="reference-audiences">
-            <article><Users size={23} aria-hidden="true" /><h3>{text("Voor kopers", "For buyers")}</h3><p>{text("Bekijk de afspraken en voorwaarden voordat je de aankoop afrondt.", "Review agreements and terms before completing your purchase.")}</p></article>
-            <article><FileCheck size={23} aria-hidden="true" /><h3>{text("Voor verkopers", "For sellers")}</h3><p>{text("Houd zicht op de afspraken en de vervolgstappen tot aan de overdracht.", "Keep track of agreements and next steps through to transfer.")}</p></article>
+      <section className="pb-closing" aria-labelledby="closing-title">
+        <Image src="/images/hero-harbor.webp" alt="" fill sizes="100vw" />
+        <div className="pb-closing-veil" aria-hidden="true" />
+        <div className="pb-wrap pb-closing-inner pb-reveal">
+          <p className="pb-kicker pb-kicker-light"><span className="pb-kicker-line" aria-hidden="true" />{t(home.closing.kicker)}</p>
+          <h2 id="closing-title" className="pb-display">{t(home.closing.title)}</h2>
+          <p className="pb-hero-lead">{t(home.closing.text)}</p>
+          <div className="pb-actions">
+            <Link className="pb-btn pb-btn-light" href={`/${locale}/yachts`}>{t(home.closing.browse)}<ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link className="pb-btn pb-btn-glass" href={`/${locale}/verkopen/start`}>{t(home.closing.sell)}</Link>
           </div>
-        </div>
-        <figure className="reference-image reference-image-light">
-          <Image src="/brand/home-listing.png" alt="Presentatie van een jacht" fill sizes="(max-width: 900px) 100vw, 50vw" />
-          <figcaption><strong>{text("Vertrouwen door duidelijkheid", "Trust through clarity")}</strong><p>{text("Beide partijen kunnen zien wat is afgesproken en welke stap volgt.", "Both parties can see the agreements and the next step.")}</p></figcaption>
-        </figure>
-      </section>
-
-      <InlineSections />
-      <VideoWalkthrough locale={locale} />
-
-      <section className="reference-closing" aria-labelledby="closing-title">
-        <div><p className="eyebrow">{text("Koop en verkoop met zekerheid", "Buy and sell with confidence")}</p><h2 id="closing-title">{text("Voor wie de aan- of verkoop professioneel wil regelen.", "Professional support for your purchase or sale.")}</h2><p>{text("Krijg ondersteuning bij je overeenkomst, betaling en overdracht.", "Get support with your agreement, payment and transfer.")}</p></div>
-        <div className="button-group">
-          <Link className="button button-primary" href={local(routes.yachts)}>{text("Bekijk het aanbod", "Browse yachts")} <ArrowRight size={17} aria-hidden="true" /></Link>
-          <Link className="button button-outline" href={local("/nl/auth/register")}>{text("Begin met verkopen", "Start selling")}</Link>
         </div>
       </section>
     </main>
