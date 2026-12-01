@@ -4,7 +4,7 @@ import Link from "next/link";
 import {usePathname,useRouter,useSearchParams} from "next/navigation";
 import {useEffect,useMemo,type ReactNode} from "react";
 import {isModuleRoute} from "../navigation";
-import type { Locale } from "../i18n";
+import { translate, type Locale } from "../i18n";
 
 /** Preserve administration tabs and migrate old resource tabs to full page URLs. */
 export function parentSectionHref(href:string,locale="nl"):string {
@@ -59,7 +59,7 @@ export function ParentSection({children,locale}:{children:ReactNode;locale:Local
   useEffect(()=>{
     if(parent!==href)router.replace(parent+window.location.hash,{scroll:false});
   },[href,parent,router]);
-  if(parent!==href)return <p role="status">{locale==="nl"?"Onderdeel openen…":"Opening section…"}</p>;
+  if(parent!==href)return <p role="status">{translate(locale,{nl:"Onderdeel openen…",en:"Opening section…",de:"Bereich wird geöffnet…",fr:"Ouverture…"})}</p>;
   return <div className="ns-parent-section" onClickCapture={event=>{
     if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     const anchor=event.target instanceof Element?event.target.closest<HTMLAnchorElement>("a[href]"):null;
@@ -76,18 +76,18 @@ export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];loc
   const add=(label:string,suffix="")=>tabs.push({label,suffix});
   if(module==="yachts"){
     // Create actions live in the page header (PageActions), not in the tab rows.
-    add(nl?"Alle jachten":"All yachts");
+    add(translate(locale,{nl:"Alle jachten",en:"All yachts",de:"Alle Yachten",fr:"Tous les yachts"}));
     if(resource&&!["new","harbors"].includes(resource)){
-      add(nl?"Details":"Details",resource);if(capabilities.includes("yachts.update"))add(nl?"Bewerken":"Edit",resource+"/edit");
-      add(nl?"Foto’s":"Photos",resource+"/media");add("Feeds",resource+"/feeds");
+      add(translate(locale,{nl:"Details",en:"Details",de:"Details",fr:"Détails"}),resource);if(capabilities.includes("yachts.update"))add(translate(locale,{nl:"Bewerken",en:"Edit",de:"Bearbeiten",fr:"Modifier"}),resource+"/edit");
+      add(translate(locale,{nl:"Foto’s",en:"Photos",de:"Fotos",fr:"Photos"}),resource+"/media");add("Feeds",resource+"/feeds");
     }
-    add(nl?"Jachthavens":"Harbors","harbors");
+    add(translate(locale,{nl:"Jachthavens",en:"Harbors",de:"Yachthäfen",fr:"Ports"}),"harbors");
   }else if(module==="sales"){
-    add(nl?"Biedingen":"Offers","bids");add(nl?"Verkoopdossiers":"Sales dossiers","dossiers");
-    if(id&&id!=="new"){add(nl?"Details":"Details",resource+"/"+id);if(resource==="bids")add(nl?"Bewerken":"Edit",resource+"/"+id+"/edit");}
+    add(translate(locale,{nl:"Biedingen",en:"Offers",de:"Angebote",fr:"Offres"}),"bids");add(translate(locale,{nl:"Verkoopdossiers",en:"Sales dossiers",de:"Verkaufsvorgänge",fr:"Dossiers de vente"}),"dossiers");
+    if(id&&id!=="new"){add(translate(locale,{nl:"Details",en:"Details",de:"Details",fr:"Détails"}),resource+"/"+id);if(resource==="bids")add(translate(locale,{nl:"Bewerken",en:"Edit",de:"Bearbeiten",fr:"Modifier"}),resource+"/"+id+"/edit");}
   }else if(module==="planning"){
-    add(nl?"Afspraken":"Appointments");add(nl?"Taken":"Tasks","tasks");
-    if(id&&id!=="new"){add(nl?"Details":"Details",resource+"/"+id);add(nl?"Bewerken":"Edit",resource+"/"+id+"/edit");}
+    add(translate(locale,{nl:"Afspraken",en:"Appointments",de:"Termine",fr:"Rendez-vous"}));add(translate(locale,{nl:"Taken",en:"Tasks",de:"Aufgaben",fr:"Tâches"}),"tasks");
+    if(id&&id!=="new"){add(translate(locale,{nl:"Details",en:"Details",de:"Details",fr:"Détails"}),resource+"/"+id);add(translate(locale,{nl:"Bewerken",en:"Edit",de:"Bearbeiten",fr:"Modifier"}),resource+"/"+id+"/edit");}
   }
   if(!tabs.length)return null;
   const selected=parts.slice(1).join("/")||(module==="sales"?"bids":"");
@@ -96,7 +96,7 @@ export function ParentRecordTabs({parts,locale,capabilities}:{parts:string[];loc
   function links(child:boolean){return tabs.filter(tab=>childTab(tab.suffix)===child).map(tab=>{
     const params=new URLSearchParams(query);params.delete("section");params.delete("saved");
     const path=base+(tab.suffix?"/"+tab.suffix:"");
-    return <Link scroll={false} key={tab.suffix} href={path+(params.size?"?"+params:"")} aria-label={tab.label+(nl?" tabblad":" tab")} aria-current={(child?selected===tab.suffix:parentSelected===tab.suffix)?"page":undefined}>{tab.label}</Link>;
+    return <Link scroll={false} key={tab.suffix} href={path+(params.size?"?"+params:"")} aria-label={tab.label+(translate(locale,{nl:" tabblad",en:" tab",de:" Tab",fr:" onglet"}))} aria-current={(child?selected===tab.suffix:parentSelected===tab.suffix)?"page":undefined}>{tab.label}</Link>;
   });}
-  return <><nav className="ns-parent-tabs" aria-label={nl?"Sectietabbladen":"Section tabs"}>{links(false)}</nav>{tabs.some(tab=>childTab(tab.suffix))&&<nav className="ns-parent-tabs ns-subpage-tabs" aria-label={nl?"Recordpagina’s":"Record pages"}>{links(true)}</nav>}</>;
+  return <><nav className="ns-parent-tabs" aria-label={translate(locale,{nl:"Sectietabbladen",en:"Section tabs",de:"Bereichs-Tabs",fr:"Onglets de section"})}>{links(false)}</nav>{tabs.some(tab=>childTab(tab.suffix))&&<nav className="ns-parent-tabs ns-subpage-tabs" aria-label={translate(locale,{nl:"Recordpagina’s",en:"Record pages",de:"Datensatzseiten",fr:"Pages de la fiche"})}>{links(true)}</nav>}</>;
 }

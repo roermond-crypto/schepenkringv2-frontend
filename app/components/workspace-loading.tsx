@@ -7,7 +7,7 @@ import type { Locale } from "../i18n";
 
 export function LoadingRows({ label }: { label?: string }) {
   const locale = useLocale();
-  label ??= translate(locale, {nl: "Gegevens laden…", en: "Loading data…", de: "Daten werden geladen…"});
+  label ??= translate(locale, {nl: "Gegevens laden…", en: "Loading data…", de: "Daten werden geladen…", fr: "Chargement des données…"});
   return <div className="workspace-loading-rows" role="status">
     <span className="workspace-visually-hidden">{label}</span>
     <span className="workspace-skeleton" aria-hidden="true" />
@@ -17,7 +17,7 @@ export function LoadingRows({ label }: { label?: string }) {
 }
 
 export function WorkspaceLoading({ overview, locale, logo }: { overview: boolean; locale: Locale; logo?: string }) {
-  const label = translate(locale, {nl: "Dashboard laden…", en: "Loading dashboard…", de: "Dashboard wird geladen…"});
+  const label = translate(locale, {nl: "Dashboard laden…", en: "Loading dashboard…", de: "Dashboard wird geladen…", fr: "Chargement du tableau de bord…"});
 
   if (!overview) return <main className="workspace" lang={locale}>
     <section className="workspace-panel"><LoadingRows label={label} /></section>

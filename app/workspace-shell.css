@@ -2,9 +2,9 @@
    Loaded last by AdminShell so it settles the older layered layout rules.
    Breakpoints: ≤760 phone (tab bar + drawer) · ≤1100 tablet (tab row) · desktop. */
 
-/* Typography — Inter for all workspace text, including form controls. */
+/* Typography — Geist for all workspace text, including form controls. */
 .admin-shell.ns-template,
-.admin-shell.ns-template :is(h1, h2, h3, h4, button, input, select, textarea, table) { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.admin-shell.ns-template :is(h1, h2, h3, h4, button, input, select, textarea, table) { font-family: Geist, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .admin-shell.ns-template { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 .admin-shell.ns-template :is(h1, h2, h3) { text-wrap: balance; }
 .admin-shell.ns-template p { text-wrap: pretty; }

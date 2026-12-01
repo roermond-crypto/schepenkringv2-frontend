@@ -21,6 +21,9 @@ import { localeNames, locales, translator } from "../i18n";
 import { DashboardLoadingIndicator, RefreshButton } from "./dashboard-refresh";
 import { ModuleIcon } from "./module-icon";
 import { WorkspaceDrawer } from "./workspace-drawer";
+import { Avatar } from "./ui";
+import { useSession } from "./session-workspace";
+import { term } from "../i18n-terms";
 import type { Locale } from "../i18n";
 
 type Popover = "language" | "notifications" | "account" | "search";
@@ -45,6 +48,9 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
   const adminBase = `/${locale}/dashboard`;
   const adminHome = adminBase + scopeQuery;
   const t = translator(locale);
+  const { account, activeRole } = useSession();
+  const office = account.active_location?.name ?? account.active_organization?.name ?? null;
+  const roleName = activeRole ? term(locale, "role", activeRole.key) : null;
   const [dark, setDark] = useState(false);
   const [openPopover, setOpenPopover] = useState<Popover | null>(null);
   const [languageSuffix, setLanguageSuffix] = useState("");
@@ -78,32 +84,32 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
   const dashboardSection = pathname.startsWith(adminBase) ? pathname.slice(adminBase.length) : pathname;
   const canAdmin = adminGroups.some(group => group.items.some(item => permitted(capabilities, item)));
   const headerItems = [
-    { panel: "search", label: t({nl: "Onderdelen zoeken", en: "Search modules", de: "Bereiche suchen"}), Icon: Search },
-    { panel: "language", label: t({nl: "Taal kiezen", en: "Choose language", de: "Sprache wählen"}), Icon: Globe2 },
-    { panel: "notifications", label: t({nl: "Meldingen", en: "Notifications", de: "Benachrichtigungen"}), Icon: Bell },
-    { panel: "account", label: "Account", Icon: UserRound },
+    { panel: "search", label: t({nl: "Onderdelen zoeken", en: "Search modules", de: "Bereiche suchen", fr: "Rechercher un module"}), Icon: Search },
+    { panel: "language", label: t({nl: "Taal kiezen", en: "Choose language", de: "Sprache wählen", fr: "Choisir la langue"}), Icon: Globe2 },
+    { panel: "notifications", label: t({nl: "Meldingen", en: "Notifications", de: "Benachrichtigungen", fr: "Notifications"}), Icon: Bell },
+    { panel: "account", label: t({nl: "Account", en: "Account", de: "Konto", fr: "Compte"}), Icon: UserRound },
   ] as const;
 
   return (
     <div className="admin-shell ns-template" lang={locale} data-theme={dark ? "dark" : "light"}>
-      <a className="skip-link" href="#admin-main">{t({nl: "Naar inhoud", en: "Skip to content", de: "Zum Inhalt springen"})}</a>
+      <a className="skip-link" href="#admin-main">{t({nl: "Naar inhoud", en: "Skip to content", de: "Zum Inhalt springen", fr: "Aller au contenu"})}</a>
       <header className="admin-topbar">
         <div className="admin-topbar-brand">
-          <Link href={adminHome} aria-label={pwaBrandName + " " + t({nl: "overzicht", en: "overview", de: "Übersicht"})}>
+          <Link href={adminHome} aria-label={pwaBrandName + " " + t({nl: "overzicht", en: "overview", de: "Übersicht", fr: "aperçu"})}>
             <BrandLogo url={logo} width={124} height={42} />
           </Link>
         </div>
-        <nav className="ns-main-nav" aria-label={t({nl: "Hoofdnavigatie", en: "Main navigation", de: "Hauptnavigation"})}>
+        <nav className="ns-main-nav" aria-label={t({nl: "Hoofdnavigatie", en: "Main navigation", de: "Hauptnavigation", fr: "Navigation principale"})}>
           {portalNavigation ?? mainModules.map(item => <Link key={item.path} href={adminBase + item.path + scopeQuery}
             aria-current={(item.path ? pathname.startsWith(adminBase + item.path) : pathname === adminBase) ? "page" : undefined}>
             <ModuleIcon path={item.path} /><span className="ns-nav-label">{navLabel(item, locale)}</span>
           </Link>)}
         </nav>
         <div className="admin-topbar-tools" ref={tools}>
-          {canAdmin && <Link className="admin-icon-button" href={adminBase + "/admin" + scopeQuery} aria-label={t({nl: "Beheercentrum", en: "Administration", de: "Verwaltungszentrum"})}><Settings size={19} /></Link>}
+          {canAdmin && <Link className="admin-icon-button" href={adminBase + "/admin" + scopeQuery} aria-label={t({nl: "Beheercentrum", en: "Administration", de: "Verwaltungszentrum", fr: "Centre d’administration"})} data-tip={t({nl: "Beheercentrum", en: "Administration", de: "Verwaltungszentrum", fr: "Centre d’administration"})}><Settings size={19} /></Link>}
           <RefreshButton locale={locale} iconOnly />
           <button type="button" className="admin-icon-button admin-theme-compact" aria-pressed={dark}
-            aria-label={t({nl: "Donker thema", en: "Dark theme", de: "Dunkles Design"})} onClick={() => changeTheme(!dark)}>
+            aria-label={t({nl: "Donker thema", en: "Dark theme", de: "Dunkles Design", fr: "Thème sombre"})} data-tip={t({nl: "Donker thema", en: "Dark theme", de: "Dunkles Design", fr: "Thème sombre"})} onClick={() => changeTheme(!dark)}>
             {dark ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
           </button>
           {headerItems.map(({ panel, label, Icon }) => {
@@ -120,15 +126,15 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
                 }
               }}>
               <button type="button" className={`admin-icon-button${isAccount ? " admin-account-link" : ""}`}
-                aria-label={label} aria-expanded={open} aria-controls={`admin-header-${panel}`}
-                onClick={() => togglePopover(panel)}>
-                <Icon size={18} aria-hidden="true" />
+                aria-label={isAccount && accountName ? `${label}: ${accountName}` : label} aria-expanded={open} aria-controls={`admin-header-${panel}`}
+                data-tip={isAccount ? undefined : label} onClick={() => togglePopover(panel)}>
+                {isAccount ? <Avatar name={accountName || accountEmail || "?"} size={32} /> : <Icon size={18} aria-hidden="true" />}
                 {panel === "language" && <span className="admin-header-trigger-label">{locale.toUpperCase()} <ChevronDown size={14} aria-hidden="true" /></span>}
               </button>
               <div className="admin-header-panel" id={`admin-header-${panel}`} hidden={!open}>
                 {panel === "search" && open && <div className="ns-header-search">
-                  <label>{t({nl: "Zoek een onderdeel", en: "Search modules", de: "Bereich suchen"})}<input autoFocus type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
-                  <nav aria-label={t({nl: "Zoekresultaten", en: "Search results", de: "Suchergebnisse"})} className="admin-header-actions">
+                  <label>{t({nl: "Zoek een onderdeel", en: "Search modules", de: "Bereich suchen", fr: "Rechercher un module"})}<input autoFocus type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+                  <nav aria-label={t({nl: "Zoekresultaten", en: "Search results", de: "Suchergebnisse", fr: "Résultats"})} className="admin-header-actions">
                     {mainModules.filter(item => [item.nl,item.en,item.de].join(" ").toLowerCase().includes(search.toLowerCase())).map(item => <Link key={item.path} href={adminBase + item.path + scopeQuery} onClick={() => setOpenPopover(null)}>{navLabel(item, locale)}</Link>)}
                     {adminGroups.flatMap(group => group.items).filter(item => permitted(capabilities,item) && [item.nl,item.en,item.de,adminDescription(item,locale)].join(" ").toLowerCase().includes(search.toLowerCase())).map(item => <Link key={item.path} href={adminHref(item.path,locale,scopeQuery)} onClick={() => setOpenPopover(null)}>{navLabel(item, locale)}</Link>)}
                   </nav>
@@ -141,21 +147,22 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
                   </Link>)}
                 </div>}
                 {isAccount && <div className="admin-header-actions">
+                  <div className="ns-account-card"><Avatar name={accountName || accountEmail || "?"} size={40} /><div><strong>{accountName}</strong><small>{accountEmail}</small>{(roleName || office) && <em>{[roleName, office].filter(Boolean).join(" · ")}</em>}</div></div>
                   {capabilities.includes("integrations.manage") && <a href="/super-admin/api-docs">API</a>}
                   <Link href={`${adminBase}/account${scopeQuery}`} onClick={() => setOpenPopover(null)}><UserRound size={16} aria-hidden="true" />{adminLabel("account", locale)}</Link>
-                  <Link href={`${adminBase}/account/security${scopeQuery}`}>{t({nl: "Beveiliging", en: "Security", de: "Sicherheit"})}</Link>
-                  <button type="button" onClick={onSignOut} disabled={signingOut}><LogOut size={16} aria-hidden="true" />{t({nl: "Uitloggen", en: "Sign out", de: "Abmelden"})}</button>
+                  <Link href={`${adminBase}/account/security${scopeQuery}`}>{t({nl: "Beveiliging", en: "Security", de: "Sicherheit", fr: "Sécurité"})}</Link>
+                  <button type="button" onClick={onSignOut} disabled={signingOut}><LogOut size={16} aria-hidden="true" />{t({nl: "Uitloggen", en: "Sign out", de: "Abmelden", fr: "Se déconnecter"})}</button>
                 </div>}
                 {panel === "notifications" && open && <>
                   <strong>{label}</strong>
                   {notifications}
-                  <Link className="admin-inline-link" href={`${adminBase}/messages${scopeQuery}`} onClick={() => setOpenPopover(null)}>{t({nl: "Berichten openen", en: "Open messages", de: "Nachrichten öffnen"})}</Link>
+                  <Link className="admin-inline-link" href={`${adminBase}/messages${scopeQuery}`} onClick={() => setOpenPopover(null)}>{t({nl: "Berichten openen", en: "Open messages", de: "Nachrichten öffnen", fr: "Ouvrir les messages"})}</Link>
                 </>}
               </div>
             </div>;
           })}
           <button type="button" className="admin-icon-button ns-menu-button" aria-haspopup="dialog" aria-expanded={drawerOpen}
-            aria-label={t({nl: "Menu openen", en: "Open menu", de: "Menü öffnen"})} onClick={() => { setOpenPopover(null); setDrawerOpen(true); }}>
+            aria-label={t({nl: "Menu openen", en: "Open menu", de: "Menü öffnen", fr: "Ouvrir le menu"})} onClick={() => { setOpenPopover(null); setDrawerOpen(true); }}>
             <Menu size={20} aria-hidden="true" />
           </button>
         </div>

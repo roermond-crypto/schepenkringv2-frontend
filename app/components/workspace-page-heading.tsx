@@ -27,9 +27,9 @@ export function LegacyPageBreadcrumbs({locale}:{locale:Locale}) {
   if(!section.startsWith("admin/")&&!section.startsWith("/admin/")&&!["account","office","documents","invoices"].includes(section))return null;
   const key=section.replace(/^\//,"") as AdminViewKey;
   const t=translator(locale);
-  const label=section==="/admin/content"?t({nl:"Inhoud",en:"Content",de:"Inhalte"}):section==="/admin/media"?t({nl:"Media Studio",en:"Media Studio",de:"Medienstudio"}):Object.hasOwn(adminViews,key)?adminLabel(key,locale):section.split("/").at(-1)??"";
-  const items:Crumb[]=[{label:t({nl:"Overzicht",en:"Overview",de:"Übersicht"}),href:base}];
-  if(section!=="account")items.push({label:t({nl:"Beheercentrum",en:"Administration",de:"Verwaltungszentrum"}),href:base+"/admin"});
+  const label=section==="/admin/content"?t({nl:"Inhoud",en:"Content",de:"Inhalte",fr:"Contenu"}):section==="/admin/media"?t({nl:"Media Studio",en:"Media Studio",de:"Medienstudio",fr:"Studio média"}):Object.hasOwn(adminViews,key)?adminLabel(key,locale):section.split("/").at(-1)??"";
+  const items:Crumb[]=[{label:t({nl:"Overzicht",en:"Overview",de:"Übersicht",fr:"Aperçu"}),href:base}];
+  if(section!=="account")items.push({label:t({nl:"Beheercentrum",en:"Administration",de:"Verwaltungszentrum",fr:"Centre d’administration"}),href:base+"/admin"});
   items.push({label});
   return <Breadcrumbs items={items}/>;
 }
