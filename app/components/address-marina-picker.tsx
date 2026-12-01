@@ -46,7 +46,7 @@ const fields = ["recipient_or_company", "street", "house_number", "addition", "a
 
 export function AddressMarinaPicker(props: PickerProps) {
   const { kind, title, locale } = props;
-  const t = copy[locale];
+  const t = copy[locale === "fr" ? "en" : locale];
   const text = (en: string, nl: string, de: string) => locale === "nl" ? nl : locale === "de" ? de : en;
   const [query, setQuery] = useState("");
   const [predictions, setPredictions] = useState<Prediction[]>([]);

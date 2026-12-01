@@ -45,7 +45,7 @@ const listCopy: Record<string, { nl: string; de: string }> = {
   "Active incidents": { nl: "Actieve incidenten", de: "Aktive Vorfälle" }, Open: { nl: "Open", de: "Offen" },
   Acknowledged: { nl: "In behandeling", de: "Bestätigt" }, Resolved: { nl: "Opgelost", de: "Gelöst" },
 };
-const listText = (text: string, locale: Locale) => locale === "en" ? text : listCopy[text]?.[locale] ?? text;
+const listText = (text: string, locale: Locale) => locale === "nl" || locale === "de" ? listCopy[text]?.[locale] ?? text : text;
 
 type RecordRow = Record<string, unknown>;
 type Column = [key: string, label: string];

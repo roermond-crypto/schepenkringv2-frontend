@@ -42,8 +42,8 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const [organizations, setOrganizations] = useState<{ id: string; name: string }[]>([]);
   const [context, setContext] = useState(() => {
     if (typeof window === "undefined") return "";
-    const cmsParent=/\/(nl|en|de)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
-    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent&&!/^\/(nl|en|de)\/dashboard(?:\/|$)/.test(window.location.pathname)) return "";
+    const cmsParent=/\/(nl|en|de|fr)\/dashboard\/admin$/.test(window.location.pathname)&&["content","media"].includes(new URLSearchParams(window.location.search).get("section")??"");
+    if (!["/admin/content", "/admin/media"].includes(window.location.pathname)&&!cmsParent&&!/^\/(nl|en|de|fr)\/dashboard(?:\/|$)/.test(window.location.pathname)) return "";
     const params = new URLSearchParams(window.location.search);
     const scope = new URLSearchParams();
     for (const key of ["organization_id", "location_id", "case_id"]) {

@@ -34,7 +34,7 @@ export function initConsent() {
   window.gtag("set", "url_passthrough", false);
 }
 export function publicAnalyticsPath(path: string) {
-  return /^\/(nl|en|de)(\/|$)/.test(path) && !/\/(dashboard|auth|signup|register|legal|beoordelen)(\/|$)/.test(path);
+  return /^\/(nl|en|de|fr)(\/|$)/.test(path) && !/\/(dashboard|auth|signup|register|legal|beoordelen)(\/|$)/.test(path);
 }
 export function cleanAnalyticsText(input: string, max = 120) {
   const value = input.trim().toLowerCase();

@@ -1,6 +1,6 @@
 import { Anchor, ArrowRight, ArrowUpRight, BadgeCheck, Mail, MapPin, Phone, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import type { CmsLocale } from "../cms";
+import { contentLocale, type Locale as CmsLocale } from "../i18n";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug, locale = "nl" } = await params;
   if (!Object.hasOwn(pages, slug)) notFound();
   const page = pages[slug as keyof typeof pages];
-  const localized = locale === "nl" ? undefined : pageTitles[slug]?.[locale];
+  const localized = locale === "nl" ? undefined : pageTitles[slug]?.[locale === "fr" ? "en" : locale];
   return {
     title: `${localized ?? page.label} | ${pwaBrandName}`,
     description: "description" in page ? page.description : undefined,
@@ -101,7 +101,7 @@ export default async function InteriorPage({ params }: PageProps) {
       "body.title": page.overviewTitle, "body.description": page.overview,
     }};
     return (
-      <InlineCms locale={locale} binding={binding} published={published}>
+      <InlineCms locale={contentLocale(locale)} binding={binding} published={published}>
       <main id="inhoud" className="reference-home reference-interior">
         <PublicHero {...page} variant="reference" photoFirst={slug === "aankopen"} />
         {slug === "verkopen" && <section className="reference-width" style={{ paddingBlock: 30, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", justifyContent: "space-between" }} aria-labelledby="quick-start-title">

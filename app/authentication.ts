@@ -21,7 +21,7 @@ export function authLocale(path: string): Locale {
 export function safeAuthReturn(value: string | null | undefined, fallback = "/nl/dashboard"): string {
   if (!value || !/^\/(?!\/)/.test(value) || /[\\\u0000-\u0020%#]/.test(value.split("?")[0]) || /[\\\u0000-\u001f]/.test(value)) return fallback;
   const url = new URL(value, "https://local.invalid");
-  if (url.origin !== "https://local.invalid" || /^\/(?:api(?:\/|$)|(?:(?:en|nl|de)\/)?(?:login|auth|m|forgot-password|reset-password|signup)(?:\/|$))/i.test(url.pathname)) return fallback;
+  if (url.origin !== "https://local.invalid" || /^\/(?:api(?:\/|$)|(?:(?:en|nl|de|fr)\/)?(?:login|auth|m|forgot-password|reset-password|signup)(?:\/|$))/i.test(url.pathname)) return fallback;
   // Tokens and other secrets must never become redirect query parameters.
   if ([...url.searchParams.keys()].some(key => /token|secret|password|code/i.test(key))) return fallback;
   return url.pathname + url.search;

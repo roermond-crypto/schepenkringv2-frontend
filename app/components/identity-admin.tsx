@@ -26,7 +26,7 @@ const scopeNames: Record<string, { nl: string; de: string }> = { platform: { nl:
 const groupNames: Record<string, { nl: string; de: string }> = { buyer: { nl: "koper", de: "Käufer" }, seller: { nl: "verkoper", de: "Verkäufer" }, harbour: { nl: "haven", de: "Hafen" }, broker: { nl: "makelaar", de: "Makler" } };
 /** Status-like API values: unchanged in English, translated for Dutch and German. */
 const valueLabel = (locale: Locale, value: string) => locale === "en" ? value : statusLabel(locale, value);
-const named = (names: Record<string, { nl: string; de: string }>, value: string, locale: Locale) => locale === "en" ? value : names[value]?.[locale] ?? value;
+const named = (names: Record<string, { nl: string; de: string }>, value: string, locale: Locale) => locale === "nl" || locale === "de" ? names[value]?.[locale] ?? value : value;
 
 const tabs = ["Roles", "Matrix", "Assignments", "Access Preview"] as const;
 const field = (form: FormData, key: string) => String(form.get(key) ?? "").trim();

@@ -1,26 +1,39 @@
-import { cmsLocales, type CmsLocale } from "./cms";
+import type { CmsLocale } from "./cms";
 
 /**
- * Interface languages. Every user-facing string is written as a `Translation`
- * so the build fails when one of the three languages is missing.
+ * Interface languages. Every user-facing string is written as a `Translation`.
+ * French is being rolled out: until a string has `fr`, French pages show the English text.
  */
-export type Locale = CmsLocale;
-export type Translation = Readonly<Record<Locale, string>>;
+export const locales = ["nl", "en", "de", "fr"] as const;
+export type Locale = typeof locales[number];
+export type Translation = Readonly<{ nl: string; en: string; de: string; fr?: string }>;
 
-export const locales = cmsLocales;
-
-export const localeNames: Readonly<Record<Locale, string>> = { nl: "Nederlands", en: "English", de: "Deutsch" };
+export const localeNames: Readonly<Record<Locale, string>> = { nl: "Nederlands", en: "English", de: "Deutsch", fr: "Français" };
 
 /** BCP 47 tags for Intl date, number and currency formatting. */
-export const intlLocale: Readonly<Record<Locale, string>> = { nl: "nl-NL", en: "en-GB", de: "de-DE" };
+export const intlLocale: Readonly<Record<Locale, string>> = { nl: "nl-NL", en: "en-GB", de: "de-DE", fr: "fr-FR" };
 
-export function translate(locale: Locale, text: Translation): string {
-  return text[locale];
+export function isUiLocale(value: unknown): value is Locale {
+  return typeof value === "string" && (locales as readonly string[]).includes(value);
 }
 
-/** Returns a translator bound to one language: `t({nl: "…", en: "…", de: "…"})`. */
+/** Language used for backend content (CMS, listings) — French content falls back to English until the API offers it. */
+export function contentLocale(locale: Locale): CmsLocale {
+  return locale === "fr" ? "en" : locale;
+}
+
+/** Per-language dictionary lookup; French falls back to English until translated. */
+export function pick<T>(dict: { nl: T; en: T; de: T; fr?: T }, locale: Locale): T {
+  return dict[locale] ?? dict.en;
+}
+
+export function translate(locale: Locale, text: Translation): string {
+  return text[locale] ?? text.en;
+}
+
+/** Returns a translator bound to one language: `t({nl: "…", en: "…", de: "…", fr: "…"})`. */
 export function translator(locale: Locale) {
-  return (text: Translation) => text[locale];
+  return (text: Translation) => translate(locale, text);
 }
 
 /** Monday-first weekday names, e.g. ["Ma", "Di", …]; `length` trims abbreviations. */

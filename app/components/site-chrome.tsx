@@ -8,7 +8,7 @@ import { PublicAssistant } from "./public-assistant";
 import { LanguagePicker } from "./language-picker";
 import { MobileMenu } from "./mobile-menu";
 import { BrandLogo } from "./brand-logo";
-import type { CmsLocale } from "../cms";
+import type { Locale as CmsLocale } from "../i18n";
 import { navigationCopy, navigationHeadings, visibleNavigation } from "../public-navigation";
 import { usePublicSession } from "./public-site-chrome";
 

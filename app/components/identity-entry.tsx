@@ -42,7 +42,7 @@ const labels = {
 export function IdentityEntry({ locale, mode, setMode, completed }: {
   locale: Locale; mode: IdentityMode; setMode: (mode: IdentityMode) => void; completed: (notice: string) => void;
 }) {
-  const copy = labels[locale];
+  const copy = labels[locale === "fr" ? "en" : locale];
   const [email, setEmail] = useState("");
   const [existing, setExisting] = useState(false);
   const [error, setError] = useState("");
@@ -125,7 +125,7 @@ export function IdentityEntry({ locale, mode, setMode, completed }: {
 }
 
 export function IdentityEntryLinks({ locale, select }: { locale: Locale; select: (mode: IdentityMode) => void }) {
-  const copy = labels[locale];
+  const copy = labels[locale === "fr" ? "en" : locale];
   return <div className="account-auth-switch account-identity-links">
     {(["verify", "recover", "invite"] as const).map((mode) => <button type="button" key={mode} onClick={() => select(mode)}>{copy[mode]}</button>)}
   </div>;

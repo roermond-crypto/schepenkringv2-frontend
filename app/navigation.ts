@@ -9,7 +9,7 @@ export const mainModules = [
 ] as const;
 
 /** Label of a navigation entry (main module, admin group or admin item) in one language. */
-export const navLabel = (entry: {nl: string; en: string; de: string}, locale: Locale) => entry[locale];
+export const navLabel = (entry: {nl: string; en: string; de: string; fr?: string}, locale: Locale) => entry[locale] ?? entry.en;
 
 export function isModuleRoute(parts: string[]): boolean {
   const path=parts.join("/");
@@ -59,7 +59,7 @@ const descriptions: Record<string, [string, string, string]> = {
   audit: ["Activiteiten en controleerbare wijzigingen.", "Activity and auditable changes.", "Aktivitäten und nachvollziehbare Änderungen."],
 };
 export function adminDescription(item: AdminItem, locale: Locale) {
-  return descriptions[item.path.replace(/^\/?admin\//, "")]?.[({nl: 0, en: 1, de: 2} as const)[locale]] ?? item[locale];
+  return descriptions[item.path.replace(/^\/?admin\//, "")]?.[({nl: 0, en: 1, de: 2, fr: 1} as const)[locale]] ?? navLabel(item, locale);
 }
 const item = (path: string, capability: string, en: string, nl = en, de = en, parent?: string): AdminItem => ({path, capability, en, nl, de, parent});
 export const adminGroups = [

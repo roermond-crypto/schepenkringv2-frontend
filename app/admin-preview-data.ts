@@ -180,11 +180,11 @@ const copy: Record<AdminViewKey, { title: Omit<Translation, "en">; description: 
 };
 
 export function adminTitle(key: AdminViewKey, locale: Locale) {
-  return locale === "en" ? adminViews[key].title : copy[key].title[locale];
+  return locale === "nl" || locale === "de" ? copy[key].title[locale] : adminViews[key].title;
 }
 
 export function adminDescription(key: AdminViewKey, locale: Locale) {
-  return locale === "en" ? adminViews[key].description : copy[key].description[locale];
+  return locale === "nl" || locale === "de" ? copy[key].description[locale] : adminViews[key].description;
 }
 
 export const sidebarViews = [

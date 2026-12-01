@@ -1,3 +1,4 @@
+import { contentLocale, type Locale } from "./i18n";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { mediaPath, query, type CmsLocale, type Snapshot } from "./cms";
@@ -16,8 +17,8 @@ async function readPublic<T>(path: string): Promise<T | undefined> {
   } catch { /* Keep the checked-in public content available during API outages. */ }
 }
 
-export const publishedPage = cache((path: string, locale: CmsLocale = "nl") => readPublic<Snapshot>("/public/content" + query({ path, locale, fallback: 1 })));
-export const publicBootstrap = cache((locale: CmsLocale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + locale));
+export const publishedPage = cache((path: string, locale: Locale = "nl") => readPublic<Snapshot>("/public/content" + query({ path, locale: contentLocale(locale), fallback: 1 })));
+export const publicBootstrap = cache((locale: Locale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + contentLocale(locale)));
 export const primaryLogo = cache(async () => mediaPath((await publicBootstrap())?.brand.logo_url));
 
 /** Default canonical + hreflang for a public path such as "/aankopen" ("" is the home page); CMS SEO overrides it. */

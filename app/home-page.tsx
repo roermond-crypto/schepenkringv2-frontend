@@ -4,7 +4,7 @@ import Link from "next/link";
 import { PublicHero } from "./components/public-hero";
 import { InlineCms, InlineSections, InlineText } from "./components/inline-cms";
 import { publishedPage } from "./cms-public";
-import type { CmsLocale } from "./cms";
+import { contentLocale, type Locale as CmsLocale } from "./i18n";
 import { VideoWalkthrough } from "./components/video-walkthrough";
 import { routes } from "./content";
 import "./reference-home.css";
@@ -61,7 +61,7 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
     {title:"Confidence at transfer",text:"Get support with agreements, payment and transfer."},
   ] : services;
   return (
-    <InlineCms locale={locale} nativeFallback={en} binding={pageBinding} published={published}>
+    <InlineCms locale={contentLocale(locale)} nativeFallback={en} binding={pageBinding} published={published}>
     <main id="inhoud" className="reference-home" lang={locale}>
       <PublicHero
         label={text("Veilige aankoop en verkoopbegeleiding", "Guidance for buying and selling safely")}

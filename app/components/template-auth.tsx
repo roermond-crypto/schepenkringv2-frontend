@@ -7,7 +7,7 @@ import { LanguagePicker } from "./language-picker";
 import { navigationCopy } from "../public-navigation";
 import "../account.css";
 import "../template-auth.css";
-import type { Locale } from "../i18n";
+import { contentLocale, type Locale } from "../i18n";
 
 export function TemplateAuth({mode,locale="nl"}: {mode?:IdentityMode;locale?:Locale}) {
   const text = (nl: string, en: string, de: string) => locale === "de" ? de : locale === "en" ? en : nl;
@@ -27,7 +27,7 @@ export function TemplateAuth({mode,locale="nl"}: {mode?:IdentityMode;locale?:Loc
     <section className="ns-auth-panel"><div className="ns-auth-inner">
       <div className="auth-page-navigation"><Link href={`/${locale}`}>{navigationCopy[locale].home}</Link><LanguagePicker /></div>
       <p className="ns-auth-kicker">{text("WELKOM BIJ", "WELCOME TO", "WILLKOMMEN BEI")} {pwaBrand.name.toUpperCase()}</p>
-      <SignIn locale={locale} initialMode={mode}/>
+      <SignIn locale={contentLocale(locale)} initialMode={mode}/>
       <Link className="ns-auth-back" href={`/${locale}`}>{text("Terug naar de website", "Back to website", "Zurück zur Website")}</Link>
     </div></section>
   </main>;

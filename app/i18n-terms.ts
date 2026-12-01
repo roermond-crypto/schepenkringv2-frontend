@@ -1,4 +1,4 @@
-import type { Locale, Translation } from "./i18n";
+import { translate, type Locale, type Translation } from "./i18n";
 
 /**
  * Labels for status and type values returned by the Laravel API.
@@ -132,7 +132,7 @@ export function humanize(value: string): string {
 export function term(locale: Locale, group: TermGroup, value: string | null | undefined): string {
   if (!value) return "—";
   const known = (terms[group] as Record<string, Translation>)[value];
-  return known ? known[locale] : humanize(value);
+  return known ? translate(locale, known) : humanize(value);
 }
 
 /** Label for any status value: checks the generic, listing, case, task and conversation groups. */
@@ -140,7 +140,7 @@ export function statusLabel(locale: Locale, value: string | null | undefined): s
   if (!value) return "—";
   for (const group of ["status", "listingStatus", "caseStage", "taskStatus", "conversationStatus"] as const) {
     const known = (terms[group] as Record<string, Translation>)[value];
-    if (known) return known[locale];
+    if (known) return translate(locale, known);
   }
   return humanize(value);
 }

@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
-import { cmsLocales, type CmsLocale } from "./cms";
+import { locales, type Locale } from "./i18n";
 
 /** Route params of every page below `app/[locale]`. */
 export type LocaleParams<Extra = object> = { params: Promise<{ locale: string } & Extra> };
 
-export const allLocales = cmsLocales;
+export const allLocales = locales;
 
-export function isLocale(value: string): value is CmsLocale {
-  return (cmsLocales as readonly string[]).includes(value);
+export function isLocale(value: string): value is Locale {
+  return (locales as readonly string[]).includes(value);
 }
 
 /**
@@ -15,15 +15,15 @@ export function isLocale(value: string): value is CmsLocale {
  * for pages that are not yet offered in this language. Widening `available`
  * is the only change needed once a page is translated.
  */
-export async function routeLocale(params: Promise<{ locale: string }>, available: readonly CmsLocale[] = cmsLocales): Promise<CmsLocale> {
+export async function routeLocale(params: Promise<{ locale: string }>, available: readonly Locale[] = locales): Promise<Locale> {
   const { locale } = await params;
   if (!isLocale(locale) || !available.includes(locale)) notFound();
   return locale;
 }
 
 /** Languages the signed-in workspace is offered in. */
-export const workspaceLocales = cmsLocales;
+export const workspaceLocales = locales;
 
-export async function workspaceLocale(params: Promise<{ locale: string }>): Promise<CmsLocale> {
+export async function workspaceLocale(params: Promise<{ locale: string }>): Promise<Locale> {
   return routeLocale(params, workspaceLocales);
 }

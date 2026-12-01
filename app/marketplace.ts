@@ -29,13 +29,13 @@ export function approvedListingPath(canonical: string): string | null {
 }
 export const labelFor = (labels: Labels | undefined, locale: string, fallback: string) => labels?.[locale] || labels?.en || labels?.nl || fallback;
 const vesselNames: Record<string, Record<Locale, string>> = {
-  motor_yacht: { nl: "Motorjacht", en: "Motor yacht", de: "Motoryacht" },
-  sailing_yacht: { nl: "Zeiljacht", en: "Sailing yacht", de: "Segelyacht" },
+  motor_yacht: { nl: "Motorjacht", en: "Motor yacht", de: "Motoryacht", fr: "Yacht à moteur" },
+  sailing_yacht: { nl: "Zeiljacht", en: "Sailing yacht", de: "Segelyacht", fr: "Voilier" },
 };
 const listingStatuses: Record<string, Record<Locale, string>> = {
-  published: { nl: "Te koop", en: "For sale", de: "Zu verkaufen" },
-  reserved: { nl: "Gereserveerd", en: "Reserved", de: "Reserviert" },
-  sold: { nl: "Verkocht", en: "Sold", de: "Verkauft" },
+  published: { nl: "Te koop", en: "For sale", de: "Zu verkaufen", fr: "À vendre" },
+  reserved: { nl: "Gereserveerd", en: "Reserved", de: "Reserviert", fr: "Réservé" },
+  sold: { nl: "Verkocht", en: "Sold", de: "Verkauft", fr: "Vendu" },
 };
 export const vesselName = (type: string, locale: Locale = "nl") => vesselNames[type]?.[locale] ?? type.replaceAll("_", " ");
 export const listingStatus = (status: string, locale: Locale = "nl") => listingStatuses[status]?.[locale] ?? status;

@@ -22,7 +22,7 @@ export function ReferenceDashboard({ page, children, locale }: { page: string; c
   const heading = headings[page];
   if (!heading) return children;
   return <div className={`reference-dashboard reference-${page.replace("admin/", "")}`}>
-    <header className="reference-heading"><div><p className="reference-kicker">{translate(locale, heading.kicker)}</p><h1>{heading[locale]}</h1>{heading.description && <p className="reference-description">{translate(locale, heading.description)}</p>}</div>{page === "admin/harbors" && <Anchor size={36} aria-hidden="true" />}</header>
+    <header className="reference-heading"><div><p className="reference-kicker">{translate(locale, heading.kicker)}</p><h1>{translate(locale, heading)}</h1>{heading.description && <p className="reference-description">{translate(locale, heading.description)}</p>}</div>{page === "admin/harbors" && <Anchor size={36} aria-hidden="true" />}</header>
     <div className="reference-content">{children}</div>
   </div>;
 }

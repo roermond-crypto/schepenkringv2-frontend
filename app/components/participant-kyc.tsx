@@ -65,7 +65,7 @@ function label(labels: Labels | undefined, locale: Locale, fallback: string, key
   return labels?.[locale] ?? labels?.[fallback] ?? key.replaceAll("_", " ");
 }
 
-const statuses: Record<Locale, Record<string, string>> = {
+const statuses: Record<"nl" | "en" | "de", Record<string, string>> & { fr?: Record<string, string> } = {
   de: { not_started: "Nicht begonnen", in_progress: "In Bearbeitung", submitted: "Eingereicht", under_review: "In Prüfung", needs_correction: "Korrektur erforderlich", approved: "Genehmigt", rejected: "Abgelehnt", expired: "Abgelaufen", draft: "Entwurf", withdrawn: "Zurückgezogen" },
   en: { not_started: "Not started", in_progress: "In progress", submitted: "Submitted", under_review: "Under review", needs_correction: "Action required", approved: "Approved", rejected: "Rejected", expired: "Expired", draft: "Draft", withdrawn: "Withdrawn" },
   nl: { not_started: "Niet gestart", in_progress: "Bezig", submitted: "Ingediend", under_review: "In beoordeling", needs_correction: "Actie vereist", approved: "Goedgekeurd", rejected: "Afgewezen", expired: "Verlopen", draft: "Concept", withdrawn: "Ingetrokken" },
@@ -108,7 +108,7 @@ function RoleKyc({ role, locale }: { role: string; locale: Locale }) {
     <h2>{roleLabel}</h2>
     <ApiState error={status.error} retry={status.reload}>
       {profile && <>
-        <p>{statuses[locale][profile.status] ?? profile.status}</p>
+        <p>{statuses[locale === "fr" ? "en" : locale][profile.status] ?? profile.status}</p>
         {profile.expires_at && <p>{nl ? "Geldig tot" : locale === "de" ? "Gültig bis" : "Expires"} {new Date(profile.expires_at).toLocaleDateString(locale)}</p>}
         {profile.submission_id ? <button type="button" onClick={() => selected ? setSelected(undefined) : setSelected(profile.submission_id ?? undefined)}>
           {selected ? (nl ? "Sluiten" : locale === "de" ? "Schließen" : "Close") : (nl ? "Aanvraag openen" : locale === "de" ? "Antrag öffnen" : "Open submission")}
@@ -252,7 +252,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
   }
 
   return <div className="workspace-fields">
-    <h3>{expired ? statuses[locale].expired : statuses[locale][submission.status] ?? submission.status}</h3>
+    <h3>{expired ? statuses[locale === "fr" ? "en" : locale].expired : statuses[locale === "fr" ? "en" : locale][submission.status] ?? submission.status}</h3>
     {draft && <p role="status">{nl ? "Nog verplichte velden" : locale === "de" ? "Noch erforderliche Felder" : "Required fields remaining"}: {missing.length} · {dirty ? (nl ? "Niet-opgeslagen wijzigingen" : locale === "de" ? "Ungespeicherte Änderungen" : "Unsaved changes") : (nl ? "Opgeslagen" : locale === "de" ? "Gespeichert" : "Saved")}</p>}
     {!online && <p role="alert">{nl ? "U bent offline. Automatisch opslaan is niet beschikbaar. Open het laatst opgeslagen concept nadat u opnieuw verbinding hebt gemaakt." : locale === "de" ? "Sie sind offline. Automatisches Speichern ist nicht verfügbar. Öffnen Sie den zuletzt gespeicherten Entwurf nach dem Verbinden." : "You are offline. Autosave is unavailable. Reconnect and reopen your last saved draft."}</p>}
     {["submitted", "under_review"].includes(submission.status) && <p>{nl ? "Ingediend is nog niet goedgekeurd." : locale === "de" ? "Eingereicht bedeutet noch nicht genehmigt." : "Submitted does not mean approved."}</p>}
@@ -315,7 +315,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
       <EvidenceStatus path={path + "/evidence/" + item.id} locale={locale} />
     </li>)}</ul>}
     {submission.reviews.length > 0 && <ul>{submission.reviews.map((review) => <li key={review.id}>
-      {statuses[locale][review.decision] ?? review.decision} · {review.reason_code.replaceAll("_", " ")}
+      {statuses[locale === "fr" ? "en" : locale][review.decision] ?? review.decision} · {review.reason_code.replaceAll("_", " ")}
       {review.field_keys.length > 0 && " · " + review.field_keys.join(", ")}
     </li>)}</ul>}
     {message && <p role="status">{message}</p>}

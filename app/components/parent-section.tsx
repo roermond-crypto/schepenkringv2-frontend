@@ -10,9 +10,9 @@ import type { Locale } from "../i18n";
 export function parentSectionHref(href:string,locale="nl"):string {
   if(!href.startsWith("/")||href.startsWith("//"))return href;
   const url=new URL(href,"http://section.local");
-  const match=url.pathname.match(/^\/(nl|en|de)\/dashboard\/(yachts|sales|planning|admin)(?:\/(.*))?$/);
+  const match=url.pathname.match(/^\/(nl|en|de|fr)\/dashboard\/(yachts|sales|planning|admin)(?:\/(.*))?$/);
   const legacy=url.pathname.match(/^\/admin\/(content|media|forms(?:\/reviews)?|contracts|finance|roles-permissions|workflows(?:\/reviews)?|email-templates)$/);
-  const office=url.pathname.match(/^\/(nl|en|de)\/dashboard\/office$/);
+  const office=url.pathname.match(/^\/(nl|en|de|fr)\/dashboard\/office$/);
   if(!match&&!legacy&&!office)return href;
   const language=match?.[1]??office?.[1]??locale,module=match?.[2]??"admin",suffix=match?.[3]??legacy?.[1]??(office?"office":"");
   if(module!=="admin"){

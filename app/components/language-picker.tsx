@@ -6,13 +6,13 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { languageHref } from "../public-navigation";
-import type { CmsLocale } from "../cms";
+import type { Locale as CmsLocale } from "../i18n";
 
 export function LanguagePicker() {
   const pathname = usePathname();
-  const locale = pathname.match(/^\/(nl|en|de)(?:\/|$)/)?.[1] ?? "nl";
-  const names = {nl: "Nederlands", en: "English", de: "Deutsch"};
-  const labels = locale === "de" ? {choose: "Sprache wählen. Aktuelle Sprache: ", languages: "Sprachen", current: "Aktuelle Sprache"} : locale === "en" ? {choose: "Choose language. Current language: ", languages: "Languages", current: "Current language"} : {choose: "Taal kiezen. Huidige taal: ", languages: "Talen", current: "Huidige taal"};
+  const locale = pathname.match(/^\/(nl|en|de|fr)(?:\/|$)/)?.[1] ?? "nl";
+  const names = {nl: "Nederlands", en: "English", de: "Deutsch", fr: "Français"};
+  const labels = locale === "fr" ? {choose: "Choisir la langue. Langue actuelle : ", languages: "Langues", current: "Langue actuelle"} : locale === "de" ? {choose: "Sprache wählen. Aktuelle Sprache: ", languages: "Sprachen", current: "Aktuelle Sprache"} : locale === "en" ? {choose: "Choose language. Current language: ", languages: "Languages", current: "Current language"} : {choose: "Taal kiezen. Huidige taal: ", languages: "Talen", current: "Huidige taal"};
   const [open, setOpen] = useState(false);
   const picker = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);

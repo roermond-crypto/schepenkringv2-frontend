@@ -1,4 +1,4 @@
-import type { Locale, Translation } from "./i18n";
+import { translate, type Locale, type Translation } from "./i18n";
 
 /**
  * Phone numbers are stored in E.164 (`+31612345678`). People type them with
@@ -21,10 +21,11 @@ const invalid: Translation = {
   nl: "Vul een telefoonnummer in met landcode, bijvoorbeeld +31 6 12345678.",
   en: "Enter a phone number with country code, for example +31 6 12345678.",
   de: "Geben Sie eine Telefonnummer mit Ländervorwahl ein, zum Beispiel +49 171 1234567.",
+  fr: "Saisissez un numéro de téléphone avec l’indicatif du pays, par exemple +33 6 12 34 56 78.",
 };
 
 /** Empty string when valid (or empty and optional), otherwise a message for setCustomValidity. */
 export function phoneProblem(raw: string, locale: Locale, { nationalPrefix, minDigits = 7 }: { nationalPrefix?: string; minDigits?: number } = {}): string {
   if (!raw.trim()) return "";
-  return isPhone(normalizePhone(raw, nationalPrefix), minDigits) ? "" : invalid[locale];
+  return isPhone(normalizePhone(raw, nationalPrefix), minDigits) ? "" : translate(locale, invalid);
 }
