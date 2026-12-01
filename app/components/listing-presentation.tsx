@@ -1,59 +1,95 @@
-import { imageProps, labelFor, listingStatus, metres, money, vesselName, type PublicListing } from "../marketplace";
+import { availabilityTone, imageProps, labelFor, listingStatus, metres, money, type PublicListing } from "../marketplace";
 import type { ReactNode } from "react";
+import { BedDouble, Calendar, Compass, Fuel, Gauge, MapPin, MoveHorizontal, Ruler, Ship, Waves } from "lucide-react";
 import { MarketplaceGallery } from "./marketplace-gallery";
 import { translate, type Locale } from "../i18n";
+import { fieldSum, fieldValue, findField, materialLabel, presentSpecifications, vesselTypeLabel } from "../yacht-specs";
 
 export type ListingPresentationData = Pick<PublicListing, "title" | "status" | "location" | "asking_price_minor" | "currency" | "images" | "description" | "yacht" | "specifications">;
 
-type SpecField = ListingPresentationData["specifications"][number]["fields"][number];
-
-/** Option keys (e.g. "power_yacht") read as words when an older snapshot has no option label. */
-const readableKey = (value: string) => /^[a-z][a-z0-9_]*$/.test(value) && value.includes("_") ? (value.charAt(0).toUpperCase() + value.slice(1)).replaceAll("_", " ") : value;
-
-const yes = { nl: "Ja", en: "Yes", de: "Ja" }, no = { nl: "Nee", en: "No", de: "Nein" };
-
-function specValue(value: unknown, selectType = false, locale: Locale = "nl"): string {
-  if (typeof value === "boolean") return translate(locale, value ? yes : no);
-  if (typeof value === "string") return selectType ? readableKey(value) : value;
-  if (typeof value === "number") return String(value);
-  if (Array.isArray(value)) return value.map(item => specValue(item, selectType, locale)).join(", ");
-  return "–";
-}
-
-function specDisplay(field: SpecField, locale: Locale): string {
-  const label = field.value_label_i18n;
-  if (Array.isArray(label) && label.length) return label.map(item => labelFor(item, locale, "")).filter(Boolean).join(", ");
-  if (label && !Array.isArray(label)) return labelFor(label, locale, specValue(field.value, true, locale));
-  return specValue(field.value, field.type === "single_select" || field.type === "multi_select", locale);
-}
-
-export function ListingPresentation({data, children, preview = false, locale = "nl"}: {data: ListingPresentationData; children?: ReactNode; preview?: boolean; locale?: Locale}) {
+/** Key facts shown as cards under the gallery; only values that exist. */
+function keyFacts(data: ListingPresentationData, locale: Locale) {
+  const t = (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+  const specs = data.specifications ?? [];
   const yacht = data.yacht;
-  const t = (nl: string, en: string, de: string) => translate(locale, {nl, en, de});
-  const facts = [[t("Merk", "Make", "Marke"), yacht.make], [t("Model", "Model", "Modell"), yacht.model], [t("Type", "Type", "Typ"), vesselName(yacht.vessel_type, locale)], [t("Bouwjaar", "Build year", "Baujahr"), yacht.build_year],
-    [t("Lengte", "Length", "Länge"), metres(yacht.loa_cm, locale)], [t("Breedte", "Beam", "Breite"), metres(yacht.beam_cm, locale)], [t("Diepgang", "Draft", "Tiefgang"), metres(yacht.draft_cm, locale)], [t("Materiaal", "Hull material", "Rumpfmaterial"), yacht.hull_material]];
-  return <>
-      <p className="eyebrow">{preview ? t("Voorbeeld", "Preview", "Vorschau") : listingStatus(data.status, locale)}{data.location && " · " + data.location}</p>{preview ? <h4>{data.title}</h4> : <h1>{data.title}</h1>}
-      {data.status !== "sold" && <p className="yacht-market-price">{money(data.asking_price_minor, data.currency, locale) ?? t("Prijs op aanvraag", "Price on request", "Preis auf Anfrage")}</p>}
-      {preview ? <div className="yacht-market-gallery">{data.images.map((image, index) => {
-        const props = imageProps(image, data.title + t(" — foto ", " — photo ", " — Foto ") + (index + 1), locale);
-        const caption = labelFor(image.caption_i18n, locale, "");
-        return props.src && <figure key={image.asset_id}><img {...props} loading={index ? "lazy" : "eager"} sizes={index ? "(max-width: 680px) 100vw, 50vw" : "100vw"} />{caption && <figcaption>{caption}</figcaption>}</figure>;
-      })}</div> : <MarketplaceGallery images={data.images} title={data.title} />}
-      <div className={preview ? undefined : "market-detail-layout"}><div>
-      {data.description && <section><h2>{t("Over dit jacht", "About this yacht", "Über diese Yacht")}</h2><p className="yacht-market-description">{data.description}</p></section>}
-      <h2>{t("Specificaties", "Specifications", "Spezifikationen")}</h2>
-      <dl className="yacht-market-specs">{facts.map(([label, value]) => value != null && value !== "" ? <div key={label}><dt>{label}</dt><dd>{value}</dd></div> : null)}</dl>
-      {data.specifications.map(section => {
-        const rows = new Map<string | null, typeof section.fields>();
-        section.fields.forEach(field => rows.set(field.repeat_instance_key, [...(rows.get(field.repeat_instance_key) ?? []), field]));
-        const group = labelFor(section.label_i18n, locale, section.section_key);
-        return <section key={section.section_key}><h3>{group}</h3>
-          {Array.from(rows, ([row, fields], index) => <div key={row ?? "single"}>{row && <h4>{group} · {index + 1}</h4>}
-            <dl className="yacht-market-specs">{fields.map(field => <div key={field.field_key}><dt>{labelFor(field.label_i18n, locale, field.field_key)}</dt>
-              <dd>{field.unknown ? t("Onbekend", "Unknown", "Unbekannt") : [specDisplay(field, locale), field.unit].filter(Boolean).join(" ")}</dd></div>)}</dl></div>)}
-        </section>;
-      })}
-      </div>{children && <aside className="market-detail-contact"><h2>{t("Interesse in dit jacht?", "Interested in this yacht?", "Interesse an dieser Yacht?")}</h2><p>{t("Stel je vraag of vraag een bezichtiging aan. Een account is vooraf niet nodig.", "Ask a question or request a viewing. You do not need an account first.", "Stellen Sie Ihre Frage oder fragen Sie eine Besichtigung an. Ein Konto ist vorab nicht nötig.")}</p>{children}</aside>}</div>
-  </>;
+  const number = new Intl.NumberFormat(locale === "nl" ? "nl-NL" : locale === "de" ? "de-DE" : locale === "fr" ? "fr-FR" : "en-GB");
+  const engines = findField(specs, "number_of_engines");
+  const power = specs.find(section => section.section_key === "engines")?.fields.filter(field => field.field_key === "engine_power_hp" && typeof field.value === "number") ?? [];
+  const totalHp = power.reduce((sum, field) => sum + (field.value as number), 0);
+  const engineCount = typeof engines?.value === "number" ? engines.value : power.length || null;
+  const fuelField = findField(specs, "engine_fuel");
+  const berths = fieldSum(specs, ["berths_fixed", "berths_extra"]);
+  const category = findField(specs, "boat_category");
+  const cruise = findField(specs, "cruising_speed_kmh") ?? findField(specs, "cruising_speed_kn");
+  const hp = { nl: "pk", en: "hp", de: "PS", fr: "ch" }[locale];
+  const facts: { icon: ReactNode; label: string; value: string | null | undefined }[] = [
+    { icon: <Calendar size={18} />, label: t("Bouwjaar", "Build year", "Baujahr", "Année"), value: yacht.build_year ? String(yacht.build_year) : null },
+    { icon: <Ruler size={18} />, label: t("Lengte", "Length", "Länge", "Longueur"), value: metres(yacht.loa_cm, locale) },
+    { icon: <MoveHorizontal size={18} />, label: t("Breedte", "Beam", "Breite", "Largeur"), value: metres(yacht.beam_cm, locale) },
+    { icon: <Waves size={18} />, label: t("Diepgang", "Draft", "Tiefgang", "Tirant d’eau"), value: metres(yacht.draft_cm, locale) },
+    { icon: <Gauge size={18} />, label: engineCount && engineCount > 1 ? t("Motoren", "Engines", "Motoren", "Moteurs") : t("Motor", "Engine", "Motor", "Moteur"), value: totalHp ? `${engineCount && engineCount > 1 ? engineCount + " × " : ""}${number.format(engineCount && engineCount > 1 ? totalHp / power.length : totalHp)} ${hp}` : engineCount ? String(engineCount) : null },
+    { icon: <Fuel size={18} />, label: t("Brandstof", "Fuel", "Kraftstoff", "Carburant"), value: fuelField ? fieldValue(fuelField, locale) : null },
+    { icon: <BedDouble size={18} />, label: t("Slaapplaatsen", "Berths", "Kojen", "Couchages"), value: berths != null ? number.format(berths) : null },
+    { icon: <Compass size={18} />, label: t("Kruissnelheid", "Cruising speed", "Reisegeschwindigkeit", "Vitesse de croisière"), value: cruise ? fieldValue(cruise, locale) : null },
+    { icon: <Ship size={18} />, label: t("Categorie", "Category", "Kategorie", "Catégorie"), value: category ? fieldValue(category, locale) : vesselTypeLabel(yacht.vessel_type, locale) },
+    { icon: <Ship size={18} />, label: t("Rompmateriaal", "Hull material", "Rumpfmaterial", "Matériau de coque"), value: materialLabel(yacht.hull_material, locale) },
+  ];
+  return facts.filter(fact => fact.value);
+}
+
+export function SpecificationGroups({ data, locale, openFirst = 2 }: { data: Pick<ListingPresentationData, "specifications">; locale: Locale; openFirst?: number }) {
+  const groups = presentSpecifications(data.specifications ?? [], locale);
+  return <div className="ym-specs">{groups.map((group, index) => <details key={group.key} className="ym-spec-group" open={index < openFirst}>
+    <summary><span>{group.title}</span><span className="ym-spec-count">{group.rows.length + group.instances.reduce((sum, item) => sum + item.rows.length, 0)}</span></summary>
+    {group.rows.length > 0 && <dl className={group.checklist ? "ym-spec-list ym-spec-checklist" : "ym-spec-list"}>{group.rows.map(row => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>}
+    {group.instances.map((instance, position) => <div key={position} className="ym-spec-instance">{instance.title && <h4>{instance.title}</h4>}<dl className="ym-spec-list">{instance.rows.map(row => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl></div>)}
+  </details>)}</div>;
+}
+
+/** Public advert layout (also used as broker preview with `preview`). `children` fill the sticky action column, `media` sits under the description. */
+export function ListingPresentation({ data, children, media, preview = false, locale = "nl", reference, back }: { data: ListingPresentationData; children?: ReactNode; media?: ReactNode; preview?: boolean; locale?: Locale; reference?: string | null; back?: ReactNode }) {
+  const t = (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+  const yacht = data.yacht;
+  const sold = data.status === "sold";
+  const vat = findField(data.specifications ?? [], "vat_status");
+  const ref = reference ?? (findField(data.specifications ?? [], "public_reference")?.value as string | undefined);
+  const price = money(data.asking_price_minor, data.currency, locale);
+  const facts = keyFacts(data, locale);
+  const eyebrow = [yacht.make, yacht.model].filter(Boolean).join(" ");
+  const Heading = preview ? "h2" : "h1";
+  const eyebrowText = [yacht.build_year, yacht.make, yacht.model].filter(Boolean).join(" · ");
+  const head = <header className="ym-head">
+    <div className="ym-head-main">
+      <p className="ym-kicker">{preview ? t("Voorbeeld", "Preview", "Vorschau", "Aperçu") + " · " : ""}{eyebrowText || eyebrow}</p>
+      <Heading className="ym-title">{data.title}</Heading>
+      <p className="ym-head-meta">{data.location && <span><MapPin size={15} aria-hidden="true" />{data.location}</span>}{yacht.name && <span>“{yacht.name}”</span>}{ref && <span className="ym-ref">{t("Ref.", "Ref.", "Ref.", "Réf.")} {ref}</span>}</p>
+    </div>
+    <div className="ym-head-price">
+      {sold ? <strong className="ym-price ym-price-sold">{t("Verkocht", "Sold", "Verkauft", "Vendu")}</strong> : <strong className="ym-price">{price ?? t("Prijs op aanvraag", "Price on request", "Preis auf Anfrage", "Prix sur demande")}</strong>}
+      <span className="ym-head-tags"><span className={`ym-pill ym-pill-${availabilityTone(data.status)}`}><span className="ym-pill-dot" />{listingStatus(data.status, locale)}</span>{!sold && price && vat && <small>{fieldValue(vat, locale)}</small>}</span>
+    </div>
+  </header>;
+  return <div className={`ym-advert${preview ? " ym-advert-preview" : ""}`}>
+    {preview ? <>{head}<div className="ym-preview-photos">{data.images.slice(0, 6).map((image, index) => {
+      const props = imageProps(image, data.title + " — " + (index + 1), locale);
+      const caption = labelFor(image.caption_i18n, locale, "");
+      return props.src && <figure key={image.asset_id}><img {...props} loading={index ? "lazy" : "eager"} sizes="(max-width: 680px) 100vw, 33vw" />{caption && <figcaption>{caption}</figcaption>}</figure>;
+    })}</div></> : <MarketplaceGallery images={data.images} title={data.title}><div className="ym-shell">{head}</div></MarketplaceGallery>}
+    <div className="ym-body">
+      <div className="ym-shell">
+        {back}
+        {facts.length > 0 && <ul className="ym-facts">{facts.map(fact => <li key={fact.label}><span className="ym-fact-icon" aria-hidden="true">{fact.icon}</span><span className="ym-fact-label">{fact.label}</span><strong>{fact.value}</strong></li>)}</ul>}
+        <div className={children ? "ym-detail-grid market-detail-layout" : "ym-detail-single"}>
+          <div className="ym-detail-main">
+            {data.description && <section className="ym-section"><p className="ym-section-kicker">{t("Overzicht", "Overview", "Überblick", "Aperçu")}</p><div className="ym-description yacht-market-description">{data.description}</div></section>}
+            {media}
+            <section className="ym-section" id="specificaties"><p className="ym-section-kicker">{t("Specificaties", "Specifications", "Spezifikationen", "Caractéristiques")}</p>
+              <SpecificationGroups data={data} locale={locale} openFirst={preview ? 1 : 3} />
+            </section>
+          </div>
+          {children && <aside className="ym-detail-aside market-detail-contact">{children}</aside>}
+        </div>
+      </div>
+    </div>
+  </div>;
 }

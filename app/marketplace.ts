@@ -1,5 +1,6 @@
 import { mediaPath } from "./cms";
 import { intlLocale, type Locale } from "./i18n";
+import { vesselTypeLabel } from "./yacht-specs";
 
 export type Labels = Record<string, string>;
 export type PublicImage = { asset_id: string; url: string; width: number; height: number; alt_text?: Labels; caption_i18n?: Labels; variants?: {url: string; width: number; format: string}[] };
@@ -8,7 +9,11 @@ export type Spec = { section_key: string; label_i18n: Labels; fields: { field_ke
 export type PublicListing = Pick<ListingCard, "id" | "slug" | "title" | "status" | "asking_price_minor" | "currency" | "location"> & {
   description: string | null; images: PublicImage[]; specifications: Spec[];
   yacht: Pick<ListingCard, "make" | "model" | "vessel_type" | "build_year" | "loa_cm"> & { name: string | null; beam_cm: number | null; draft_cm: number | null; hull_material: string | null };
-  seo: { canonical_url: string; hreflang: Labels; robots: string; open_graph: { image?: string }; schema_org: object };
+  seo: { canonical_url: string; hreflang: Labels; robots: string; open_graph: { image?: string; title?: string; description?: string }; schema_org: object };
+  inquiry?: { enabled: boolean; reason: string | null; offers?: { minimum_disclosed: boolean; minimum_minor: number | null; currency: string | null }; brochure_available?: boolean };
+  /** Optional when the API starts issuing a stable public slug (brand-model-year-reference). */
+  canonical_slug?: string | null;
+  published_at?: string | null;
 };
 type Facet = { value: string; count: number };
 export type Facets = { vessel_type: Facet[]; make: Facet[]; location: Facet[]; price: {currency: string}[] };
@@ -28,17 +33,20 @@ export function approvedListingPath(canonical: string): string | null {
   } catch { return null; }
 }
 export const labelFor = (labels: Labels | undefined, locale: string, fallback: string) => labels?.[locale] || labels?.en || labels?.nl || fallback;
-const vesselNames: Record<string, Record<Locale, string>> = {
-  motor_yacht: { nl: "Motorjacht", en: "Motor yacht", de: "Motoryacht", fr: "Yacht à moteur" },
-  sailing_yacht: { nl: "Zeiljacht", en: "Sailing yacht", de: "Segelyacht", fr: "Voilier" },
-};
 const listingStatuses: Record<string, Record<Locale, string>> = {
   published: { nl: "Te koop", en: "For sale", de: "Zu verkaufen", fr: "À vendre" },
+  for_sale: { nl: "Te koop", en: "For sale", de: "Zu verkaufen", fr: "À vendre" },
+  under_offer: { nl: "Onder bod", en: "Under offer", de: "Unter Angebot", fr: "Sous offre" },
   reserved: { nl: "Gereserveerd", en: "Reserved", de: "Reserviert", fr: "Réservé" },
   sold: { nl: "Verkocht", en: "Sold", de: "Verkauft", fr: "Vendu" },
+  withdrawn: { nl: "Uit de verkoop", en: "Withdrawn", de: "Zurückgezogen", fr: "Retiré de la vente" },
 };
-export const vesselName = (type: string, locale: Locale = "nl") => vesselNames[type]?.[locale] ?? type.replaceAll("_", " ");
+export const vesselName = (type: string, locale: Locale = "nl") => vesselTypeLabel(type, locale);
 export const listingStatus = (status: string, locale: Locale = "nl") => listingStatuses[status]?.[locale] ?? status;
+/** Badge tone for public availability. */
+export const availabilityTone = (status: string): "success" | "warning" | "danger" | "neutral" => status === "sold" ? "danger" : ["reserved", "under_offer"].includes(status) ? "warning" : ["published", "for_sale"].includes(status) ? "success" : "neutral";
+/** sessionStorage key for the last catalogue URL, so "back to the listings" keeps filters. */
+export const catalogueMemoryKey = (locale: Locale) => `nauticsecure.catalogue:${locale}`;
 export const metres = (value: number | null, locale: Locale = "nl") => value == null ? undefined : new Intl.NumberFormat(intlLocale[locale]).format(value / 100) + " m";
 export const money = (value: number | null, currency: string | null, locale: Locale = "nl") => value != null && currency ? new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency, maximumFractionDigits: value % 100 ? 2 : 0 }).format(value / 100) : undefined;
 

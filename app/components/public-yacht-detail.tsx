@@ -1,33 +1,50 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { CalendarCheck, FileDown, HandCoins, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
 import { SaveMarketplace } from "./marketplace-account";
 import { YachtVideoPlayer } from "./yacht-video-player";
 import { publicListing, publicYachtData } from "../marketplace-public";
-import type { ListingCard } from "../marketplace";
+import type { ListingCard, PublicListing } from "../marketplace";
 import { ListingCards } from "./marketplace-cards";
-import { approvedListingPath, listingPath, marketplacePath } from "../marketplace";
-import { translate, type Locale } from "../i18n";
+import { approvedListingPath, listingPath, marketplacePath, money } from "../marketplace";
+import { contentLocale, locales, translate, type Locale } from "../i18n";
 import { ListingPresentation } from "./listing-presentation";
 import { YachtAnalytics } from "./yacht-analytics";
 import { PublicBuyerActions } from "./public-buyer-actions";
+import { BackToCatalogue } from "./catalogue-client";
+import { pwaBrandName } from "../navigation-brand";
 import "../yacht-market.css";
 
 type Props = { params: Promise<{slug: string}> };
 const valid = (slug: string) => slug.length <= 191 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);
 
+/** Path part of an approved server URL; the host always comes from this deployment (metadataBase), never from the API. */
+function pathOnly(url: string | undefined): string | null {
+  if (!url) return null;
+  try { return new URL(url, "https://local.invalid").pathname; } catch { return null; }
+}
+
+function canonicalPath(data: PublicListing, locale: Locale, slug: string) {
+  const approved = approvedListingPath(data.seo.canonical_url);
+  return locale === "nl" && approved ? approved : listingPath(locale, data.canonical_slug && valid(data.canonical_slug) ? data.canonical_slug : slug);
+}
+
 export async function generateMetadata({ params, locale = "nl" }: Props & { locale?: Locale }): Promise<Metadata> {
   const {slug} = await params;
-  const data = valid(slug) ? (await publicListing(slug)).payload?.data : undefined;
-  if (!data || "redirect_to" in data) return { title: translate(locale, { nl: "Jacht", en: "Yacht", de: "Yacht" }), robots: {index: false, follow: false} };
-  const {seo} = data;
-  let metadataBase: URL | undefined;
-  try { const url = new URL(seo.canonical_url); if (["https:", "http:"].includes(url.protocol)) metadataBase = new URL(url.origin); } catch { /* Retain the deployment's default metadata base for relative legacy URLs. */ }
+  const data = valid(slug) ? (await publicListing(slug, contentLocale(locale))).payload?.data : undefined;
+  if (!data || "redirect_to" in data) return { title: translate(locale, { nl: "Jacht", en: "Yacht", de: "Yacht", fr: "Yacht" }), robots: {index: false, follow: false} };
+  const canonical = canonicalPath(data, locale, slug);
+  const languages = Object.fromEntries(locales.map(code => [code, canonicalPath(data, code, slug)]));
+  const price = data.status !== "sold" ? money(data.asking_price_minor, data.currency, locale) : undefined;
+  const summary = [data.yacht.make, data.yacht.model, data.yacht.build_year, price].filter(Boolean).join(" · ");
+  const description = data.description ? data.description.slice(0, 300) : summary;
+  const image = pathOnly(data.seo.open_graph.image) ?? pathOnly(data.images[0]?.url);
   return {
-    metadataBase,
-    title: data.title, description: data.description ?? undefined, robots: seo.robots,
-    alternates: { canonical: seo.canonical_url, languages: { ...seo.hreflang, nl: seo.hreflang.nl ?? seo.canonical_url, en: seo.hreflang.en ?? listingPath("en", slug), de: seo.hreflang.de ?? listingPath("de", slug), "x-default": seo.hreflang["x-default"] ?? seo.canonical_url } },
-    openGraph: { title: data.title, description: data.description ?? undefined, url: seo.canonical_url, images: seo.open_graph.image ? [seo.open_graph.image] : undefined },
+    title: data.title, description, robots: data.seo.robots,
+    alternates: { canonical, languages: { ...languages, "x-default": canonicalPath(data, "nl", slug) } },
+    openGraph: { type: "website", title: data.title, description, url: canonical, siteName: pwaBrandName, locale, images: image ? [{ url: image, alt: data.title }] : undefined },
+    twitter: { card: "summary_large_image", title: data.title, description, images: image ? [image] : undefined },
   };
 }
 
@@ -36,36 +53,65 @@ export default async function YachtDetail({params, locale = "nl"}: Props & { loc
   return renderYachtDetail(slug, listingPath(locale, slug), locale);
 }
 
-/** Dutch pages follow the server's approved URL; English and German keep their own /{locale}/jachten/{slug} path. */
+/** Dutch pages follow the server's approved URL; other languages keep their own /{locale}/jachten/{slug} path. */
 export async function renderYachtDetail(slug: string, requestedPath: string, locale: Locale = "nl") {
-  const t = (nl: string, en: string, de: string) => translate(locale, { nl, en, de });
+  const t = (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
   const marketplace = marketplacePath(locale);
   if (!valid(slug)) notFound();
-  const {status, payload} = await publicListing(slug);
+  const {status, payload} = await publicListing(slug, contentLocale(locale));
   if (status === 404) notFound();
   const data = payload?.data;
   if (status === 301 && data && "redirect_to" in data && valid(data.redirect_to) && data.redirect_to !== slug) {
-    const current = (await publicListing(data.redirect_to)).payload?.data;
+    const current = (await publicListing(data.redirect_to, contentLocale(locale))).payload?.data;
     const path = current && !("redirect_to" in current) ? approvedListingPath(current.seo.canonical_url) : null;
     permanentRedirect(locale === "nl" && path ? path : listingPath(locale, data.redirect_to));
   }
-  if (!data || "redirect_to" in data) return <main id="inhoud" className="reference-width yacht-market"><h1>{t("Jacht tijdelijk niet beschikbaar", "Yacht temporarily unavailable", "Yacht vorübergehend nicht verfügbar")}</h1><Link href={marketplace}>{t("Terug naar het aanbod", "Back to the listings", "Zurück zum Angebot")}</Link></main>;
+  if (!data || "redirect_to" in data) return <main id="inhoud" className="ym-page"><div className="ym-shell yacht-market ym-unavailable"><h1 className="ym-display">{t("Jacht tijdelijk niet beschikbaar", "Yacht temporarily unavailable", "Yacht vorübergehend nicht verfügbar", "Yacht temporairement indisponible")}</h1><Link className="ym-btn ym-btn-primary" href={marketplace}>{t("Terug naar het aanbod", "Back to the listings", "Zurück zum Angebot", "Retour aux annonces")}</Link></div></main>;
+  // A stable public slug from the API (brand-model-year-reference) always wins over older slugs.
+  if (data.canonical_slug && valid(data.canonical_slug) && data.canonical_slug !== slug) permanentRedirect(listingPath(locale, data.canonical_slug));
   const approvedPath = approvedListingPath(data.seo.canonical_url);
   if (locale === "nl" && approvedPath && approvedPath !== requestedPath) permanentRedirect(approvedPath);
   if ((locale !== "nl" || !approvedPath) && requestedPath !== listingPath(locale, slug)) permanentRedirect(listingPath(locale, slug));
-  const related = await publicYachtData<ListingCard[]>("?" + new URLSearchParams({make: data.yacht.make}));
-  const relatedCards = related.payload?.data.filter(item => item.id !== data.id).slice(0, 3) ?? [];
-  return <main id="inhoud" className="reference-home reference-interior">
-    <article className="reference-width yacht-market" data-analytics-listing={data.id}>
+
+  const sameType = await publicYachtData<ListingCard[]>("?" + new URLSearchParams({"vessel_type[]": data.yacht.vessel_type}));
+  let relatedCards = sameType.payload?.data.filter(item => item.id !== data.id && item.status !== "sold") ?? [];
+  if (relatedCards.length < 3) {
+    const newest = await publicYachtData<ListingCard[]>("");
+    relatedCards = [...relatedCards, ...(newest.payload?.data.filter(item => item.id !== data.id && item.status !== "sold" && !relatedCards.some(card => card.id === item.id)) ?? [])];
+  }
+  relatedCards = relatedCards.slice(0, 3);
+  const sold = data.status === "sold";
+  const brochure = `/api/v1/public/listings/${encodeURIComponent(slug)}/brochure`;
+  const canOffer = !sold && data.inquiry?.enabled !== false;
+  const brochureAvailable = data.inquiry?.brochure_available !== false;
+
+  const aside = <>
+    <div className="ym-contact-card">
+      <h2 className="ym-contact-title">{t("Informeer naar", "Enquire about", "Anfrage zu", "Se renseigner sur")} {data.yacht.name || [data.yacht.make, data.yacht.model].filter(Boolean).join(" ") || data.title}</h2>
+      <div className="ym-contact-who"><span className="ym-contact-avatar" aria-hidden="true"><UserRound size={20} /></span><div><strong>{t(`${pwaBrandName}-makelaar`, `${pwaBrandName} broker`, `${pwaBrandName}-Makler`, `Courtier ${pwaBrandName}`)}</strong><span>{t("Begeleidt bezichtiging, bod en overdracht", "Guides viewing, offer and handover", "Begleitet Besichtigung, Angebot und Übergabe", "Accompagne visite, offre et remise")}</span></div></div>
+      {sold ? <p className="ym-sold-note">{t("Dit jacht is verkocht. Bekijk hieronder vergelijkbare jachten die nog te koop zijn.", "This yacht has been sold. See similar yachts that are still for sale below.", "Diese Yacht ist verkauft. Ähnliche Yachten, die noch zum Verkauf stehen, finden Sie unten.", "Ce yacht a été vendu. Découvrez ci-dessous des yachts similaires encore à vendre.")}</p> : <div className="ym-quick-actions">
+        <a className="ym-action" href="#ask"><MessageCircle size={18} aria-hidden="true" /><span>{t("Vraag stellen", "Ask a question", "Frage stellen", "Poser une question")}</span></a>
+        <a className="ym-action" href="#viewing"><CalendarCheck size={18} aria-hidden="true" /><span>{t("Bezichtiging aanvragen", "Request a viewing", "Besichtigung anfragen", "Demander une visite")}</span></a>
+        {brochureAvailable && <a className="ym-action" href={brochure} data-analytics-brochure={data.id}><FileDown size={18} aria-hidden="true" /><span>{t("Brochure downloaden (PDF)", "Download brochure (PDF)", "Broschüre herunterladen (PDF)", "Télécharger la brochure (PDF)")}</span></a>}
+        {canOffer && <a className="ym-action" href="#offer"><HandCoins size={18} aria-hidden="true" /><span>{t("Bod doen", "Make an offer", "Angebot abgeben", "Faire une offre")}</span></a>}
+      </div>}
+      <p className="ym-contact-safe"><ShieldCheck size={15} aria-hidden="true" />{t("Geen account nodig. Brochure gratis, zonder registratie.", "No account needed. Brochure free, without registration.", "Kein Konto nötig. Broschüre kostenlos, ohne Registrierung.", "Aucun compte requis. Brochure gratuite, sans inscription.")}</p>
+    </div>
+    {!sold && <PublicBuyerActions slug={slug} currency={data.currency} locale={locale} offersEnabled={canOffer} asDialog />}
+    <SaveMarketplace listingId={data.id} locale={locale} />
+  </>;
+
+  return <main id="inhoud" className="ym-page ym-detail-page">
+    <article className="yacht-market ym-article" data-analytics-listing={data.id}>
       <YachtAnalytics listingId={data.id} />
-      <Link className="text-link" href={marketplace}>{t("Terug naar het aanbod", "Back to the listings", "Zurück zum Angebot")}</Link>
-      <ListingPresentation data={data} locale={locale}>
-      <YachtVideoPlayer slug={slug} locale={locale} />
-      {data.status === "sold" ? <p>{t("Dit jacht is verkocht.", "This yacht has been sold.", "Diese Yacht ist verkauft.")}</p> : <PublicBuyerActions slug={slug} currency={data.currency} locale={locale} />}
-      <SaveMarketplace listingId={data.id} locale={locale} />
-      </ListingPresentation>
-      {relatedCards.length > 0 && <section className="market-related"><p className="eyebrow">{t("Verder ontdekken", "Keep exploring", "Weiter entdecken")}</p><h2>{t("Ook interessant", "You may also like", "Ebenfalls interessant")}</h2><ListingCards listings={relatedCards} locale={locale} /></section>}
+      <ListingPresentation data={data} locale={locale} back={<nav className="ym-crumbs" aria-label={t("Kruimelpad", "Breadcrumb", "Brotkrümel", "Fil d’Ariane")}><BackToCatalogue locale={locale} /></nav>} media={<YachtVideoPlayer slug={slug} locale={locale} />}>{aside}</ListingPresentation>
+      {relatedCards.length > 0 && <section className="ym-shell ym-related market-related"><p className="ym-section-kicker">{t("Verder ontdekken", "Keep exploring", "Weiter entdecken", "Continuer à explorer")}</p><h2 className="ym-section-title">{t("Vergelijkbare jachten", "Similar yachts", "Ähnliche Yachten", "Yachts similaires")}</h2><ListingCards listings={relatedCards} locale={locale} compact /></section>}
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(data.seo.schema_org).replaceAll("<", "\\u003c")}} />
     </article>
+    {!sold && <nav className="ym-mobile-bar" aria-label={t("Snelle acties", "Quick actions", "Schnellaktionen", "Actions rapides")}>
+      <a href="#ask"><MessageCircle size={18} aria-hidden="true" />{t("Vraag", "Ask", "Frage", "Question")}</a>
+      <a href="#viewing"><CalendarCheck size={18} aria-hidden="true" />{t("Bezichtiging", "Viewing", "Besichtigung", "Visite")}</a>
+      {brochureAvailable && <a href={brochure}><FileDown size={18} aria-hidden="true" />{t("Brochure", "Brochure", "Broschüre", "Brochure")}</a>}
+    </nav>}
   </main>;
 }

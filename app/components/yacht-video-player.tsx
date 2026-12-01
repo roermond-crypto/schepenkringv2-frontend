@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { api } from "../api-client";
 import { videoLanguages, type VideoLocale } from "../video-studio";
 
+const copy = {
+  nl: { section: "Jachtvideo", title: "Bekijk dit jacht", language: "Videotaal", failed: "De video is tijdelijk niet beschikbaar.", available: "Deze video is beschikbaar in", disclosure: "AI-gegenereerde stem; gecontroleerde advertentiegegevens." },
+  en: { section: "Yacht video", title: "Explore this yacht", language: "Video language", failed: "The video is temporarily unavailable.", available: "This video is available in", disclosure: "" },
+  de: { section: "Yachtvideo", title: "Diese Yacht entdecken", language: "Videosprache", failed: "Das Video ist vorübergehend nicht verfügbar.", available: "Dieses Video ist verfügbar auf", disclosure: "" },
+  fr: { section: "Vidéo du yacht", title: "Découvrez ce yacht", language: "Langue de la vidéo", failed: "La vidéo est temporairement indisponible.", available: "Cette vidéo est disponible en", disclosure: "" },
+};
+
 type Manifest = {selected_locale: VideoLocale; fallback_used: boolean; available_locales: VideoLocale[]; narration_disclosure: string; variants: {id: string; locale: VideoLocale; aspect: string; url: string; vtt_url: string}[]};
 export function YachtVideoPlayer({slug, locale = "nl"}: {slug: string; locale?: VideoLocale}) {
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -20,13 +27,14 @@ export function YachtVideoPlayer({slug, locale = "nl"}: {slug: string; locale?: 
     try {const url = new URL(value, "https://local.invalid"); const prefix = `/api/v1/public/listings/${encodeURIComponent(slug)}/videos/`; return url.pathname.startsWith(prefix) && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(url.pathname.slice(prefix.length)) ? url.pathname + url.search : undefined;} catch {return undefined;}
   };
   if (!manifest || !variant || !safePath(variant.url)) return null;
-  return <section aria-label={locale === "nl" ? "Jachtvideo" : "Yacht video"} style={{margin: "28px 0", padding: 20, border: "1px solid #d3dfed", borderRadius: 12, background: "#f4f8fd"}}>
-    <div style={{display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 16}}><h2 style={{margin: 0}}>{locale === "nl" ? "Bekijk dit jacht" : "Explore this yacht"}</h2><label>{locale === "nl" ? "Videotaal" : "Video language"} <select value={language} onChange={event => {setLanguage(event.target.value as VideoLocale); setFailed(false);}}>{manifest.available_locales.map(code => <option key={code} value={code}>{videoLanguages[code]}</option>)}</select></label></div>
-    <video key={variant.id} controls preload="none" style={{width: "100%", maxHeight: 620, background: "#10233c", borderRadius: 8}} src={safePath(variant.url)} onError={() => setFailed(true)}>
+  const text = copy[locale] ?? copy.en;
+  return <section className="ym-section ym-video" aria-label={text.section}>
+    <div className="ym-video-head"><p className="ym-section-kicker">{text.title}</p><label>{text.language} <select value={language} onChange={event => {setLanguage(event.target.value as VideoLocale); setFailed(false);}}>{manifest.available_locales.map(code => <option key={code} value={code}>{videoLanguages[code]}</option>)}</select></label></div>
+    <video key={variant.id} controls preload="none" src={safePath(variant.url)} onError={() => setFailed(true)}>
       {safePath(variant.vtt_url) && <track key={language} kind="subtitles" src={safePath(variant.vtt_url)} srcLang={language} label={videoLanguages[language]} default/>}
     </video>
-    {failed && <p role="alert">{locale === "nl" ? "De video is tijdelijk niet beschikbaar." : "The video is temporarily unavailable."}</p>}
-    {manifest.fallback_used && language === manifest.selected_locale && <p>{locale === "nl" ? "Deze video is beschikbaar in" : "This video is available in"} {videoLanguages[language]}.</p>}
-    <p style={{fontSize: 13, color: "#526781"}}>{locale === "nl" ? "AI-gegenereerde stem; gecontroleerde advertentiegegevens." : manifest.narration_disclosure}</p>
+    {failed && <p role="alert">{text.failed}</p>}
+    {manifest.fallback_used && language === manifest.selected_locale && <p className="ym-hint">{text.available} {videoLanguages[language]}.</p>}
+    <p className="ym-hint">{text.disclosure || manifest.narration_disclosure}</p>
   </section>;
 }

@@ -1,21 +1,30 @@
 import Link from "next/link";
 import { YachtAnalytics } from "./yacht-analytics";
-import { Anchor, MapPin } from "lucide-react";
-import { imageProps, listingPath, listingStatus, metres, money, vesselName, type ListingCard } from "../marketplace";
+import { Anchor, ArrowUpRight, MapPin } from "lucide-react";
+import { availabilityTone, imageProps, listingPath, listingStatus, metres, money, vesselName, type ListingCard } from "../marketplace";
 import { translate, type Locale } from "../i18n";
 
-export function ListingCards({ listings, locale = "nl" }: { listings: ListingCard[]; locale?: Locale }) {
-  return <div className="yacht-market-grid"><YachtAnalytics count={listings.length} listingIds={listings.map(listing => listing.id).join(",")} />{listings.map(listing => {
+export function ListingCards({ listings, locale = "nl", compact = false }: { listings: ListingCard[]; locale?: Locale; compact?: boolean }) {
+  const t = (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+  return <div className={`yacht-market-grid ym-grid${compact ? " ym-grid-compact" : ""}`}><YachtAnalytics count={listings.length} listingIds={listings.map(listing => listing.id).join(",")} />{listings.map((listing, index) => {
     const image = listing.hero_image && imageProps(listing.hero_image, listing.title, locale);
     const href = listingPath(locale, listing.slug);
-    return <article className="discovery-card yacht-market-card" key={listing.id} data-analytics-listing={listing.id}>
-      <Link href={href} className="market-card-image" tabIndex={-1} aria-hidden="true">{image?.src ? <img {...image} alt="" loading="lazy" sizes="(max-width: 680px) 100vw, (max-width: 950px) 50vw, 33vw" /> : <div className="market-image-placeholder"><Anchor size={42} /><span>{translate(locale, { nl: "Foto volgt", en: "Photo coming soon", de: "Foto folgt" })}</span></div>}<span className="market-status">{listingStatus(listing.status, locale)}</span></Link>
-      <div className="journey-content">
-        <p className="eyebrow">{[listing.make, listing.model].filter(Boolean).join(" · ")}</p>
-        <h2><Link href={href}>{listing.title}</Link></h2>
-        <p className="market-card-facts">{[listing.build_year ?? translate(locale, { nl: "Bouwjaar onbekend", en: "Build year unknown", de: "Baujahr unbekannt" }), metres(listing.loa_cm, locale), vesselName(listing.vessel_type, locale)].filter(Boolean).join(" · ")}</p>
-        {listing.location && <p className="market-card-location"><MapPin size={15} aria-hidden="true" />{listing.location}</p>}
-        {listing.status !== "sold" && <strong>{money(listing.asking_price_minor, listing.currency, locale) ?? translate(locale, { nl: "Prijs op aanvraag", en: "Price on request", de: "Preis auf Anfrage" })}</strong>}
+    const sold = listing.status === "sold";
+    const facts = [listing.build_year ? String(listing.build_year) : null, metres(listing.loa_cm, locale), vesselName(listing.vessel_type, locale)].filter(Boolean);
+    return <article className="ym-card" key={listing.id} data-analytics-listing={listing.id} style={{ ["--ym-i" as string]: index }}>
+      <Link href={href} className="ym-card-media" tabIndex={-1} aria-hidden="true">
+        {image?.src ? <img {...image} alt="" loading={index < 2 ? "eager" : "lazy"} sizes="(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 33vw" /> : <span className="ym-card-placeholder"><Anchor size={34} /><span>{t("Foto volgt", "Photo coming soon", "Foto folgt", "Photo à venir")}</span></span>}
+        <span className={`ym-pill ym-pill-${availabilityTone(listing.status)}`}><span className="ym-pill-dot" />{listingStatus(listing.status, locale)}</span>
+        <span className="ym-card-go"><ArrowUpRight size={18} /></span>
+      </Link>
+      <div className="ym-card-body">
+        <p className="ym-card-eyebrow">{[listing.make, listing.model].filter(Boolean).join(" · ")}</p>
+        <h3 className="ym-card-title"><Link href={href}>{listing.title}</Link></h3>
+        {facts.length > 0 && <ul className="ym-card-facts">{facts.map(fact => <li key={fact}>{fact}</li>)}</ul>}
+        <div className="ym-card-foot">
+          {listing.location ? <span className="ym-card-location"><MapPin size={14} aria-hidden="true" />{listing.location}</span> : <span />}
+          <strong className="ym-card-price">{sold ? t("Verkocht", "Sold", "Verkauft", "Vendu") : money(listing.asking_price_minor, listing.currency, locale) ?? t("Prijs op aanvraag", "Price on request", "Preis auf Anfrage", "Prix sur demande")}</strong>
+        </div>
       </div>
     </article>;
   })}</div>;

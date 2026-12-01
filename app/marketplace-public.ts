@@ -20,4 +20,5 @@ export async function publicYachtData<T>(path: string): Promise<Read<T>> {
   }
 }
 
-export const publicListing = cache((slug: string) => publicYachtData<PublicListing | {redirect_to: string}>("/" + encodeURIComponent(slug)));
+/** One public listing; `locale` asks the API for that content language (it falls back to Dutch when not translated). */
+export const publicListing = cache((slug: string, locale?: string) => publicYachtData<PublicListing | {redirect_to: string}>("/" + encodeURIComponent(slug) + (locale ? "?locale=" + encodeURIComponent(locale) : "")));

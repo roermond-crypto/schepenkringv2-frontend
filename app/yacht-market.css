@@ -1,122 +1,356 @@
+/* ============================================================
+   Public yacht catalogue + yacht detail (Track B)
+   Calm, professional marketplace — refs: NOVA, Yacht-Xchange "LAUREL", Tanzil, Aurelia (Dribbble).
+   Tokens from app/ui.css (--ui-*). Namespace: .ym-*
+   ============================================================ */
+.ym-page, .ym-advert-preview { --ym-navy: var(--ui-navy-900, #0b1f33); --ym-teal: var(--ui-teal-600, #0b6d96); --ym-ivory: var(--ui-ivory, #f8f5ef); --ym-line: #e6e1d8; --ym-text: #13212f; --ym-text-2: #55616d; --ym-text-3: #8a929b;
+  background: #fff; color: var(--ym-text); font-family: var(--ui-font); overflow-x: clip; }
+.ym-shell { width: min(100% - 48px, 1240px); margin-inline: auto; }
+.ym-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ym-display { font: 400 clamp(2.5rem, 5.2vw, 4.4rem)/1.04 var(--ui-font-display); letter-spacing: -.01em; }
+.ym-display em { font-style: italic; color: #e9d9b8; }
+.ym-kicker { display: inline-flex; align-items: center; gap: .5rem; font: 600 .72rem/1.3 var(--ui-font); letter-spacing: .16em; text-transform: uppercase; color: var(--ym-teal); }
+.ym-section-kicker { font: 600 .72rem/1.3 var(--ui-font); letter-spacing: .16em; text-transform: uppercase; color: var(--ym-text-3); margin-bottom: .9rem; }
+.ym-section-title { font: 400 clamp(1.7rem, 2.6vw, 2.2rem)/1.15 var(--ui-font-display); letter-spacing: -.005em; margin-bottom: 1.25rem; }
+.ym-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--ym-teal); font: 500 .9rem/1.3 var(--ui-font); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+.ym-link:hover { text-decoration-color: currentColor; }
+
+/* Buttons */
+.ym-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: 0 1.35rem; border-radius: 999px; border: 1px solid transparent; font: 600 .92rem/1 var(--ui-font); cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s; white-space: nowrap; }
+.ym-btn-primary { background: var(--ym-navy); color: #fff; }
+.ym-btn-primary:hover { background: #163a5c; }
+.ym-btn-ghost { background: #fff; color: var(--ym-navy); border-color: #d6dbe1; }
+.ym-btn-ghost:hover { border-color: var(--ym-navy); }
+.ym-icon-button { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid #d6dbe1; background: #fff; color: var(--ym-navy); cursor: pointer; }
+
+/* Availability pill */
+.ym-pill { display: inline-flex; align-items: center; gap: .4rem; height: 26px; padding: 0 .7rem; border-radius: 999px; font: 600 .74rem/1 var(--ui-font); letter-spacing: .02em; background: rgba(255,255,255,.94); color: var(--ym-navy); backdrop-filter: blur(6px); white-space: nowrap; }
+.ym-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ym-pill-success .ym-pill-dot { background: #16a06c; }
+.ym-pill-warning .ym-pill-dot { background: #d38a0d; }
+.ym-pill-danger { color: #a3283a; } .ym-pill-danger .ym-pill-dot { background: #c2373f; }
+.ym-pill-neutral .ym-pill-dot { background: #8592a3; }
+
+/* ---------- Catalogue hero (NOVA / Tanzil) ---------- */
+.ym-hero { position: relative; isolation: isolate; color: #fff; padding: clamp(4.5rem, 9vw, 7.5rem) 0 clamp(2.5rem, 5vw, 3.5rem); background: var(--ym-navy); }
+.ym-hero-media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.ym-hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.ym-hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,20,35,.55) 0%, rgba(6,20,35,.35) 45%, rgba(6,20,35,.82) 100%); }
+.ym-hero-inner { display: grid; gap: 1.1rem; }
+.ym-hero .ym-kicker { color: #cfe5ee; }
+.ym-hero .ym-display { max-width: 15ch; }
+.ym-hero-lead { max-width: 54ch; color: #d7e2ea; font-size: 1.05rem; line-height: 1.65; }
+.ym-hero-search { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr auto; align-items: stretch; margin-top: 1.4rem; padding: .5rem; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(3, 14, 26, .35); color: var(--ym-text); }
+.ym-hero-field { display: grid; gap: 2px; padding: .55rem 1rem; border-right: 1px solid #eceff2; min-width: 0; }
+.ym-hero-field span { font: 600 .68rem/1.2 var(--ui-font); letter-spacing: .1em; text-transform: uppercase; color: var(--ym-text-3); }
+.ym-hero-field input, .ym-hero-field select { border: 0; padding: 0; font: 500 .98rem/1.5 var(--ui-font); color: var(--ym-text); background: transparent; min-width: 0; width: 100%; outline: none; }
+.ym-hero-field:focus-within { background: #f6f8fa; border-radius: 14px; }
+.ym-hero-search .ym-btn { border-radius: 14px; min-height: 56px; margin-left: .35rem; }
+.ym-type-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.ym-type-chips a { display: inline-flex; align-items: center; gap: .5rem; height: 36px; padding: 0 .95rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.28); color: #fff; font: 500 .86rem/1 var(--ui-font); background: rgba(255,255,255,.06); backdrop-filter: blur(4px); transition: background .2s, border-color .2s; }
+.ym-type-chips a span { font-size: .74rem; color: #b9cbd8; }
+.ym-type-chips a:hover { background: rgba(255,255,255,.14); }
+.ym-type-chips a[aria-current="true"] { background: #fff; color: var(--ym-navy); border-color: #fff; }
+.ym-type-chips a[aria-current="true"] span { color: var(--ym-text-3); }
+
+/* ---------- Catalogue layout ---------- */
+.ym-catalogue { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 2.5rem; align-items: start; padding-block: 3rem 5rem; }
+.ym-rail { position: sticky; top: 24px; display: grid; gap: 1.25rem; }
+.ym-sheet-head, .ym-filter-trigger, .ym-sheet-backdrop { display: none; }
+.ym-filter-form { display: grid; gap: 1rem; padding: 1.4rem; border: 1px solid #e7eaee; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(15,29,44,.04), 0 8px 24px rgba(15,29,44,.04); }
+.ym-field { display: grid; gap: .4rem; font: 600 .8rem/1.3 var(--ui-font); color: var(--ym-text-2); }
+.ym-field input, .ym-field select, .ym-range input { width: 100%; min-width: 0; height: 44px; padding: 0 .85rem; border: 1px solid #dde2e7; border-radius: 12px; background: #fbfcfd; font: 500 .92rem/1 var(--ui-font); color: var(--ym-text); transition: border-color .2s, box-shadow .2s; }
+.ym-field input:focus, .ym-field select:focus, .ym-range input:focus { outline: none; border-color: var(--ym-teal); box-shadow: 0 0 0 3px rgba(11,109,150,.14); background: #fff; }
+.ym-range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .45rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ym-range legend { padding: 0; margin-bottom: .4rem; font: 600 .8rem/1.3 var(--ui-font); color: var(--ym-text-2); }
+.ym-range legend span { font-weight: 500; color: var(--ym-text-3); }
+.ym-range > span { color: var(--ym-text-3); }
+.ym-check { display: flex; align-items: center; gap: .6rem; font: 500 .88rem/1.4 var(--ui-font); color: var(--ym-text-2); cursor: pointer; }
+.ym-check input { width: 18px; height: 18px; accent-color: var(--ym-teal); }
+.ym-filter-actions { display: grid; gap: .75rem; justify-items: center; padding-top: .25rem; }
+.ym-filter-actions .ym-btn { width: 100%; }
+.ym-seller-note { display: grid; gap: .5rem; padding: 1.4rem; border-radius: 18px; background: var(--ym-ivory); color: var(--ym-text); }
+.ym-seller-note svg { color: #a88449; }
+.ym-seller-note h2 { font: 400 1.35rem/1.2 var(--ui-font-display); }
+.ym-seller-note p { color: var(--ym-text-2); font-size: .9rem; line-height: 1.6; }
+
+.ym-results { min-width: 0; display: grid; gap: 1.25rem; align-content: start; }
+.ym-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.ym-results-title { font: 400 clamp(1.8rem, 2.6vw, 2.3rem)/1.1 var(--ui-font-display); }
+.ym-results-count { margin-top: .3rem; color: var(--ym-text-2); font-size: .92rem; }
+.ym-sort { display: inline-flex; align-items: center; gap: .6rem; font: 500 .85rem/1 var(--ui-font); color: var(--ym-text-2); }
+.ym-sort select { height: 42px; padding: 0 2.2rem 0 .9rem; border: 1px solid #dde2e7; border-radius: 999px; background: #fff; font: 600 .88rem/1 var(--ui-font); color: var(--ym-text); cursor: pointer; }
+.ym-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ym-chip { display: inline-flex; align-items: center; gap: .4rem; height: 32px; padding: 0 .75rem; border-radius: 999px; background: var(--ui-teal-50, #f0f8fb); border: 1px solid #d4e8f0; color: #0a5677; font: 500 .82rem/1 var(--ui-font); transition: background .2s; }
+.ym-chip:hover { background: #e2f1f7; }
+.ym-chips-clear { font-size: .82rem; margin-left: .25rem; }
+
+/* Cards (NOVA / Tanzil) */
+.ym-grid, .yacht-market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1.5rem; }
+.ym-grid { margin: 0; }
+.ym-grid-compact { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ym-card { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 20px; background: #fff; border: 1px solid #eceff2; box-shadow: 0 1px 2px rgba(15,29,44,.04), 0 6px 20px rgba(15,29,44,.05); overflow: hidden; transition: transform .3s var(--ui-ease), box-shadow .3s var(--ui-ease); }
+.ym-card:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(15,29,44,.05), 0 18px 40px rgba(15,29,44,.12); }
+.ym-card-media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(135deg, #e7eef4, #d5e1ea); }
+.ym-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ui-ease); }
+.ym-card:hover .ym-card-media img { transform: scale(1.04); }
+.ym-card-media .ym-pill { position: absolute; top: 14px; left: 14px; }
+.ym-card-go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--ym-navy); opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; }
+.ym-card:hover .ym-card-go { opacity: 1; transform: none; }
+.ym-card-placeholder { display: grid; place-items: center; align-content: center; gap: .5rem; width: 100%; height: 100%; color: #6c8296; font: 500 .85rem/1 var(--ui-font); }
+.ym-card-body { display: grid; gap: .55rem; padding: 1.15rem 1.25rem 1.25rem; flex: 1; align-content: start; }
+.ym-card-eyebrow { font: 600 .7rem/1.3 var(--ui-font); letter-spacing: .14em; text-transform: uppercase; color: var(--ym-text-3); }
+.ym-card-title { font: 600 1.08rem/1.35 var(--ui-font); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.ym-card-title a::after { content: ""; position: absolute; inset: 0; }
+.ym-card-title a:focus-visible { outline: none; }
+.ym-card:has(.ym-card-title a:focus-visible) { outline: 3px solid rgba(11,109,150,.45); outline-offset: 3px; }
+.ym-card-facts { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; list-style: none; }
+.ym-card-facts li { padding: .3rem .6rem; border-radius: 8px; background: #f3f5f8; color: var(--ym-text-2); font: 500 .78rem/1.2 var(--ui-font); }
+.ym-card-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .85rem; border-top: 1px solid #f0f2f4; }
+.ym-card-location { display: inline-flex; align-items: center; gap: .3rem; color: var(--ym-text-2); font-size: .84rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ym-card-price { font: 700 1.12rem/1.2 var(--ui-font); color: var(--ym-navy); letter-spacing: -.01em; white-space: nowrap; }
+
+.ym-empty { display: grid; justify-items: center; gap: .7rem; padding: 3.5rem 1.5rem; text-align: center; border-radius: 20px; background: var(--ym-ivory); }
+.ym-empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: #fff; color: var(--ym-teal); box-shadow: 0 6px 18px rgba(15,29,44,.08); }
+.ym-empty h3 { font: 400 1.6rem/1.2 var(--ui-font-display); }
+.ym-empty p { max-width: 46ch; color: var(--ym-text-2); line-height: 1.6; }
+.ym-pager { display: flex; justify-content: space-between; gap: 1rem; }
+.ym-save { border-top: 1px solid #eceff2; padding-top: 1rem; font-size: .9rem; color: var(--ym-text-2); }
+.ym-save summary { cursor: pointer; font-weight: 600; color: var(--ym-text); }
+.ym-assurance { display: flex; align-items: center; gap: .5rem; color: var(--ym-text-3); font-size: .84rem; }
+.ym-assurance svg { color: #16a06c; flex: none; }
+
+/* ---------- Detail page (Yacht-Xchange "LAUREL") ---------- */
+.ym-photo-hero { position: relative; isolation: isolate; min-height: clamp(460px, 74vh, 760px); display: grid; align-items: end; background: var(--ym-navy); color: #fff; overflow: hidden; }
+.ym-photo-hero-empty { min-height: 320px; }
+.ym-photo-hero-image { position: absolute; inset: 0; z-index: -1; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.ym-photo-hero-image img { width: 100%; height: 100%; object-fit: cover; }
+.ym-photo-hero-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,20,35,.25) 0%, rgba(6,20,35,0) 30%, rgba(6,20,35,.35) 55%, rgba(6,20,35,.88) 100%); pointer-events: none; }
+.ym-photo-hero-veil { position: static; width: 100%; padding-block: 2.5rem 2.75rem; pointer-events: none; }
+.ym-photo-hero-veil > * { pointer-events: auto; }
+.ym-photos-button { position: absolute; top: 1.5rem; right: max(24px, calc((100% - 1240px) / 2)); display: inline-flex; align-items: center; gap: .5rem; height: 42px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: rgba(6,20,35,.35); color: #fff; font: 600 .82rem/1 var(--ui-font); letter-spacing: .06em; text-transform: uppercase; backdrop-filter: blur(8px); cursor: pointer; transition: background .2s; }
+.ym-photos-button:hover { background: rgba(6,20,35,.6); }
+.ym-head { display: flex; align-items: end; justify-content: space-between; gap: 2rem; }
+.ym-head-main { display: grid; gap: .7rem; min-width: 0; }
+.ym-photo-hero .ym-kicker { color: #d8e8ef; }
+.ym-title { font: 400 clamp(2.3rem, 5vw, 4.2rem)/1.04 var(--ui-font-display); letter-spacing: -.01em; max-width: 20ch; overflow-wrap: anywhere; }
+.ym-head-meta { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; color: #d5e0e8; font-size: .95rem; }
+.ym-head-meta span { display: inline-flex; align-items: center; gap: .35rem; }
+.ym-ref { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.ym-head-price { display: grid; justify-items: end; gap: .55rem; flex: none; text-align: right; }
+.ym-price { font: 600 clamp(1.7rem, 3vw, 2.4rem)/1 var(--ui-font); letter-spacing: -.02em; }
+.ym-head-tags { display: inline-flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: end; }
+.ym-head-tags small { color: #d5e0e8; font-size: .82rem; }
+
+.ym-strip-wrap { position: relative; background: #fff; padding-block: .75rem; border-bottom: 1px solid #eef0f2; }
+.ym-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-inline: max(24px, calc(50vw - 620px)); scroll-padding-inline: max(24px, calc(50vw - 620px)); }
+.ym-strip::-webkit-scrollbar { display: none; }
+.ym-strip-item { flex: 0 0 auto; width: 200px; aspect-ratio: 3 / 2; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #e7eef4; cursor: zoom-in; scroll-snap-align: start; }
+.ym-strip-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ui-ease), opacity .2s; }
+.ym-strip-item:hover img { transform: scale(1.05); }
+.ym-strip-count { display: none; }
+
+.ym-body { background: var(--ym-ivory); padding-block: 2rem 4.5rem; }
+.ym-crumbs { margin-bottom: 1.5rem; }
+.ym-back { display: inline-flex; align-items: center; gap: .45rem; font: 600 .78rem/1 var(--ui-font); letter-spacing: .12em; text-transform: uppercase; color: var(--ym-text-2); }
+.ym-back:hover { color: var(--ym-navy); }
+
+/* Spec chips (Aurelia) */
+.ym-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; padding: 0; margin: 0 0 2.25rem; list-style: none; }
+.ym-facts li { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .7rem; align-items: center; padding: .9rem 1rem; border-radius: 16px; background: #fff; border: 1px solid var(--ym-line); }
+.ym-fact-icon { grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #f1f6f9; color: var(--ym-teal); }
+.ym-fact-label { font: 500 .74rem/1.2 var(--ui-font); color: var(--ym-text-3); }
+.ym-facts strong { font: 600 .98rem/1.3 var(--ui-font); color: var(--ym-text); overflow-wrap: anywhere; }
+
+.ym-detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 3rem; align-items: start; }
+.ym-detail-single { display: grid; }
+.ym-detail-main { display: grid; gap: 2.75rem; min-width: 0; }
+.ym-description { font-size: 1.05rem; line-height: 1.85; color: #2e3a46; white-space: pre-line; overflow-wrap: anywhere; max-width: 68ch; }
+.ym-specs { display: grid; gap: .75rem; }
+.ym-spec-group { border-radius: 16px; background: #fff; border: 1px solid var(--ym-line); overflow: hidden; }
+.ym-spec-group summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.25rem; cursor: pointer; list-style: none; font: 600 1rem/1.3 var(--ui-font); }
+.ym-spec-group summary::-webkit-details-marker { display: none; }
+.ym-spec-group summary::after { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--ym-text-3); border-bottom: 2px solid var(--ym-text-3); transform: rotate(45deg); transition: transform .25s; margin-left: .75rem; }
+.ym-spec-group[open] summary::after { transform: rotate(225deg); }
+.ym-spec-group summary > span:first-child { flex: 1; }
+.ym-spec-count { font: 500 .78rem/1 var(--ui-font); color: var(--ym-text-3); background: #f3f5f8; padding: .3rem .55rem; border-radius: 999px; }
+.ym-spec-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; margin: 0; padding: 0 1.25rem 1rem; }
+.ym-spec-list > div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 1px solid #f1eee8; min-width: 0; }
+.ym-spec-list dt { color: var(--ym-text-2); font-size: .9rem; }
+.ym-spec-list dd { margin: 0; font-weight: 600; font-size: .9rem; text-align: right; overflow-wrap: anywhere; }
+.ym-spec-checklist dt { color: var(--ym-text); font-weight: 500; }
+.ym-spec-checklist dt::before { content: "✓"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: .5rem; border-radius: 50%; background: #e6f6ef; color: #0f8a5f; font-size: .7rem; font-weight: 700; }
+.ym-spec-checklist dd { font-weight: 500; color: var(--ym-text-2); }
+.ym-spec-instance h4 { padding: .9rem 1.25rem .2rem; font: 600 .78rem/1.3 var(--ui-font); letter-spacing: .12em; text-transform: uppercase; color: var(--ym-teal); }
+
+/* Enquiry card */
+.ym-detail-aside { position: sticky; top: 96px; display: grid; gap: 1rem; min-width: 0; padding: 0; border: 0; background: none; }
+.ym-enquiry-dialog { width: min(520px, 100vw); max-height: min(92dvh, 900px); padding: 0; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 30px 80px rgba(3,14,26,.35); overflow: auto; }
+.ym-enquiry-dialog::backdrop { background: rgba(6,20,35,.55); backdrop-filter: blur(3px); }
+.ym-enquiry-dialog .ym-enquiry .seller-card { border: 0; padding: 1.6rem 1.5rem 1.5rem; }
+.ym-enquiry-close { position: sticky; top: 12px; float: right; margin: 12px 12px 0 0; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) { .ym-enquiry-dialog[open] { animation: ym-rise .35s var(--ui-ease) both; } }
+.ym-contact-card { display: grid; gap: 1.1rem; padding: 1.5rem; border-radius: 20px; background: #fff; border: 1px solid var(--ym-line); box-shadow: 0 1px 2px rgba(15,29,44,.04), 0 12px 32px rgba(15,29,44,.07); }
+.ym-contact-title { font: 400 1.6rem/1.15 var(--ui-font-display); }
+.ym-contact-who { display: flex; gap: .8rem; align-items: center; }
+.ym-contact-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: linear-gradient(135deg, #d4eef7, #a9dbec); color: #08506e; flex: none; }
+.ym-contact-who strong { display: block; font-size: .95rem; }
+.ym-contact-who span { display: block; color: var(--ym-text-2); font-size: .82rem; line-height: 1.4; }
+.ym-quick-actions { display: grid; gap: .5rem; }
+.ym-action { display: flex; align-items: center; gap: .75rem; min-height: 50px; padding: 0 1rem; border-radius: 14px; border: 1px solid #e3e7eb; background: #fbfcfd; color: var(--ym-text); font: 600 .92rem/1.2 var(--ui-font); transition: border-color .2s, background .2s, transform .2s; }
+.ym-action svg { color: var(--ym-teal); flex: none; }
+.ym-action:hover { border-color: var(--ym-navy); background: #fff; transform: translateX(2px); }
+.ym-action:first-child { background: var(--ym-navy); border-color: var(--ym-navy); color: #fff; }
+.ym-action:first-child svg { color: #cfe5ee; }
+.ym-action:first-child:hover { background: #163a5c; }
+.ym-contact-safe { display: flex; gap: .45rem; align-items: center; color: var(--ym-text-3); font-size: .8rem; line-height: 1.4; }
+.ym-contact-safe svg { color: #16a06c; flex: none; }
+.ym-sold-note { color: var(--ym-text-2); line-height: 1.6; }
+
+/* Buyer form inside the aside (reuses the seller-intake form, restyled) */
+.ym-enquiry.seller-page { width: 100%; margin: 0; padding: 0; scroll-margin-top: 24px; }
+.ym-enquiry .seller-card { margin: 0; padding: 1.4rem; border-radius: 20px; border: 1px solid var(--ym-line); background: #fff; box-shadow: none; }
+.ym-enquiry .ym-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-bottom: 1rem; border-radius: 14px; background: #f1f3f6; }
+.ym-enquiry .ym-tabs button { min-height: 38px; padding: 0 .4rem; border: 0; border-radius: 10px; background: #fff; color: var(--ym-navy); font: 600 .8rem/1.15 var(--ui-font); box-shadow: 0 1px 2px rgba(15,29,44,.08); cursor: pointer; }
+.ym-enquiry .ym-tabs button.seller-secondary { background: transparent; color: var(--ym-text-2); box-shadow: none; }
+.ym-enquiry fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .85rem; }
+.ym-enquiry legend { padding: 0; margin-bottom: .5rem; font: 600 1rem/1.3 var(--ui-font); color: var(--ym-text); }
+.ym-enquiry .seller-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+.ym-enquiry label { display: grid; gap: .35rem; font: 600 .8rem/1.3 var(--ui-font); color: var(--ym-text-2); }
+.ym-enquiry input, .ym-enquiry textarea { width: 100%; min-width: 0; min-height: 44px; padding: .65rem .85rem; border: 1px solid #dde2e7; border-radius: 12px; background: #fbfcfd; font: 500 .92rem/1.4 var(--ui-font); color: var(--ym-text); }
+.ym-enquiry textarea { min-height: 96px; resize: vertical; }
+.ym-enquiry input:focus, .ym-enquiry textarea:focus { outline: none; border-color: var(--ym-teal); box-shadow: 0 0 0 3px rgba(11,109,150,.14); background: #fff; }
+.ym-enquiry input:user-invalid { border-color: #c2373f; }
+.ym-enquiry form button { width: 100%; min-height: 48px; border: 0; border-radius: 999px; background: var(--ym-navy); color: #fff; font: 600 .95rem/1 var(--ui-font); cursor: pointer; }
+.ym-enquiry form button:hover { background: #163a5c; }
+.ym-enquiry form button:disabled { opacity: .6; cursor: progress; }
+.ym-hint { color: var(--ym-text-3); font-size: .8rem; line-height: 1.5; }
+.ym-receipt { display: grid; gap: .6rem; }
+.ym-receipt svg { color: #16a06c; }
+.ym-receipt h2 { font: 400 1.5rem/1.2 var(--ui-font-display); }
+.ym-receipt a { color: var(--ym-teal); font-weight: 600; }
+.ym-detail-aside .yacht-market-saved { margin: 0; font-size: .88rem; }
+
+/* Sales video */
+.ym-video { display: grid; gap: .75rem; }
+.ym-video-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.ym-video-head .ym-section-kicker { margin: 0; }
+.ym-video-head label { font: 500 .85rem/1 var(--ui-font); color: var(--ym-text-2); }
+.ym-video-head select { margin-left: .4rem; height: 36px; padding: 0 .7rem; border: 1px solid #dde2e7; border-radius: 999px; background: #fff; }
+.ym-video video { width: 100%; max-height: 620px; border-radius: 18px; background: #0b1f33; }
+
+/* Related */
+.ym-related { padding-block: 3.5rem 4.5rem; }
+
+/* Lightbox */
+.ym-lightbox { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #050d16; color: #fff; }
+.ym-lightbox::backdrop { background: #050d16; }
+.ym-lightbox[open] { display: grid; grid-template-rows: auto 1fr auto; }
+.ym-lightbox-bar { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; font: 500 .9rem/1 var(--ui-font); color: #c5d2dc; }
+.ym-lightbox .ym-icon-button { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
+.ym-lightbox-stage { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding: 0 1rem; min-height: 0; }
+.ym-lightbox-stage figure { margin: 0; height: 100%; display: grid; place-items: center; min-height: 0; }
+.ym-lightbox-stage img { max-width: 100%; max-height: calc(100dvh - 190px); width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+.ym-lightbox-stage figcaption { margin-top: .6rem; color: #c5d2dc; font-size: .9rem; }
+.ym-lightbox-nav { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; }
+.ym-lightbox-nav:disabled { opacity: .25; cursor: default; }
+.ym-lightbox-thumbs { display: flex; gap: 8px; justify-content: center; overflow-x: auto; padding: 1rem; scrollbar-width: none; }
+.ym-lightbox-thumbs button { flex: none; width: 76px; height: 52px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #13212f; opacity: .55; cursor: pointer; }
+.ym-lightbox-thumbs button[aria-current="true"] { border-color: #fff; opacity: 1; }
+.ym-lightbox-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.ym-gallery-empty { display: grid; justify-items: center; gap: .5rem; padding: 2.5rem 1rem; background: #f3f5f8; color: var(--ym-text-2); }
+
+/* Mobile action bar */
+.ym-mobile-bar { display: none; }
+
+/* Broker preview inside the dashboard */
+.ym-advert-preview .ym-head { padding: 1.25rem 0; color: var(--ym-text); align-items: start; }
+.ym-advert-preview .ym-head-meta, .ym-advert-preview .ym-head-tags small { color: var(--ym-text-2); }
+.ym-advert-preview .ym-title { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.ym-advert-preview .ym-pill { background: #f3f5f8; }
+.ym-advert-preview .ym-body { padding-block: 1.5rem; border-radius: 16px; }
+.ym-advert-preview .ym-shell { width: calc(100% - 32px); }
+.ym-preview-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.ym-preview-photos figure { margin: 0; }
+.ym-preview-photos img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
+.ym-unavailable { display: grid; gap: 1.5rem; justify-items: start; padding-block: 5rem; }
+
+/* Entrance motion (subtle) */
+@media (prefers-reduced-motion: no-preference) {
+  .ym-card { animation: ym-rise .55s var(--ui-ease) both; animation-delay: calc(min(var(--ym-i, 0), 8) * 50ms); }
+  .ym-head-main, .ym-head-price { animation: ym-rise .7s var(--ui-ease) both; }
+}
+@keyframes ym-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .ym-detail-grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 2rem; }
+  .ym-grid-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .ym-hero-search { grid-template-columns: 1fr 1fr; gap: .25rem; }
+  .ym-hero-field { border-right: 0; border-bottom: 1px solid #eceff2; }
+  .ym-hero-field-wide { grid-column: 1 / -1; }
+  .ym-hero-search .ym-btn { grid-column: 1 / -1; margin: .35rem 0 0; }
+  .ym-catalogue { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.5rem; }
+  .ym-filter-trigger { display: inline-flex; align-items: center; gap: .5rem; justify-self: start; height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid #d6dbe1; background: #fff; color: var(--ym-navy); font: 600 .9rem/1 var(--ui-font); cursor: pointer; }
+  .ym-filter-count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--ym-navy); color: #fff; font-size: .72rem; }
+  .ym-rail { position: fixed; inset: 0 0 0 auto; z-index: 1000; width: min(420px, 92vw); padding: 1rem 1rem 2rem; overflow-y: auto; background: #f6f7f9; box-shadow: -20px 0 60px rgba(3,14,26,.25); transform: translateX(105%); transition: transform .35s var(--ui-ease); visibility: hidden; align-content: start; }
+  .ym-rail.is-open { transform: none; visibility: visible; }
+  .ym-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: .25rem .25rem .5rem; font: 600 1.05rem/1 var(--ui-font); }
+  .ym-sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 999; border: 0; background: rgba(6,20,35,.45); cursor: pointer; }
+  html.ym-sheet-open { overflow: hidden; }
+  .ym-detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .ym-detail-aside { position: static; }
+  .ym-head { flex-direction: column; align-items: start; gap: 1rem; }
+  .ym-head-price { justify-items: start; text-align: left; }
+  .ym-head-tags { justify-content: start; }
+}
+@media (max-width: 680px) {
+  .ym-shell { width: calc(100% - 32px); }
+  .ym-display { font-size: clamp(2.2rem, 10vw, 2.8rem); }
+  .ym-hero { padding-top: 3.5rem; }
+  .ym-hero-search { grid-template-columns: 1fr; border-radius: 18px; }
+  .ym-type-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .ym-type-chips a { flex: none; }
+  .ym-grid, .ym-grid-compact { grid-template-columns: minmax(0, 1fr); }
+  .ym-toolbar { align-items: start; flex-direction: column; }
+  .ym-photo-hero { min-height: 62svh; }
+  .ym-photo-hero-veil { padding-block: 1.75rem 1.5rem; }
+  .ym-photos-button { top: 1rem; right: 16px; height: 38px; font-size: .74rem; }
+  .ym-title { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .ym-strip-item { width: 72vw; }
+  .ym-strip { padding-inline: 16px; }
+  .ym-strip-count { display: block; position: absolute; right: 24px; top: 1.3rem; padding: .3rem .55rem; border-radius: 999px; background: rgba(6,20,35,.6); color: #fff; font: 600 .72rem/1 var(--ui-font); }
+  .ym-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .ym-facts li { padding: .75rem; column-gap: .55rem; }
+  .ym-fact-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .ym-spec-list { grid-template-columns: minmax(0, 1fr); padding-inline: 1rem; }
+  .ym-spec-group summary { padding-inline: 1rem; }
+  .ym-lightbox-stage { grid-template-columns: minmax(0, 1fr); padding: 0; }
+  .ym-lightbox-nav { display: none; }
+  .ym-lightbox-stage img { border-radius: 0; }
+  .ym-detail-page { padding-bottom: 76px; }
+  .ym-enquiry-dialog { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 22px 22px 0 0; }
+  .ym-mobile-bar { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; padding: 6px; border-radius: 18px; background: rgba(11,31,51,.96); box-shadow: 0 16px 40px rgba(3,14,26,.35); backdrop-filter: blur(10px); }
+  .ym-mobile-bar a { display: grid; justify-items: center; gap: 3px; padding: .55rem .25rem; border-radius: 12px; color: #fff; font: 600 .74rem/1.1 var(--ui-font); }
+  .ym-mobile-bar a:first-child { background: rgba(255,255,255,.12); }
+  .ym-mobile-bar svg { color: #cfe5ee; }
+  /* Keep the cookie button and chat launcher above the action bar so they never cover it. */
+  html:has(.ym-mobile-bar) .analytics-consent, html:has(.ym-mobile-bar) .live-assistant { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px) !important; }
+}
+
+/* ---------- Legacy classes still used elsewhere (drafts workspace, loading/error/404, saved searches) ---------- */
 .yacht-market.reference-width { width: min(calc(100% - 2rem), 74rem); margin-inline: auto; padding-block: clamp(2rem, 6vw, 5rem); }
-.yacht-market h1 { max-width: 26ch; overflow-wrap: anywhere; }
-.yacht-market > .text-link + .eyebrow { margin-top: 1.25rem; }
-.yacht-market section + section { margin-top: 1.5rem; }
-.yacht-market-filters, .yacht-market-grid, .yacht-market-gallery { display: grid; gap: 1rem; }
-.yacht-market-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-block: 1.5rem; }
+.yacht-market-filters { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin-block: 1.5rem; }
 .yacht-market-filters label, .yacht-market-saved label { display: grid; gap: .35rem; font-weight: 600; }
-.yacht-market-filters input:not([type=checkbox]), .yacht-market-filters select, .yacht-market-saved input:not([type=checkbox]) { font: inherit; min-width: 0; width: 100%; padding: .65rem; border-radius: .4rem; border: 1px solid #889aa4; color: #162734; background: #fff; }
-.yacht-market-more, .yacht-market-filters .yacht-market-actions { grid-column: 1 / -1; }
-.yacht-market-more summary { cursor: pointer; }
+.yacht-market-filters input:not([type=checkbox]), .yacht-market-filters select, .yacht-market-saved input:not([type=checkbox]) { font: inherit; min-width: 0; width: 100%; padding: .65rem; border-radius: .6rem; border: 1px solid #cfd7e0; color: #162734; background: #fff; }
 .yacht-market-check, .yacht-market-saved .yacht-market-check { display: flex; align-items: center; gap: .5rem; }
 .yacht-market-check input[type=checkbox] { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
 .yacht-market-actions, .yacht-market-saved { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 1rem; }
-.yacht-market-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); margin-block: 1.5rem; }
-.yacht-market-card { min-width: 0; overflow: hidden; }
-.yacht-market-card img { aspect-ratio: 16 / 10; width: 100%; height: auto; object-fit: cover; display: block; }
-.yacht-market-card .journey-content { display: grid; gap: .45rem; }
-.yacht-market-card h2 { font-size: clamp(1.15rem, 2vw, 1.55rem); overflow-wrap: anywhere; }
-.yacht-market-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1.5rem; }
-.yacht-market-gallery figure { margin: 0; }
-.yacht-market-gallery figure:first-child { grid-column: 1 / -1; }
-.yacht-market-gallery img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; background: #edf2f5; border-radius: .5rem; }
-.yacht-market-price { font-size: 1.35rem; font-weight: 700; }
 .yacht-market-description { white-space: pre-line; overflow-wrap: anywhere; }
-.yacht-market-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }
-.yacht-market-specs dt { font-weight: 700; }
-.yacht-market-specs dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
-@media (max-width: 680px) { .yacht-market-gallery { grid-template-columns: minmax(0, 1fr); } }
-
-/* Public collection and shared advertisement presentation. */
-.yacht-market { color: #163349; }
-.yacht-market h1 { font-size: clamp(2.1rem, 4.1vw, 3.6rem); line-height: 1.12; letter-spacing: -.045em; }
-.yacht-market h2 { font-size: 1.5rem; letter-spacing: -.025em; }
-.yacht-market .eyebrow { color: #477c82; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; font-weight: 700; }
-.market-hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; margin-bottom: 3rem; }
-.market-hero h1 { margin: 1rem 0 1.25rem; }
-.market-hero h1 em { color: #477c82; font-style: normal; }
-.market-hero p:not(.eyebrow) { max-width: 46ch; line-height: 1.8; color: #536979; font-size: 1.05rem; }
-.market-hero > img { width: 100%; height: 320px; object-fit: cover; border-radius: 1rem 1rem 4rem 1rem; }
-.market-assurance { display: flex; align-items: center; gap: .6rem; margin-top: 1.5rem; color: #386b70; font-size: .9rem; }
-.market-layout { display: grid; grid-template-columns: 255px minmax(0, 1fr); gap: 2rem; align-items: start; }
-.market-filter-panel { padding: 1.25rem; border: 1px solid #dce5e9; border-radius: .85rem; background: #fff; }
-.market-filter-panel > h2 { display: flex; gap: .65rem; align-items: center; font-size: 1.1rem; margin: 0; }
-.market-filter-panel .yacht-market-filters { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-.market-filter-panel label { font-size: .9rem; }
-.market-filter-panel input:not([type=checkbox]), .market-filter-panel select { background: #f8fafb; border-color: #cbd9df; border-radius: .45rem; min-height: 44px; }
-.market-filter-panel .yacht-market-actions { gap: .75rem; }
-.market-filter-panel .yacht-market-actions button { width: 100%; }
-.market-seller-note { border-top: 1px solid #dce5e9; margin-top: 1.5rem; padding-top: 1.5rem; line-height: 1.7; }
-.market-seller-note h3 { margin: .5rem 0; font-size: 1.05rem; }
-.market-seller-note p { color: #536979; font-size: .9rem; }
-.market-results { min-width: 0; }
-.market-results-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1rem; }
-.market-results-heading h2 { margin: .4rem 0 0; }
-.market-results-heading > span { color: #536979; font-size: .875rem; }
-.market-results .yacht-market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.market-save { font-size: .9rem; border-bottom: 1px solid #dce5e9; padding-bottom: 1rem; }
-.market-save summary { cursor: pointer; padding-block: .5rem; }
-.yacht-market-card { background: #fff; border: 1px solid #dce5e9; border-radius: .8rem; box-shadow: 0 5px 18px #16334906; transition: box-shadow .2s, transform .2s; }
-.yacht-market-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px #16334914; }
-.market-card-image { position: relative; display: block; overflow: hidden; }
-.market-card-image img { height: auto; aspect-ratio: 1.5; object-fit: cover; }
-.market-image-placeholder { aspect-ratio: 1.5; background: #edf3f5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; color: #647c88; }
-.market-status { position: absolute; top: .85rem; left: .85rem; padding: .4rem .7rem; border-radius: .3rem; background: #fff; color: #163349; font-size: .8rem; font-weight: 650; }
-.yacht-market-card .journey-content { padding: 1.25rem; gap: .65rem; }
-.yacht-market-card .journey-content > * { margin: 0; }
-.yacht-market-card h2 { font-size: 1.25rem; }
-.yacht-market-card h2 a { color: inherit; text-decoration: none; }
-.yacht-market-card h2 a:focus-visible { outline: 2px solid #477c82; outline-offset: 4px; }
-.market-card-facts, .market-card-location { font-size: .875rem; line-height: 1.6; color: #536979; }
-.market-card-location { display: flex; align-items: center; gap: .35rem; }
-.yacht-market-card strong { margin-top: .4rem !important; padding-top: 1rem; border-top: 1px solid #edf1f3; font-size: 1.3rem; }
-.market-state { padding: 3rem 1.5rem; text-align: center; border: 1px dashed #bdcdd5; border-radius: .75rem; background: #f8fafb; line-height: 1.8; }
-.market-skeleton { height: 350px; background: #edf2f5; border-radius: .8rem; }
-.yacht-market-gallery { grid-template-columns: 2fr 1fr; gap: .75rem; }
-.yacht-market-gallery figure:first-child { grid-column: auto; grid-row: span 2; }
-.yacht-market-gallery figure:only-child { grid-column: 1 / -1; }
-.market-gallery-open { display: block; position: relative; width: 100%; height: 100%; padding: 0; border: 0; border-radius: .7rem; overflow: hidden; background: #edf2f5; cursor: zoom-in; }
-.market-gallery-open img { height: 100%; min-height: 160px; max-height: 500px; object-fit: cover; border-radius: 0; }
-.market-gallery-open span { position: absolute; bottom: 1rem; right: 1rem; background: #fff; color: #163349; border-radius: .3rem; padding: .6rem; font-size: .875rem; }
-.market-lightbox { border: 0; border-radius: .8rem; width: min(1000px, 94vw); padding: 1rem; color: #163349; }
-.market-lightbox::backdrop { background: #071b2be6; }
-.market-lightbox > img { display: block; width: 100%; height: 65vh; object-fit: contain; margin-top: 1rem; }
-.market-lightbox .yacht-market-actions { justify-content: center; }
-.market-detail-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); align-items: start; gap: 3rem; margin-top: 2.5rem; }
-.market-detail-layout h2 { margin-block: 1.5rem 1rem; }
-.market-detail-layout h2:first-child { margin-top: 0; }
-.yacht-market-description { color: #536979; line-height: 1.9; }
-.yacht-market-specs { gap: 0; margin-bottom: 2rem; }
-.yacht-market-specs > div { border-bottom: 1px solid #dce5e9; padding: 1rem .5rem 1rem 0; }
-.yacht-market-specs dt { color: #536979; font-size: .875rem; font-weight: 500; }
-.yacht-market-specs dd { font-weight: 650; }
-.market-detail-contact { padding: 1.5rem; border: 1px solid #dce5e9; border-radius: .8rem; background: #f7fafb; min-width: 0; }
-.market-detail-contact > p { color: #536979; line-height: 1.7; }
-.market-detail-contact .seller-page { width: 100%; padding: 0; margin-block: 1rem; }
-.market-detail-contact .seller-card { padding: 1rem; }
-.market-detail-contact .seller-fields { grid-template-columns: minmax(0, 1fr); }
-.market-detail-contact fieldset { min-width: 0; }
-.market-related { margin-top: 4rem !important; border-top: 1px solid #dce5e9; padding-top: 2rem; }
-.market-related .yacht-market-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.market-state { padding: 3rem 1.5rem; text-align: center; border: 1px dashed #c9d3dc; border-radius: 1rem; background: #f8fafb; line-height: 1.8; }
+.market-skeleton { height: 340px; border-radius: 20px; background: linear-gradient(90deg, #eef1f5 0%, #f7f9fb 50%, #eef1f5 100%); background-size: 200% 100%; animation: ui-shimmer 1.3s linear infinite; }
 .market-draft-banner { background: #fff4dc; color: #6c4d13; border: 1px solid #e7d5af; border-radius: .65rem; padding: 1rem 1.25rem; line-height: 1.7; }
 .market-draft-selected { border: 2px solid #477c82; }
-@media (max-width: 980px) {
- .market-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 1.25rem; }
- .market-hero { gap: 1.5rem; }
- .market-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
- .market-related .yacht-market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 680px) {
- .market-hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
- .market-hero > img { height: 220px; }
- .market-layout { grid-template-columns: minmax(0, 1fr); }
- .market-filter-panel .yacht-market-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
- .market-filter-panel .yacht-market-filters > label:first-child { grid-column: 1 / -1; }
- .market-seller-note { display: none; }
- .market-results .yacht-market-grid, .market-related .yacht-market-grid { grid-template-columns: minmax(0, 1fr); }
- .market-results-heading { align-items: start; flex-direction: column; gap: .6rem; }
- .yacht-market-gallery { grid-template-columns: minmax(0, 1fr); }
- .yacht-market-gallery figure:not(:first-child) { display: none; }
- .yacht-market-gallery figure:first-child { grid-row: auto; }
- .market-detail-contact { padding: 1rem; }
-}
+html.ym-sheet-open .analytics-consent, html.ym-sheet-open .live-assistant { display: none; }

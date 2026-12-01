@@ -34,7 +34,7 @@ export function BrokerContact({ locale: initialLocale = "nl" }: { locale?: Local
     catch (failure) { setError(errorMessage(failure)); }
     finally { lock.current = false; setBusy(false); }
   }
-  return <div className="broker-contact"><label>{t("Taal", "Language", "Sprache")}<select value={locale} onChange={event => setLocale(event.target.value as typeof locale)}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
+  return <div className="broker-contact"><label>{t("Taal", "Language", "Sprache")}<select value={locale} onChange={event => setLocale(event.target.value as typeof locale)}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option></select></label>
     {sent ? <p role="status">{t("Je aanvraag is ontvangen voor beoordeling door ons team.", "Your request has been received for review by our team.", "Ihre Anfrage wurde zur Prüfung durch unser Team empfangen.")}</p> : <form method="post" onSubmit={submit}>
       <label>{t("Naam", "Name", "Name")}<input name="name" required maxLength={200} autoComplete="name" /></label>
       <label>{t("E-mailadres", "Email address", "E-Mail-Adresse")}<input name="email" type="email" required maxLength={254} autoComplete="email" /></label>
