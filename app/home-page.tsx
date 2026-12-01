@@ -43,7 +43,9 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
     "hero.title": t(home.title), "hero.description": t(home.description), "cta.label": t(home.cta), "cta.href": local(routes.buy),
     "body.title": t(home.bodyTitle), "body.description": t(home.bodyText),
   }};
-  const listings = (list.payload?.data ?? []).slice(0, 6);
+  const available = list.payload?.data ?? [];
+  // Full rows only (3 per row on desktop) so a lone card never trails the grid.
+  const listings = available.slice(0, available.length >= 3 ? Math.min(6, available.length - (available.length % 3)) : available.length);
   const facets = facetRead.payload?.data;
   const types = facets?.vessel_type ?? [];
   const number = new Intl.NumberFormat(intlLocale[locale]);
