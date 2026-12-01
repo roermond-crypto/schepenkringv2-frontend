@@ -1,0 +1,237 @@
+/* Track E — Planning: calendar (day/week/month/agenda), appointment panel, tasks. Tokens from app/ui.css. */
+:is(#ns-scope, .admin-workspace) .planning, :is(#ns-scope, .admin-workspace) .tasks-board { display: grid; gap: 18px; min-width: 0; font-family: var(--ui-font); color: var(--ui-text); }
+:is(#ns-scope, .admin-workspace) .planning .sr-only, :is(#ns-scope, .admin-workspace) .tasks-board .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:is(#ns-scope, .admin-workspace) .pl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+:is(#ns-scope, .admin-workspace) .pl-kpis .ui-kpi-value { font-size: 26px; }
+:is(#ns-scope, .admin-workspace) .pl-surface { min-width: 0; padding: 16px; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius-lg); box-shadow: var(--ui-shadow-card); }
+:is(#ns-scope, .admin-workspace) .pl-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+:is(#ns-scope, .admin-workspace) .pl-layout-open { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
+:is(#ns-scope, .admin-workspace) .pl-muted { margin: 0; color: var(--ui-text-3); font-size: 13px; line-height: 1.5; }
+:is(#ns-scope, .admin-workspace) .pl-alert { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--ui-warning-bg); color: var(--ui-warning); font: 500 13.5px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-error { margin: 6px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--ui-danger-bg); color: var(--ui-danger); font: 500 13px/1.45 var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-link { display: inline-flex; align-items: center; gap: 5px; color: var(--ui-teal-600); font: 600 13px var(--ui-font); text-decoration: none; }
+:is(#ns-scope, .admin-workspace) .pl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+:is(#ns-scope, .admin-workspace) .pl-hint { margin: 12px 0 0; color: var(--ui-text-3); font-size: 12.5px; }
+:is(#ns-scope, .admin-workspace) .pl-context .ui-card-body { display: grid; gap: 10px; }
+
+/* Toolbar */
+:is(#ns-scope, .admin-workspace) .pl-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+:is(#ns-scope, .admin-workspace) .pl-period { display: flex; align-items: center; gap: 6px; min-width: 0; }
+:is(#ns-scope, .admin-workspace) .pl-period h2 { margin: 0 8px; font: 600 18px/1.2 var(--ui-font); letter-spacing: -.01em; text-transform: capitalize; }
+:is(#ns-scope, .admin-workspace) .pl-icon { display: grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 0; border: 1px solid var(--ui-line-strong); border-radius: 10px; background: var(--ui-surface); color: var(--ui-text-2); cursor: pointer; }
+:is(#ns-scope, .admin-workspace) .pl-icon:hover { color: var(--ui-text); background: #f6f8fa; }
+:is(#ns-scope, .admin-workspace) .pl-today { height: 34px; min-height: 34px; padding: 0 14px; border: 1px solid var(--ui-line-strong); border-radius: 999px; background: var(--ui-surface); font: 600 13px var(--ui-font); color: var(--ui-text); cursor: pointer; }
+:is(#ns-scope, .admin-workspace) .pl-segment { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #eef1f5; }
+:is(#ns-scope, .admin-workspace) .pl-segment button { height: 32px; min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ui-text-2); font: 500 13px var(--ui-font); cursor: pointer; box-shadow: none; }
+:is(#ns-scope, .admin-workspace) .pl-segment button[aria-pressed="true"] { background: var(--ui-navy-900); color: #fff; box-shadow: 0 1px 2px rgba(11,31,51,.2); }
+:is(#ns-scope, .admin-workspace) .pl-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 14px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-line); }
+:is(#ns-scope, .admin-workspace) .pl-filters select, :is(#ns-scope, .admin-workspace) .pl-filters input { width: auto; height: 34px; min-height: 34px; padding: 0 28px 0 10px; border: 1px solid var(--ui-line-strong); border-radius: 9px; background-color: var(--ui-surface); font: 500 13px var(--ui-font); color: var(--ui-text); }
+:is(#ns-scope, .admin-workspace) .pl-filters input { padding-right: 10px; }
+:is(#ns-scope, .admin-workspace) .pl-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; font: 500 12px var(--ui-font); color: var(--ui-text-2); }
+:is(#ns-scope, .admin-workspace) .pl-legend span { display: inline-flex; align-items: center; gap: 5px; }
+:is(#ns-scope, .admin-workspace) .pl-legend span::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: var(--tone); }
+
+/* Tones per appointment type */
+:is(#ns-scope, .admin-workspace) [data-tone="teal"] { --tone: var(--ui-teal-500); --tone-bg: #e6f4f9; --tone-ink: #075572; }
+:is(#ns-scope, .admin-workspace) [data-tone="violet"] { --tone: var(--ui-violet); --tone-bg: #f0ecfd; --tone-ink: #4d33b0; }
+:is(#ns-scope, .admin-workspace) [data-tone="amber"] { --tone: var(--ui-amber); --tone-bg: #fdf3df; --tone-ink: #8a5300; }
+:is(#ns-scope, .admin-workspace) [data-tone="emerald"] { --tone: var(--ui-emerald); --tone-bg: #e3f5ee; --tone-ink: #0b6b4e; }
+:is(#ns-scope, .admin-workspace) [data-tone="sky"] { --tone: var(--ui-sky); --tone-bg: #e5f4fc; --tone-ink: #08628f; }
+:is(#ns-scope, .admin-workspace) [data-tone="rose"] { --tone: var(--ui-rose); --tone-bg: #fdebf2; --tone-ink: #a52659; }
+
+/* Time grid */
+:is(#ns-scope, .admin-workspace) .pl-grid { --pl-days: 7; min-width: 0; overflow-x: auto; }
+:is(#ns-scope, .admin-workspace) .pl-grid-head, :is(#ns-scope, .admin-workspace) .pl-grid-body { display: grid; grid-template-columns: 52px repeat(var(--pl-days), minmax(110px, 1fr)); min-width: calc(52px + var(--pl-days) * 110px); }
+:is(#ns-scope, .admin-workspace) .pl-grid-head { position: sticky; top: 0; z-index: 2; background: var(--ui-surface); padding: 10px 0 8px; }
+:is(#ns-scope, .admin-workspace) .pl-grid-head > span { display: grid; justify-items: center; gap: 2px; font: 500 12px var(--ui-font); color: var(--ui-text-3); text-transform: capitalize; }
+:is(#ns-scope, .admin-workspace) .pl-grid-head b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font: 600 16px var(--ui-font); color: var(--ui-text); }
+:is(#ns-scope, .admin-workspace) .pl-grid-head > span[aria-current="date"] small { color: var(--ui-teal-600); font-weight: 600; }
+:is(#ns-scope, .admin-workspace) .pl-grid-head > span[aria-current="date"] b { background: var(--ui-navy-900); color: #fff; }
+:is(#ns-scope, .admin-workspace) .pl-grid-body { position: relative; border-top: 1px solid var(--ui-line); }
+:is(#ns-scope, .admin-workspace) .pl-hours { position: relative; }
+:is(#ns-scope, .admin-workspace) .pl-hours span { position: absolute; right: 8px; transform: translateY(-50%); font: 500 11px var(--ui-font); color: var(--ui-text-3); font-variant-numeric: tabular-nums; }
+:is(#ns-scope, .admin-workspace) .pl-hours span:first-child { transform: none; }
+:is(#ns-scope, .admin-workspace) .pl-day { position: relative; border-left: 1px solid var(--ui-line); min-width: 0; }
+:is(#ns-scope, .admin-workspace) .pl-day[data-today] { background: linear-gradient(180deg, rgba(14,143,180,.035), rgba(14,143,180,.015)); }
+:is(#ns-scope, .admin-workspace) .pl-line { position: absolute; left: 0; right: 0; border-top: 1px dashed #edf0f4; pointer-events: none; }
+:is(#ns-scope, .admin-workspace) .pl-busy { position: absolute; left: 3px; right: 3px; padding: 3px 6px; border-radius: 6px; background: repeating-linear-gradient(135deg, #f1f3f6, #f1f3f6 6px, #e9edf2 6px, #e9edf2 12px); font: 500 11px var(--ui-font); color: var(--ui-text-3); overflow: hidden; }
+:is(#ns-scope, .admin-workspace) .pl-now { position: absolute; left: -4px; right: 0; height: 2px; background: var(--ui-danger); z-index: 3; pointer-events: none; }
+:is(#ns-scope, .admin-workspace) .pl-now::before { content: ""; position: absolute; left: -2px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--ui-danger); }
+
+:is(#ns-scope, .admin-workspace) .pl-event { position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; min-height: 0; padding: 5px 7px 5px 9px; overflow: hidden; text-align: left; border: 0; border-left: 3px solid var(--tone); border-radius: 8px; background: var(--tone-bg); color: var(--tone-ink); font: 500 11.5px/1.3 var(--ui-font); cursor: pointer; box-shadow: 0 1px 2px rgba(15,29,44,.06); transition: box-shadow .2s, transform .2s; }
+:is(#ns-scope, .admin-workspace) .pl-event:hover { box-shadow: var(--ui-shadow-hover); z-index: 4; }
+:is(#ns-scope, .admin-workspace) .pl-event[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tone), var(--ui-shadow-hover); z-index: 4; }
+:is(#ns-scope, .admin-workspace) .pl-event[draggable="true"] { cursor: grab; }
+:is(#ns-scope, .admin-workspace) .pl-event[data-state="hold"], :is(#ns-scope, .admin-workspace) .pl-event[data-state="pending_approval"] { background: repeating-linear-gradient(135deg, var(--tone-bg), var(--tone-bg) 8px, #ffffff 8px, #ffffff 12px); }
+:is(#ns-scope, .admin-workspace) .pl-event[data-state="cancelled"], :is(#ns-scope, .admin-workspace) .pl-event[data-state="declined"], :is(#ns-scope, .admin-workspace) .pl-event[data-state="no_show"] { opacity: .55; text-decoration: line-through; }
+:is(#ns-scope, .admin-workspace) .pl-event strong { font: 600 12.5px/1.25 var(--ui-font); color: var(--tone-ink); }
+:is(#ns-scope, .admin-workspace) .pl-event-time { font: 600 11px var(--ui-font); opacity: .85; font-variant-numeric: tabular-nums; }
+:is(#ns-scope, .admin-workspace) .pl-event-yacht { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; color: #33475b; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(#ns-scope, .admin-workspace) .pl-event-foot { display: flex; align-items: center; gap: 5px; margin-top: auto; }
+:is(#ns-scope, .admin-workspace) .pl-event-state { padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.8); font-size: 10.5px; font-weight: 600; }
+
+/* Month */
+:is(#ns-scope, .admin-workspace) .pl-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--ui-line); border-left: 1px solid var(--ui-line); }
+:is(#ns-scope, .admin-workspace) .pl-month-head { padding: 10px 8px; border-right: 1px solid var(--ui-line); border-bottom: 1px solid var(--ui-line); font: 600 12px var(--ui-font); color: var(--ui-text-3); text-transform: capitalize; }
+:is(#ns-scope, .admin-workspace) .pl-month-cell { display: flex; flex-direction: column; gap: 4px; min-height: 112px; min-width: 0; padding: 6px; border-right: 1px solid var(--ui-line); border-bottom: 1px solid var(--ui-line); }
+:is(#ns-scope, .admin-workspace) .pl-month-cell[data-outside] { background: #fafbfc; }
+:is(#ns-scope, .admin-workspace) .pl-month-cell[data-outside] .pl-month-day { color: var(--ui-text-3); }
+:is(#ns-scope, .admin-workspace) .pl-month-day { align-self: flex-start; display: grid; place-items: center; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; font: 600 13px var(--ui-font); color: var(--ui-text); cursor: pointer; box-shadow: none; }
+:is(#ns-scope, .admin-workspace) .pl-month-day:hover { background: #eef1f5; }
+:is(#ns-scope, .admin-workspace) .pl-month-cell[data-today] .pl-month-day { background: var(--ui-navy-900); color: #fff; }
+:is(#ns-scope, .admin-workspace) .pl-month-cell .pl-event { position: static; width: 100%; flex-direction: row; align-items: center; gap: 5px; padding: 3px 6px; border-left-width: 3px; }
+:is(#ns-scope, .admin-workspace) .pl-month-cell .pl-event strong { font-size: 11.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(#ns-scope, .admin-workspace) .pl-more { align-self: flex-start; min-height: 0; height: 22px; padding: 0 8px; border: 0; border-radius: 999px; background: #eef1f5; font: 600 11.5px var(--ui-font); color: var(--ui-text-2); cursor: pointer; }
+
+/* Agenda */
+:is(#ns-scope, .admin-workspace) .pl-agenda { display: grid; gap: 18px; padding-top: 8px; }
+:is(#ns-scope, .admin-workspace) .pl-agenda h3 { margin: 0 0 8px; font: 600 13px var(--ui-font); color: var(--ui-text-2); }
+:is(#ns-scope, .admin-workspace) .pl-agenda h3[data-today] { color: var(--ui-teal-600); }
+:is(#ns-scope, .admin-workspace) .pl-agenda ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:is(#ns-scope, .admin-workspace) .pl-agenda-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 220px) auto; align-items: center; gap: 14px; width: 100%; min-height: 0; padding: 10px 14px; text-align: left; border: 1px solid var(--ui-line); border-left: 4px solid var(--tone); border-radius: 12px; background: var(--ui-surface); color: var(--ui-text); font: inherit; cursor: pointer; }
+:is(#ns-scope, .admin-workspace) .pl-agenda-row:hover { box-shadow: var(--ui-shadow-hover); }
+:is(#ns-scope, .admin-workspace) .pl-agenda-row[aria-pressed="true"] { border-color: var(--tone); box-shadow: 0 0 0 1px var(--tone); }
+:is(#ns-scope, .admin-workspace) .pl-agenda-row time { display: grid; font: 600 14px var(--ui-font); font-variant-numeric: tabular-nums; }
+:is(#ns-scope, .admin-workspace) .pl-agenda-row time small { font-weight: 500; font-size: 12px; color: var(--ui-text-3); }
+:is(#ns-scope, .admin-workspace) .pl-agenda-main { display: grid; min-width: 0; }
+:is(#ns-scope, .admin-workspace) .pl-agenda-main small { color: var(--ui-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#ns-scope, .admin-workspace) .pl-agenda-who { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--ui-text-2); overflow: hidden; white-space: nowrap; }
+
+/* Reschedule confirmation */
+:is(#ns-scope, .admin-workspace) .pl-move { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid #f3dfb2; border-radius: var(--ui-radius-lg); background: linear-gradient(120deg, #fff9ec, #fff); box-shadow: var(--ui-shadow-card); }
+:is(#ns-scope, .admin-workspace) .pl-move > div:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 4px; }
+:is(#ns-scope, .admin-workspace) .pl-move p { margin: 0; font-size: 13.5px; }
+:is(#ns-scope, .admin-workspace) .pl-move-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+:is(#ns-scope, .admin-workspace) .pl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+:is(#ns-scope, .admin-workspace) .pl-chips button { height: 30px; min-height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; }
+
+/* Appointment panel */
+:is(#ns-scope, .admin-workspace) .pl-panel { position: sticky; top: 84px; overflow: hidden; }
+:is(#ns-scope, .admin-workspace) .pl-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 18px 16px; background: linear-gradient(135deg, var(--tone-bg), #ffffff); border-bottom: 1px solid var(--ui-line); }
+:is(#ns-scope, .admin-workspace) .pl-panel-head p { margin: 0; font: 600 11.5px var(--ui-font); letter-spacing: .07em; text-transform: uppercase; color: var(--tone-ink); }
+:is(#ns-scope, .admin-workspace) .pl-panel-head h2 { margin: 4px 0 6px; font: 600 18px/1.25 var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-panel-time { display: inline-flex; align-items: center; gap: 6px; font: 600 13.5px var(--ui-font); color: var(--ui-text-2); font-variant-numeric: tabular-nums; }
+:is(#ns-scope, .admin-workspace) .pl-panel-body { display: grid; gap: 14px; padding: 16px 18px 18px; }
+:is(#ns-scope, .admin-workspace) .pl-panel-facts { display: grid; gap: 10px; justify-items: start; }
+:is(#ns-scope, .admin-workspace) .pl-panel-fact { display: inline-flex; align-items: center; gap: 8px; font: 500 13.5px var(--ui-font); color: var(--ui-text); }
+:is(#ns-scope, .admin-workspace) .pl-panel-ok { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px var(--ui-font); color: var(--ui-success); }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 0; padding: 12px; border-radius: 10px; background: #f6f8fa; font-size: 13px; }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-details dt { color: var(--ui-text-3); font-weight: 500; }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-details dd { margin: 0; color: var(--ui-text); font-weight: 500; }
+:is(#ns-scope, .admin-workspace) .pl-panel .workspace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+:is(#ns-scope, .admin-workspace) .pl-panel .workspace-actions button { height: 34px; min-height: 34px; padding: 0 12px; font-size: 13px; }
+:is(#ns-scope, .admin-workspace) .pl-panel .workspace-actions button[aria-pressed="true"] { border-color: var(--ui-navy-900); box-shadow: inset 0 0 0 1px var(--ui-navy-900); }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-form { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: #f6f8fa; }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-form label { display: grid; gap: 6px; font: 500 13px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-panel [role="alert"] { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--ui-danger-bg); color: var(--ui-danger); font: 500 13px/1.45 var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-panel ul.ap-people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:is(#ns-scope, .admin-workspace) .ap-people li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+:is(#ns-scope, .admin-workspace) .ap-people small { color: var(--ui-text-3); }
+
+/* Tasks */
+:is(#ns-scope, .admin-workspace) .tasks-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+:is(#ns-scope, .admin-workspace) .tasks-toolbar .tasks-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid var(--ui-line-strong); border-radius: 10px; background: var(--ui-surface); color: var(--ui-text-3); }
+:is(#ns-scope, .admin-workspace) .tasks-toolbar .tasks-search input { flex: 1; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 0; box-shadow: none; background: transparent; font: 400 14px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .tasks-toolbar select { width: auto; height: 38px; min-height: 38px; padding: 0 28px 0 12px; border: 1px solid var(--ui-line-strong); border-radius: 10px; font: 500 13.5px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .tasks-tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #eef1f5; }
+:is(#ns-scope, .admin-workspace) .tasks-tabs button { display: inline-flex; align-items: center; gap: 6px; height: 32px; min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ui-text-2); font: 500 13px var(--ui-font); box-shadow: none; cursor: pointer; }
+:is(#ns-scope, .admin-workspace) .tasks-tabs button[aria-pressed="true"] { background: var(--ui-navy-900); color: #fff; }
+:is(#ns-scope, .admin-workspace) .tasks-tabs b { display: inline-grid; place-items: center; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 999px; background: rgba(15,29,44,.08); font-size: 11px; }
+:is(#ns-scope, .admin-workspace) .tasks-tabs button[aria-pressed="true"] b { background: rgba(255,255,255,.2); }
+:is(#ns-scope, .admin-workspace) .tasks-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:is(#ns-scope, .admin-workspace) .task-row { display: grid; grid-template-columns: 28px minmax(0, 1.6fr) minmax(140px, .9fr) minmax(120px, .8fr) minmax(110px, .7fr) auto; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); }
+:is(#ns-scope, .admin-workspace) .task-row[data-overdue] { border-color: #f3c6ca; background: linear-gradient(90deg, #fff6f7, #fff 40%); }
+:is(#ns-scope, .admin-workspace) .task-row[data-done] { opacity: .65; }
+:is(#ns-scope, .admin-workspace) .task-row[data-done] .task-title { text-decoration: line-through; }
+:is(#ns-scope, .admin-workspace) .task-check { display: grid; place-items: center; width: 24px; height: 24px; min-height: 24px; padding: 0; border: 2px solid var(--ui-line-strong); border-radius: 50%; background: var(--ui-surface); color: transparent; cursor: pointer; }
+:is(#ns-scope, .admin-workspace) .task-check:hover:not(:disabled) { border-color: var(--ui-success); color: var(--ui-success); }
+:is(#ns-scope, .admin-workspace) .task-check[aria-pressed="true"] { border-color: var(--ui-success); background: var(--ui-success); color: #fff; }
+:is(#ns-scope, .admin-workspace) .task-main { display: grid; gap: 2px; min-width: 0; }
+:is(#ns-scope, .admin-workspace) .task-title { font: 600 14px var(--ui-font); color: var(--ui-text); }
+:is(#ns-scope, .admin-workspace) .task-main small { color: var(--ui-text-3); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#ns-scope, .admin-workspace) .task-due { display: inline-flex; align-items: center; gap: 6px; font: 500 13px var(--ui-font); color: var(--ui-text-2); font-variant-numeric: tabular-nums; }
+:is(#ns-scope, .admin-workspace) .task-due[data-overdue] { color: var(--ui-danger); font-weight: 600; }
+:is(#ns-scope, .admin-workspace) .task-who { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--ui-text-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:is(#ns-scope, .admin-workspace) .task-actions { display: flex; gap: 6px; }
+:is(#ns-scope, .admin-workspace) .task-actions button, :is(#ns-scope, .admin-workspace) .task-actions a { height: 32px; min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+:is(#ns-scope, .admin-workspace) .task-editor { display: grid; gap: 14px; }
+:is(#ns-scope, .admin-workspace) .task-editor .task-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+:is(#ns-scope, .admin-workspace) .task-editor label { display: grid; gap: 6px; font: 500 13px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .task-notice { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--ui-success-bg); color: var(--ui-success); font: 500 13.5px var(--ui-font); }
+
+.admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) :is(.pl-grid-head, .pl-icon, .pl-today, .pl-agenda-row, .task-row, .task-check, .pl-filters select, .pl-filters input) { background-color: var(--ui-surface); color: var(--ui-text); }
+.admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) .pl-segment, .admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) .tasks-tabs { background: #1b2c3b; }
+.admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) .pl-line { border-color: #1f3142; }
+.admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) .pl-month-cell[data-outside] { background: #111e2a; }
+.admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) :is(.pl-panel .schedule-details, .pl-panel .schedule-form) { background: #182a39; }
+.admin-shell[data-theme="dark"] :is(#ns-scope, .admin-workspace) .pl-event-yacht { color: inherit; }
+
+@media (max-width: 1180px) {
+  :is(#ns-scope, .admin-workspace) .pl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(#ns-scope, .admin-workspace) .pl-layout-open { grid-template-columns: minmax(0, 1fr); }
+  :is(#ns-scope, .admin-workspace) .pl-panel { position: static; }
+  :is(#ns-scope, .admin-workspace) .pl-legend { display: none; }
+  :is(#ns-scope, .admin-workspace) .task-row { grid-template-columns: 28px minmax(0, 1.5fr) minmax(130px, .9fr) minmax(100px, .7fr) auto; }
+  :is(#ns-scope, .admin-workspace) .task-row > .task-who { display: none; }
+}
+@media (max-width: 720px) {
+  :is(#ns-scope, .admin-workspace) .pl-kpis { gap: 10px; }
+  :is(#ns-scope, .admin-workspace) .pl-kpis .ui-kpi { padding: 14px; }
+  :is(#ns-scope, .admin-workspace) .pl-kpis .ui-kpi-value { font-size: 22px; }
+  :is(#ns-scope, .admin-workspace) .pl-kpis .ui-kpi-hint { display: none; }
+  :is(#ns-scope, .admin-workspace) .pl-surface { padding: 12px; }
+  :is(#ns-scope, .admin-workspace) .pl-period h2 { font-size: 15px; margin: 0 4px; }
+  :is(#ns-scope, .admin-workspace) .pl-segment { width: 100%; }
+  :is(#ns-scope, .admin-workspace) .pl-segment button { flex: 1; padding: 0 6px; }
+  :is(#ns-scope, .admin-workspace) .pl-filters select, :is(#ns-scope, .admin-workspace) .pl-filters input { flex: 1 1 140px; }
+  :is(#ns-scope, .admin-workspace) .pl-month-cell { min-height: 64px; padding: 4px; }
+  :is(#ns-scope, .admin-workspace) .pl-month-cell .pl-event { padding: 2px 4px; }
+  :is(#ns-scope, .admin-workspace) .pl-month-cell .pl-event .pl-event-time { display: none; }
+  :is(#ns-scope, .admin-workspace) .pl-agenda-row { grid-template-columns: 54px minmax(0, 1fr) auto; }
+  :is(#ns-scope, .admin-workspace) .pl-agenda-who { display: none; }
+  :is(#ns-scope, .admin-workspace) .pl-move { flex-wrap: wrap; }
+  :is(#ns-scope, .admin-workspace) .task-row { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px 10px; }
+  :is(#ns-scope, .admin-workspace) .task-row > .task-due { grid-column: 2; }
+  :is(#ns-scope, .admin-workspace) .task-row > :nth-child(4) { grid-column: 3; grid-row: 1; }
+  :is(#ns-scope, .admin-workspace) .task-row > .task-actions { grid-column: 2 / -1; }
+}
+:is(#ns-scope, .admin-workspace) .task-note { margin: 0; padding: 12px 14px; border-radius: 10px; background: #f6f8fa; font: 400 14px/1.55 var(--ui-font); color: var(--ui-text); white-space: pre-wrap; }
+:is(#ns-scope, .admin-workspace) .task-main small { display: inline-flex; align-items: center; gap: 4px; }
+:is(#ns-scope, .admin-workspace) .task-title { text-decoration: none; }
+:is(#ns-scope, .admin-workspace) .task-title:hover { color: var(--ui-teal-600); }
+:is(#ns-scope, .admin-workspace) .pl-case-agenda { display: grid; gap: 12px; }
+:is(#ns-scope, .admin-workspace) .pl-case-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+:is(#ns-scope, .admin-workspace) .pl-case-actions button { height: 34px; min-height: 34px; padding: 0 12px; font-size: 13px; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 12px; color: var(--ui-text); text-decoration: none; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming a:hover { background: #f6f8fa; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-date { display: grid; place-items: center; width: 42px; height: 44px; border-radius: 10px; background: var(--ui-teal-50); color: var(--ui-teal-700); line-height: 1; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-date b { font: 700 16px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-date small { font: 600 10.5px var(--ui-font); text-transform: uppercase; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-main { display: grid; flex: 1; min-width: 0; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-main strong { font: 600 13.5px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-main small { color: var(--ui-text-3); font-size: 12px; text-transform: capitalize; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-state { padding: 3px 8px; border-radius: 999px; background: #eef1f5; font: 600 11px var(--ui-font); color: var(--ui-text-2); white-space: nowrap; }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-state[data-state="confirmed"] { background: var(--ui-success-bg); color: var(--ui-success); }
+:is(#ns-scope, .admin-workspace) .pl-upcoming-state[data-state="hold"], :is(#ns-scope, .admin-workspace) .pl-upcoming-state[data-state="pending_approval"] { background: var(--ui-warning-bg); color: var(--ui-warning); }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-form :is(input, select, textarea) { width: 100%; box-sizing: border-box; }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-form .ns-form-actions { display: flex; gap: 8px; }
+:is(#ns-scope, .admin-workspace) .ap-people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:is(#ns-scope, .admin-workspace) .ap-people li { display: flex; align-items: center; gap: 10px; font: 500 13.5px/1.3 var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .ap-people small { color: var(--ui-text-3); font-size: 12px; }
+:is(#ns-scope, .admin-workspace) .pl-panel .schedule-attendance { display: grid; gap: 6px; font: 500 13px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-requests { padding: 16px 18px; display: grid; gap: 12px; }
+:is(#ns-scope, .admin-workspace) .pl-requests-head { display: flex; align-items: center; gap: 12px; }
+:is(#ns-scope, .admin-workspace) .pl-requests-head h2 { flex: 1; margin: 0; font: 600 15px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-requests-head button { height: 34px; min-height: 34px; padding: 0 12px; font-size: 13px; }
+:is(#ns-scope, .admin-workspace) .pl-request-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+:is(#ns-scope, .admin-workspace) .pl-request-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border: 1px solid var(--ui-line); border-radius: 12px; font-size: 13.5px; }
+:is(#ns-scope, .admin-workspace) .pl-request-list time { color: var(--ui-text-2); font-variant-numeric: tabular-nums; }
+:is(#ns-scope, .admin-workspace) .pl-request-list a { margin-left: auto; color: var(--ui-teal-600); font-weight: 600; text-decoration: none; }
+:is(#ns-scope, .admin-workspace) .pl-date { display: flex; align-items: center; min-height: 0; margin: 0; }
+:is(#ns-scope, .admin-workspace) .pl-date input { height: 34px; min-height: 34px; }
+@media (max-width: 720px) { :is(#ns-scope, .admin-workspace) .pl-date { flex: 1 1 140px; } :is(#ns-scope, .admin-workspace) .pl-date input { width: 100%; } }
+:is(#ns-scope, .admin-workspace) .tasks-toolbar .tasks-search, :is(#ns-scope, .admin-workspace) .pl-date { flex-direction: row; gap: 8px; }
+:is(#ns-scope, .admin-workspace) .tasks-toolbar .tasks-search svg { flex: none; }
+:is(#ns-scope, .admin-workspace) .task-row .ui-badge { justify-self: start; }
+:is(#ns-scope, .admin-workspace) .pl-panel-head h2::first-letter, :is(#ns-scope, .admin-workspace) .pl-agenda h3::first-letter { text-transform: uppercase; }

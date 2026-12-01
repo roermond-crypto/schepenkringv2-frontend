@@ -1,4 +1,6 @@
 "use client";
+import { Inbox } from "lucide-react";
+import "../planning.css";
 
 import Link from "next/link";
 import { useCalendarCopy } from "./calendar-language";
@@ -30,9 +32,9 @@ export function ViewingRequests({ locale, location, organization, requestId }: {
   const data = state.result?.data;
   const items = data ? Array.isArray(data) ? data : [data] : undefined;
   const date = localFormat(language);
-  return <section className="admin-panel schedule-agenda">
-    <div className="workspace-actions">
-      <h2>{t("Viewing requests", "Bezichtigingsaanvragen")}</h2>
+  return <section className="ui-card pl-requests">
+    <div className="pl-requests-head">
+      <span className="ui-kpi-icon ui-chip-amber" aria-hidden="true"><Inbox size={17} /></span><h2>{t("Viewing requests", "Bezichtigingsaanvragen")}</h2>
       <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         {expanded ? (t("Hide", "Verbergen")) : (t("Show requests", "Aanvragen tonen"))}
       </button>
@@ -40,9 +42,9 @@ export function ViewingRequests({ locale, location, organization, requestId }: {
     </div>
     {expanded && <ApiState error={state.error} retry={state.reload}>
       {items && (items.length ? <>
-        <ul className="admin-demo-list">{items.map((item) => <li key={item.id}>
+        <ul className="pl-request-list">{items.map((item) => <li key={item.id}>
           <strong>{appointmentLabel(item.appointment_type, language)}</strong>
-          <span>{appointmentLabel(item.status, language)}</span>
+          <span className="pl-upcoming-state" data-state={item.status === "new" || item.status === "proposed" ? "hold" : item.status === "converted" ? "confirmed" : item.status}>{appointmentLabel(item.status, language)}</span>
           <time dateTime={item.preferred_slots[0] || item.created_at}>{date.format(new Date(item.preferred_slots[0] || item.created_at))}</time>
           {item.appointment_id ? <Link href={calendarHref(locale) + "?appointment=" + item.appointment_id}>
             {t("Open appointment", "Open afspraak")}

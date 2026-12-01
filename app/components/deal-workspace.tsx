@@ -1,26 +1,36 @@
 "use client";
-import {FilterPanel} from "./filter-panel";
 
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowUpRight, Banknote, Briefcase, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, FileSignature, Inbox, KanbanSquare, LayoutList, MessageSquare, Plus, Search, Sparkles, Target, TrendingUp, Users } from "lucide-react";
 import { useSectionRouter as useRouter } from "./parent-section";
-import { useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
 import { ApiState, useApi } from "./api-state";
-import { AdminStatus } from "./admin-module";
 import { useSession } from "./session-workspace";
-import { ReferenceMetrics } from "./reference-dashboard";
+import { Avatar, EmptyState, KpiTile, Skeleton, StatusBadge, YachtThumb, statusTone } from "./ui";
+import { caseStages, money, nextAction, relativeTime, stageTint, useYachtCards, usePeople, yachtTitle, type YachtCard } from "./sales-context";
+import { CaseAgenda } from "./viewing-flow";
+import { term } from "../i18n-terms";
+import { translate, type Locale } from "../i18n";
 import "../deals.css";
-import { SalesSummary } from "./sales-insights";
-import type { Locale } from "../i18n";
+import "../sales.css";
 
-
-export type Deal = { id: string; listing_id: string; stage: string; status: string; priority: string; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; last_activity_at: string | null };
-export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null };
+export type Deal = { id: string; listing_id: string; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
+export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null; proposer_role?: string | null; case_id?: string };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };
-const stages = ["new", "qualified", "viewing_requested", "viewed", "offer_pending", "negotiating", "agreed", "contract_pending", "completed", "closed_lost"];
-const money = (amount: number, currency: string, locale: Locale) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount / 100);
+type Note = { id: string; body: string; author_id?: string | number | null; created_at?: string | null; due_at?: string | null };
+type Activity = { id?: string; action?: string; type?: string; event?: string; summary?: string | null; actor_id?: string | number | null; occurred_at?: string | null; created_at?: string | null; status?: string | null; starts_at_utc?: string | null; amount_minor?: number | null; currency?: string | null };
+type Task = { id: string; type: string; assignee_id: number | null; due_at_utc: string | null; priority: string; status: string; note: string | null };
+
+/** Stages in which a dossier can carry an offer; other stages skip the extra request. */
+export const offerStages = ["offer_pending", "negotiating", "agreed", "contract_pending", "completed"];
+const openOffer = (offer: Offer) => ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || Date.parse(offer.expires_at) > Date.now());
+const useT = (locale: Locale) => (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+const shortId = (id: string) => "#" + id.slice(-8);
 
 export function cents(value: FormDataEntryValue | null) {
-  const text = String(value ?? "");
+  const text = String(value ?? "").trim().replace(",", ".");
   if (!/^\d+(?:\.\d{1,2})?$/.test(text)) throw new Error("Enter an amount with at most two decimal places.");
   const [whole, fraction = ""] = text.split(".");
   const result = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
@@ -28,129 +38,436 @@ export function cents(value: FormDataEntryValue | null) {
   return result;
 }
 
+/** Latest offer per case (one request per case, only with offers.view). */
+export function useLatestOffers(caseIds: string[], enabled: boolean) {
+  const key = enabled ? Array.from(new Set(caseIds)).sort().join(",") : "";
+  const [offers, setOffers] = useState<Record<string, Offer | null>>({});
+  useEffect(() => {
+    if (!key) return;
+    let live = true;
+    void (async () => {
+      // One request at a time keeps long pipelines under the API rate limit.
+      const entries: [string, Offer | null][] = [];
+      for (const id of key.split(",")) {
+        if (!live) return;
+        try { const { data } = await api<Offer[]>("/cases/" + encodeURIComponent(id) + "/offers"); entries.push([id, data.slice().sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0] ?? null]); }
+        catch { entries.push([id, null]); }
+        if (live) setOffers(Object.fromEntries(entries));
+      }
+    })();
+    return () => { live = false; };
+  }, [key]);
+  return offers;
+}
+
+/** Sales dossiers: recognisable list and pipeline (Kanban) with drag-to-advance. */
 export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
   const router = useRouter();
-  const { account, activeRole } = useSession();
-  const [stage, setStage] = useState("");
-  const [view, setView] = useState(activeRole?.key === "broker" ? "board" : "list");
+  const t = useT(locale);
+  const { account } = useSession();
+  const search_ = useSearchParams();
+  const yachtFilter = search_.get("yacht_id") ?? "";
+  const can = (key: string) => account.capabilities.includes(key);
+  const [stage, setStage] = useState(caseStages.includes(search_.get("stage") as typeof caseStages[number]) ? search_.get("stage")! : "");
+  const [priority, setPriority] = useState("");
+  const [search, setSearch] = useState("");
+  const [view, setView] = useState<"board" | "list">("board");
   const [cursor, setCursor] = useState<string | null>(null);
-  const [selected, setSelected] = useState<string>();
-  const params = new URLSearchParams({ limit: "25" });
+  const [dragged, setDragged] = useState<Deal>();
+  const [moving, setMoving] = useState("");
+  const [moveError, setMoveError] = useState<unknown>();
+  const params = new URLSearchParams({ limit: "50" });
   const { scope_type, scope_id } = account.active_context;
   if (scope_type === "location" && scope_id) params.set("location_id", scope_id);
   if (scope_type === "organization" && scope_id) params.set("organization_id", scope_id);
   if (stage) params.set("stage", stage);
   if (cursor) params.set("cursor", cursor);
-  const state = useApi<Deal[]>(account.capabilities.includes("cases.view") ? "/cases?" + params : null);
-  const nl = locale === "nl";
-  if (!account.capabilities.includes("cases.view")) return <p>{nl ? "Geen toegang tot dossiers." : "No case access in this context."}</p>;
-  return <div className="deal-workspace">
-    {state.result && <ReferenceMetrics items={[
-      {label:nl ? "Dossiers op deze pagina" : "Cases on this page",value:state.result.data.length},
-      {label:nl ? "In onderhandeling" : "Negotiating",value:state.result.data.filter(item=>item.stage === "negotiating").length},
-      {label:nl ? "Akkoord" : "Agreed",value:state.result.data.filter(item=>item.stage === "agreed").length},
-      {label:nl ? "Afgerond" : "Completed",value:state.result.data.filter(item=>item.stage === "completed").length},
-    ]}/>}
-    <section className="workspace-panel"><h2>{nl ? "Gedeelde verkoopdossiers" : "Shared deals"}</h2>
-      <p>{activeRole?.key === "buyer" ? nl ? "Volg je aanvragen, biedingen en berichten." : "Track your inquiries, offers and messages." : activeRole?.key === "seller" ? nl ? "Bekijk aanvragen en biedingen voor je jachten." : "Review inquiries and offers for your yachts." : ["location_staff", "location_manager", "harbour"].includes(activeRole?.key || "") ? nl ? "Dossiers en bezichtigingsaanvragen op jouw locatie." : "Cases and viewing requests at your location." : nl ? "Beoordeel nieuwe aanvragen en volg de onderhandelingen." : "Triage new inquiries and follow negotiations."}</p>
-      <div className="workspace-actions" role="group" aria-label={nl ? "Dossierweergave" : "Case view"}>{[["list", nl ? "Lijst" : "List"], ["board", "Kanban"], ["triage", "Triage"]].map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>)}</div>
-      <FilterPanel locale={locale}><label>{nl ? "Fase" : "Stage"}<select value={stage} onChange={event => {setStage(event.target.value); setCursor(null); setSelected(undefined);}}>
-        <option value="">{nl ? "Alle fasen" : "All stages"}</option>{stages.map(value => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-      </select></label></FilterPanel>
-      <ApiState error={state.error} retry={state.reload}>{state.result && <>
-        <p className="mail-safety-note">{nl ? "Deze weergave toont de huidige pagina met toegankelijke dossiers. Open een dossier om de volgende stap te bevestigen." : "This view shows the current page of accessible cases. Open a case to confirm its next step."}</p>
-        {view === "list" ? <div className="deal-cards">{state.result.data.map(item => <button type="button" key={item.id} aria-pressed={selected === item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}>
-          <strong>{nl ? "Dossier" : "Case"} {item.id.slice(-8)}</strong><AdminStatus value={item.stage} /><span>{item.priority} · {item.last_activity_at ? new Date(item.last_activity_at).toLocaleString(locale) : "—"}</span>
-        </button>)}</div> : <div className={view === "board" ? "deal-kanban" : "deal-triage"}>{(view === "board" ? stages.map(value => ({ label: value.replaceAll("_", " "), items: state.result!.data.filter(item => item.stage === value) })) : [
-          {label: nl ? "Niet toegewezen" : "Unassigned", items: state.result.data.filter(item => !item.broker_id)},
-          {label: nl ? "Hoge prioriteit" : "High priority", items: state.result.data.filter(item => ["high", "urgent"].includes(item.priority))},
-          {label: nl ? "Nieuwe aanvragen" : "New inquiries", items: state.result.data.filter(item => ["new", "qualified"].includes(item.stage))},
-          {label: nl ? "Biedingen beoordelen" : "Offers to review", items: state.result.data.filter(item => ["offer_pending", "negotiating"].includes(item.stage))},
-        ]).map(column => <section className="deal-board-column" key={column.label}><h3>{column.label} <span>{column.items.length}</span></h3><div className="deal-cards">{column.items.map(item => <button type="button" key={item.id} onClick={() => router.push(`/${locale}/dashboard/sales/dossiers/${item.id}`)}><strong>{nl ? "Dossier" : "Case"} {item.id.slice(-8)}</strong><AdminStatus value={item.stage} /><span>{item.priority} · {item.broker_id ? `${nl ? "Makelaar" : "Broker"} ${item.broker_id}` : nl ? "Niet toegewezen" : "Unassigned"}</span><span>{item.last_activity_at ? new Date(item.last_activity_at).toLocaleString(locale) : "—"}</span></button>)}</div>{!column.items.length && <p>{nl ? "Geen dossiers op deze pagina" : "No cases on this page"}</p>}</section>)}</div>}
-        {!state.result.data.length && <p>{nl ? "Geen dossiers gevonden." : "No cases match this filter."}</p>}
-        <div className="workspace-actions"><button disabled={!state.result.meta?.prev_cursor} onClick={() => setCursor(state.result?.meta?.prev_cursor ?? null)}>{nl ? "Vorige" : "Previous"}</button><button disabled={!state.result.meta?.next_cursor} onClick={() => setCursor(state.result?.meta?.next_cursor ?? null)}>{nl ? "Volgende" : "Next"}</button></div>
-      </>}</ApiState>
+  const state = useApi<Deal[]>(can("cases.view") ? "/cases?" + params : null);
+  const summary = useApi<{ open_cases: number; open_offers: number; proposed_offers_needing_review: number; stages?: Record<string, number> }>(can("cases.view") ? "/dashboard/cases" + (scope_id && ["location", "organization"].includes(scope_type) ? `?${scope_type}_id=${scope_id}` : "") : null);
+  const deals = state.result?.data ?? [];
+  const card = useYachtCards(deals);
+  const person = usePeople(deals.flatMap(deal => [deal.broker_id, deal.buyer_id, deal.seller_id]));
+  const offers = useLatestOffers(deals.filter(deal => offerStages.includes(deal.stage)).map(deal => deal.id), can("offers.view"));
+  if (!can("cases.view")) return <EmptyState icon={<Briefcase size={22} />} title={t("Geen toegang tot verkoopdossiers", "No access to sales dossiers", "Kein Zugriff auf Verkaufsdossiers", "Pas d’accès aux dossiers de vente")}>{t("Vraag je beheerder om toegang in deze context.", "Ask your administrator for access in this context.", "Bitten Sie Ihren Administrator um Zugriff in diesem Kontext.", "Demandez l’accès à votre administrateur dans ce contexte.")}</EmptyState>;
+
+  const query = search.trim().toLowerCase();
+  const rows = deals.filter(deal => (!yachtFilter || deal.yacht_id === yachtFilter) && (!priority || deal.priority === priority) && (!query || [yachtTitle(card(deal)), card(deal)?.listing?.title, deal.id, card(deal)?.yacht?.reference].join(" ").toLowerCase().includes(query)));
+  const open = (deal: Deal) => router.push(`/${locale}/dashboard/sales/dossiers/${deal.id}`);
+  const dealValue = (deal: Deal) => offers[deal.id]?.amount_minor ?? card(deal)?.listing?.asking_price_minor ?? 0;
+  const pipeline = rows.filter(deal => !["completed", "closed_lost"].includes(deal.stage)).reduce((sum, deal) => sum + (card(deal)?.listing?.asking_price_minor ?? 0), 0);
+
+  async function moveTo(target: string) {
+    const deal = dragged; setDragged(undefined);
+    if (!deal || deal.stage === target || !can("cases.advance")) return;
+    setMoving(deal.id); setMoveError(undefined);
+    try { await api("/cases/" + encodeURIComponent(deal.id) + "/transition", { method: "POST", body: { stage: target }, version: deal.version, idempotencyKey: crypto.randomUUID() }); state.reload(); summary.reload(); }
+    catch (error) { setMoveError(error); }
+    finally { setMoving(""); }
+  }
+
+  return <div className="sales-board">
+    <div className="sales-kpis">
+      <KpiTile icon={<Briefcase size={17} />} tone="sky" label={t("Open dossiers", "Open dossiers", "Offene Dossiers", "Dossiers ouverts")} value={summary.result?.data.open_cases ?? "—"} hint={t("Lopende verkooptrajecten", "Active sales journeys", "Laufende Verkäufe", "Ventes en cours")} />
+      <KpiTile icon={<Banknote size={17} />} tone="rose" label={t("Biedingen te beoordelen", "Offers to review", "Zu prüfende Angebote", "Offres à examiner")} value={summary.result?.data.proposed_offers_needing_review ?? "—"} hint={t("Wachten op jouw besluit", "Waiting for your decision", "Warten auf Ihre Entscheidung", "En attente de votre décision")} href={`/${locale}/dashboard/sales/bids`} />
+      <KpiTile icon={<TrendingUp size={17} />} tone="emerald" label={t("Open biedingen", "Open offers", "Offene Angebote", "Offres ouvertes")} value={summary.result?.data.open_offers ?? "—"} hint={t("Voorstel, ingediend of tegenbod", "Proposed, submitted or countered", "Vorgeschlagen, eingereicht oder Gegenangebot", "Proposées, soumises ou contre-offres")} />
+      <KpiTile icon={<Target size={17} />} tone="violet" label={t("Waarde in pijplijn", "Pipeline value", "Pipeline-Wert", "Valeur du pipeline")} value={state.result ? money(pipeline, "EUR", locale) : "—"} hint={t("Vraagprijzen van open dossiers", "Asking prices of open dossiers", "Preisvorstellungen offener Dossiers", "Prix demandés des dossiers ouverts")} />
+    </div>
+
+    <section className="sales-surface">
+      <div className="sales-toolbar">
+        <label className="sales-search"><Search size={16} aria-hidden="true" /><span className="sr-only">{t("Zoeken", "Search", "Suchen", "Rechercher")}</span>
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Zoek op jacht, referentie of dossier…", "Search yacht, reference or dossier…", "Yacht, Referenz oder Dossier suchen…", "Rechercher un yacht, une référence ou un dossier…")} /></label>
+        <select aria-label={t("Fase", "Stage", "Phase", "Étape")} value={stage} onChange={event => { setStage(event.target.value); setCursor(null); }}>
+          <option value="">{t("Alle fasen", "All stages", "Alle Phasen", "Toutes les étapes")}</option>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}
+        </select>
+        <select aria-label={t("Prioriteit", "Priority", "Priorität", "Priorité")} value={priority} onChange={event => setPriority(event.target.value)}>
+          <option value="">{t("Alle prioriteiten", "All priorities", "Alle Prioritäten", "Toutes les priorités")}</option>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}
+        </select>
+        <div className="sales-segment" role="group" aria-label={t("Weergave", "View", "Ansicht", "Affichage")}>
+          <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")}><KanbanSquare size={15} aria-hidden="true" />{t("Pijplijn", "Pipeline", "Pipeline", "Pipeline")}</button>
+          <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><LayoutList size={15} aria-hidden="true" />{t("Lijst", "List", "Liste", "Liste")}</button>
+        </div>
+      </div>
+      {moveError != null && <p className="sales-alert" role="alert">{errorMessage(moveError)} <button type="button" onClick={() => { setMoveError(undefined); state.reload(); }}>{t("Vernieuwen", "Reload", "Neu laden", "Recharger")}</button></p>}
+      <ApiState error={state.error} retry={state.reload}>
+        {!state.result ? <Skeleton rows={5} height={18} /> : !rows.length ? <EmptyState icon={<Inbox size={22} />} title={t("Geen dossiers gevonden", "No dossiers found", "Keine Dossiers gefunden", "Aucun dossier trouvé")} action={<Link className="ns-button" href={`/${locale}/dashboard/messages`}>{t("Naar de inbox", "Open the inbox", "Zum Posteingang", "Ouvrir la boîte de réception")}</Link>}>{t("Nieuwe aanvragen via de website verschijnen hier automatisch als dossier.", "New website enquiries appear here automatically as dossiers.", "Neue Website-Anfragen erscheinen hier automatisch als Dossier.", "Les nouvelles demandes du site apparaissent ici automatiquement.")}</EmptyState>
+          : view === "board" ? <div className="sales-pipeline">
+            {caseStages.filter(column => !stage || column === stage).map(column => {
+              const value = column;
+              const items = rows.filter(deal => deal.stage === column);
+              const total = items.reduce((sum, deal) => sum + dealValue(deal), 0);
+              const empty = !items.length && value !== "new" && !stage;
+              return <section key={value} className={`sales-column sales-tint-${stageTint[value] ?? "neutral"}`} data-empty={empty || undefined}
+                onDragOver={event => { if (dragged && can("cases.advance")) event.preventDefault(); }} onDrop={event => { event.preventDefault(); void moveTo(value); }}>
+                <header title={term(locale, "caseStage", value)}><span className="sales-column-dot" aria-hidden="true" /><h3>{term(locale, "caseStage", value)}</h3><span className="sales-count">{items.length}</span></header>
+                {!empty && <p className="sales-column-total">{money(total, "EUR", locale)}</p>}
+                <div className="sales-column-cards">
+                  {items.map(deal => <DealCard key={deal.id} deal={deal} card={card(deal)} offer={offers[deal.id]} broker={person(deal.broker_id)} locale={locale} busy={moving === deal.id}
+                    draggable={can("cases.advance")} onDragStart={() => setDragged(deal)} onDragEnd={() => setDragged(undefined)} onOpen={() => open(deal)} />)}
+                </div>
+                {value === "new" ? <Link className="sales-ghost" href={`/${locale}/dashboard/messages`}><Plus size={15} aria-hidden="true" />{t("Aanvraag uit inbox", "Enquiry from inbox", "Anfrage aus Posteingang", "Demande depuis la boîte")}</Link>
+                  : can("cases.advance") && !empty && <div className="sales-ghost" aria-hidden="true"><Plus size={15} />{t("Sleep een dossier hierheen", "Drag a dossier here", "Dossier hierher ziehen", "Glissez un dossier ici")}</div>}
+              </section>;
+            })}
+          </div>
+          : <div className="sales-table" role="table" aria-label={t("Verkoopdossiers", "Sales dossiers", "Verkaufsdossiers", "Dossiers de vente")}>
+            <div className="sales-row sales-row-head" role="row">
+              {[t("Jacht", "Yacht", "Yacht", "Yacht"), t("Fase", "Stage", "Phase", "Étape"), t("Vraagprijs · bod", "Asking · offer", "Preis · Angebot", "Prix · offre"), t("Makelaar", "Broker", "Makler", "Courtier"), t("Volgende stap", "Next action", "Nächster Schritt", "Prochaine étape"), t("Activiteit", "Activity", "Aktivität", "Activité")].map(label => <span role="columnheader" key={label}>{label}</span>)}
+            </div>
+            {rows.map(deal => { const info = card(deal), offer = offers[deal.id]; return <button type="button" role="row" className="sales-row" key={deal.id} onClick={() => open(deal)}>
+              <span role="cell" className="sales-yacht"><YachtThumb src={info?.photo} size={40} /><span><strong>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}{info?.yacht?.reference ? " · " + info.yacht.reference : ""}</small></span></span>
+              <span role="cell"><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge></span>
+              <span role="cell" className="sales-money"><strong>{money(info?.listing?.asking_price_minor, info?.listing?.currency ?? "EUR", locale)}</strong>{offer && <small>{t("Bod", "Offer", "Angebot", "Offre")} {money(offer.amount_minor, offer.currency, locale)}</small>}</span>
+              <span role="cell" className="sales-person"><Avatar name={person(deal.broker_id) ?? t("Makelaar", "Broker", "Makler", "Courtier")} size={26} /><span>{person(deal.broker_id) ?? (deal.broker_id ? t("Makelaar", "Broker", "Makler", "Courtier") + " " + deal.broker_id : t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué"))}</span></span>
+              <span role="cell" className="sales-next">{nextAction(deal.stage, locale)}</span>
+              <span role="cell" className="sales-when">{relativeTime(deal.last_activity_at, locale)}</span>
+            </button>; })}
+          </div>}
+        {state.result && (state.result.meta?.prev_cursor || state.result.meta?.next_cursor) && <div className="sales-pager"><button type="button" disabled={!state.result.meta?.prev_cursor} onClick={() => setCursor(state.result?.meta?.prev_cursor ?? null)}>{t("Vorige", "Previous", "Zurück", "Précédent")}</button><button type="button" disabled={!state.result.meta?.next_cursor} onClick={() => setCursor(state.result?.meta?.next_cursor ?? null)}>{t("Volgende", "Next", "Weiter", "Suivant")}</button></div>}
+      </ApiState>
     </section>
-    {selected && <CaseOffers key={selected} caseId={selected} locale={locale} />}
   </div>;
 }
 
+function DealCard({ deal, card, offer, broker, locale, busy, draggable, onDragStart, onDragEnd, onOpen }: { deal: Deal; card?: YachtCard; offer?: Offer | null; broker?: string; locale: Locale; busy: boolean; draggable: boolean; onDragStart: () => void; onDragEnd: () => void; onOpen: () => void }) {
+  const t = useT(locale);
+  const steps = caseStages.length - 2, index = Math.max(0, caseStages.indexOf(deal.stage as typeof caseStages[number]));
+  const progress = deal.stage === "closed_lost" ? 0 : Math.min(100, Math.round((index / steps) * 100));
+  return <button type="button" className="sales-card" draggable={draggable} aria-busy={busy || undefined} onDragStart={event => { event.dataTransfer.setData("text/plain", deal.id); event.dataTransfer.effectAllowed = "move"; onDragStart(); }} onDragEnd={onDragEnd} onClick={onOpen}>
+    <span className="sales-card-top"><YachtThumb src={card?.photo} size={44} /><span className="sales-card-title"><strong>{yachtTitle(card, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}</small></span></span>
+    <span className="sales-card-money"><span>{offer ? t("Bod", "Offer", "Angebot", "Offre") : t("Vraagprijs", "Asking", "Preis", "Prix")}</span><strong>{offer ? money(offer.amount_minor, offer.currency, locale) : money(card?.listing?.asking_price_minor, card?.listing?.currency ?? "EUR", locale)}</strong></span>
+    <span className="sales-card-tags">{offer && <StatusBadge tone={statusTone(offer.status)}>{term(locale, "status", offer.status)}</StatusBadge>}{deal.priority !== "normal" && <StatusBadge tone={deal.priority === "high" ? "danger" : "neutral"} dot={false}>{term(locale, "priority", deal.priority)}</StatusBadge>}</span>
+    <span className="sales-card-next"><Sparkles size={13} aria-hidden="true" />{nextAction(deal.stage, locale)}</span>
+    <span className="sales-progress" aria-hidden="true"><span style={{ width: progress + "%" }} /></span>
+    <span className="sales-card-foot"><Avatar name={broker ?? "?"} size={22} /><span>{broker ?? (deal.broker_id ? t("Makelaar", "Broker", "Makler", "Courtier") : t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué"))}</span><time dateTime={deal.last_activity_at ?? undefined}>{relativeTime(deal.last_activity_at, locale)}</time></span>
+  </button>;
+}
+
 export function DealSummary({ locale }: { locale: Locale }) {
+  const t = useT(locale);
   const { account } = useSession();
   const params = new URLSearchParams();
   if (["location", "organization"].includes(account.active_context.scope_type) && account.active_context.scope_id) params.set(account.active_context.scope_type + "_id", account.active_context.scope_id);
-  const state = useApi<{open_cases: number; open_offers: number; proposed_offers_needing_review: number}>("/dashboard/cases?" + params);
-  return <section className="workspace-panel"><h2>{locale === "nl" ? "Mijn verkoopdossiers" : "My deal overview"}</h2><ApiState error={state.error} retry={state.reload}>{state.result && <dl className="deal-metrics">
-    {([["Open cases", "Open dossiers", state.result.data.open_cases], ["Open offers", "Open biedingen", state.result.data.open_offers], ["Offers to review", "Biedingen te beoordelen", state.result.data.proposed_offers_needing_review]] as const).map(([en, nl, total]) => <div key={en}><dt>{locale === "nl" ? nl : en}</dt><dd>{total}</dd></div>)}
-  </dl>}</ApiState></section>;
+  const state = useApi<{ open_cases: number; open_offers: number; proposed_offers_needing_review: number }>("/dashboard/cases?" + params);
+  return <section className="workspace-panel"><h2>{t("Mijn verkoopdossiers", "My sales dossiers", "Meine Verkaufsdossiers", "Mes dossiers de vente")}</h2><ApiState error={state.error} retry={state.reload}>{state.result && <div className="sales-kpis">
+    <KpiTile icon={<Briefcase size={17} />} tone="sky" label={t("Open dossiers", "Open dossiers", "Offene Dossiers", "Dossiers ouverts")} value={state.result.data.open_cases} />
+    <KpiTile icon={<Banknote size={17} />} tone="emerald" label={t("Open biedingen", "Open offers", "Offene Angebote", "Offres ouvertes")} value={state.result.data.open_offers} />
+    <KpiTile icon={<ClipboardList size={17} />} tone="rose" label={t("Biedingen te beoordelen", "Offers to review", "Zu prüfende Angebote", "Offres à examiner")} value={state.result.data.proposed_offers_needing_review} />
+  </div>}</ApiState></section>;
 }
 
+/** Roles that may answer an offer, mirroring the backend rules. */
+export function offerActions(deal: Deal, offer: Offer, accountId: string | number, platformAdmin: boolean, capabilities: string[]) {
+  const buyer = String(deal.buyer_id) === String(accountId);
+  const seller = !buyer && (platformAdmin || [deal.seller_id, deal.broker_id].some(id => id !== null && String(id) === String(accountId)) || capabilities.includes("offers.accept") || capabilities.includes("cases.advance"));
+  if (!openOffer(offer)) return [];
+  if (offer.status === "proposed") return seller ? ["confirm", "reject"] : [];
+  if (buyer) return offer.status === "countered" ? ["accept", "reject", "counter", "withdraw"] : ["withdraw"];
+  return seller && offer.status !== "countered" ? ["accept", "reject", "counter"] : [];
+}
+
+/** Compact case + offers panel (used inside the inbox and as fallback). */
 export function CaseOffers({ caseId, locale, pageMode = false }: { caseId: string; locale: Locale; pageMode?: boolean }) {
-  const { account, platformAdmin } = useSession();
+  if (pageMode) return <CaseDetail caseId={caseId} locale={locale} />;
+  return <CaseOffersPanel caseId={caseId} locale={locale} />;
+}
+
+function CaseOffersPanel({ caseId, locale }: { caseId: string; locale: Locale }) {
+  const t = useT(locale);
+  const { account } = useSession();
   const record = useApi<Deal>("/cases/" + encodeURIComponent(caseId));
-  const offers = useApi<Offer[]>(account.capabilities.includes("offers.view") ? "/cases/" + encodeURIComponent(caseId) + "/offers" : null);
+  const deal = record.result?.data;
+  const card = useYachtCards(deal ? [deal] : []);
+  return <section className="sales-mini" aria-label={t("Dossier en biedingen", "Case and offers", "Vorgang und Angebote", "Dossier et offres")}>
+    <ApiState error={record.error} retry={record.reload}>{deal ? <>
+      <div className="sales-mini-head"><YachtThumb src={card(deal)?.photo} size={44} /><div><strong>{yachtTitle(card(deal), t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}</small></div><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge></div>
+      <p className="sales-mini-next"><Sparkles size={13} aria-hidden="true" />{nextAction(deal.stage, locale)}</p>
+      {account.capabilities.includes("offers.view") && <OffersList deal={deal} locale={locale} reload={record.reload} compact />}
+      <Link className="sales-link" href={`/${locale}/dashboard/sales/dossiers/${deal.id}`}>{t("Volledig dossier openen", "Open full dossier", "Vollständiges Dossier öffnen", "Ouvrir le dossier complet")}<ArrowUpRight size={14} aria-hidden="true" /></Link>
+    </> : <Skeleton rows={3} />}</ApiState>
+  </section>;
+}
+
+const mainStages = caseStages.filter(stage => stage !== "closed_lost");
+
+/** Full-page sales dossier. */
+export function CaseDetail({ caseId, locale }: { caseId: string; locale: Locale }) {
+  const t = useT(locale);
+  const { account } = useSession();
+  const can = (key: string) => account.capabilities.includes(key);
+  const record = useApi<Deal>("/cases/" + encodeURIComponent(caseId));
+  const deal = record.result?.data;
+  const card = useYachtCards(deal ? [deal] : []);
+  const info = deal ? card(deal) : undefined;
+  const participants = deal?.participants ?? [];
+  const person = usePeople(deal ? [deal.broker_id, deal.buyer_id, deal.seller_id, ...participants.map(p => p.user_id)] : []);
+  const offers = useApi<Offer[]>(can("offers.view") ? "/cases/" + encodeURIComponent(caseId) + "/offers" : null);
+  const latest = offers.result?.data.slice().sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0];
+  const base = `/${locale}/dashboard`;
+  if (record.error) return <ApiState error={record.error} retry={record.reload} />;
+  if (!deal) return <div className="sales-detail"><Skeleton rows={6} height={20} /></div>;
+  const index = mainStages.indexOf(deal.stage as typeof mainStages[number]);
+  const people: { role: string; id: string | number | null | undefined; label: string }[] = [
+    { role: "buyer", id: deal.buyer_id, label: t("Koper", "Buyer", "Käufer", "Acheteur") },
+    { role: "seller", id: deal.seller_id, label: t("Verkoper", "Seller", "Verkäufer", "Vendeur") },
+    { role: "broker", id: deal.broker_id, label: t("Makelaar", "Broker", "Makler", "Courtier") },
+  ];
+  const fallbackName = (role: string, id: string | number | null | undefined) => id ? `${term(locale, "role", role)} ${id}` : role === "buyer" && deal.source === "site" ? t("Websitebezoeker", "Website visitor", "Website-Besucher", "Visiteur du site") : t("Nog niet gekoppeld", "Not linked yet", "Noch nicht verknüpft", "Pas encore lié");
+  return <div className="sales-detail">
+    <header className="sales-hero ui-card">
+      <div className="sales-hero-photo">{info?.photo ? <img src={info.photo} alt="" /> : <YachtThumb size={120} />}</div>
+      <div className="sales-hero-body">
+        <p className="sales-eyebrow">{t("Verkoopdossier", "Sales dossier", "Verkaufsdossier", "Dossier de vente")} <span className="sales-id">{shortId(deal.id)}</span>{info?.yacht?.reference && <span className="sales-id"> · {info.yacht.reference}</span>}</p>
+        <h2>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</h2>
+        <div className="sales-hero-badges"><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge><StatusBadge tone={deal.priority === "high" ? "danger" : "neutral"} dot={false}>{t("Prioriteit", "Priority", "Priorität", "Priorité")}: {term(locale, "priority", deal.priority)}</StatusBadge>{deal.source && <StatusBadge tone="accent" dot={false}>{deal.source === "site" ? t("Via website", "Via website", "Über Website", "Via le site") : deal.source}</StatusBadge>}</div>
+        <dl className="sales-hero-facts">
+          <div><dt>{t("Vraagprijs", "Asking price", "Preisvorstellung", "Prix demandé")}</dt><dd>{money(info?.listing?.asking_price_minor, info?.listing?.currency ?? "EUR", locale)}</dd></div>
+          <div><dt>{t("Huidig bod", "Current offer", "Aktuelles Angebot", "Offre actuelle")}</dt><dd>{latest ? money(latest.amount_minor, latest.currency, locale) : "—"}</dd></div>
+          <div><dt>{t("Laatste activiteit", "Last activity", "Letzte Aktivität", "Dernière activité")}</dt><dd>{relativeTime(deal.last_activity_at, locale)}</dd></div>
+          {info?.listing?.location_public && <div><dt>{t("Ligplaats", "Location", "Liegeplatz", "Emplacement")}</dt><dd>{info.listing.location_public}</dd></div>}
+        </dl>
+        <div className="sales-hero-actions">
+          <Link className="ns-button ns-primary" href={`${base}/messages?case_id=${encodeURIComponent(deal.id)}`}><MessageSquare size={16} aria-hidden="true" />{t("Berichten", "Messages", "Nachrichten", "Messages")}</Link>
+          {can("offers.view") && <Link className="ns-button" href={`${base}/sales/bids?case=${encodeURIComponent(deal.id)}`}><Banknote size={16} aria-hidden="true" />{t("Biedingen", "Offers", "Angebote", "Offres")}</Link>}
+          {can("appointments.view") && <Link className="ns-button" href={`${base}/planning?case=${encodeURIComponent(deal.id)}`}><CalendarClock size={16} aria-hidden="true" />{t("Planning", "Planning", "Planung", "Planning")}</Link>}
+          {can("contracts.view") && <Link className="ns-button" href={`${base}/admin/contracts?case=${encodeURIComponent(deal.id)}`}><FileSignature size={16} aria-hidden="true" />Contract Studio</Link>}
+          {deal.yacht_id && can("yachts.view") && <Link className="ns-button" href={`${base}/yachts/${deal.yacht_id}`}>{t("Jachtdossier", "Yacht dossier", "Yachtdossier", "Dossier du yacht")}<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+        </div>
+      </div>
+    </header>
+
+    <ol className="sales-stepper" aria-label={t("Verkoopfasen", "Sales stages", "Verkaufsphasen", "Étapes de vente")}>
+      {mainStages.map((value, position) => <li key={value} data-state={deal.stage === "closed_lost" ? "lost" : position < index ? "done" : position === index ? "current" : "todo"} aria-current={position === index ? "step" : undefined}>
+        <span className="sales-step-dot" aria-hidden="true">{position < index ? <CheckCircle2 size={14} /> : position + 1}</span><span>{term(locale, "caseStage", value)}</span>
+      </li>)}
+    </ol>
+    {deal.stage === "closed_lost" && <p className="sales-alert" role="status">{t("Dit dossier is gesloten zonder verkoop.", "This dossier was closed without a sale.", "Dieses Dossier wurde ohne Verkauf geschlossen.", "Ce dossier a été clôturé sans vente.")}</p>}
+
+    <div className="sales-detail-grid">
+      <div className="sales-detail-main">
+        <section className="ui-card sales-next-card"><span className="ui-kpi-icon ui-chip-violet" aria-hidden="true"><Sparkles size={17} /></span><div><p>{t("Volgende stap", "Next action", "Nächster Schritt", "Prochaine étape")}</p><strong>{nextAction(deal.stage, locale)}</strong></div></section>
+        {can("offers.view") && <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Banknote size={17} /></span><div className="ui-card-titles"><h2>{t("Biedingen en onderhandeling", "Offers and negotiation", "Angebote und Verhandlung", "Offres et négociation")}</h2><p>{t("Elk bod en tegenbod blijft bewaard.", "Every offer and counteroffer is kept.", "Jedes Angebot und Gegenangebot bleibt erhalten.", "Chaque offre et contre-offre est conservée.")}</p></div></header>
+          <div className="ui-card-body"><OffersList deal={deal} locale={locale} reload={() => { record.reload(); offers.reload(); }} /></div></section>}
+        <NotesCard deal={deal} locale={locale} />
+      </div>
+      <aside className="sales-detail-side">
+        <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Users size={17} /></span><div className="ui-card-titles"><h2>{t("Betrokkenen", "People", "Beteiligte", "Intervenants")}</h2></div></header>
+          <ul className="sales-people ui-card-body">{people.map(item => <li key={item.role} data-linked={Boolean(item.id || person(item.id)) || undefined}>{item.id || item.role === "buyer" ? <Avatar name={person(item.id) ?? fallbackName(item.role, item.id)} size={34} /> : <span className="sales-avatar-empty" aria-hidden="true"><Users size={15} /></span>}<span><small>{item.label}</small><strong>{person(item.id) ?? fallbackName(item.role, item.id)}</strong></span></li>)}</ul></section>
+        <CaseSettings deal={deal} locale={locale} saved={record.reload} />
+        {can("appointments.view") && <section className="ui-card sales-agenda"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><CalendarClock size={17} /></span><div className="ui-card-titles"><h2>{t("Bezichtigingen", "Viewings", "Besichtigungen", "Visites")}</h2></div></header><div className="ui-card-body"><CaseAgenda caseId={deal.id} locale={locale} /></div></section>}
+        <CaseTasks deal={deal} locale={locale} />
+      </aside>
+    </div>
+  </div>;
+}
+
+export function OffersList({ deal, locale, reload, compact = false }: { deal: Deal; locale: Locale; reload: () => void; compact?: boolean }) {
+  const t = useT(locale);
+  const { account, platformAdmin } = useSession();
+  const offers = useApi<Offer[]>("/cases/" + encodeURIComponent(deal.id) + "/offers");
   const [fault, setFault] = useState<unknown>();
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const pending = useRef<{payload: string; key: string} | null>(null);
-  const deal = record.result?.data;
-  const nl = locale === "nl";
+  const pending = useRef<{ payload: string; key: string } | null>(null);
   async function act(path: string, body: unknown, version?: number) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setFault(undefined);
-    const payload = JSON.stringify({path, body, version});
-    if (pending.current?.payload !== payload) pending.current = {payload, key: crypto.randomUUID()};
-    try { await api(path, {method: "POST", body, version, idempotencyKey: pending.current.key}); pending.current = null; record.reload(); offers.reload(); }
+    const payload = JSON.stringify({ path, body, version });
+    if (pending.current?.payload !== payload) pending.current = { payload, key: crypto.randomUUID() };
+    try { await api(path, { method: "POST", body, version, idempotencyKey: pending.current.key }); pending.current = null; offers.reload(); reload(); }
     catch (error) { setFault(error); if (error instanceof ApiError && error.status < 500) pending.current = null; }
     finally { lock.current = false; setBusy(false); }
   }
   function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (!deal) return;
-    try { const data = new FormData(event.currentTarget); const expiry = String(data.get("expires_at") ?? "");
-      void act("/cases/" + deal.id + "/offers", {amount_minor: cents(data.get("amount")), currency: "EUR", expected_case_version: deal.version, conditions: {subject_to_survey: data.get("survey") === "on"}, ...(expiry ? {expires_at: new Date(expiry).toISOString()} : {})}, deal.version);
-    } catch (error) {setFault(error);}
+    event.preventDefault();
+    try {
+      const data = new FormData(event.currentTarget); const expiry = String(data.get("expires_at") ?? "");
+      void act("/cases/" + deal.id + "/offers", { amount_minor: cents(data.get("amount")), currency: "EUR", expected_case_version: deal.version, conditions: { subject_to_survey: data.get("survey") === "on" }, ...(expiry ? { expires_at: new Date(expiry).toISOString() } : {}) }, deal.version);
+    } catch (error) { setFault(error); }
   }
-  return <>{pageMode&&offers.result&&<SalesSummary offers={offers.result.data} locale={locale}/>}<section className="workspace-panel deal-details" aria-label={nl ? "Dossier en biedingen" : "Case and offers"}>
-    <ApiState error={record.error} retry={record.reload}>{deal && <>
-      <h2>{nl ? "Dossier" : "Case"} {deal.id.slice(-8)}</h2><AdminStatus value={deal.stage} />
-      <dl><dt>{nl ? "Advertentie" : "Listing"}</dt><dd>{deal.listing_id}</dd><dt>{nl ? "Prioriteit" : "Priority"}</dt><dd>{deal.priority}</dd></dl>
-      <p>{nl ? "Een akkoord vereist menselijke bevestiging. Contract en betaling volgen afzonderlijk." : "Agreement requires human confirmation. Contract and payment follow separately."}</p>
-      {account.capabilities.includes("offers.view") && <ApiState error={offers.error} retry={offers.reload}>{offers.result && <>
-        <h3>{nl ? "Biedingen en tegenbiedingen" : "Offers and counters"}</h3>
-        {!offers.result.data.length && <p>{nl ? "Nog geen biedingen." : "No offers recorded."}</p>}
-        {offers.result.data.map(offer => {
-          const buyer = String(deal.buyer_id) === String(account.id);
-          const seller = !buyer && (platformAdmin || [deal.seller_id, deal.broker_id].some(id => id !== null && String(id) === String(account.id)) || account.capabilities.includes("offers.accept") || account.capabilities.includes("cases.advance"));
-          const open = ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || new Date(offer.expires_at).getTime() > Date.now());
-          const actions = !open ? [] : offer.status === "proposed" ? seller ? ["confirm", "reject"] : [] : buyer ? offer.status === "countered" ? ["accept", "reject", "counter", "withdraw"] : ["withdraw"] : seller && offer.status !== "countered" ? ["accept", "reject", "counter"] : [];
-          return <OfferCard key={offer.id + ":" + offer.version} offer={offer} actions={pageMode ? [] : actions} busy={busy} locale={locale} respond={(action, amount) => void act("/offers/" + offer.id + "/respond", {action, expected_version: offer.version, ...(amount !== undefined ? {amount_minor: amount} : {})})} invalid={setFault} />;
-        })}
-        {!pageMode && account.capabilities.includes("offers.submit") && (platformAdmin || String(deal.buyer_id) === String(account.id)) && !offers.result.data.some(offer => ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || new Date(offer.expires_at).getTime() > Date.now())) && <form className="deal-form" onSubmit={submit}>
-          <h3>{nl ? "Bod indienen" : "Submit an offer"}</h3><label>{nl ? "Bedrag (EUR)" : "Amount (EUR)"}<input name="amount" type="number" min="1" max="999999999.99" step="0.01" required /></label>
-          <label>{nl ? "Geldig tot (lokale tijd)" : "Valid until (local time)"}<input name="expires_at" type="datetime-local" /></label>
-          <label><input name="survey" type="checkbox" /> {nl ? "Onder voorbehoud van keuring" : "Subject to survey"}</label><button disabled={busy}>{nl ? "Bod indienen" : "Submit offer"}</button>
-        </form>}
-      </>}</ApiState>}
-    </>}</ApiState>
-    {!!fault && <div role="alert">{fault instanceof Error && !(fault instanceof ApiError) ? fault.message : errorMessage(fault)}<button type="button" onClick={() => {record.reload(); offers.reload(); setFault(undefined);}}>{nl ? "Laatste versie laden" : "Reload latest version"}</button></div>}
-  </section></>;
+  const list = offers.result?.data.slice().sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
+  const canSubmit = account.capabilities.includes("offers.submit") && (platformAdmin || String(deal.buyer_id) === String(account.id)) && !list?.some(openOffer);
+  return <ApiState error={offers.error} retry={offers.reload}>{!list ? <Skeleton rows={2} /> : <>
+    {!list.length && <EmptyState icon={<Banknote size={20} />} title={t("Nog geen biedingen", "No offers yet", "Noch keine Angebote", "Pas encore d’offre")}>{t("Biedingen van kopers verschijnen hier met hun voorwaarden.", "Offers from buyers appear here with their conditions.", "Angebote von Käufern erscheinen hier mit ihren Bedingungen.", "Les offres des acheteurs apparaissent ici avec leurs conditions.")}</EmptyState>}
+    <ol className={compact ? "sales-offers sales-offers-compact" : "sales-offers"}>{list.map(offer => <li key={offer.id + ":" + offer.version}><OfferCard offer={offer} locale={locale} busy={busy} invalid={setFault} actions={offerActions(deal, offer, account.id, platformAdmin, account.capabilities)} respond={(action, amount) => void act("/offers/" + offer.id + "/respond", { action, expected_version: offer.version, ...(amount !== undefined ? { amount_minor: amount } : {}) })} /></li>)}</ol>
+    {canSubmit && !compact && <form className="sales-form" onSubmit={submit}>
+      <h3>{t("Bod indienen", "Submit an offer", "Angebot abgeben", "Soumettre une offre")}</h3>
+      <div className="sales-form-grid"><label>{t("Bedrag (EUR)", "Amount (EUR)", "Betrag (EUR)", "Montant (EUR)")}<input name="amount" inputMode="decimal" required /></label>
+        <label>{t("Geldig tot", "Valid until", "Gültig bis", "Valable jusqu’au")}<input name="expires_at" type="datetime-local" /></label></div>
+      <label className="sales-check"><input name="survey" type="checkbox" /> {t("Onder voorbehoud van keuring", "Subject to survey", "Vorbehaltlich Gutachten", "Sous réserve d’expertise")}</label>
+      <button className="ns-primary" disabled={busy}>{t("Bod indienen", "Submit offer", "Angebot abgeben", "Soumettre l’offre")}</button>
+    </form>}
+    {fault != null && <p className="sales-alert" role="alert">{fault instanceof Error && !(fault instanceof ApiError) ? fault.message : errorMessage(fault)} <button type="button" onClick={() => { offers.reload(); reload(); setFault(undefined); }}>{t("Laatste versie laden", "Reload latest version", "Neueste Version laden", "Recharger la dernière version")}</button></p>}
+  </>}</ApiState>;
 }
 
-export function OfferCard({ offer, actions, locale, busy, respond, invalid }: {offer: Offer; actions: string[]; locale: Locale; busy: boolean; respond: (action: string, amount?: number) => void; invalid: (error: unknown) => void}) {
+/** Readable offer conditions instead of raw JSON. */
+function Conditions({ terms, locale }: { terms: Record<string, unknown>; locale: Locale }) {
+  const t = useT(locale);
+  const items: string[] = [];
+  if (typeof terms.conditions === "string" && terms.conditions.trim()) items.push(terms.conditions.trim());
+  if (terms.subject_to_survey === true) items.push(t("Onder voorbehoud van keuring", "Subject to survey", "Vorbehaltlich Gutachten", "Sous réserve d’expertise"));
+  if (terms.subject_to_financing === true) items.push(t("Onder voorbehoud van financiering", "Subject to financing", "Vorbehaltlich Finanzierung", "Sous réserve de financement"));
+  if (terms.review_required === true) items.push(t("Beoordeling door makelaar vereist", "Broker review required", "Prüfung durch Makler erforderlich", "Examen par le courtier requis"));
+  for (const [key, value] of Object.entries(terms)) if (!["conditions", "subject_to_survey", "subject_to_financing", "review_required"].includes(key) && value !== false && value !== null && value !== "") items.push(`${key.replaceAll("_", " ")}${value === true ? "" : ": " + String(value)}`);
+  if (!items.length) return null;
+  return <ul className="sales-conditions">{items.map(item => <li key={item}>{item}</li>)}</ul>;
+}
+
+export function OfferCard({ offer, actions, locale, busy, respond, invalid }: { offer: Offer; actions: string[]; locale: Locale; busy: boolean; respond: (action: string, amount?: number) => void; invalid: (error: unknown) => void }) {
+  const t = useT(locale);
   const [review, setReview] = useState("");
   const [history, setHistory] = useState(false);
   const versions = useApi<Revision[]>(history ? "/offers/" + offer.id + "/versions" : null);
-  const labels: Record<string, string> = locale === "nl" ? {accept: "Akkoord bevestigen", reject: "Afwijzen", counter: "Tegenbod", withdraw: "Intrekken", confirm: "Voorgesteld bod bevestigen"} : {accept: "Confirm agreement", reject: "Reject", counter: "Counter", withdraw: "Withdraw", confirm: "Confirm proposed offer"};
-  return <article className="deal-offer"><strong>{money(offer.amount_minor, offer.currency, locale)}</strong> <AdminStatus value={offer.status} />
-    {offer.expires_at && <p>{locale === "nl" ? "Geldig tot" : "Valid until"} {new Date(offer.expires_at).toLocaleString(locale)}</p>}
-    {Object.keys(offer.terms).length > 0 && <details><summary>{locale === "nl" ? "Voorwaarden" : "Conditions"}</summary><pre>{JSON.stringify(offer.terms, null, 2)}</pre></details>}
-    <div className="workspace-actions">{actions.map(action => <button type="button" key={action} disabled={busy} onClick={() => setReview(action)}>{labels[action]}</button>)}</div>
-    {review && <form className="deal-form" onSubmit={event => {event.preventDefault(); try {respond(review, review === "counter" ? cents(new FormData(event.currentTarget).get("amount")) : undefined); setReview("");} catch (error) {invalid(error);}}}>
-      <p>{labels[review]} · {money(offer.amount_minor, offer.currency, locale)}</p>
-      {review === "counter" && <label>{locale === "nl" ? "Nieuw bedrag (EUR)" : "Counter amount (EUR)"}<input name="amount" type="number" min="1" max="999999999.99" step="0.01" required /></label>}
-      <button disabled={busy}>{locale === "nl" ? "Bevestigen" : "Confirm action"}</button><button type="button" onClick={() => setReview("")}>{locale === "nl" ? "Annuleren" : "Cancel"}</button>
+  return <article className="sales-offer" data-status={offer.status}>
+    <div className="sales-offer-head">
+      <span className={`ui-kpi-icon ui-chip-${offer.status === "accepted" ? "emerald" : openOffer(offer) ? "rose" : "neutral"}`} aria-hidden="true"><Banknote size={16} /></span>
+      <div><strong className="sales-offer-amount">{money(offer.amount_minor, offer.currency, locale)}</strong>
+        <small>{offer.proposer_role ? term(locale, "role", offer.proposer_role) + " · " : ""}{offer.created_at ? new Date(offer.created_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : ""}{offer.expires_at ? ` · ${t("geldig tot", "valid until", "gültig bis", "valable jusqu’au")} ${new Date(offer.expires_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}` : ""}</small></div>
+      <StatusBadge tone={statusTone(offer.status)}>{term(locale, "status", offer.status)}</StatusBadge>
+    </div>
+    <Conditions terms={offer.terms ?? {}} locale={locale} />
+    {actions.length > 0 && <div className="sales-offer-actions">{actions.map(action => <button type="button" key={action} className={action === "accept" || action === "confirm" ? "ns-primary" : undefined} disabled={busy} aria-pressed={review === action} onClick={() => setReview(review === action ? "" : action)}>{term(locale, "offerAction", action)}</button>)}</div>}
+    {review && <form className="sales-confirm" onSubmit={event => { event.preventDefault(); try { respond(review, review === "counter" ? cents(new FormData(event.currentTarget).get("amount")) : undefined); setReview(""); } catch (error) { invalid(error); } }}>
+      <p><strong>{term(locale, "offerAction", review)}</strong> · {money(offer.amount_minor, offer.currency, locale)}</p>
+      {review === "counter" && <label>{t("Tegenbod (EUR)", "Counteroffer (EUR)", "Gegenangebot (EUR)", "Contre-offre (EUR)")}<input name="amount" inputMode="decimal" required autoFocus /></label>}
+      <p className="sales-muted">{review === "accept" ? t("Een akkoord vereist daarna nog contract en betaling.", "An agreement is followed by contract and payment.", "Nach einer Einigung folgen Vertrag und Zahlung.", "Un accord est suivi du contrat et du paiement.") : t("Deze stap wordt vastgelegd in de onderhandelingshistorie.", "This step is recorded in the negotiation history.", "Dieser Schritt wird im Verhandlungsverlauf gespeichert.", "Cette étape est enregistrée dans l’historique.")}</p>
+      <div className="sales-offer-actions"><button className="ns-primary" disabled={busy}>{t("Bevestigen", "Confirm", "Bestätigen", "Confirmer")}</button><button type="button" onClick={() => setReview("")}>{t("Annuleren", "Cancel", "Abbrechen", "Annuler")}</button></div>
     </form>}
-    <button type="button" aria-expanded={history} onClick={() => setHistory(!history)}>{locale === "nl" ? "Onderhandelingshistorie" : "Negotiation history"}</button>
-    {history && <ApiState error={versions.error} retry={versions.reload}>{versions.result && <ol>{versions.result.data.map(version => <li key={version.revision}>{version.action} · {money(version.amount_minor, version.currency, locale)} · {new Date(version.occurred_at).toLocaleString(locale)}{Object.keys(version.terms).length > 0 && <pre>{JSON.stringify(version.terms, null, 2)}</pre>}</li>)}</ol>}</ApiState>}
+    <button type="button" className="sales-link-button" aria-expanded={history} onClick={() => setHistory(!history)}>{history ? t("Historie verbergen", "Hide history", "Verlauf ausblenden", "Masquer l’historique") : t("Onderhandelingshistorie", "Negotiation history", "Verhandlungsverlauf", "Historique de négociation")}<ChevronRight size={14} aria-hidden="true" /></button>
+    {history && <ApiState error={versions.error} retry={versions.reload}>{versions.result && <ol className="sales-timeline">{versions.result.data.slice().sort((a, b) => b.revision - a.revision).map(version => <li key={version.revision}><span className="sales-timeline-dot" aria-hidden="true" /><div><strong>{term(locale, "offerAction", version.action)}</strong> · {money(version.amount_minor, version.currency, locale)}<small>{new Date(version.occurred_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</small><Conditions terms={version.terms ?? {}} locale={locale} /></div></li>)}</ol>}</ApiState>}
   </article>;
+}
+
+/** Authorised dossier fields: priority (PATCH /cases/{id}) and stage (POST /cases/{id}/transition). */
+function CaseSettings({ deal, locale, saved }: { deal: Deal; locale: Locale; saved: () => void }) {
+  const t = useT(locale);
+  const { account } = useSession();
+  const canAdvance = account.capabilities.includes("cases.advance");
+  const [priority, setPriority] = useState(deal.priority);
+  const [stage, setStage] = useState(deal.stage);
+  const [busy, setBusy] = useState(false);
+  const [fault, setFault] = useState<unknown>();
+  const [done, setDone] = useState("");
+  const dirty = priority !== deal.priority || stage !== deal.stage;
+  if (!canAdvance) return null;
+  async function save(event: FormEvent) {
+    event.preventDefault(); if (!dirty || busy) return;
+    setBusy(true); setFault(undefined); setDone("");
+    try {
+      let version = deal.version;
+      if (priority !== deal.priority) { const { data } = await api<Deal>("/cases/" + encodeURIComponent(deal.id), { method: "PATCH", body: { priority }, version, idempotencyKey: crypto.randomUUID() }); version = data?.version ?? version + 1; }
+      if (stage !== deal.stage) await api<Deal>("/cases/" + encodeURIComponent(deal.id) + "/transition", { method: "POST", body: { stage }, version, idempotencyKey: crypto.randomUUID() });
+      setDone(t("Opgeslagen. Het dossier is bijgewerkt.", "Saved. The dossier has been updated.", "Gespeichert. Das Dossier wurde aktualisiert.", "Enregistré. Le dossier a été mis à jour."));
+      saved();
+    } catch (error) { setFault(error); }
+    finally { setBusy(false); }
+  }
+  return <form className="ui-card sales-settings" onSubmit={save}>
+    <header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Briefcase size={17} /></span><div className="ui-card-titles"><h2>{t("Dossier bijwerken", "Update dossier", "Dossier aktualisieren", "Mettre à jour le dossier")}</h2><p>{t("Wijzigingen worden vastgelegd in de historie.", "Changes are recorded in the history.", "Änderungen werden im Verlauf gespeichert.", "Les modifications sont historisées.")}</p></div></header>
+    <div className="ui-card-body">
+      <label>{t("Fase", "Stage", "Phase", "Étape")}<select value={stage} onChange={event => { setStage(event.target.value); setDone(""); }}>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}</select></label>
+      <label>{t("Prioriteit", "Priority", "Priorität", "Priorité")}<select value={priority} onChange={event => { setPriority(event.target.value); setDone(""); }}>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}</select></label>
+      {fault != null && <p className="sales-alert" role="alert">{errorMessage(fault)}</p>}
+      {done && <p className="sales-success" role="status"><CheckCircle2 size={15} aria-hidden="true" />{done}</p>}
+      <button className="ns-primary" disabled={!dirty || busy}>{busy ? t("Opslaan…", "Saving…", "Speichern…", "Enregistrement…") : t("Wijzigingen opslaan", "Save changes", "Änderungen speichern", "Enregistrer")}</button>
+    </div>
+  </form>;
+}
+
+/** Human sentence for a case activity entry (appointments, offers, stage changes…). */
+function activityText(item: Activity, locale: Locale) {
+  const t = (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+  if (item.summary) return item.summary;
+  const kind = (item.type ?? item.action ?? item.event ?? "").toLowerCase();
+  const when = item.starts_at_utc ? new Date(item.starts_at_utc).toLocaleString(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  if (kind.includes("appointment")) return `${t("Afspraak", "Appointment", "Termin", "Rendez-vous")} ${when}${item.status ? " · " + term(locale, "status", item.status).toLowerCase() : ""}`;
+  if (kind.includes("offer")) return `${t("Bod", "Offer", "Angebot", "Offre")}${item.amount_minor ? " " + money(item.amount_minor, item.currency ?? "EUR", locale) : ""}${item.status ? " · " + term(locale, "status", item.status).toLowerCase() : ""}`;
+  if (kind.includes("stage") || kind.includes("transition")) return t("Fase gewijzigd", "Stage changed", "Phase geändert", "Étape modifiée") + (item.status ? ": " + term(locale, "caseStage", item.status) : "");
+  if (kind.includes("message") || kind.includes("conversation")) return t("Bericht", "Message", "Nachricht", "Message");
+  if (kind.includes("assign")) return t("Toegewezen", "Assigned", "Zugewiesen", "Attribué");
+  return kind.replaceAll("_", " ").replaceAll(".", " · ");
+}
+
+function NotesCard({ deal, locale }: { deal: Deal; locale: Locale }) {
+  const t = useT(locale);
+  const notes = useApi<Note[]>("/cases/" + encodeURIComponent(deal.id) + "/notes");
+  const activity = useApi<Activity[]>("/cases/" + encodeURIComponent(deal.id) + "/activity");
+  const person = usePeople([...(notes.result?.data ?? []).map(note => note.author_id), ...(activity.result?.data ?? []).map(item => item.actor_id)]);
+  const [busy, setBusy] = useState(false);
+  const [fault, setFault] = useState<unknown>();
+  const form = useRef<HTMLFormElement>(null);
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); const body = String(new FormData(event.currentTarget).get("body") ?? "").trim(); if (!body || busy) return;
+    setBusy(true); setFault(undefined);
+    try { await api("/cases/" + encodeURIComponent(deal.id) + "/notes", { method: "POST", body: { body }, idempotencyKey: crypto.randomUUID() }); form.current?.reset(); notes.reload(); activity.reload(); }
+    catch (error) { setFault(error); } finally { setBusy(false); }
+  }
+  const entries = useMemo(() => [
+    ...(notes.result?.data ?? []).map(note => ({ key: "n" + note.id, when: note.created_at ?? "", who: note.author_id, text: note.body, kind: "note" as const })),
+    ...(activity.result?.data ?? []).map((item, index) => ({ key: "a" + (item.id ?? index), when: item.occurred_at ?? item.created_at ?? "", who: item.actor_id, text: activityText(item, locale), kind: "activity" as const })),
+  ].sort((a, b) => b.when.localeCompare(a.when)), [notes.result, activity.result]);
+  return <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><ClipboardList size={17} /></span><div className="ui-card-titles"><h2>{t("Notities en activiteit", "Notes and activity", "Notizen und Aktivität", "Notes et activité")}</h2><p>{t("Interne notities zijn alleen zichtbaar voor medewerkers.", "Internal notes are visible to staff only.", "Interne Notizen sind nur für Mitarbeiter sichtbar.", "Les notes internes ne sont visibles que par l’équipe.")}</p></div></header>
+    <div className="ui-card-body">
+      <form ref={form} className="sales-note-form" onSubmit={add}><label className="sr-only" htmlFor={"note-" + deal.id}>{t("Nieuwe notitie", "New note", "Neue Notiz", "Nouvelle note")}</label><textarea id={"note-" + deal.id} name="body" rows={2} maxLength={5000} placeholder={t("Schrijf een interne notitie…", "Write an internal note…", "Interne Notiz schreiben…", "Écrire une note interne…")} /><button className="ns-primary" disabled={busy}>{t("Toevoegen", "Add", "Hinzufügen", "Ajouter")}</button></form>
+      {fault != null && <p className="sales-alert" role="alert">{errorMessage(fault)}</p>}
+      {Boolean(notes.error || activity.error) && <ApiState error={notes.error ?? activity.error} retry={() => { notes.reload(); activity.reload(); }} />}
+      {!notes.result && !notes.error ? <Skeleton rows={2} /> : !entries.length ? <p className="sales-muted">{t("Nog geen notities of activiteit.", "No notes or activity yet.", "Noch keine Notizen oder Aktivitäten.", "Pas encore de notes ni d’activité.")}</p>
+        : <ol className="sales-timeline">{entries.map(entry => <li key={entry.key} data-kind={entry.kind}><span className="sales-timeline-dot" aria-hidden="true" /><div>{entry.kind === "note" ? <><strong>{person(entry.who) ?? t("Notitie", "Note", "Notiz", "Note")}</strong> {entry.text}</> : <strong>{entry.text}</strong>}<small>{entry.when ? new Date(entry.when).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : ""}</small></div></li>)}</ol>}
+    </div>
+  </section>;
+}
+
+function CaseTasks({ deal, locale }: { deal: Deal; locale: Locale }) {
+  const t = useT(locale);
+  const { account } = useSession();
+  const allowed = account.capabilities.includes("operational_tasks.view");
+  const tasks = useApi<Task[]>(allowed ? "/operational-tasks?case_id=" + encodeURIComponent(deal.id) : null);
+  const person = usePeople((tasks.result?.data ?? []).map(task => task.assignee_id));
+  let body: ReactNode;
+  if (!allowed) body = <p className="sales-muted">{t("Je rol heeft geen toegang tot taken.", "Your role has no access to tasks.", "Ihre Rolle hat keinen Zugriff auf Aufgaben.", "Votre rôle n’a pas accès aux tâches.")}</p>;
+  else if (!tasks.result) body = <ApiState error={tasks.error} retry={tasks.reload}><Skeleton rows={2} /></ApiState>;
+  else if (!tasks.result.data.length) body = <p className="sales-muted">{t("Geen open taken voor dit dossier.", "No open tasks for this dossier.", "Keine offenen Aufgaben für dieses Dossier.", "Aucune tâche ouverte pour ce dossier.")}</p>;
+  else body = <ul className="sales-tasks">{tasks.result.data.map(task => { const overdue = task.status !== "done" && task.due_at_utc && Date.parse(task.due_at_utc) < Date.now(); return <li key={task.id}><Avatar name={person(task.assignee_id) ?? "?"} size={26} /><span><strong>{task.type.replaceAll("_", " ")}</strong><small data-overdue={overdue || undefined}>{task.due_at_utc ? new Date(task.due_at_utc).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : t("Geen deadline", "No deadline", "Keine Frist", "Sans échéance")}</small></span><StatusBadge tone={statusTone(task.status)}>{term(locale, "taskStatus", task.status)}</StatusBadge></li>; })}</ul>;
+  return <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><ClipboardList size={17} /></span><div className="ui-card-titles"><h2>{t("Taken", "Tasks", "Aufgaben", "Tâches")}</h2></div>{allowed && <div className="ui-card-action"><Link href={`/${locale}/dashboard/planning/tasks`}>{t("Alle taken", "All tasks", "Alle Aufgaben", "Toutes les tâches")}<ArrowUpRight size={14} aria-hidden="true" /></Link></div>}</header><div className="ui-card-body">{body}</div></section>;
 }

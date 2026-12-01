@@ -58,12 +58,19 @@ export const appointmentLabels = {
   completed: ["Completed", "Voltooid"], no_show: ["No show", "Niet verschenen"], busy: ["Busy", "Bezet"],
   new: ["Requested", "Aangevraagd"], proposed: ["Proposed", "Voorgesteld"], converted: ["Booked", "Ingepland"],
   todo: ["To do", "Te doen"], in_progress: ["In progress", "Bezig"], blocked: ["Blocked", "Geblokkeerd"], done: ["Done", "Afgerond"],
+  broker: ["Broker", "Makelaar"], staff: ["Staff", "Medewerker"], manager: ["Manager", "Manager"], buyer: ["Buyer", "Koper"], seller: ["Seller", "Verkoper"],
 } as const;
 const germanLabels: Record<string, string> = {
   viewing: "Besichtigung", call: "Anruf", sea_trial: "Probefahrt", inspection: "Inspektion", handover: "Übergabe", harbour_service: "Hafendienst",
   confirmed: "Bestätigt", pending_approval: "Freigabe ausstehend", hold: "Reserviert", cancelled: "Abgesagt", declined: "Abgelehnt", completed: "Abgeschlossen",
   no_show: "Nicht erschienen", busy: "Belegt", new: "Angefragt", requested: "Angefragt", proposed: "Vorgeschlagen", converted: "Eingeplant",
-  todo: "Zu erledigen", in_progress: "In Bearbeitung", blocked: "Gesperrt", done: "Erledigt", broker: "Makler", staff: "Mitarbeiter", manager: "Manager",
+  todo: "Zu erledigen", in_progress: "In Bearbeitung", blocked: "Gesperrt", done: "Erledigt", broker: "Makler", staff: "Mitarbeiter", manager: "Manager", buyer: "Käufer", seller: "Verkäufer",
+};
+const frenchLabels: Record<string, string> = {
+  viewing: "Visite", call: "Appel", sea_trial: "Essai en mer", inspection: "Inspection", handover: "Remise", harbour_service: "Service portuaire",
+  confirmed: "Confirmé", pending_approval: "En attente d’approbation", hold: "Réservé", cancelled: "Annulé", declined: "Refusé", completed: "Terminé",
+  no_show: "Absent", busy: "Occupé", new: "Demandé", requested: "Demandé", proposed: "Proposé", converted: "Planifié",
+  todo: "À faire", in_progress: "En cours", blocked: "Bloqué", done: "Terminé", broker: "Courtier", staff: "Collaborateur", manager: "Responsable", buyer: "Acheteur", seller: "Vendeur",
 };
 export const appointmentLabel = (value: string, locale: CalendarLanguageCode) =>
-  (locale === "de" ? germanLabels[value] : appointmentLabels[value as keyof typeof appointmentLabels]?.[locale === "nl" ? 1 : 0]) ?? value.replaceAll("_", " ");
+  (locale === "de" ? germanLabels[value] : locale === "fr" ? frenchLabels[value] : appointmentLabels[value as keyof typeof appointmentLabels]?.[locale === "nl" ? 1 : 0]) ?? value.replaceAll("_", " ");

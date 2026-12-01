@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import "../planning.css";
 import { useCalendarCopy } from "./calendar-language";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
@@ -12,21 +13,15 @@ import { useCalendarOnline } from "./calendar-connection";
 
 export function CaseAgenda({ caseId, locale }: { caseId: string; locale: ScheduleLocale }) {
   const [expanded, setExpanded] = useState(false);
-  const nl = locale === "nl";
-  const { language, t } = useCalendarCopy(locale);
-  return <aside className="schedule-agenda" aria-label="Agenda">
-    <h3>Agenda</h3>
-    <div className="workspace-actions">
-      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {t("Schedule viewing", "Bezichtiging inplannen")}
-      </button>
-      <Link href={calendarHref(locale) + "?case=" + encodeURIComponent(caseId)}>
-        {t("Open full calendar", "Volledige kalender")}
-      </Link>
-    </div>
+  const { t } = useCalendarCopy(locale);
+  return <div className="pl-case-agenda" aria-label="Agenda">
     <UpcomingSchedule caseId={caseId} locale={locale} />
+    <div className="pl-case-actions">
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{t("Schedule viewing", "Bezichtiging inplannen")}</button>
+      <Link className="pl-link" href={calendarHref(locale) + "?case=" + encodeURIComponent(caseId)}>{t("Open full calendar", "Volledige kalender")}</Link>
+    </div>
     {expanded && <ViewingFlow locale={locale} caseId={caseId} />}
-  </aside>;
+  </div>;
 }
 
 export function UpcomingSchedule({ caseId, locale, viewingsOnly = false }: { caseId?: string; locale: ScheduleLocale; viewingsOnly?: boolean }) {
@@ -45,11 +40,14 @@ export function UpcomingSchedule({ caseId, locale, viewingsOnly = false }: { cas
     (!viewingsOnly || item.appointment_type === "viewing") &&
     (account.active_context.scope_type !== "case" || item.case_id === account.active_context.scope_id) &&
     Date.parse(item.ends_at_utc) > Date.now()).slice(0, 3);
-  return <ApiState error={state.error} retry={state.reload}>{next && (next.length ? <ul>{next.map((item) => <li key={item.id}>
+  const day = (value: string, zone: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(language, { ...options, timeZone: zone }).format(new Date(value));
+  return <ApiState error={state.error} retry={state.reload}>{next && (next.length ? <ul className="pl-upcoming">{next.map((item) => <li key={item.id}>
       <Link href={calendarHref(locale) + "?appointment=" + item.id}>
-        {localFormat(language, item.timezone).format(new Date(item.starts_at_utc))} · {appointmentLabel(item.appointment_type, language)}
-      </Link> · {appointmentLabel(item.status, language)}
-    </li>)}</ul> : <p>{viewingsOnly ? (t("No upcoming viewings.", "Geen komende bezichtigingen."))
+        <span className="pl-upcoming-date"><b>{day(item.starts_at_utc, item.timezone, { day: "numeric" })}</b><small>{day(item.starts_at_utc, item.timezone, { month: "short" })}</small></span>
+        <span className="pl-upcoming-main"><strong>{appointmentLabel(item.appointment_type, language)}</strong><small>{day(item.starts_at_utc, item.timezone, { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</small></span>
+        <span className="pl-upcoming-state" data-state={item.status}>{appointmentLabel(item.status, language)}</span>
+      </Link>
+    </li>)}</ul> : <p className="pl-muted">{viewingsOnly ? (t("No upcoming viewings.", "Geen komende bezichtigingen."))
       : (t("No appointments in the next 31 days.", "Geen afspraken in de komende 31 dagen."))}</p>)}</ApiState>;
 }
 

@@ -1,33 +1,46 @@
 "use client";
 
-import {ApiState,useApi} from "./api-state";
-import {CountCards,InsightCard,ValueChart} from "./workspace-insights";
-import type {Offer} from "./deal-workspace";
-import type { Locale } from "../i18n";
+import { Banknote, CheckCircle2, Handshake, History, Repeat } from "lucide-react";
+import { ApiState, useApi } from "./api-state";
+import { ValueChart } from "./workspace-insights";
+import { KpiTile, Skeleton } from "./ui";
+import type { Offer } from "./deal-workspace";
+import { money } from "./sales-context";
+import { term } from "../i18n-terms";
+import { translate, type Locale } from "../i18n";
 
-export function SalesSummary({offers,locale}:{offers:Offer[];locale:Locale}) {
-  const nl=locale==="nl";
-  return <CountCards items={[
-    {label:nl?"Biedingen in dossier":"Offers in this case",value:offers.length,hint:nl?"Alle gekoppelde biedingen":"All associated offers",icon:"records"},
-    {label:nl?"Open biedingen":"Open offers",value:offers.filter(offer=>["proposed","submitted","countered"].includes(offer.status)&&(!offer.expires_at||Date.parse(offer.expires_at)>Date.now())).length,hint:nl?"Voorstel, ingediend of tegenbod":"Proposed, submitted or countered",icon:"money"},
-    {label:nl?"Geaccepteerd":"Accepted",value:offers.filter(offer=>offer.status==="accepted").length,hint:nl?"Overeenstemming bereikt":"Agreement reached",icon:"complete"},
-    {label:nl?"Tegenbiedingen":"Counteroffers",value:offers.filter(offer=>offer.status==="countered").length,hint:nl?"Onderhandeling loopt":"Negotiation in progress",icon:"tasks"},
-  ]}/>;
+const useT = (locale: Locale) => (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+const isOpen = (offer: Offer) => ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || Date.parse(offer.expires_at) > Date.now());
+
+export function SalesSummary({ offers, locale }: { offers: Offer[]; locale: Locale }) {
+  const t = useT(locale);
+  return <div className="sales-kpis">
+    <KpiTile icon={<Banknote size={17} />} tone="sky" label={t("Biedingen in dossier", "Offers in this dossier", "Angebote im Dossier", "Offres du dossier")} value={offers.length} hint={t("Alle gekoppelde biedingen", "All linked offers", "Alle verknüpften Angebote", "Toutes les offres liées")} />
+    <KpiTile icon={<Handshake size={17} />} tone="rose" label={t("Open biedingen", "Open offers", "Offene Angebote", "Offres ouvertes")} value={offers.filter(isOpen).length} hint={t("Voorstel, ingediend of tegenbod", "Proposed, submitted or countered", "Vorgeschlagen, eingereicht oder Gegenangebot", "Proposées, soumises ou contre-offres")} />
+    <KpiTile icon={<CheckCircle2 size={17} />} tone="emerald" label={t("Geaccepteerd", "Accepted", "Angenommen", "Acceptées")} value={offers.filter(offer => offer.status === "accepted").length} hint={t("Overeenstemming bereikt", "Agreement reached", "Einigung erzielt", "Accord trouvé")} />
+    <KpiTile icon={<Repeat size={17} />} tone="violet" label={t("Tegenbiedingen", "Counteroffers", "Gegenangebote", "Contre-offres")} value={offers.filter(offer => offer.status === "countered").length} hint={t("Onderhandeling loopt", "Negotiation in progress", "Verhandlung läuft", "Négociation en cours")} />
+  </div>;
 }
 
-type Revision={revision:number;action:string;amount_minor:number;currency:string;occurred_at:string};
-export function OfferFacts({offer,locale}:{offer:Offer;locale:Locale}) {
-  const nl=locale==="nl";
-  return <section className="ns-card ns-form-card"><h2>{nl?"Gegevens van de bieding":"Offer information"}</h2><p className="ns-muted">{nl?"De vastgelegde gegevens van dit bod.":"The recorded details of this offer."}</p><dl className="ns-detail">{[
-    [nl?"Geboden bedrag":"Offer amount",new Intl.NumberFormat(locale,{style:"currency",currency:offer.currency}).format(offer.amount_minor/100)],
-    [nl?"Valuta":"Currency",offer.currency],
-    [nl?"Geldig tot":"Valid until",offer.expires_at?new Date(offer.expires_at).toLocaleString(locale):"—"],
-    [nl?"Versie":"Version",offer.version],
-  ].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>;
+type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string };
+
+export function OfferFacts({ offer, locale }: { offer: Offer; locale: Locale }) {
+  const t = useT(locale);
+  return <section className="ui-card"><div className="ui-card-body"><dl className="sales-hero-facts">
+    <div><dt>{t("Geboden bedrag", "Offer amount", "Angebotsbetrag", "Montant de l’offre")}</dt><dd>{money(offer.amount_minor, offer.currency, locale)}</dd></div>
+    <div><dt>{t("Geldig tot", "Valid until", "Gültig bis", "Valable jusqu’au")}</dt><dd>{offer.expires_at ? new Date(offer.expires_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : "—"}</dd></div>
+    <div><dt>{t("Versie", "Version", "Version", "Version")}</dt><dd>{offer.version}</dd></div>
+  </dl></div></section>;
 }
-export function OfferHistory({offer,locale}:{offer:Offer;locale:Locale}) {
-  const nl=locale==="nl",state=useApi<Revision[]>("/offers/"+encodeURIComponent(offer.id)+"/versions");
-  const rows=state.result?.data.slice().sort((a,b)=>a.revision-b.revision);
-  const currencies=new Set(rows?.map(row=>row.currency));
-  return <aside className="ns-detail-aside"><InsightCard title={nl?"Dossierhistorie":"Case history"} description={nl?"Vastgelegde onderhandelingsstappen":"Recorded negotiation steps"}><ApiState error={state.error} retry={state.reload}>{rows&&<>{rows.length?<ol className="ns-timeline">{rows.slice().reverse().map(row=><li key={row.revision}><strong>{row.action.replaceAll("_"," ")}</strong>{new Intl.NumberFormat(locale,{style:"currency",currency:row.currency}).format(row.amount_minor/100)}<br/>{new Date(row.occurred_at).toLocaleString(locale)}</li>)}</ol>:<p className="ns-muted">{nl?"Nog geen revisies beschikbaar.":"No revisions available yet."}</p>}</>}</ApiState></InsightCard>{rows&&rows.length>0&&currencies.size===1&&<InsightCard title={nl?"Bodontwikkeling":"Offer development"} description={nl?"Bedrag per vastgelegde revisie":"Amount per recorded revision"}><ValueChart label={nl?"Onderhandelingshistorie":"Negotiation history"} items={rows.map(row=>({label:"v"+row.revision,value:row.amount_minor/100}))} format={value=>new Intl.NumberFormat(locale,{notation:"compact",maximumFractionDigits:1}).format(value)}/><p className="ns-muted">{rows[0].currency}</p></InsightCard>}</aside>;
+
+export function OfferHistory({ offer, locale }: { offer: Offer; locale: Locale }) {
+  const t = useT(locale);
+  const state = useApi<Revision[]>("/offers/" + encodeURIComponent(offer.id) + "/versions");
+  const rows = state.result?.data.slice().sort((a, b) => a.revision - b.revision);
+  const currencies = new Set(rows?.map(row => row.currency));
+  return <aside className="sales-detail-side">
+    <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><History size={17} /></span><div className="ui-card-titles"><h2>{t("Onderhandelingshistorie", "Negotiation history", "Verhandlungsverlauf", "Historique de négociation")}</h2><p>{t("Vastgelegde stappen", "Recorded steps", "Erfasste Schritte", "Étapes enregistrées")}</p></div></header>
+      <div className="ui-card-body"><ApiState error={state.error} retry={state.reload}>{!rows ? <Skeleton rows={3} /> : rows.length ? <ol className="sales-timeline">{rows.slice().reverse().map(row => <li key={row.revision}><span className="sales-timeline-dot" aria-hidden="true" /><div><strong>{term(locale, "offerAction", row.action)}</strong> · {money(row.amount_minor, row.currency, locale)}<small>{new Date(row.occurred_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</small></div></li>)}</ol> : <p className="sales-muted">{t("Nog geen revisies beschikbaar.", "No revisions yet.", "Noch keine Revisionen.", "Pas encore de révision.")}</p>}</ApiState></div></section>
+    {rows && rows.length > 1 && currencies.size === 1 && <section className="ui-card"><header className="ui-card-head"><div className="ui-card-titles"><h2>{t("Bodontwikkeling", "Offer development", "Angebotsentwicklung", "Évolution de l’offre")}</h2><p>{rows[0].currency}</p></div></header><div className="ui-card-body"><ValueChart label={t("Bedrag per revisie", "Amount per revision", "Betrag pro Revision", "Montant par révision")} items={rows.map(row => ({ label: "v" + row.revision, value: row.amount_minor / 100 }))} format={value => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }).format(value)} /></div></section>}
+  </aside>;
 }

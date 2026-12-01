@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCalendarCopy } from "./calendar-language";
+import { calendarProblem, useCalendarCopy } from "./calendar-language";
+import { usePeople } from "./sales-context";
+import { Avatar } from "./ui";
+import { translate } from "../i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError, errorMessage, signedApiPath } from "../api-client";
 import { appointmentLabel, calendarHref, localFormat, timeIn, type CalendarAppointment, type ScheduleLocale } from "../calendar";
@@ -43,6 +46,8 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   const { language, t } = useCalendarCopy(locale);
 
   const f = localFormat(language, item.timezone);
+  const people = usePeople(item.participants.map(part => part.user_id));
+  const attendance = (value: string) => value === "accepted" ? translate(locale, { nl: "Aanwezig", en: "Attending", de: "Nimmt teil", fr: "Présent" }) : value === "declined" ? translate(locale, { nl: "Afwezig", en: "Not attending", de: "Nimmt nicht teil", fr: "Absent" }) : value === "tentative" ? translate(locale, { nl: "Misschien", en: "Maybe", de: "Vielleicht", fr: "Peut-être" }) : translate(locale, { nl: "Uitgenodigd", en: "Invited", de: "Eingeladen", fr: "Invité" });
   const path = "/appointments/" + encodeURIComponent(item.id);
   const approver = platformAdmin || account.capabilities.includes("appointments.approve");
   const canSchedule = platformAdmin || account.capabilities.includes("appointments.schedule");
@@ -98,7 +103,7 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   return <>
     {!online && <p role="status">{t("Offline · appointment is read-only.", "Offline · afspraak is alleen-lezen.")}</p>}
     <dl className="schedule-details">
-      <dt>Status</dt><dd>{appointmentLabel(item.status, language)}</dd>
+      <dt>{t("Status", "Status")}</dt><dd>{appointmentLabel(item.status, language)}</dd>
       <dt>{t("From", "Van")}</dt><dd><time dateTime={item.starts_at_utc}>{f.format(new Date(item.starts_at_utc))}</time></dd>
       <dt>{t("Until", "Tot")}</dt><dd><time dateTime={item.ends_at_utc}>{f.format(new Date(item.ends_at_utc))}</time> · {item.timezone}</dd>
       {item.case_id && <><dt>{t("Case", "Dossier")}</dt><dd><Link href={calendarHref(locale) + "?case=" + item.case_id}>{t("Open case agenda", "Open dossieragenda")}</Link></dd></>}
@@ -111,7 +116,7 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
     {item.workflow_blocker && <p role="status">{t("Confirmation is waiting for workflow or identity checks", "Bevestigen wacht op workflow- of identiteitscontroles")}: {item.workflow_blocker.replaceAll("_", " ")}</p>}
     {item.workflow_instance_id && <Link href={`/workflow-instances/${encodeURIComponent(item.workflow_instance_id)}`}>{t("Open approval workflow", "Goedkeuringsworkflow openen")}</Link>}
     {(item.needs_assignment || item.dimension_review || item.workflow_blocker) && <button type="button" disabled={busy} onClick={reload}>{t("Reload appointment", "Afspraak vernieuwen")}</button>}
-    <ul>{item.participants.map(part => <li key={part.id}>{appointmentLabel(part.role, language)} · #{part.user_id} · {part.attendance}</li>)}</ul>
+    <ul className="ap-people">{item.participants.map(part => <li key={part.id}><Avatar name={people(part.user_id) ?? "#" + part.user_id} size={26} /><span>{people(part.user_id) ?? "#" + part.user_id}<br /><small>{appointmentLabel(part.role, language)} · {attendance(part.attendance)}</small></span></li>)}</ul>
     {!!item.email_deliveries?.length && <details><summary>{t("Email delivery", "E-mailbezorging")}</summary><ul>{item.email_deliveries.map(delivery => <li key={delivery.id}>{delivery.status}{delivery.reason_code && ` · ${delivery.reason_code}`}</li>)}</ul></details>}
     <div className="workspace-actions">
       {(!pageMode || edit ? actions : []).map(([value, label]) => <button key={value} type="button" disabled={busy || !online} aria-pressed={action === value} onClick={() => {
@@ -152,7 +157,7 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
       </select></label>}
       <div className="ns-form-actions"><button disabled={busy || !online || (action === "assign" && (!resource || !requiredRoles.includes(role)))} type="submit">{t("Apply change", "Wijziging toepassen")}</button></div>
     </form>}
-    {failure != null && <p role="alert">{alternatives.length ? (failure as ApiError).message : errorMessage(failure)}</p>}
+    {failure != null && <p role="alert">{calendarProblem(failure, locale, error => alternatives.length ? (error as ApiError).message : errorMessage(error))}</p>}
     {failure instanceof ApiError && failure.code === "VERSION_CONFLICT" && <button type="button" onClick={reload}>{t("Reload appointment", "Afspraak vernieuwen")}</button>}
     {action === "reschedule" && alternatives.length > 0 && <div className="workspace-actions" aria-label={t("Alternative times", "Andere tijden")}>
       {alternatives.map((start) => <button disabled={busy} key={start} type="button"

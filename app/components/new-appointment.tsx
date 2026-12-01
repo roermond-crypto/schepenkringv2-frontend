@@ -1,4 +1,6 @@
 "use client";
+import { translate } from "../i18n";
+import { useCalendarCopy } from "./calendar-language";
 
 import { useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage } from "../api-client";
@@ -17,7 +19,7 @@ export function NewAppointment({ locale, location, locations, booked }: {
   const nl = locale === "nl";
   const [expanded, setExpanded] = useState(false);
   return <section className="schedule-agenda">
-    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{nl ? "Nieuwe afspraak" : "New appointment"}</button>
+    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{translate(locale, { nl: "Nieuwe afspraak", en: "New appointment", de: "Neuer Termin", fr: "Nouveau rendez-vous" })}</button>
     {expanded && <BookingForm locale={locale} location={location} locations={locations} booked={(id) => { setExpanded(false); booked(id); }} />}
   </section>;
 }
@@ -27,7 +29,7 @@ export function BookingForm({ locale, location, locations, booked }: {
 }) {
   const { account } = useSession();
   const nl = locale === "nl";
-  const t = (en: string, dutch: string) => nl ? dutch : en;
+  const { t } = useCalendarCopy(locale);
   const services = useApi<Service[]>("/appointment-types");
   const [code, setCode] = useState("");
   const [selectedLocation, setSelectedLocation] = useState(location ?? "");
