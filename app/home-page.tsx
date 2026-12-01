@@ -8,7 +8,7 @@ import { publishedPage } from "./cms-public";
 import { contentLocale, intlLocale, type Locale as CmsLocale } from "./i18n";
 import { VideoWalkthrough } from "./components/video-walkthrough";
 import { publicYachtData } from "./marketplace-public";
-import { imageProps, listingPath, metres, money, type Facets, type ListingCard } from "./marketplace";
+import { imageProps, listingPath, metres, money, vesselName, type Facets, type ListingCard } from "./marketplace";
 import { home, questions, tx } from "./public-content";
 import { routes } from "./content";
 import "./reference-home.css";
@@ -52,13 +52,13 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
   const number = new Intl.NumberFormat(intlLocale[locale]);
   const euro = (value: number) => new Intl.NumberFormat(intlLocale[locale], { style: "currency", currency: "EUR", notation: value >= 1_000_000 ? "compact" : "standard", maximumFractionDigits: value >= 1_000_000 ? 1 : 0 }).format(value);
   const years = facets?.build_year?.min && facets.build_year.max ? `${facets.build_year.min}–${facets.build_year.max}` : undefined;
-  const stats = [
-    facets?.total != null && { value: number.format(facets.total), label: t(home.stats.yachts) },
-    facets?.make?.length ? { value: number.format(facets.make.length), label: t(home.stats.brands) } : false,
-    facets?.location?.length ? { value: number.format(facets.location.length), label: t(home.stats.places) } : false,
-    years && { value: years, label: t(home.stats.years) },
-    { value: "4", label: t(home.stats.languages) },
-  ].filter(Boolean) as { value: string; label: string }[];
+  const total = facets?.total ?? available.length;
+  const prices = available.filter(item => item.status !== "sold" && item.asking_price_minor != null && item.currency === "EUR").map(item => item.asking_price_minor! / 100);
+  const priceFrom = prices.length ? euro(Math.min(...prices)) : undefined;
+  const priceTo = prices.length > 1 ? euro(Math.max(...prices)) : undefined;
+  const typeMax = Math.max(1, ...types.map(item => item.count));
+  const catalogue = `/${locale}/yachts`;
+  const brandCount = facets?.make?.length ?? 0;
 
   return (
     <InlineCms locale={contentLocale(locale)} nativeFallback={locale !== "nl"} binding={pageBinding} published={published}>
@@ -176,11 +176,40 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
       </section>
 
       <section className="pb-stats" aria-labelledby="stats-title">
-        <div className="pb-wrap">
-          <p className="pb-kicker" id="stats-title"><span className="pb-kicker-line" aria-hidden="true" />{t(home.stats.kicker)}</p>
-          <dl>
-            {stats.map(item => <div key={item.label} className="pb-reveal"><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
-          </dl>
+        <div className="pb-wrap pb-stats-grid">
+          <div className="pb-stats-intro">
+            <p className="pb-kicker"><span className="pb-kicker-line" aria-hidden="true" />{t(home.stats.kicker)}</p>
+            <h2 id="stats-title" className="pb-h2">{t(home.stats.title).replace("{n}", number.format(total))}</h2>
+            <p className="pb-stats-lead">{t(home.stats.lead)}</p>
+            <div className="pb-stats-actions">
+              <Link className="pb-btn pb-btn-light" href={catalogue}>{t(home.stats.browse)}<ArrowRight size={17} aria-hidden="true" /></Link>
+              <Link className="pb-btn pb-btn-glass" href={local("/nl/verkopen/start")}>{t(home.stats.sell)}</Link>
+            </div>
+          </div>
+          <div className="pb-bento">
+            <Link className="pb-bento-card pb-bento-total pb-reveal" href={catalogue}>
+              <span className="pb-bento-label">{t(home.stats.yachts)}</span>
+              <strong className="pb-bento-number">{number.format(total)}</strong>
+              {priceFrom && <span className="pb-bento-meta">{priceTo ? t(home.stats.range).replace("{from}", priceFrom).replace("{to}", priceTo) : t(home.stats.from).replace("{from}", priceFrom)}</span>}
+              <span className="pb-bento-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
+            </Link>
+            {types.length > 0 && <div className="pb-bento-card pb-bento-types pb-reveal">
+              <span className="pb-bento-label">{t(home.stats.byType)}</span>
+              <ul>{types.map(item => <li key={item.value}><Link href={`${catalogue}?vessel_type%5B%5D=${encodeURIComponent(item.value)}`}>
+                <span className="pb-type-name">{vesselName(item.value, locale)}</span><span className="pb-type-count">{number.format(item.count)}</span>
+                <span className="pb-type-bar" aria-hidden="true"><i style={{ width: `${Math.max(8, Math.round(item.count / typeMax * 100))}%` }} /></span>
+              </Link></li>)}</ul>
+            </div>}
+            {(facets?.location?.length ?? 0) > 0 && <div className="pb-bento-card pb-bento-places pb-reveal">
+              <span className="pb-bento-label">{t(home.stats.places)}</span>
+              <ul>{facets!.location.map(item => <li key={item.value}><Link href={`${catalogue}?location=${encodeURIComponent(item.value)}`}><MapPin size={14} aria-hidden="true" />{item.value}<em>{number.format(item.count)}</em></Link></li>)}</ul>
+            </div>}
+            <div className="pb-bento-card pb-bento-facts pb-reveal">
+              {years && <div><span className="pb-bento-label">{t(home.stats.years)}</span><strong>{years}</strong></div>}
+              {brandCount > 0 && <div><span className="pb-bento-label">{t(home.stats.brands)}</span><strong>{number.format(brandCount)}</strong></div>}
+              <div><span className="pb-bento-label">{t(home.stats.languages)}</span><strong>NL · EN · DE · FR</strong></div>
+            </div>
+          </div>
         </div>
       </section>
 

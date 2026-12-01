@@ -262,3 +262,19 @@
 .ui-select-trigger { border-radius: var(--ui-control-radius); min-height: var(--ui-control-height); border-color: var(--ui-control-border); }
 /* Checkboxes and radios in brand colour */
 :root :is(input[type=checkbox], input[type=radio]) { accent-color: var(--ui-teal-600); }
+
+/* ── Uniform buttons: every text action button uses the control radius (same as inputs and selects).
+   Segmented toggles / filter chips stay pill-shaped; round icon buttons stay round. ── */
+:root { --ui-button-radius: var(--ui-control-radius, 10px); }
+:root:root:root:root :is(
+  .button, .ns-button, .ui-button, .pb-btn, .pb-header-cta, .ym-btn, .ym-action, .ym-photos-button, .ym-enquiry form button,
+  .auth-primary, .auth-secondary, .ch-next-button, .admin-primary, .admin-plain-button, .account-primary,
+  .kyc-button, .kyc-button-secondary, .kyc-editor .workspace-actions button, .flow-primary, .jd-primary, .jd-secondary,
+  .inbox-btn, .ag-btn, .sales-pager button, .sales-alert button, .ag-pager button, .ai-checklist button,
+  .seller-modern form > button, .seller-modern fieldset > button, .ns-security .account-login-card button,
+  .schedule-form button, .schedule-dialog button, .pwa-update button, .cms-ui button,
+  .admin-shell.ns-template .admin-workspace :is(button, .ns-button):not(.ag-list-row, [role="tab"], [aria-pressed], .ui-select-trigger),
+  button[type="submit"]:not(.ui-select-trigger), .ui-dialog-foot button
+) { border-radius: var(--ui-button-radius); }
+:root:root :is(input[type=file]::file-selector-button) { border-radius: var(--ui-button-radius); }
+.ui-language-select .ui-select-trigger { border-radius: var(--ui-control-radius); }
