@@ -11,6 +11,7 @@ import { UpcomingSchedule } from "./viewing-flow";
 import { DealSummary } from "./deal-workspace";
 import { DeliveryRecovery } from "./workflow-delivery";
 import "../workflows.css";
+import { CustomerHome } from "./customer-home";
 import { translate, type Locale } from "../i18n";
 
 
@@ -41,6 +42,13 @@ export function PortalHome({ locale }: { locale: Locale }) {
   const onboarding = participant && account.navigation.includes(role + "_onboarding") && account.readiness[role]?.mode === "onboarding_only";
   const home = "/" + locale + "/dashboard";
 
+  // Buyers and sellers get their personal home: progress, next action, verification.
+  if (participant) return <>
+    {linkedInstance && <LinkedWorkflow key={[linkedInstance, role, activeRole.scope_type, activeRole.scope_id].join(":")} id={linkedInstance} locale={locale} />}
+    <CustomerHome locale={locale} role={role as "buyer" | "seller"}
+      onboarding={account.capabilities.includes("workflow_instances.view") && <Onboarding key={[role, activeRole.scope_type, activeRole.scope_id].join(":")} role={role} locale={locale} linkedInstance={linkedInstance} quiet />} />
+  </>;
+
   return <>
     <section className="workspace-panel">
       <h1>{name} · {onboarding ? "Onboarding" : ready ? "Dashboard" : translate(locale,{nl:"Werkruimte",en:"Workspace",de:"Arbeitsbereich"})}</h1>
@@ -70,7 +78,7 @@ function LinkedWorkflow({ id, locale }: {id: string; locale: Locale}) {
   return <section className="workspace-panel"><h2>{translate(locale,{nl:"Geselecteerde workflow",en:"Workflow from your notification",de:"Workflow aus Ihrer Benachrichtigung"})}</h2><ApiState error={state.error} retry={state.reload}>{state.result && <OnboardingStep instance={state.result.data} locale={locale} />}</ApiState></section>;
 }
 
-function Onboarding({ role, locale, linkedInstance }: { role: string; locale: Locale; linkedInstance: string }) {
+function Onboarding({ role, locale, linkedInstance, quiet = false }: { role: string; locale: Locale; linkedInstance: string; quiet?: boolean }) {
   const { account, activeRole, refresh } = useSession();
   const nl = locale === "nl";
   const [availablePage, setAvailablePage] = useState(1);
@@ -102,7 +110,9 @@ function Onboarding({ role, locale, linkedInstance }: { role: string; locale: Lo
     } catch (failure) { setError(failure); }
     finally { setPending(false); }
   }
-  return <section className="workspace-panel"><h2>{translate(locale,{nl:"Onboardingstappen",en:"Onboarding steps",de:"Onboarding-Schritte"})}</h2>
+  // On the customer home nothing is shown until an onboarding workflow is published (the checklist covers the basics).
+  if (quiet && (!canView || !result || (result.available.length === 0 && result.instances.length === 0))) return null;
+  return <section className={quiet ? "ui-card ch-onboarding" : "workspace-panel"}><h2>{translate(locale,{nl:"Onboardingstappen",en:"Onboarding steps",de:"Onboarding-Schritte",fr:"Étapes d’intégration"})}</h2>
     {!canView ? <p>{translate(locale,{nl:"Er is geen onboarding beschikbaar in deze context.",en:"Onboarding isn’t available in this context.",de:"Onboarding ist in diesem Kontext nicht verfügbar."})}</p> :
       <ApiState error={state.error} retry={state.reload}>{result && <>
         {result.available.filter(({ category }) => category === "onboarding").map((workflow) => {
@@ -166,7 +176,7 @@ export function OnboardingStep({ instance, locale }: { instance: Instance; local
     {state.history && <ol className="flow-progress" aria-label={translate(locale,{nl:"Voortgang per stap",en:"Step progress",de:"Fortschritt pro Schritt"})}>{state.history.map(run => <li key={run.id}><strong>{run.step_key.replaceAll("_", " ")}</strong><small>{run.status.replaceAll("_", " ")}{run.finished_at ? " · " + new Date(run.finished_at).toLocaleString(locale) : ""}</small></li>)}</ol>}
     {currentStep?.deadline_at && <p>{translate(locale,{nl:"Deadline actieve stap",en:"Active step deadline",de:"Frist des aktiven Schritts"})}: <time dateTime={currentStep.deadline_at}>{new Date(currentStep.deadline_at).toLocaleString(locale)}</time></p>}
     {state.wake_at && <p>{translate(locale,{nl:"Volgende controle",en:"Next scheduled check",de:"Nächste geplante Prüfung"})}: <time dateTime={state.wake_at}>{new Date(state.wake_at).toLocaleString(locale)}</time></p>}
-    {state.blockers.length > 0 && <ul>{state.blockers.map(({ code, action }, index) => <li key={code + index}>{code.toLowerCase().replaceAll("_", " ")}{action === "verify_contact" ? <> · <Link href={`/${locale}/auth`}>{translate(locale,{nl:"E-mail verifiëren",en:"Verify your email",de:"E-Mail bestätigen"})}</Link></> : action === "await_review" ? <p>{translate(locale,{nl:"Je gegevens wachten op beoordeling. Vernieuw de status na bericht van je beoordelaar.",en:"Your evidence is awaiting review. Refresh after your reviewer responds.",de:"Ihre Nachweise warten auf Prüfung. Aktualisieren Sie, sobald Ihr Prüfer geantwortet hat."})}</p> : action === "wait" ? <p>{translate(locale,{nl:"Deze stap gaat verder na de geplande controle.",en:"This step resumes after the scheduled check.",de:"Dieser Schritt wird nach der geplanten Prüfung fortgesetzt."})}</p> : action === "check_email_delivery" ? <p>{translate(locale,{nl:"Controleer je inbox. Bij een onzekere bezorging moet een beheerder de provider controleren.",en:"Check your inbox. If delivery is uncertain, an administrator must verify provider acceptance.",de:"Prüfen Sie Ihren Posteingang. Ist die Zustellung unsicher, muss ein Administrator die Annahme beim Anbieter prüfen."})}</p> : action === "open_form" || action === "open_kyc" ? <p>{translate(locale,{nl:"Open het vereiste formulier hieronder en voltooi je gegevens.",en:"Open the required form below and complete your evidence.",de:"Öffnen Sie das erforderliche Formular unten und vervollständigen Sie Ihre Nachweise."})}</p> : <button type="button" onClick={current.reload}>{translate(locale,{nl:"Status opnieuw controleren",en:"Recheck step status",de:"Schrittstatus erneut prüfen"})}</button>}</li>)}</ul>}
+    {state.blockers.length > 0 && <ul>{state.blockers.map(({ code, action }, index) => <li key={code + index}>{code.toLowerCase().replaceAll("_", " ")}{action === "verify_contact" ? <> · <Link href={`/${locale}/verify-email`}>{translate(locale,{nl:"E-mail verifiëren",en:"Verify your email",de:"E-Mail bestätigen",fr:"Vérifier votre e-mail"})}</Link></> : action === "await_review" ? <p>{translate(locale,{nl:"Je gegevens wachten op beoordeling. Vernieuw de status na bericht van je beoordelaar.",en:"Your evidence is awaiting review. Refresh after your reviewer responds.",de:"Ihre Nachweise warten auf Prüfung. Aktualisieren Sie, sobald Ihr Prüfer geantwortet hat."})}</p> : action === "wait" ? <p>{translate(locale,{nl:"Deze stap gaat verder na de geplande controle.",en:"This step resumes after the scheduled check.",de:"Dieser Schritt wird nach der geplanten Prüfung fortgesetzt."})}</p> : action === "check_email_delivery" ? <p>{translate(locale,{nl:"Controleer je inbox. Bij een onzekere bezorging moet een beheerder de provider controleren.",en:"Check your inbox. If delivery is uncertain, an administrator must verify provider acceptance.",de:"Prüfen Sie Ihren Posteingang. Ist die Zustellung unsicher, muss ein Administrator die Annahme beim Anbieter prüfen."})}</p> : action === "open_form" || action === "open_kyc" ? <p>{translate(locale,{nl:"Open het vereiste formulier hieronder en voltooi je gegevens.",en:"Open the required form below and complete your evidence.",de:"Öffnen Sie das erforderliche Formular unten und vervollständigen Sie Ihre Nachweise."})}</p> : <button type="button" onClick={current.reload}>{translate(locale,{nl:"Status opnieuw controleren",en:"Recheck step status",de:"Schrittstatus erneut prüfen"})}</button>}</li>)}</ul>}
     <div className="workspace-actions">
       {canContinue && currentStep?.form_id && <button type="button" disabled={pending} onClick={() => void act("form")}>{translate(locale,{nl:"Formulier openen",en:"Open form",de:"Formular öffnen"})}</button>}
       {canContinue && currentStep?.form_actions?.map(({ action_key: key }) => <button key={key} type="button" disabled={pending} onClick={() => void act("form", key)}>{key.replaceAll("_", " ")}</button>)}

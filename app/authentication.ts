@@ -12,9 +12,9 @@ export type MfaStatus = {
 };
 
 export function authLocale(path: string): Locale {
-  const prefix = path.match(/^\/(en|de)(?:\/|$)/)?.[1];
+  const prefix = path.match(/^\/(nl|en|de|fr)(?:\/|$)/)?.[1];
   const query = new URL(path, "https://local.invalid").searchParams.get("locale");
-  return (prefix ?? (query === "en" || query === "de" ? query : "nl")) as Locale;
+  return (prefix ?? (query === "en" || query === "de" || query === "fr" ? query : "nl")) as Locale;
 }
 
 /** Only local business destinations; never return to an authentication flow. */
@@ -31,11 +31,12 @@ export function mfaHref(returnTo: string, fresh = false): string {
   const locale = authLocale(returnTo);
   const params = new URLSearchParams({ locale, return_to: safeAuthReturn(returnTo, `/${locale}/dashboard`) });
   if (fresh) params.set("purpose", "sensitive");
-  return "/login/mfa?" + params;
+  params.delete("locale");
+  return `/${locale}/login/mfa?` + params;
 }
 
 export function redirectForMfa(details: unknown): void {
-  if (typeof window === "undefined" || window.location.pathname === "/login/mfa") return;
+  if (typeof window === "undefined" || /^(?:\/(?:nl|en|de|fr))?\/login\/mfa\/?$/.test(window.location.pathname)) return;
   const fresh = !details || typeof details !== "object" || !("fresh_required" in details) || details.fresh_required !== false;
   window.location.replace(mfaHref(window.location.pathname + window.location.search, fresh) + "&required=1");
 }

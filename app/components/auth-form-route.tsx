@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import type { ComponentProps } from "react";
 import { TemplateAuth } from "./template-auth";
 import { routeLocale, type LocaleParams } from "../locale-route";
-import type { CmsLocale } from "../cms";
 
 type Mode = ComponentProps<typeof TemplateAuth>["mode"];
 

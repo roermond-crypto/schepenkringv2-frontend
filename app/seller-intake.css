@@ -44,3 +44,18 @@
 @media (max-width: 900px) { .seller-modern .seller-layout { grid-template-columns: minmax(0, 1fr); } .seller-modern .seller-aside { display: grid; grid-template-columns: 1fr 1fr; } .seller-modern .seller-aside > img { height: 100%; min-height: 260px; } }
 @media (max-width: 600px) { .seller-modern { padding: 32px 16px 48px; } .seller-modern .seller-intro { margin-bottom: 28px; } .seller-modern .seller-intro > p:last-child { font-size: 16px; } .seller-modern .seller-card, .seller-modern.quick-start .seller-card { padding: 24px 20px; border-radius: 17px; } .seller-modern .seller-fields { grid-template-columns: minmax(0, 1fr); gap: 18px; } .seller-modern .seller-aside { grid-template-columns: minmax(0, 1fr); } .seller-modern .seller-aside > img { height: 200px; min-height: 0; } .seller-modern form > button, .seller-modern fieldset > button { width: 100%; margin-right: 0; } .seller-modern .address-marina-picker { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { .seller-modern :is(input,textarea,select) { transition: none; } }
+
+/* Seller sign-up polish (track F): same calm system as the auth pages. */
+.seller-modern { font-family: var(--ui-font, Geist, Inter, system-ui, sans-serif); color: var(--ui-navy-900, #0b1f33); }
+.seller-modern .seller-eyebrow { border: 0; border-radius: 999px; background: var(--ui-teal-50, #f0f8fb); color: var(--ui-teal-600, #0b6d96); font-weight: 600; }
+.seller-modern .seller-intro h1 { font-family: var(--ui-font-display); font-weight: 400; font-size: clamp(38px, 4.4vw, 58px); line-height: 1.04; letter-spacing: -.012em; color: var(--ui-navy-900, #0b1f33); }
+.seller-modern .seller-card { border-color: var(--ui-line, #e3e8ef); border-radius: 18px; box-shadow: var(--ui-shadow-card); }
+.seller-modern .seller-card h2, .seller-modern legend { color: var(--ui-navy-900, #0b1f33); font-weight: 600; letter-spacing: -.02em; }
+.seller-modern :is(input, textarea, select) { border-color: var(--ui-line-strong, #cfd7e2); background-color: #fff; border-radius: 11px; }
+.seller-modern :is(input, textarea, select):focus { border-color: var(--ui-teal-600, #0b6d96); box-shadow: 0 0 0 4px rgba(11, 109, 150, .12); }
+.seller-modern input[type="file"] { min-height: 0; padding: 22px 18px; border: 1.5px dashed #b9cbd8; border-radius: 14px; background: var(--ui-teal-50, #f0f8fb); color: var(--ui-text-2, #4f5d6e); font-size: 14px; cursor: pointer; }
+.seller-modern input[type="file"]::file-selector-button { margin-right: 14px; padding: 9px 16px; border: 1px solid var(--ui-line-strong, #cfd7e2); border-radius: 9px; background: #fff; color: var(--ui-navy-900, #0b1f33); font: inherit; font-weight: 600; cursor: pointer; }
+.seller-modern form > button, .seller-modern fieldset > button { border-color: var(--ui-navy-900, #0b1f33); background: var(--ui-navy-900, #0b1f33); box-shadow: 0 1px 2px rgba(11, 31, 51, .2); }
+.seller-modern button:hover:not(:disabled):not(.seller-secondary) { background: var(--ui-navy-800, #12304b); }
+.seller-modern .seller-aside { border-color: var(--ui-line, #e3e8ef); border-radius: 18px; box-shadow: var(--ui-shadow-card); }
+.seller-modern details summary { cursor: pointer; }

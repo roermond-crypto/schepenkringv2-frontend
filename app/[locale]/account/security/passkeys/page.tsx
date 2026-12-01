@@ -1,9 +1,8 @@
-import PasskeysPage, { metadata } from "../../../../account/security/passkeys/page";
+import { AuthenticationSecurity } from "../../../../components/authentication-security";
 import { routeLocale, type LocaleParams } from "../../../../locale-route";
 
-export { metadata };
+export const metadata = { title: "Passkeys", robots: { index: false, follow: false } };
 
 export default async function Page({ params }: LocaleParams) {
-  await routeLocale(params, ["nl"]);
-  return <PasskeysPage />;
+  return <AuthenticationSecurity locale={await routeLocale(params)} settings passkeys />;
 }

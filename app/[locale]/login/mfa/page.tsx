@@ -1,9 +1,8 @@
-import MfaPage, { metadata } from "../../../login/mfa/page";
+import { AuthenticationSecurity } from "../../../components/authentication-security";
 import { routeLocale, type LocaleParams } from "../../../locale-route";
 
-export { metadata };
+export const metadata = { title: "Confirm your identity", robots: { index: false, follow: false } };
 
 export default async function Page({ params }: LocaleParams) {
-  await routeLocale(params, ["nl"]);
-  return <MfaPage />;
+  return <AuthenticationSecurity locale={await routeLocale(params)} />;
 }

@@ -3,19 +3,22 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { mfaHref } from "../authentication";
-import type { Locale } from "../i18n";
+import { translate, type Locale } from "../i18n";
 
 export function MfaRedirect() {
-  const [href, setHref] = useState("/login/mfa");
+  const [href, setHref] = useState("/nl/login/mfa");
+  const [locale, setLocale] = useState<Locale>("nl");
   useEffect(() => {
-    setHref(mfaHref(window.location.pathname + window.location.search, true));
+    const next = mfaHref(window.location.pathname + window.location.search, true);
+    setHref(next);
+    setLocale((next.split("/")[1] as Locale) || "nl");
   }, []);
-  return <p role="status"><Link href={href}>Continue to identity verification</Link></p>;
+  return <p role="status"><Link href={href}>{translate(locale, { nl: "Ga verder naar identiteitsbevestiging", en: "Continue to identity verification", de: "Weiter zur Identitätsbestätigung", fr: "Continuer vers la vérification d’identité" })}</Link></p>;
 }
 
 export function SecuritySettingsLink({ locale = "en" }: { locale?: Locale }) {
-  return <section className="workspace-panel"><h2>{locale === "nl" ? "Accountbeveiliging" : "Account security"}</h2>
-    <p>{locale === "nl" ? "Beheer je verificatiemethoden op de beveiligingspagina." : "Manage your verification methods on the security page."}</p>
-    <Link href={`/account/security?locale=${locale}`}>{locale === "nl" ? "Beveiligingsinstellingen openen" : "Open security settings"}</Link>
+  return <section className="workspace-panel"><h2>{translate(locale, { nl: "Accountbeveiliging", en: "Account security", de: "Kontosicherheit", fr: "Sécurité du compte" })}</h2>
+    <p>{translate(locale, { nl: "Beheer je verificatiemethoden op de beveiligingspagina.", en: "Manage your verification methods on the security page.", de: "Verwalten Sie Ihre Bestätigungsmethoden auf der Sicherheitsseite.", fr: "Gérez vos méthodes de vérification sur la page de sécurité." })}</p>
+    <Link href={`/${locale}/account/security`}>{translate(locale, { nl: "Beveiligingsinstellingen openen", en: "Open security settings", de: "Sicherheitseinstellungen öffnen", fr: "Ouvrir les paramètres de sécurité" })}</Link>
   </section>;
 }
