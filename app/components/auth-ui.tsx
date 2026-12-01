@@ -6,7 +6,7 @@
  */
 import Link from "next/link";
 import { useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Anchor, MailCheck, ShieldCheck } from "lucide-react";
+import { MailCheck, ShieldCheck } from "lucide-react";
 import { LanguagePicker } from "./language-picker";
 import { pwaBrand } from "../pwa-brand";
 import { navigationCopy } from "../public-navigation";
@@ -60,7 +60,7 @@ export function AuthLayout({ locale, visual = "login", children }: { locale: Loc
   const story = visuals[visual];
   return <main className="auth-shell" id="inhoud" lang={locale}>
     <aside className="auth-visual" style={{ backgroundImage: `url(${story.image})` }}>
-      <Link className="auth-brand" href={`/${locale}`}><span className="auth-brand-mark"><Anchor size={20} aria-hidden="true" /></span><span>{pwaBrand.name}</span></Link>
+      <Link className="auth-brand" href={`/${locale}`}><span className="auth-brand-mark">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/shield.png" alt="" width={34} height={34} /></span><span>{pwaBrand.name}</span></Link>
       <div className="auth-story">
         <p className="auth-kicker">{t(story.kicker)}</p>
         <h2 className="auth-display">{t(story.title[0])} <AccentLast text={t(story.title[1])} /></h2>

@@ -1,19 +1,10 @@
 import { ImageResponse } from "next/og";
-import { pwaBrand } from "./pwa-brand";
+import { brandIcon } from "./brand-icon";
 
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
 
+// Browser tab / PWA icon: the logo shield on a transparent background.
 export default function Icon() {
-  return new ImageResponse(
-    <div style={{
-      width: "100%", height: "100%", display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", background: pwaBrand.color,
-      color: "#fff", fontSize: "36vw", fontWeight: 700,
-    }}>
-      {pwaBrand.mark}
-      <div style={{ display: "flex", width: "52%", height: "3%", background: "#49c8b6", borderRadius: 12 }} />
-    </div>,
-    size,
-  );
+  return new ImageResponse(brandIcon(size.width, { opaque: false }), size);
 }
