@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useRef, useState, type FormEvent } from "react";
 import { mutation } from "../api-client";
 import { ApiState, useApi } from "./api-state";
@@ -87,10 +88,10 @@ export function ReleaseReview({ locale }: { locale: Locale }) {
       </details>
       <form className="office-fields" onSubmit={sign}>
         <h4>{t("Final sign-off", "Definitieve goedkeuring")}</h4>
-        <label>{t("Decision", "Besluit")}<select value={decision} disabled={action.busy} onChange={event => { setDecision(event.target.value); setConfirmed(false); }}>
+        <label>{t("Decision", "Besluit")}<Select value={decision} disabled={action.busy} onChange={event => { setDecision(event.target.value); setConfirmed(false); }}>
           <option value="rejected">{t("Reject release", "Release afwijzen")}</option>
           <option value="approved" disabled={!current.ready || current.blockers.length > 0}>{t("Approve release", "Release goedkeuren")}</option>
-        </select></label>
+        </Select></label>
         <label>{t("Review notes", "Beoordelingsnotities")}<textarea required minLength={3} maxLength={1000} rows={3} value={notes} disabled={action.busy} onChange={event => setNotes(event.target.value)} /></label>
         <label className="office-check"><input type="checkbox" checked={confirmed} disabled={action.busy} onChange={event => setConfirmed(event.target.checked)} />
           {t("I reviewed the evidence for this build and brand.", "Ik heb het bewijs voor deze build en dit merk beoordeeld.")}</label>

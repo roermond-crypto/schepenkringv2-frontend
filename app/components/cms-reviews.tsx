@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useState } from "react";
 import { api, ApiError, errorMessage, mutation } from "../api-client";
 import type { CmsLocale, Snapshot } from "../cms";
@@ -35,9 +36,9 @@ export function CmsReviews({actorId}: {actorId: string}) {
     finally { setBusy(false); }
   }
   return <details className="cms-card"><summary>Redactionele reviewqueue</summary><div className="cms-stack">
-    <label>Reviewstatus <select disabled={busy} value={status} onChange={e => {setStatus(e.target.value); setRows(undefined); setPreview(undefined);}}>
+    <label>Reviewstatus <Select disabled={busy} value={status} onChange={e => {setStatus(e.target.value); setRows(undefined); setPreview(undefined);}}>
       <option value="pending">In beoordeling</option><option value="approved">Goedgekeurd</option><option value="changes_requested">Wijzigingen gevraagd</option><option value="withdrawn">Ingetrokken</option>
-    </select></label>
+    </Select></label>
     <button type="button" disabled={busy} onClick={load}>Reviews laden</button>
     {error && <p role="alert">{error}</p>}
     {rows?.length === 0 && <p>Geen reviews gevonden.</p>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import { useState, type FormEvent } from "react";
 import { ApiError, errorMessage, mutation } from "../api-client";
@@ -60,7 +61,7 @@ export function FormsManager() {
     <form className="ag-toolbar" role="search" onSubmit={(event) => { event.preventDefault(); setSearch(String(new FormData(event.currentTarget).get("search")).trim()); setPage(1); }}>
       <label className="ag-search"><Search size={16} aria-hidden="true" /><input type="search" name="search" maxLength={100} defaultValue={search} placeholder={t("Zoek een formulier…", "Search forms…", "Formular suchen…", "Rechercher un formulaire…")} aria-label={t("Zoeken", "Search", "Suchen", "Rechercher")} /></label>
       <nav className="ag-seg" aria-label={t("Doel", "Purpose", "Zweck", "Finalité")}>{purposes.map(value => <button key={value || "all"} type="button" aria-pressed={purpose === value} onClick={() => { setPurpose(value); setPage(1); }}>{value ? t(...purposeNames[value]) : t("Alle", "All", "Alle", "Tous")}</button>)}</nav>
-      <select className="ag-select" value={status} aria-label={t("Status", "Status", "Status", "Statut")} onChange={event => { setStatus(event.target.value); setPage(1); }}><option value="">{t("Alle statussen", "All statuses", "Alle Status", "Tous les statuts")}</option><option value="draft">{t("Concept", "Draft", "Entwurf", "Brouillon")}</option><option value="active">{t("Actief", "Active", "Aktiv", "Actif")}</option><option value="archived">{t("Gearchiveerd", "Archived", "Archiviert", "Archivé")}</option></select>
+      <Select className="ag-select" value={status} aria-label={t("Status", "Status", "Status", "Statut")} onChange={event => { setStatus(event.target.value); setPage(1); }}><option value="">{t("Alle statussen", "All statuses", "Alle Status", "Tous les statuts")}</option><option value="draft">{t("Concept", "Draft", "Entwurf", "Brouillon")}</option><option value="active">{t("Actief", "Active", "Aktiv", "Actif")}</option><option value="archived">{t("Gearchiveerd", "Archived", "Archiviert", "Archivé")}</option></Select>
     </form>
     <ApiState error={list.error} retry={list.reload}>
       {!list.result && !list.error && <Skeleton rows={3} height={60} />}
@@ -171,31 +172,31 @@ function FormEditor({ form, onSaved }: { form?: Definition; onSaved: (id: string
       </ApiState>}
       {previewOpen && <>
         {form.latest_version && <FormPreview formId={form.id} versionId={form.latest_version.id} />}
-        <label>{t("Voorbeeldtaal", "Preview language", "Vorschausprache")} <select value={locale} onChange={(event) => setLocale(event.target.value)}>
+        <label>{t("Voorbeeldtaal", "Preview language", "Vorschausprache")} <Select value={locale} onChange={(event) => setLocale(event.target.value)}>
           <option value="en">{t("Engels", "English", "Englisch")}</option><option value="nl">{t("Nederlands", "Dutch", "Niederländisch")}</option><option value="de">{t("Duits", "German", "Deutsch")}</option>
-        </select></label>
+        </Select></label>
         <ApiState error={preview.error} retry={preview.reload}>{preview.result && <pre className="workspace-json">{JSON.stringify(preview.result.data.schema ?? preview.result.data, null, 2)}</pre>}</ApiState>
       </>}
     </>}
     {form?.status !== "archived" && <form className="workspace-fields form-editor" onSubmit={submit} onChange={() => setDirty(true)} aria-busy={pending}>
-      {form && <label>{t("Actie", "Action", "Aktion")} <select value={action} onChange={(event) => { setAction(event.target.value); setError(undefined); }}>
+      {form && <label>{t("Actie", "Action", "Aktion")} <Select value={action} onChange={(event) => { setAction(event.target.value); setError(undefined); }}>
         <option value="save">{t("Nieuwe conceptversie opslaan", "Save new draft version", "Neue Entwurfsversion speichern")}</option><option value="clone">{t("Kopiëren", "Clone", "Duplizieren")}</option>
         {form.latest_version?.status === "draft" && <option value="publish">{t("Een conceptversie publiceren", "Publish a draft version", "Eine Entwurfsversion veröffentlichen")}</option>}
         <option value="archive">{t("Archiveren", "Archive", "Archivieren")}</option>
-      </select></label>}
+      </Select></label>}
       {(action === "create" || action === "clone") && <>
         <label>{t("Formuliernaam", "Form name", "Formularname")}<input name="name" required maxLength={160} /></label>
         <label>{t("Formuliersleutel", "Form key", "Formularschlüssel")}<input name="key" required pattern="[a-z][a-z0-9_]*" maxLength={64} /></label>
       </>}
       {action === "create" && <>
-        <label>{t("Doel", "Purpose", "Zweck")}<select name="purpose"><option value="general">{t("Algemeen", "General", "Allgemein")}</option><option value="kyc">KYC</option><option value="yacht_attributes">{t("Jachtkenmerken", "Yacht attributes", "Yachtmerkmale")}</option></select></label>
-        <label>{t("Doelgroep", "Target", "Zielobjekt")}<select name="target"><option value="user">{t("Persoon", "Person", "Person")}</option><option value="organization">{t("Organisatie", "Organization", "Organisation")}</option><option value="yacht">{t("Jacht", "Yacht", "Yacht")}</option></select></label>
+        <label>{t("Doel", "Purpose", "Zweck")}<Select name="purpose"><option value="general">{t("Algemeen", "General", "Allgemein")}</option><option value="kyc">KYC</option><option value="yacht_attributes">{t("Jachtkenmerken", "Yacht attributes", "Yachtmerkmale")}</option></Select></label>
+        <label>{t("Doelgroep", "Target", "Zielobjekt")}<Select name="target"><option value="user">{t("Persoon", "Person", "Person")}</option><option value="organization">{t("Organisatie", "Organization", "Organisation")}</option><option value="yacht">{t("Jacht", "Yacht", "Yacht")}</option></Select></label>
       </>}
       {(action === "save" || action === "create") && <FormBuilder schema={schema} onChange={next => {setSchema(next);setDirty(true);}} />}
-      {action === "publish" && <label>{t("Conceptversie", "Draft version", "Entwurfsversion")}<select name="version_id" required>
+      {action === "publish" && <label>{t("Conceptversie", "Draft version", "Entwurfsversion")}<Select name="version_id" required>
         {form?.latest_version?.status === "draft" && <option value={form.latest_version.id}>{t("Versie", "Version", "Version")} {form.latest_version.version_no}</option>}
         {versions.result?.data.filter((version) => version.status === "draft" && version.id !== form?.latest_version?.id).map((version) => <option key={version.id} value={version.id}>{t("Versie", "Version", "Version")} {version.version_no}</option>)}
-      </select></label>}
+      </Select></label>}
       <label>{t("Reden van wijziging", "Change reason", "Änderungsgrund")}<input name="reason" required maxLength={250} /></label>
       <FieldErrors failure={error}/>
       {form && error instanceof ApiError && error.status === 409 && <button type="button" onClick={() => onSaved(form.id)}>{t("Laatste formulier laden (wijzigingen verwerpen)", "Load latest form (discard edits)", "Neuestes Formular laden (Änderungen verwerfen)")}</button>}

@@ -1,3 +1,4 @@
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ListingCards } from "./marketplace-cards";
@@ -54,11 +55,11 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
     const value = key === "vessel_type" ? selectedType : field(key);
     const options = values?.[key] ?? [];
     const display = (option: string) => key === "vessel_type" ? vesselName(option, locale) : option;
-    return <label className="ym-field">{title}<select name={key === "vessel_type" ? "vessel_type[]" : key} defaultValue={value || ""}>
+    return <label className="ym-field">{title}<Select name={key === "vessel_type" ? "vessel_type[]" : key} defaultValue={value || ""}>
       <option value="">{t("Alle", "All", "Alle", "Tous")}</option>
       {value && !options.some(option => option.value === value) && <option value={value}>{display(value)}</option>}
       {options.map(option => <option key={option.value} value={option.value}>{display(option.value)} ({option.count})</option>)}
-    </select></label>;
+    </Select></label>;
   };
   const range = (from: string, to: string, label: string, unit: string, step = "1", placeholders: [string, string] = ["", ""]) => <fieldset className="ym-range"><legend>{label}{unit && <span> ({unit})</span>}</legend>
     <input name={from} type="number" min={0} step={step} defaultValue={field(from)} placeholder={placeholders[0] || t("Min", "Min", "Min", "Min")} aria-label={`${label} ${t("vanaf", "from", "ab", "de")}`} />
@@ -89,9 +90,9 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
         <p className="ym-hero-lead">{t("Zorgvuldig gecontroleerde advertenties, begeleid door gecertificeerde makelaars. Vrij te bekijken, zonder account.", "Carefully checked listings, guided by certified brokers. Free to browse, no account needed.", "Sorgfältig geprüfte Inserate, begleitet von zertifizierten Maklern. Frei zugänglich, ohne Konto.", "Des annonces soigneusement vérifiées, accompagnées par des courtiers certifiés. Consultation libre, sans compte.")}</p>
         <form className="ym-hero-search" action={marketplace} role="search">
           <label className="ym-hero-field ym-hero-field-wide"><span>{t("Merk of model", "Make or model", "Marke oder Modell", "Marque ou modèle")}</span><input name="q" type="search" minLength={2} maxLength={80} defaultValue={field("q")} placeholder={t("Bijvoorbeeld Sealord", "e.g. Sealord", "z. B. Sealord", "p. ex. Sealord")} /></label>
-          <label className="ym-hero-field"><span>{t("Type", "Type", "Typ", "Type")}</span><select name="vessel_type[]" defaultValue={selectedType}><option value="">{t("Alle types", "All types", "Alle Typen", "Tous les types")}</option>{(values?.vessel_type ?? []).map(option => <option key={option.value} value={option.value}>{vesselName(option.value, locale)}</option>)}</select></label>
+          <label className="ym-hero-field"><span>{t("Type", "Type", "Typ", "Type")}</span><Select name="vessel_type[]" defaultValue={selectedType}><option value="">{t("Alle types", "All types", "Alle Typen", "Tous les types")}</option>{(values?.vessel_type ?? []).map(option => <option key={option.value} value={option.value}>{vesselName(option.value, locale)}</option>)}</Select></label>
           <label className="ym-hero-field"><span>{t("Max. prijs", "Max. price", "Max. Preis", "Prix max.")}</span><input name="max_amount" type="number" min={0} step="1000" inputMode="numeric" defaultValue={field("max_amount")} placeholder={currency} /></label>
-          <label className="ym-hero-field"><span>{t("Locatie", "Location", "Standort", "Emplacement")}</span><select name="location" defaultValue={field("location")}><option value="">{t("Overal", "Anywhere", "Überall", "Partout")}</option>{(values?.location ?? []).map(option => <option key={option.value} value={option.value}>{option.value}</option>)}</select></label>
+          <label className="ym-hero-field"><span>{t("Locatie", "Location", "Standort", "Emplacement")}</span><Select name="location" defaultValue={field("location")}><option value="">{t("Overal", "Anywhere", "Überall", "Partout")}</option>{(values?.location ?? []).map(option => <option key={option.value} value={option.value}>{option.value}</option>)}</Select></label>
           <button type="submit" className="ym-btn ym-btn-primary"><Search size={16} aria-hidden="true" />{t("Zoeken", "Search", "Suchen", "Rechercher")}</button>
         </form>
         {(values?.vessel_type?.length ?? 0) > 0 && <nav className="ym-type-chips" aria-label={t("Snel filteren op type", "Quick filter by type", "Schnellfilter nach Typ", "Filtre rapide par type")}>
@@ -109,10 +110,10 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
           {select("make", t("Merk", "Make", "Marke", "Marque"))}
           {select("location", t("Locatie", "Location", "Standort", "Emplacement"))}
           {range("min_amount", "max_amount", t("Prijs", "Price", "Preis", "Prix"), currency, "1000")}
-          <label className="ym-field">{t("Valuta", "Currency", "Währung", "Devise")}<select name="currency" defaultValue={field("currency")}>
+          <label className="ym-field">{t("Valuta", "Currency", "Währung", "Devise")}<Select name="currency" defaultValue={field("currency")}>
             <option value="">{t("Alle valuta", "All currencies", "Alle Währungen", "Toutes devises")}</option>
             {Array.from(new Set(["EUR", "GBP", "USD", "CHF", ...(values?.price.map(x => x.currency) ?? [])])).map(code => <option key={code}>{code}</option>)}
-          </select></label>
+          </Select></label>
           {range("year_min", "year_max", t("Bouwjaar", "Build year", "Baujahr", "Année"), "", "1", [String(values?.build_year?.min ?? ""), String(values?.build_year?.max ?? "")])}
           {range("min_metres", "max_metres", t("Lengte", "Length", "Länge", "Longueur"), "m", "0.1", [values?.loa_cm ? String(Math.floor(values.loa_cm.min / 100)) : "", values?.loa_cm ? String(Math.ceil(values.loa_cm.max / 100)) : ""])}
           <label className="ym-check"><input name="include_sold" type="checkbox" value="1" defaultChecked={field("include_sold") === "1"} /> {t("Ook verkochte jachten tonen", "Also show sold yachts", "Auch verkaufte Yachten anzeigen", "Afficher aussi les yachts vendus")}</label>

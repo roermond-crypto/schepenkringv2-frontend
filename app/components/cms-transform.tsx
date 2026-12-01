@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useRef, useState } from "react";
 import { chosenVariant, mediaPath, readyVariants, type Asset } from "../cms";
 
@@ -74,13 +75,13 @@ export function MediaTransform({asset, disabled, generate}: {
     <fieldset className="cms-stack cms-fieldset" disabled={disabled}>
       <canvas ref={canvas} className="cms-media-preview" role="img" aria-label="Benadering van de bewerkte uitsnede" hidden={!valid} />
       <div className="cms-fields">
-        <label>Bron <select value={recipe.parent_variant_id ?? ""} onChange={e => update({parent_variant_id:e.target.value || null, crop:null, rotate_deg:0, flip_h:false, focal_point:null})}>
+        <label>Bron <Select value={recipe.parent_variant_id ?? ""} onChange={e => update({parent_variant_id:e.target.value || null, crop:null, rotate_deg:0, flip_h:false, focal_point:null})}>
           <option value="">Ongewijzigd origineel</option>{readyVariants(asset).map(v => <option key={v.id} value={v.id}>{v.recipe?.profile} · {v.width}×{v.height} · {v.format} · {v.id.slice(-6)}</option>)}
-        </select></label>
-        <label>Profiel <select value={recipe.profile} onChange={e => update({profile:e.target.value, focal_point:null})}>
+        </Select></label>
+        <label>Profiel <Select value={recipe.profile} onChange={e => update({profile:e.target.value, focal_point:null})}>
           {["display","hero_desktop","hero_mobile","listing_card","avatar"].map(p => <option key={p}>{p}</option>)}
-        </select></label>
-        <label>Rotatie <select value={recipe.rotate_deg} onChange={e => update({rotate_deg:Number(e.target.value)})}>{[0,90,180,270].map(n => <option key={n} value={n}>{n}°</option>)}</select></label>
+        </Select></label>
+        <label>Rotatie <Select value={recipe.rotate_deg} onChange={e => update({rotate_deg:Number(e.target.value)})}>{[0,90,180,270].map(n => <option key={n} value={n}>{n}°</option>)}</Select></label>
         <label>Horizontaal spiegelen <input type="checkbox" checked={recipe.flip_h} onChange={e => update({flip_h:e.target.checked})} /></label>
       </div>
       <label>Uitsnede aanpassen <input type="checkbox" checked={recipe.crop !== null} onChange={e => update({crop:e.target.checked ? full : null})} /></label>

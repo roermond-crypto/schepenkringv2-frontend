@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { fieldText, internalHref, type Section, type Snapshot } from "../cms";
 import { CmsPicture } from "./cms-image";
@@ -11,15 +12,15 @@ export function StructuredDocumentEditor({blocks, update, locale, tokens, signer
   const types = ["heading", "paragraph", "list", "table", "page_break", "signature", "initials", "date_signed", "spacer"];
   function add(type: string) {update([...blocks, type === "heading" ? {type, level: 2, text: ""} : type === "paragraph" ? {type, text: "", style: "normal", align: "left"} : type === "list" ? {type, ordered: false, items: [""]} : type === "table" ? {type, header: true, rows: [["", ""]]} : ["signature", "initials", "date_signed"].includes(type) ? {type, role: "buyer"} : type === "spacer" ? {type, height_mm: 10} : {type}]);}
   return <div className="contract-blocks">{blocks.map((block, index) => <fieldset key={index}><legend>{index + 1}. {block.type.replaceAll("_", " ")}</legend>
-    {block.text !== undefined && <><label>{t("Text", "Tekst", "Text")}<textarea value={block.text} maxLength={5000} onChange={e => edit(index, {text: e.target.value})} /></label><label>{t("Insert approved token", "Toegestane variabele invoegen", "Zugelassene Variable einfügen")}<select value="" onChange={e => {if (e.target.value) edit(index, {text: block.text + "{{" + e.target.value + "}}"});}}><option value="">—</option>{tokens.map(token => <option key={token.key} value={token.key}>{token.key}</option>)}</select></label></>}
-    {block.type === "heading" && <label>{t("Heading level", "Kopniveau", "Überschriftenebene")}<select value={block.level} onChange={e => edit(index, {level: Number(e.target.value)})}>{[1, 2, 3].map(value => <option key={value}>{value}</option>)}</select></label>}
-    {block.type === "paragraph" && <div className="workspace-actions"><label>{t("Style", "Stijl", "Stil")}<select value={block.style ?? "normal"} onChange={e => edit(index, {style: e.target.value})}>{["normal", "bold", "italic"].map(value => <option key={value}>{value}</option>)}</select></label><label>{t("Alignment", "Uitlijning", "Ausrichtung")}<select value={block.align ?? "left"} onChange={e => edit(index, {align: e.target.value})}>{["left", "center", "right", "justify"].map(value => <option key={value}>{value}</option>)}</select></label></div>}
+    {block.text !== undefined && <><label>{t("Text", "Tekst", "Text")}<textarea value={block.text} maxLength={5000} onChange={e => edit(index, {text: e.target.value})} /></label><label>{t("Insert approved token", "Toegestane variabele invoegen", "Zugelassene Variable einfügen")}<Select value="" onChange={e => {if (e.target.value) edit(index, {text: block.text + "{{" + e.target.value + "}}"});}}><option value="">—</option>{tokens.map(token => <option key={token.key} value={token.key}>{token.key}</option>)}</Select></label></>}
+    {block.type === "heading" && <label>{t("Heading level", "Kopniveau", "Überschriftenebene")}<Select value={block.level} onChange={e => edit(index, {level: Number(e.target.value)})}>{[1, 2, 3].map(value => <option key={value}>{value}</option>)}</Select></label>}
+    {block.type === "paragraph" && <div className="workspace-actions"><label>{t("Style", "Stijl", "Stil")}<Select value={block.style ?? "normal"} onChange={e => edit(index, {style: e.target.value})}>{["normal", "bold", "italic"].map(value => <option key={value}>{value}</option>)}</Select></label><label>{t("Alignment", "Uitlijning", "Ausrichtung")}<Select value={block.align ?? "left"} onChange={e => edit(index, {align: e.target.value})}>{["left", "center", "right", "justify"].map(value => <option key={value}>{value}</option>)}</Select></label></div>}
     {block.type === "list" && <><label>{t("One item per line", "Eén item per regel", "Ein Eintrag pro Zeile")}<textarea value={block.items?.join("\n") ?? ""} onChange={e => edit(index, {items: e.target.value.split("\n")})} /></label><label><input type="checkbox" checked={block.ordered ?? false} onChange={e => edit(index, {ordered: e.target.checked})} />{t("Numbered list", "Genummerde lijst", "Nummerierte Liste")}</label></>}
     {block.type === "table" && <><label>{t("One row per line, columns separated by tabs", "Eén rij per regel, kolommen gescheiden door tabs", "Eine Zeile pro Zeile, Spalten durch Tabulatoren getrennt")}<textarea value={block.rows?.map(row => row.join("\t")).join("\n") ?? ""} onChange={e => edit(index, {rows: e.target.value.split("\n").map(row => row.split("\t"))})} /></label><label><input type="checkbox" checked={block.header ?? false} onChange={e => edit(index, {header: e.target.checked})} />{t("Header row", "Kopregel", "Kopfzeile")}</label></>}
-    {["signature", "initials", "date_signed"].includes(block.type) && <label>{t("Signer role", "Ondertekenaarsrol", "Unterzeichnerrolle")}<select value={block.role} onChange={e => edit(index, {role: e.target.value})}>{signerRoles.map(value => <option key={value}>{value}</option>)}</select></label>}
+    {["signature", "initials", "date_signed"].includes(block.type) && <label>{t("Signer role", "Ondertekenaarsrol", "Unterzeichnerrolle")}<Select value={block.role} onChange={e => edit(index, {role: e.target.value})}>{signerRoles.map(value => <option key={value}>{value}</option>)}</Select></label>}
     {block.type === "spacer" && <label>mm<input type="number" min={1} max={200} value={block.height_mm} onChange={e => edit(index, {height_mm: Number(e.target.value)})} /></label>}
     <div className="workspace-actions"><button type="button" aria-label={t("Move block up", "Blok omhoog", "Block nach oben")} disabled={index === 0} onClick={() => {const next = [...blocks]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; update(next);}}>↑</button><button type="button" aria-label={t("Move block down", "Blok omlaag", "Block nach unten")} disabled={index === blocks.length - 1} onClick={() => {const next = [...blocks]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; update(next);}}>↓</button><button type="button" onClick={() => update(blocks.filter((_, i) => i !== index))}>{t("Remove block", "Blok verwijderen", "Block entfernen")}</button></div>
-  </fieldset>)}<label>{t("Add document block", "Documentblok toevoegen", "Dokumentblock hinzufügen")}<select value="" onChange={e => {if (e.target.value) add(e.target.value);}}><option value="">—</option>{types.map(type => <option key={type}>{type}</option>)}</select></label></div>;
+  </fieldset>)}<label>{t("Add document block", "Documentblok toevoegen", "Dokumentblock hinzufügen")}<Select value="" onChange={e => {if (e.target.value) add(e.target.value);}}><option value="">—</option>{types.map(type => <option key={type}>{type}</option>)}</Select></label></div>;
 }
 
 const types = ["text", "image_text", "steps", "cta"] as const;
@@ -54,11 +55,11 @@ export function SectionsEditor({ sections, update, chooseImage, textOnly = false
     {sections.map((s, i) => <details key={s.id} className="cms-card">
       <summary>{i + 1}. {s.title || "Nieuwe sectie"} · {s.type}</summary>
       <div className="cms-fields">
-        <label>Type <select value={s.type} onChange={e => {
+        <label>Type <Select value={s.type} onChange={e => {
           const type = e.target.value as Section["type"];
           update(sections.map((item, j) => j === i ? {id: s.id, title: s.title, body: s.body, type,
             ...(type === "steps" ? {items: []} : type === "cta" ? {cta: {label: "", href: "/"}} : {})} : item));
-        }}>{types.filter(type => !textOnly || type !== "image_text").map(type => <option key={type}>{type}</option>)}</select></label>
+        }}>{types.filter(type => !textOnly || type !== "image_text").map(type => <option key={type}>{type}</option>)}</Select></label>
         <label>Sectiekop <input value={s.title} maxLength={500} onChange={e => edit(i, {title: e.target.value})} /></label>
       </div>
       <label>Tekst <textarea value={s.body ?? ""} maxLength={10000} onChange={e => edit(i, {body: e.target.value})} /></label>

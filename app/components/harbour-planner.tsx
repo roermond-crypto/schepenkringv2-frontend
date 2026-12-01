@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
@@ -177,8 +178,8 @@ function SpaceStatus({ item, locale, reload }: { item: Space; locale: ScheduleLo
     try { await mutation("/location-spaces/" + item.id, "PATCH", { status: new FormData(event.currentTarget).get("status") }, item.version); setDirty(false);reload(); }
     catch (failure) { setError(failure); } finally { setPending(false); }
   }}>
-    <label>Status<select name="status" defaultValue={item.status}>{Object.entries(spaceStates).map(([key, labels]) =>
-      <option value={key} key={key}>{labels[nl ? 1 : 0]}</option>)}</select></label>
+    <label>Status<Select name="status" defaultValue={item.status}>{Object.entries(spaceStates).map(([key, labels]) =>
+      <option value={key} key={key}>{labels[nl ? 1 : 0]}</option>)}</Select></label>
     <button disabled={pending}>{t("Save", "Opslaan")}</button>
     {error != null && <p role="alert">{errorMessage(error)}</p>}
   </form>;

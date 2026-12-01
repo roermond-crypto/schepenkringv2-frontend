@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
@@ -117,11 +118,11 @@ function OpsPanel({ view, locale }: { view: Exclude<OpsView, "quality">; locale:
     <div className="office-toolbar">
       {view === "integrations" && <button type="button" disabled={action.busy || !data}
         onClick={() => perform("health-checks", t("Health checks updated.", "Gezondheidscontroles bijgewerkt."))}>{t("Check now", "Nu controleren")}</button>}
-      {(view === "webhooks" || view === "incidents") && <label>{t("Status", "Status")}<select value={status} onChange={event => setStatus(event.target.value)}>
+      {(view === "webhooks" || view === "incidents") && <label>{t("Status", "Status")}<Select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">{view === "incidents" ? t("Active incidents", "Actieve incidenten") : t("Delivery issues", "Leveringsproblemen")}</option>
         {(view === "incidents" ? ["open", "acknowledged", "resolved"] : ["received", "processing", "processed", "retry", "rejected", "dead_letter"]).map(value =>
           <option key={value} value={value}>{label(value)}</option>)}
-      </select></label>}
+      </Select></label>}
       <button type="button" onClick={state.reload}>{t("Refresh", "Vernieuwen")}</button>
     </div>
     {message && <p role="status">{message}</p>}
@@ -164,10 +165,10 @@ function RouterPanel({ locale }: { locale: Locale }) {
     <section className="workspace-panel">
       <h2>{t("Task routing", "Taakroutering")}</h2>
       <ApiState error={registry.error} retry={registry.reload}>{registry.result && <div className="office-fields">
-        <label>{t("AI task", "AI-taak")}<select value={task} onChange={event => setTask(event.target.value)}>
+        <label>{t("AI task", "AI-taak")}<Select value={task} onChange={event => setTask(event.target.value)}>
           <option value="">{t("Choose a task", "Kies een taak")}</option>
           {registry.result.data.map(item => <option key={item.task_code} value={item.task_code}>{item.task_code}</option>)}
-        </select></label>
+        </Select></label>
         {selected && <p>{selected.enabled ? t("Enabled", "Ingeschakeld") : t("Disabled", "Uitgeschakeld")} · {selected.executable ? t("Executable", "Uitvoerbaar") : t("Registry only", "Alleen geregistreerd")}</p>}
       </div>}</ApiState>
       {task && <ApiState error={models.error} retry={models.reload}>{models.result && selected &&
@@ -175,10 +176,10 @@ function RouterPanel({ locale }: { locale: Locale }) {
     </section>
     <section className="workspace-panel">
       <h2>{t("Daily budget (UTC)", "Dagbudget (UTC)")}</h2>
-      <label className="office-fields">{t("Scope", "Bereik")}<select value={scope} onChange={event => setScope(event.target.value)}>
+      <label className="office-fields">{t("Scope", "Bereik")}<Select value={scope} onChange={event => setScope(event.target.value)}>
         <option value="">{t("Deployment", "Omgeving")}</option>
         {registry.result?.data.map(item => <option key={item.task_code} value={item.task_code}>{item.task_code}</option>)}
-      </select></label>
+      </Select></label>
       <Link className="ns-button" href={budgetPage.href(scope||"deployment")}>{t("View budget","Budget bekijken")}</Link>
     </section>
     <section className="workspace-panel">
@@ -229,16 +230,16 @@ function TaskRoute({ entry, models, locale, onSave, readOnly=false }: { entry: R
   return <>
     <ApiState error={state.error} retry={state.reload}>{route && <form key={route.version} className="office-fields" onChange={()=>setDirty(true)} onSubmit={submit}><fieldset disabled={readOnly||action.busy}>
       <div className="office-columns">
-        <label>{t("Primary model", "Primair model")}<select name="primary_model" required defaultValue={route.primary_model ?? route.proposed_model ?? ""}>
+        <label>{t("Primary model", "Primair model")}<Select name="primary_model" required defaultValue={route.primary_model ?? route.proposed_model ?? ""}>
           <option value="">{t("Choose a model", "Kies een model")}</option>{models.map(model => <option key={model.model_id}>{model.model_id}</option>)}
-        </select></label>
-        <label>{t("Fallback model", "Reservemodel")}<select name="fallback_model" defaultValue={String(route.fallback_model ?? "")}>
+        </Select></label>
+        <label>{t("Fallback model", "Reservemodel")}<Select name="fallback_model" defaultValue={String(route.fallback_model ?? "")}>
           <option value="">{t("None", "Geen")}</option>{models.map(model => <option key={model.model_id}>{model.model_id}</option>)}
-        </select></label>
+        </Select></label>
         <label>{t("Prompt version", "Promptversie")}<input name="prompt_version" required maxLength={64} defaultValue={String(route.prompt_version ?? route.definition?.prompt_version ?? "")} /></label>
-        <label>{t("Reasoning effort", "Redeneerniveau")}<select name="effort" defaultValue={String(route.effort ?? "")}>
+        <label>{t("Reasoning effort", "Redeneerniveau")}<Select name="effort" defaultValue={String(route.effort ?? "")}>
           <option value="">{t("Provider default", "Standaard van aanbieder")}</option>{["minimal", "low", "medium", "high"].map(value => <option key={value}>{value}</option>)}
-        </select></label>
+        </Select></label>
         {routeNumbers.map(([key, en, nl, min, max]) => <label key={key}>{t(en, nl)}
           <input name={key} type="number" required min={min} max={max} defaultValue={String(route[key] ?? (key === "retries" ? 0 : ""))} />
         </label>)}
@@ -282,9 +283,9 @@ function BudgetPanel({ task, locale, readOnly=false, saved }: { task: string; lo
       <form key={budget?.version ?? 0} className="office-fields" onChange={()=>setDirty(true)} onSubmit={submit}><fieldset disabled={readOnly||action.busy}>
         <label>{t("Limit (US cents)", "Limiet (USD-cent)")}<input name="limit" type="number" required min={0} max={100000000} defaultValue={budget?.limit_usd_minor} /></label>
         <label>{t("Alert at (%)", "Melding bij (%)")}<input name="alert" type="number" required min={1} max={100} defaultValue={budget?.alert_pct ?? 80} /></label>
-        <label>{t("When limit is reached", "Als de limiet is bereikt")}<select name="action" defaultValue={budget?.action ?? "pause"}>
+        <label>{t("When limit is reached", "Als de limiet is bereikt")}<Select name="action" defaultValue={budget?.action ?? "pause"}>
           <option value="pause">{t("Pause", "Pauzeren")}</option><option value="throttle">{t("Throttle", "Vertragen")}</option>
-        </select></label>
+        </Select></label>
         {!readOnly&&<button disabled={action.busy}>{t("Save budget", "Budget opslaan")}</button>}</fieldset>
       </form>
     </>}</ApiState>
@@ -351,25 +352,25 @@ function QualityRecords({ view, locale }: { view: string; locale: Locale }) {
       state.reload();
     });
   };
-  if(view==="scenarios"&&route.id)return <ResourcePage title={String(selected?.title??t("QA scenario","QA-scenario"))} back={route.href()} edit={!route.editing?route.href(route.id,true):undefined}><ApiState error={state.error} retry={state.reload}>{state.result&&(selected?<section className="workspace-panel"><RecordMetrics data={selected} locale={locale}/>{route.editing&&<form className="office-fields" onChange={()=>setDirty(true)} onSubmit={submit}><label>{t("Result","Resultaat")}<select name="status" defaultValue={String(selected.status)}>{["NOT_RUN","PASS","FAIL","BLOCKED"].map(value=><option key={value}>{value}</option>)}</select></label><label>{t("Owner","Eigenaar")}<input name="owner" maxLength={64} defaultValue={String(selected.owner??"")}/></label><label>{t("Build reference","Buildverwijzing")}<input name="build_ref" maxLength={64} defaultValue={String(selected.build_ref??"")}/></label><label>{t("Evidence reference","Bewijsverwijzing")}<input name="evidence_ref" maxLength={255} defaultValue={String(selected.evidence_ref??"")}/></label><button disabled={action.busy}>{t("Save result","Resultaat opslaan")}</button></form>}<Feedback fault={action.fault} locale={locale} reload={state.reload}/>{message&&<p role="status">{message}</p>}</section>:<p role="alert">{t("Scenario not found.","Scenario niet gevonden.")}</p>)}</ApiState></ResourcePage>;
+  if(view==="scenarios"&&route.id)return <ResourcePage title={String(selected?.title??t("QA scenario","QA-scenario"))} back={route.href()} edit={!route.editing?route.href(route.id,true):undefined}><ApiState error={state.error} retry={state.reload}>{state.result&&(selected?<section className="workspace-panel"><RecordMetrics data={selected} locale={locale}/>{route.editing&&<form className="office-fields" onChange={()=>setDirty(true)} onSubmit={submit}><label>{t("Result","Resultaat")}<Select name="status" defaultValue={String(selected.status)}>{["NOT_RUN","PASS","FAIL","BLOCKED"].map(value=><option key={value}>{value}</option>)}</Select></label><label>{t("Owner","Eigenaar")}<input name="owner" maxLength={64} defaultValue={String(selected.owner??"")}/></label><label>{t("Build reference","Buildverwijzing")}<input name="build_ref" maxLength={64} defaultValue={String(selected.build_ref??"")}/></label><label>{t("Evidence reference","Bewijsverwijzing")}<input name="evidence_ref" maxLength={255} defaultValue={String(selected.evidence_ref??"")}/></label><button disabled={action.busy}>{t("Save result","Resultaat opslaan")}</button></form>}<Feedback fault={action.fault} locale={locale} reload={state.reload}/>{message&&<p role="status">{message}</p>}</section>:<p role="alert">{t("Scenario not found.","Scenario niet gevonden.")}</p>)}</ApiState></ResourcePage>;
   return <>
     {view === "evaluations" && <ApiState error={registry.error ?? models.error} retry={() => { registry.reload(); models.reload(); }}>
       {registry.result && models.result && <form className="office-toolbar" onSubmit={submit}>
-        <label>{t("Task", "Taak")}<select name="task" required><option value="">{t("Choose a task", "Kies een taak")}</option>
-          {registry.result.data.filter(entry => entry.enabled && entry.executable).map(entry => <option key={entry.task_code}>{entry.task_code}</option>)}</select></label>
-        <label>{t("Model", "Model")}<select name="model"><option value="">{t("Approved primary model", "Goedgekeurd primair model")}</option>
-          {models.result.data.map(model => <option key={model.model_id}>{model.model_id}</option>)}</select></label>
+        <label>{t("Task", "Taak")}<Select name="task" required><option value="">{t("Choose a task", "Kies een taak")}</option>
+          {registry.result.data.filter(entry => entry.enabled && entry.executable).map(entry => <option key={entry.task_code}>{entry.task_code}</option>)}</Select></label>
+        <label>{t("Model", "Model")}<Select name="model"><option value="">{t("Approved primary model", "Goedgekeurd primair model")}</option>
+          {models.result.data.map(model => <option key={model.model_id}>{model.model_id}</option>)}</Select></label>
         <button disabled={action.busy}>{t("Queue evaluation", "Evaluatie inplannen")}</button>
       </form>}
     </ApiState>}
-    {view === "scenarios" && <FilterPanel><div className="office-toolbar"><label>{t("Result", "Resultaat")}<select value={filter} onChange={event => { setFilter(event.target.value); setSelected(undefined); }}>
+    {view === "scenarios" && <FilterPanel><div className="office-toolbar"><label>{t("Result", "Resultaat")}<Select value={filter} onChange={event => { setFilter(event.target.value); setSelected(undefined); }}>
       <option value="">{t("All", "Alles")}</option>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value}>{value}</option>)}
-    </select></label></div></FilterPanel>}
+    </Select></label></div></FilterPanel>}
     {message && <p role="status">{message}</p>}
     <Feedback fault={action.fault} locale={locale} reload={() => { setSelected(undefined); state.reload(); }} />
     {selected && view === "scenarios" && <form key={String(selected.id)} className="office-fields" onSubmit={submit}>
       <h3>{t("Record result", "Resultaat vastleggen")}: {String(selected.code)}</h3>
-      <label>{t("Result", "Resultaat")}<select name="status" defaultValue={String(selected.status)}>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>{t("Result", "Resultaat")}<Select name="status" defaultValue={String(selected.status)}>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value}>{value}</option>)}</Select></label>
       <label>{t("Owner", "Eigenaar")}<input name="owner" maxLength={64} defaultValue={String(selected.owner ?? "")} /></label>
       <label>{t("Build reference", "Buildverwijzing")}<input name="build_ref" maxLength={64} defaultValue={String(selected.build_ref ?? "")} /></label>
       <label>{t("Evidence reference", "Bewijsverwijzing")}<input name="evidence_ref" maxLength={255} defaultValue={String(selected.evidence_ref ?? "")} /></label>

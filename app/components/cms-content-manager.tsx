@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
@@ -78,8 +79,8 @@ function ScopedContentManager() {
     <form className="ag-toolbar" role="search" onSubmit={e => {e.preventDefault(); setPage(1); setTerm(q);}}>
       <label className="ag-search"><Search size={16} aria-hidden="true" /><input type="search" value={q} maxLength={100} onChange={e => setQ(e.target.value)} placeholder={c("Zoek een pagina of blok…")} aria-label={c("Zoeken")} /></label>
       <nav className="ag-seg" aria-label={c("Weergave")}>{(["page", "block"] as const).map(value => <button key={value} type="button" aria-pressed={type === value} onClick={() => { setPage(1); setType(value); }}>{value === "page" ? c("Pagina’s") : c("Blokken")}</button>)}</nav>
-      <select className="ag-select" aria-label={c("Status")} value={status} onChange={e => {setPage(1); setStatus(e.target.value as typeof status);}}><option value="active">{c("Actief")}</option><option value="archived">{c("Gearchiveerd")}</option></select>
-      <select className="ag-select" aria-label={c("Bewerktaal")} value={locale} onChange={e => setLocale(e.target.value as CmsLocale)}>{cmsLocales.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}</select>
+      <Select className="ag-select" aria-label={c("Status")} value={status} onChange={e => {setPage(1); setStatus(e.target.value as typeof status);}}><option value="active">{c("Actief")}</option><option value="archived">{c("Gearchiveerd")}</option></Select>
+      <Select className="ag-select" aria-label={c("Bewerktaal")} value={locale} onChange={e => setLocale(e.target.value as CmsLocale)}>{cmsLocales.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}</Select>
       <span className="ag-spacer" />
       {can("media.view") && <Link className="ag-btn" href={"/admin/media" + scopeQuery}><ImageIcon size={16} aria-hidden="true" />{c("Media Studio openen")}</Link>}
       {can("pages.create") && can("pages.update") && <button type="button" className="ag-btn ag-btn-primary" onClick={() => route.open("new",false,{locale})}><Plus size={16} aria-hidden="true" />{c("Nieuw item")}</button>}

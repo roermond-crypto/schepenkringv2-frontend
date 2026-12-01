@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {useSearchParams} from "next/navigation";
@@ -195,9 +196,9 @@ function RoleForm({ source, select }: { source?: IdentityRole; select: (value: s
   }}>
     <label>{t("Machine key", "Technische sleutel", "Technischer Schlüssel")}<input name="key" required pattern="[a-z][a-z0-9_]*" maxLength={64} /></label>
     <label>{t("Display name", "Weergavenaam", "Anzeigename")}<input name="name" defaultValue={source ? source.name + t(" copy", " kopie", " Kopie") : ""} required maxLength={255} /></label>
-    <label>{t("Portal group", "Portaalgroep", "Portalgruppe")}<select value={group} onChange={event => setGroup(event.target.value)}>
+    <label>{t("Portal group", "Portaalgroep", "Portalgruppe")}<Select value={group} onChange={event => setGroup(event.target.value)}>
       <option value="">{t("No portal group", "Geen portaalgroep", "Keine Portalgruppe")}</option>{["buyer", "seller", "harbour", "broker"].map(value => <option key={value} value={value}>{named(groupNames, value, locale)}</option>)}
-    </select></label>
+    </Select></label>
     <label className="workspace-checkbox"><input name="requires_invitation" type="checkbox" defaultChecked={source?.requires_invitation} />{t("Require verified invitation", "Geverifieerde uitnodiging verplicht", "Bestätigte Einladung erforderlich")}</label>
     <fieldset><legend>{t("Allowed assignment contexts", "Toegestane toewijzingscontexten", "Zulässige Zuweisungskontexte")}</legend>{(["platform", "organization", "location", "case"] as ScopeType[]).map(scope =>
       <label key={scope} className="workspace-checkbox"><input type="checkbox" checked={scopes.includes(scope)} onChange={event =>
@@ -442,15 +443,15 @@ function ScopeFields({ types = ["platform", "organization", "location", "case"] 
   const options = type === "organization" ? organizations : locations;
   const locale = useLocale(); const t = useCopy();
   return <>
-    <label>{t("Context", "Context", "Kontext")}<select name="scope_type" value={type} onChange={(event) => setType(event.target.value as ScopeType)}>
+    <label>{t("Context", "Context", "Kontext")}<Select name="scope_type" value={type} onChange={(event) => setType(event.target.value as ScopeType)}>
       {types.map((value) => <option key={value} value={value}>{named(scopeNames, value, locale)}</option>)}
-    </select></label>
+    </Select></label>
     {type === "case" && <label>{t("Case ID", "Dossier-ID", "Vorgangs-ID")}<input name="scope_id" key={type} required minLength={26} maxLength={26} /></label>}
     {(type === "organization" || type === "location") && <>
-      <label>{type === "organization" ? t("Organization", "Organisatie", "Organisation") : t("Location", "Locatie", "Standort")}<select key={type} name="scope_id" required defaultValue="">
+      <label>{type === "organization" ? t("Organization", "Organisatie", "Organisation") : t("Location", "Locatie", "Standort")}<Select key={type} name="scope_id" required defaultValue="">
         <option value="">{t("Select a context", "Kies een context", "Kontext wählen")}</option>
         {options.result?.data.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select></label>
+      </Select></label>
       <ApiState error={options.error} retry={options.reload}>
         {options.result && <span>{options.result.data.length === 0 ? t("No contexts are available.", "Er zijn geen contexten beschikbaar.", "Es sind keine Kontexte verfügbar.") : ""}</span>}
       </ApiState>
@@ -563,17 +564,17 @@ function PreviewContext({ user }: { user: DirectoryUser }) {
       }
       if (query === params.toString()) response.reload(); else setQuery(params.toString());
     }}>
-      <label>{t("Preview mode", "Voorbeeldmodus", "Vorschaumodus")}<select value={mode} onChange={event => { setMode(event.target.value); setQuery(""); }}>
+      <label>{t("Preview mode", "Voorbeeldmodus", "Vorschaumodus")}<Select value={mode} onChange={event => { setMode(event.target.value); setQuery(""); }}>
         <option value="record">{t("Action on a record", "Actie op een record", "Aktion auf einen Datensatz")}</option><option value="context">{t("Context capabilities", "Rechten in context", "Berechtigungen im Kontext")}</option>
-      </select></label>
+      </Select></label>
       <ScopeFields />
       {mode === "record" && <>
-        <label>{t("Record type", "Recordtype", "Datensatztyp")}<select value={resource} onChange={event => { setResource(event.target.value); setQuery(""); }}>
+        <label>{t("Record type", "Recordtype", "Datensatztyp")}<Select value={resource} onChange={event => { setResource(event.target.value); setQuery(""); }}>
           <option value="yacht">{t("Yacht", "Jacht", "Yacht")}</option><option value="case">{t("Case", "Dossier", "Vorgang")}</option><option value="contract">{t("Contract", "Contract", "Vertrag")}</option>
-        </select></label>
-        <ApiState error={registry.error} retry={registry.reload}>{registry.result && <label>{t("Action", "Actie", "Aktion")}<select name="permission" key={resource} required defaultValue="">
+        </Select></label>
+        <ApiState error={registry.error} retry={registry.reload}>{registry.result && <label>{t("Action", "Actie", "Aktion")}<Select name="permission" key={resource} required defaultValue="">
           <option value="">{t("Select an action", "Kies een actie", "Aktion wählen")}</option>{permissions.map(entry => <option key={entry.key} value={entry.key}>{entry.key}</option>)}
-        </select></label>}</ApiState>
+        </Select></label>}</ApiState>
         <label>{t("Record ID", "Record-ID", "Datensatz-ID")}<input name="resource_id" required pattern="[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}" minLength={26} maxLength={26} /></label>
       </>}
       <button disabled={mode === "record" && !registry.result}>{t("Check access", "Toegang controleren", "Zugriff prüfen")}</button></form>
@@ -608,7 +609,7 @@ function Approvals() {
             <p>{t("Use the request ID to verify the proposed changes with the requester before approving.", "Controleer de voorgestelde wijzigingen met de aanvrager aan de hand van het verzoek-ID voordat je goedkeurt.", "Prüfen Sie die vorgeschlagenen Änderungen anhand der Anfrage-ID mit dem Antragsteller, bevor Sie freigeben.")}</p>
             <Action label={t("Record decision", "Besluit vastleggen", "Entscheidung erfassen")} perform={async (form, send) => (await send<IdentityChange>(
               "/permission-change-requests/" + id(entry.id) + "/decide", "POST", { approve: field(form, "decision") === "approve", reason: field(form, "reason") })).data}>
-              <label>{t("Decision", "Besluit", "Entscheidung")}<select name="decision" required defaultValue=""><option value="">{t("Choose a decision", "Kies een besluit", "Entscheidung wählen")}</option><option value="approve">{t("Approve", "Goedkeuren", "Freigeben")}</option><option value="reject">{t("Reject", "Afwijzen", "Ablehnen")}</option></select></label>
+              <label>{t("Decision", "Besluit", "Entscheidung")}<Select name="decision" required defaultValue=""><option value="">{t("Choose a decision", "Kies een besluit", "Entscheidung wählen")}</option><option value="approve">{t("Approve", "Goedkeuren", "Freigeben")}</option><option value="reject">{t("Reject", "Afwijzen", "Ablehnen")}</option></Select></label>
             </Action>
           </details>}
       </li>)}</ul> : <p>{t("No pending changes.", "Geen openstaande wijzigingen.", "Keine ausstehenden Änderungen.")}</p>)}</ApiState>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Check, ChevronDown, Globe2, LogOut, Menu, Moon, Search, Settings, Sun, UserRound } from "lucide-react";
+import { Bell, LogOut, Menu, Moon, Search, Settings, Sun, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -17,7 +17,8 @@ import "../workspace-shell.css";
 import "../workspace-design.css";
 import { LegacyPageBreadcrumbs } from "./workspace-page-heading";
 import { mainModules, adminGroups, permitted, adminDescription, adminHref, navLabel } from "../navigation";
-import { localeNames, locales, translator } from "../i18n";
+import { translator } from "../i18n";
+import { LanguageSelect } from "./language-select";
 import { DashboardLoadingIndicator, RefreshButton } from "./dashboard-refresh";
 import { ModuleIcon } from "./module-icon";
 import { WorkspaceDrawer } from "./workspace-drawer";
@@ -85,7 +86,6 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
   const canAdmin = adminGroups.some(group => group.items.some(item => permitted(capabilities, item)));
   const headerItems = [
     { panel: "search", label: t({nl: "Onderdelen zoeken", en: "Search modules", de: "Bereiche suchen", fr: "Rechercher un module"}), Icon: Search },
-    { panel: "language", label: t({nl: "Taal kiezen", en: "Choose language", de: "Sprache wählen", fr: "Choisir la langue"}), Icon: Globe2 },
     { panel: "notifications", label: t({nl: "Meldingen", en: "Notifications", de: "Benachrichtigungen", fr: "Notifications"}), Icon: Bell },
     { panel: "account", label: t({nl: "Account", en: "Account", de: "Konto", fr: "Compte"}), Icon: UserRound },
   ] as const;
@@ -112,6 +112,7 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
             aria-label={t({nl: "Donker thema", en: "Dark theme", de: "Dunkles Design", fr: "Thème sombre"})} data-tip={t({nl: "Donker thema", en: "Dark theme", de: "Dunkles Design", fr: "Thème sombre"})} onClick={() => changeTheme(!dark)}>
             {dark ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
           </button>
+          <LanguageSelect locale={locale} hrefFor={target => `/${target}/dashboard${dashboardSection}${languageSuffix}`} className="admin-language-select" />
           {headerItems.map(({ panel, label, Icon }) => {
             const isAccount = panel === "account";
             const open = openPopover === panel;
@@ -129,7 +130,6 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
                 aria-label={isAccount && accountName ? `${label}: ${accountName}` : label} aria-expanded={open} aria-controls={`admin-header-${panel}`}
                 data-tip={isAccount ? undefined : label} onClick={() => togglePopover(panel)}>
                 {isAccount ? <Avatar name={accountName || accountEmail || "?"} size={32} /> : <Icon size={18} aria-hidden="true" />}
-                {panel === "language" && <span className="admin-header-trigger-label">{locale.toUpperCase()} <ChevronDown size={14} aria-hidden="true" /></span>}
               </button>
               <div className="admin-header-panel" id={`admin-header-${panel}`} hidden={!open}>
                 {panel === "search" && open && <div className="ns-header-search">
@@ -138,13 +138,6 @@ export function AdminShell({ children, locale, signingOut, onSignOut, notificati
                     {mainModules.filter(item => [item.nl,item.en,item.de].join(" ").toLowerCase().includes(search.toLowerCase())).map(item => <Link key={item.path} href={adminBase + item.path + scopeQuery} onClick={() => setOpenPopover(null)}>{navLabel(item, locale)}</Link>)}
                     {adminGroups.flatMap(group => group.items).filter(item => permitted(capabilities,item) && [item.nl,item.en,item.de,adminDescription(item,locale)].join(" ").toLowerCase().includes(search.toLowerCase())).map(item => <Link key={item.path} href={adminHref(item.path,locale,scopeQuery)} onClick={() => setOpenPopover(null)}>{navLabel(item, locale)}</Link>)}
                   </nav>
-                </div>}
-                {panel === "language" && <div className="admin-header-actions">
-                  {locales.map(target => [target, localeNames[target]] as const).map(([target, name]) => <Link key={target}
-                    href={`/${target}/dashboard${dashboardSection}${languageSuffix}`} hrefLang={target} lang={target}
-                    aria-current={target === locale ? "true" : undefined} onClick={() => setOpenPopover(null)}>
-                    {name}{target === locale && <Check size={16} aria-hidden="true" />}
-                  </Link>)}
                 </div>}
                 {isAccount && <div className="admin-header-actions">
                   <div className="ns-account-card"><Avatar name={accountName || accountEmail || "?"} size={40} /><div><strong>{accountName}</strong><small>{accountEmail}</small>{(roleName || office) && <em>{[roleName, office].filter(Boolean).join(" · ")}</em>}</div></div>

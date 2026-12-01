@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {ResourcePage,useResourcePage} from "./resource-page";
@@ -67,9 +68,9 @@ export function useOfficeAction() {
 }
 
 export function OfficeLanguage({ locale, onChange }: { locale: Locale; onChange: (locale: Locale) => void }) {
-  return <label className="office-language">{tr(locale)("Office language", "Kantoortaal")}<select value={locale} onChange={event => onChange(event.target.value as Locale)}>
+  return <label className="office-language">{tr(locale)("Office language", "Kantoortaal")}<Select value={locale} onChange={event => onChange(event.target.value as Locale)}>
     <option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option>
-  </select></label>;
+  </Select></label>;
 }
 
 export function useOfficeLocale(initialLocale: Locale) {
@@ -186,10 +187,10 @@ function Worklist({ locale }: { locale: Locale }) {
         }}><Search size={16} aria-hidden="true" /><input name="q" type="search" minLength={2} maxLength={100} required placeholder={t("Search open work…", "Zoek open werk…", "Offene Arbeit suchen…", "Rechercher le travail ouvert…")} aria-label={t("Search open work", "Zoek open werk", "Offene Arbeit suchen", "Rechercher le travail ouvert")} /></form>
         {search ? <button type="button" className="ag-btn ag-btn-ghost" onClick={() => { setSearch(""); setSelected(undefined); setChecked({}); }}>{t("Clear search", "Zoekopdracht wissen", "Suche zurücksetzen", "Effacer la recherche")}</button> : <>
           <nav className="ag-seg" aria-label={t("Status", "Status", "Status", "Statut")}>{([["open", t("Open", "Open", "Offen", "Ouvertes")], ["snoozed", t("Snoozed", "Uitgesteld", "Zurückgestellt", "Reportées")], ["all", t("All", "Alles", "Alle", "Toutes")]] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={status === value} onClick={() => { setStatus(value); setSelected(undefined); setChecked({}); }}>{label}</button>)}</nav>
-          <select className="ag-select" value={kind} aria-label={t("Type", "Type", "Typ", "Type")} onChange={event => { setKind(event.target.value); setSelected(undefined); setChecked({}); }}>
+          <Select className="ag-select" value={kind} aria-label={t("Type", "Type", "Typ", "Type")} onChange={event => { setKind(event.target.value); setSelected(undefined); setChecked({}); }}>
             <option value="">{t("All work", "Alle taken", "Alle Aufgaben", "Toutes les tâches")}</option>
             {Object.entries(kinds).map(([key, name]) => <option key={key} value={key}>{t(...name)}</option>)}
-          </select>
+          </Select>
           <button type="button" className="ag-btn" aria-pressed={mine} onClick={() => { setMine(!mine); setSelected(undefined); setChecked({}); }}><User size={15} aria-hidden="true" />{mine ? "✓ " : ""}{t("Assigned to me", "Aan mij toegewezen", "Mir zugewiesen", "Qui me sont attribuées")}</button>
         </>}
       </div>

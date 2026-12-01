@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage, mutation } from "../api-client";
 import "../location-picker.css";
@@ -242,10 +243,10 @@ export function AddressMarinaPicker(props: PickerProps) {
       {own.length > 0 && <ul>{own.map(({ location_id, name, city, country_iso2 }) => <li key={location_id}>
         <button type="button" onClick={() => { props.onConfirm(location_id); clearLookup(); }}>{[name, city, country_iso2].filter(Boolean).join(" · ")}</button>
       </li>)}</ul>}
-      <label>{t.harbour}<select value={props.value} onChange={(event) => { props.onConfirm(event.target.value); clearLookup(); }}>
+      <label>{t.harbour}<Select value={props.value} onChange={(event) => { props.onConfirm(event.target.value); clearLookup(); }}>
         <option value="">{props.emptyLocationLabel ?? t.none}</option>
         {props.locations.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-      </select></label>
+      </Select></label>
       {!!marinas?.directory?.length && <div><h4>{text("Public marina directory · no booking access", "Openbare havengids · geen boekingstoegang", "Öffentliches Hafenverzeichnis · kein Buchungszugriff")}</h4>
         <ul>{marinas.directory.map(item => <li key={item.location_id}>{[item.name, item.city, item.country_iso2].filter(Boolean).join(" · ")}
           {props.onDescription && <button type="button" onClick={() => { props.onConfirm(""); props.onDescription?.([item.name, item.city, item.country_iso2].filter(Boolean).join(" · ")); clearLookup(); }}>{text("Confirm place description", "Plaatsomschrijving bevestigen", "Ortsbeschreibung bestätigen")}</button>}

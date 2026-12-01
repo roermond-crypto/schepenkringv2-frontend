@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useState, type FormEvent } from "react";
 import { mutation } from "../api-client";
 import { Feedback, tr, useOfficeAction, type Locale } from "./ai-office";
@@ -25,11 +26,11 @@ export function OfficeRunRecovery({ run, locale, reload }: { run: Record<string,
       <p>{String(run.id)} · {t("Attempts", "Pogingen")}: {String(run.attempts)} · {String(run.provider_request_id ?? "—")}</p>
       <p>{t("Check this attempt in the provider console. Settlement releases its reservation; retry is a separate action.", "Controleer deze poging in de providerconsole. Afstemming geeft de reservering vrij; opnieuw proberen is een aparte actie.")}</p>
       <form className="office-fields" onSubmit={submit}>
-        <label>{t("Confirmed outcome", "Bevestigd resultaat")}<select required value={outcome} onChange={event => setOutcome(event.target.value)}>
+        <label>{t("Confirmed outcome", "Bevestigd resultaat")}<Select required value={outcome} onChange={event => setOutcome(event.target.value)}>
           <option value="">{t("Choose confirmed outcome", "Kies bevestigd resultaat")}</option>
           <option value="not_accepted">{t("Not accepted by provider", "Niet geaccepteerd door provider")}</option>
           <option value="charged">{t("Charged without usable output", "In rekening gebracht zonder bruikbare uitvoer")}</option>
-        </select></label>
+        </Select></label>
         {outcome === "charged" && <>{["input_tokens", "output_tokens"].map(name => <label key={name}>{name === "input_tokens" ? t("Confirmed input tokens", "Bevestigde invoertokens") : t("Confirmed output tokens", "Bevestigde uitvoertokens")}
           <input name={name} type="number" min={0} max={10000000} step={1} required /></label>)}</>}
         <label>{t("Provider request ID", "Provideraanvraag-ID")}<input name="provider_request_id" maxLength={128} pattern="[A-Za-z0-9_.:-]+" /></label>

@@ -1,3 +1,4 @@
+import { Select } from "./components/ui-select";
 import { Anchor, ArrowRight, ArrowUpRight, MapPin, Plus, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -75,28 +76,28 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
       >
         <form className="pb-search" action={`/${locale}/yachts`} role="search" aria-label={t(home.search.title)}>
           <label><span>{t(home.search.type)}</span>
-            <select name="vessel_type[]" defaultValue="">
+            <Select name="vessel_type[]" defaultValue="">
               <option value="">{t(home.search.any)}</option>
               {types.map(item => <option key={item.value} value={item.value}>{typeName(item.value, locale)} ({item.count})</option>)}
-            </select>
+            </Select>
           </label>
           <label><span>{t(home.search.brand)}</span>
-            <select name="make" defaultValue="">
+            <Select name="make" defaultValue="">
               <option value="">{t(home.search.anyBrand)}</option>
               {(facets?.make ?? []).map(item => <option key={item.value} value={item.value}>{item.value}</option>)}
-            </select>
+            </Select>
           </label>
           <label><span>{t(home.search.price)}</span>
-            <select name="max_amount" defaultValue="">
+            <Select name="max_amount" defaultValue="">
               <option value="">{t(home.search.anyBudget)}</option>
               {[50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000].map(value => <option key={value} value={value}>{t(home.search.upTo)} {euro(value)}</option>)}
-            </select>
+            </Select>
           </label>
           <label><span>{t(home.search.location)}</span>
-            <select name="location" defaultValue="">
+            <Select name="location" defaultValue="">
               <option value="">{t(home.search.anyLocation)}</option>
               {(facets?.location ?? []).map(item => <option key={item.value} value={item.value}>{item.value}</option>)}
-            </select>
+            </Select>
           </label>
           <input type="hidden" name="currency" value="EUR" />
           <button className="pb-btn pb-btn-accent" type="submit"><Search size={17} aria-hidden="true" />{t(home.search.submit)}</button>

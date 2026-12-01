@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
@@ -38,10 +39,10 @@ export function ListingWorkspace({locale, yachtId, editable, reviewer, publisher
   const listings = useApi<Listing[]>("/listings?" + params);
   return <section className="workspace-panel">
     <h2>{yachtId ? (translate(locale as UiLocale, {nl: "Advertenties voor dit jacht", en: "Listings for this yacht", de: "Inserate für diese Yacht", fr: "Annonces de ce yacht"})) : (translate(locale as UiLocale, {nl: "Advertentiebeheer", en: "Listing moderation", de: "Inseratsverwaltung", fr: "Modération des annonces"}))}</h2>
-    {!yachtId && <FilterPanel><label>Status<select value={status} onChange={event => {setStatus(event.target.value);setCursor(null);setSelected("");}}>
+    {!yachtId && <FilterPanel><label>Status<Select value={status} onChange={event => {setStatus(event.target.value);setCursor(null);setSelected("");}}>
       <option value="">{translate(locale as UiLocale, {nl: "Alle statussen", en: "All statuses", de: "Alle Status", fr: "Tous les statuts"})}</option>
       {["draft","submitted","needs_changes","approved","published","paused","reserved","sold","archived"].map(value => <option key={value} value={value}>{pretty(value)}</option>)}
-    </select></label></FilterPanel>}
+    </Select></label></FilterPanel>}
     {yachtId && editable && <button type="button" aria-expanded={create} onClick={() => setCreate(!create)}>{translate(locale as UiLocale, {nl: "Nieuwe advertentie", en: "New listing", de: "Neues Inserat", fr: "Nouvelle annonce"})}</button>}
     {create && yachtId && <ListingForm locale={locale} yachtId={yachtId} onSaved={listing => {setSelected(listing.id);setCreate(false);listings.reload();}} />}
     <ApiState error={listings.error} retry={listings.reload}>{listings.result && <>
@@ -77,8 +78,8 @@ function ListingForm({item, yachtId, locale, onSaved, reload, section}: {item?: 
     <label>{translate(locale as UiLocale, {nl: "Omschrijving", en: "Description", de: "Beschreibung", fr: "Description"})}<textarea name="description" maxLength={10000} defaultValue={item?.description ?? ""} /></label>
     <label>{translate(locale as UiLocale, {nl: "Openbare regio", en: "Public region", de: "Öffentliche Region", fr: "Région publique"})}<input name="location" maxLength={120} defaultValue={item?.location_public ?? ""} /></label></>}
     {(!section || section === "pricing") && <><label>{translate(locale as UiLocale, {nl: "Vraagprijs", en: "Asking price", de: "Preisvorstellung", fr: "Prix demandé"})}<input name="price" type="number" min="0.01" step="0.01" defaultValue={item?.asking_price_minor != null ? item.asking_price_minor / 100 : ""} /></label>
-    <label>{translate(locale as UiLocale, {nl: "Valuta", en: "Currency", de: "Währung", fr: "Devise"})}<select name="currency" defaultValue={item?.currency ?? "EUR"}>{["EUR","GBP","USD","CHF"].map(currency => <option key={currency}>{currency}</option>)}</select></label></>}
-    {(!section || section === "languages") && <label>{translate(locale as UiLocale, {nl: "Advertentietaal", en: "Listing language", de: "Inseratssprache", fr: "Langue de l’annonce"})}<select name="locale" defaultValue={item?.locale ?? locale}>{["nl", "en", "de"].map(code => <option key={code} value={code}>{code.toUpperCase()}</option>)}</select></label>}
+    <label>{translate(locale as UiLocale, {nl: "Valuta", en: "Currency", de: "Währung", fr: "Devise"})}<Select name="currency" defaultValue={item?.currency ?? "EUR"}>{["EUR","GBP","USD","CHF"].map(currency => <option key={currency}>{currency}</option>)}</Select></label></>}
+    {(!section || section === "languages") && <label>{translate(locale as UiLocale, {nl: "Advertentietaal", en: "Listing language", de: "Inseratssprache", fr: "Langue de l’annonce"})}<Select name="locale" defaultValue={item?.locale ?? locale}>{["nl", "en", "de"].map(code => <option key={code} value={code}>{code.toUpperCase()}</option>)}</Select></label>}
     <button>{translate(locale as UiLocale, {nl: "Advertentie opslaan", en: "Save listing", de: "Inserat speichern", fr: "Enregistrer l’annonce"})}</button>
   </fieldset><YachtActionState action={action} locale={locale} reload={reload} /></form>;
 }
@@ -152,7 +153,7 @@ function ListingTransitions({item, locale, editable, reviewer, publisher, action
     run(endpoint, reason);
   }}><fieldset className="workspace-form" disabled={action.busy}>
     <legend>{translate(locale as UiLocale, {nl: "Advertentiestatus", en: "Listing status", de: "Inseratsstatus", fr: "Statut de l’annonce"})}</legend>
-    <label>{translate(locale as UiLocale, {nl: "Actie", en: "Action", de: "Aktion", fr: "Action"})}<select name="transition" required><option value="">—</option>{actions.map(([key,label]) => <option value={key} key={key}>{label}</option>)}</select></label>
+    <label>{translate(locale as UiLocale, {nl: "Actie", en: "Action", de: "Aktion", fr: "Action"})}<Select name="transition" required><option value="">—</option>{actions.map(([key,label]) => <option value={key} key={key}>{label}</option>)}</Select></label>
     <label>{translate(locale as UiLocale, {nl: "Reden (verplicht bij beoordeling)", en: "Reason (required for review)", de: "Grund (bei Prüfung erforderlich)", fr: "Motif (obligatoire pour l’examen)"})}<input name="reason" maxLength={500} minLength={3} onChange={event => event.currentTarget.setCustomValidity("")} /></label>
     <button>{translate(locale as UiLocale, {nl: "Uitvoeren", en: "Apply action", de: "Ausführen", fr: "Appliquer"})}</button>
   </fieldset></form>;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { useSectionRouter as useRouter } from "./parent-section";
 import { useUnsavedChanges } from "./unsaved-changes";
@@ -99,16 +100,16 @@ export function YachtWorkspace({locale, initialListing}: {locale: Locale; initia
           <Search size={16} aria-hidden="true" />
           <input type="search" name="q" maxLength={100} defaultValue={q} aria-label={t({nl: "Zoek op naam, merk, model of referentie", en: "Search by name, make, model or reference", de: "Nach Name, Marke, Modell oder Referenz suchen", fr: "Rechercher par nom, marque, modèle ou référence"})} placeholder={t({nl: "Zoek op naam, merk, model of referentie…", en: "Search by name, make, model or reference…", de: "Nach Name, Marke, Modell oder Referenz suchen…", fr: "Nom, marque, modèle ou référence…"})} />
         </form>
-        <label>{t({nl: "Status", en: "Status", de: "Status", fr: "Statut"})}<select value={status} onChange={event => {setStatus(event.target.value); setCursor(null);}}><option value="">{t({nl: "Alle statussen", en: "All statuses", de: "Alle Status", fr: "Tous les statuts"})}</option>{["draft","active","archived"].map(value => <option key={value} value={value}>{term(locale,"listingStatus",value)}</option>)}</select></label>
-        <label>{t({nl: "Type", en: "Type", de: "Typ", fr: "Type"})}<select value={type} onChange={event => setType(event.target.value)}><option value="">{t({nl: "Alle types", en: "All types", de: "Alle Typen", fr: "Tous les types"})}</option>{vesselTypes.filter(value => presentTypes.includes(value) || value === type).map(value => <option key={value} value={value}>{vesselTypeLabel(value, locale)}</option>)}</select></label>
-        <label>{t({nl: "Sorteren", en: "Sort", de: "Sortieren", fr: "Trier"})}<select value={sort} onChange={event => setSort(event.target.value)}>
+        <label>{t({nl: "Status", en: "Status", de: "Status", fr: "Statut"})}<Select value={status} onChange={event => {setStatus(event.target.value); setCursor(null);}}><option value="">{t({nl: "Alle statussen", en: "All statuses", de: "Alle Status", fr: "Tous les statuts"})}</option>{["draft","active","archived"].map(value => <option key={value} value={value}>{term(locale,"listingStatus",value)}</option>)}</Select></label>
+        <label>{t({nl: "Type", en: "Type", de: "Typ", fr: "Type"})}<Select value={type} onChange={event => setType(event.target.value)}><option value="">{t({nl: "Alle types", en: "All types", de: "Alle Typen", fr: "Tous les types"})}</option>{vesselTypes.filter(value => presentTypes.includes(value) || value === type).map(value => <option key={value} value={value}>{vesselTypeLabel(value, locale)}</option>)}</Select></label>
+        <label>{t({nl: "Sorteren", en: "Sort", de: "Sortieren", fr: "Trier"})}<Select value={sort} onChange={event => setSort(event.target.value)}>
           <option value="updated">{t({nl: "Laatst bijgewerkt", en: "Recently updated", de: "Zuletzt aktualisiert", fr: "Récemment modifiés"})}</option>
           <option value="newest">{t({nl: "Nieuwste dossiers", en: "Newest dossiers", de: "Neueste Dossiers", fr: "Dossiers récents"})}</option>
           <option value="name">{t({nl: "Naam (A–Z)", en: "Name (A–Z)", de: "Name (A–Z)", fr: "Nom (A–Z)"})}</option>
           <option value="price">{t({nl: "Vraagprijs (hoog–laag)", en: "Asking price (high–low)", de: "Preis (hoch–niedrig)", fr: "Prix (décroissant)"})}</option>
           <option value="year">{t({nl: "Bouwjaar (nieuw–oud)", en: "Build year (new–old)", de: "Baujahr (neu–alt)", fr: "Année (récent–ancien)"})}</option>
           <option value="length">{t({nl: "Lengte (lang–kort)", en: "Length (long–short)", de: "Länge (lang–kurz)", fr: "Longueur (décroissante)"})}</option>
-        </select></label>
+        </Select></label>
         <div className="admin-segments" role="group" aria-label={t({nl: "Weergave", en: "View", de: "Ansicht", fr: "Affichage"})}>
           <button type="button" aria-pressed={layout === "grid"} onClick={() => setLayout("grid")} aria-label={t({nl: "Raster", en: "Grid", de: "Raster", fr: "Grille"})}><LayoutGrid size={15} aria-hidden="true" /></button>
           <button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")} aria-label={t({nl: "Lijst", en: "List", de: "Liste", fr: "Liste"})}><List size={15} aria-hidden="true" /></button>
@@ -316,7 +317,7 @@ export function YachtCoreForm({locale, item, onSaved, onAutosaved, section = "al
       <legend>{t({nl: "Basisgegevens", en: "Basic details", de: "Basisangaben", fr: "Informations de base"})}</legend><p className="ns-section-description">{t({nl: "De belangrijkste gegevens van het jacht. Velden met * zijn verplicht.", en: "The essential details of the yacht. Fields marked * are required.", de: "Die wichtigsten Angaben zur Yacht. Felder mit * sind Pflichtfelder.", fr: "Les informations essentielles du yacht. Les champs marqués * sont obligatoires."})}</p>
       <div className="ns-form-grid">
         {input("make", t({nl: "Merk", en: "Make", de: "Marke", fr: "Marque"}), true, t({nl: "Bijv. Sealord", en: "e.g. Sealord", de: "z. B. Sealord", fr: "ex. Sealord"}))}{input("model", t({nl: "Model", en: "Model", de: "Modell", fr: "Modèle"}), true, t({nl: "Bijv. 34", en: "e.g. 34", de: "z. B. 34", fr: "ex. 34"}))}{input("name", t({nl: "Jachtnaam", en: "Yacht name", de: "Yachtname", fr: "Nom du yacht"}))}
-        <label><span className="ns-label">{t({nl: "Type", en: "Type", de: "Typ", fr: "Type"})}{req}</span><select name="vessel_type" required defaultValue={item?.vessel_type ?? "motor_yacht"}>{vesselTypes.map(type => <option key={type} value={type}>{vesselTypeLabel(type, locale)}</option>)}</select></label>
+        <label><span className="ns-label">{t({nl: "Type", en: "Type", de: "Typ", fr: "Type"})}{req}</span><Select name="vessel_type" required defaultValue={item?.vessel_type ?? "motor_yacht"}>{vesselTypes.map(type => <option key={type} value={type}>{vesselTypeLabel(type, locale)}</option>)}</Select></label>
       </div>
     </fieldset>}
     {section !== "basic" && <><fieldset className="ns-field-section" disabled={action.busy}>
@@ -326,7 +327,7 @@ export function YachtCoreForm({locale, item, onSaved, onAutosaved, section = "al
     <fieldset className="ns-field-section" disabled={action.busy}>
       <legend>{t({nl: "Registratie en materiaal", en: "Registration and material", de: "Registrierung und Material", fr: "Immatriculation et matériau"})}</legend><p className="ns-section-description">{t({nl: "Materiaal en officiële identificatiegegevens.", en: "Construction material and official identification.", de: "Baumaterial und offizielle Kennungen.", fr: "Matériau de construction et identification officielle."})}</p>
       <div className="ns-form-grid">
-        <label>{t({nl: "Rompmateriaal", en: "Hull material", de: "Rumpfmaterial", fr: "Matériau de coque"})}<select name="hull_material" defaultValue={item?.hull_material ?? ""}><option value="">—</option>{hullMaterials.map(value => <option key={value} value={value}>{materialLabel(value, locale)}</option>)}</select></label>
+        <label>{t({nl: "Rompmateriaal", en: "Hull material", de: "Rumpfmaterial", fr: "Matériau de coque"})}<Select name="hull_material" defaultValue={item?.hull_material ?? ""}><option value="">—</option>{hullMaterials.map(value => <option key={value} value={value}>{materialLabel(value, locale)}</option>)}</Select></label>
         {input("hin_cin", "HIN/CIN")}{input("registration_no", t({nl: "Registratienummer", en: "Registration number", de: "Registriernummer", fr: "Numéro d’immatriculation"}))}
       </div>
     </fieldset></>}

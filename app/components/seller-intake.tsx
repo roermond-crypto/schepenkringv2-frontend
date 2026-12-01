@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, LockKeyhole, UploadCloud } from "lucide-react";
 import { api, errorMessage } from "../api-client";
@@ -125,7 +126,7 @@ export function SellerIntake({initialLocale = "nl", modern = false}: {initialLoc
     setDraft({}); setHarbour(""); setLocationId(""); sessionStorage.removeItem("nauticsecure.intake-draft");
   }
   return <main id="inhoud" className={`seller-page${modern ? " seller-modern" : ""}`}>
-    {!modern && <label>{locale === "nl" ? "Taal" : locale === "de" ? "Sprache" : "Language"}<select value={locale} onChange={event => { const next = event.target.value as typeof locale; setLocale(next); if (!resume) sessionStorage.setItem("nauticsecure.intake-draft", JSON.stringify({ ...draft, harbour, locale: next })); }}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>}
+    {!modern && <label>{locale === "nl" ? "Taal" : locale === "de" ? "Sprache" : "Language"}<Select value={locale} onChange={event => { const next = event.target.value as typeof locale; setLocale(next); if (!resume) sessionStorage.setItem("nauticsecure.intake-draft", JSON.stringify({ ...draft, harbour, locale: next })); }}><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></Select></label>}
     <div className="seller-intro"><p className="seller-eyebrow">{t("JE BOOT VERKOPEN")}</p><h1>{submitted ? t("Bedankt voor je aanmelding") : t("Jouw boot. Het begint met foto's.")}</h1><p>{submitted ? t("We bereiden je bootpresentatie voor. Je ontvangt een link zodra je concept klaarstaat.") : t("Deel je foto's en vertel ons kort over je boot. Wij helpen je op weg naar een complete presentatie.")}</p></div>
     <div className="seller-layout"><section className="seller-card" aria-busy={busy || loading}>
       {loading ? <p role="status">{t("Je aanmelding openen…")}</p> : submitted ? <div className="seller-thanks"><CheckCircle2 size={52} /><h2>{t("Je gegevens en bestanden zijn opgeslagen")}</h2><p>{t("Je kunt deze pagina sluiten. De verwerking gaat op de achtergrond verder. Er wordt pas gepubliceerd na jouw goedkeuring en de vereiste controles.")}</p><button className="seller-secondary" onClick={newIntake}>{t("Nog een boot aanmelden")}</button></div> : !resume ? <form onSubmit={create} onChange={event => { if (!event.target.getAttribute("name")) return; const form = event.currentTarget; const values = Object.fromEntries(Array.from(new FormData(form).entries()).filter((entry): entry is [string, string] => typeof entry[1] === "string")); setDraft(values); sessionStorage.setItem("nauticsecure.intake-draft", JSON.stringify({ ...values, harbour, locale })); }}>

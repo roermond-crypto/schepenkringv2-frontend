@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {useResourcePage} from "./resource-page";
@@ -51,9 +52,9 @@ function BrandSettings() {
       <button type="button" disabled={busy} onClick={load}>Actuele posities laden</button>
       {error && <p role="alert">{error}</p>}{mfa && <MfaRedirect />}
       {slots && <fieldset disabled={busy} className="cms-fieldset cms-stack">
-        <label>Positie <select value={slot} onChange={e => {setSlot(e.target.value);setAsset(undefined);setMessage("");}}>
+        <label>Positie <Select value={slot} onChange={e => {setSlot(e.target.value);setAsset(undefined);setMessage("");}}>
           <option value="primary_logo">Hoofdlogo</option><option value="email_logo">E-maillogo</option><option value="favicon">Favicon-slot</option>
-        </select></label>
+        </Select></label>
         <p>Actueel asset-ID: {slots.find(item => item.slot_key === slot)?.asset_id ?? "nog leeg"}</p>
         <MediaPicker scope={platformScope} logos variants={false} onPick={setAsset} />
         {asset && <p>Geselecteerd: {asset.filename}</p>}
@@ -172,7 +173,7 @@ function ScopedMediaStudio() {
       <FilterPanel><form className="cms-actions" onSubmit={e => {e.preventDefault();setPage(1);setFilter({...filter,q,tag});}}>
         <label>Zoeken <input type="search" value={q} maxLength={100} onChange={e => setQ(e.target.value)} /></label>
         <label>Label <input value={tag} maxLength={32} onChange={e => setTag(e.target.value)} /></label>
-        <label>Status <select value={filter.status} onChange={e => {setPage(1);setFilter({...filter,status:e.target.value});}}><option value="">Alle</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
+        <label>Status <Select value={filter.status} onChange={e => {setPage(1);setFilter({...filter,status:e.target.value});}}><option value="">Alle</option>{states.map(s => <option key={s}>{s}</option>)}</Select></label>
         <button type="submit">Zoeken</button>
       </form></FilterPanel>
       {loading ? <p role="status">Mediabibliotheek laden…</p> : !error && <>
@@ -196,10 +197,10 @@ function ScopedMediaStudio() {
       {source.status === "failed" && <p role="alert">Controle of verwerking is mislukt. Het bestand kan pas worden gebruikt als het gereed is.</p>}
       {image && <img className="cms-media-preview" src={image} alt={source.alt_text.nl ?? ""} style={{width:width || undefined}} />}
       {image && <div className="cms-fields">
-        <label>Variant <select value={variant} onChange={e => setVariant(e.target.value)}><option value="">Standaard</option>
+        <label>Variant <Select value={variant} onChange={e => setVariant(e.target.value)}><option value="">Standaard</option>
           {readyVariants(source).map(v => <option key={v.id} value={v.id}>{v.recipe?.profile} · {v.width}×{v.height} · {v.format} · {v.id.slice(-6)}</option>)}
-        </select></label>
-        <label>Voorbeeldformaat <select value={width} onChange={e => setWidth(Number(e.target.value))}><option value={0}>Volledig</option><option value={320}>Mobiel</option><option value={540}>Desktop</option></select></label>
+        </Select></label>
+        <label>Voorbeeldformaat <Select value={width} onChange={e => setWidth(Number(e.target.value))}><option value={0}>Volledig</option><option value={320}>Mobiel</option><option value={540}>Desktop</option></Select></label>
       </div>}
       {source.variants.some(v => v.status !== "ready") && <ul>{source.variants.filter(v => v.status !== "ready").map(v => <li key={v.id}>{v.recipe?.profile} · {v.format} · {v.status}</li>)}</ul>}
       {original && <a href={original}>Ongewijzigd origineel downloaden</a>}
@@ -223,10 +224,10 @@ function ScopedMediaStudio() {
         <details className="cms-card">
           <summary>Alt-tekst, labels en zichtbaarheid</summary>
           {!metadata ? <button type="button" onClick={() => setMetadata({alt:{...source.alt_text},tags:source.tags.join(", "),visibility:source.visibility})}>Metadata bewerken</button> : <fieldset className="cms-fields cms-fieldset" disabled={busy}>
-            <label>Alt-tekst taal <select value={altLocale} onChange={e => setAltLocale(e.target.value as CmsLocale)}>{cmsLocales.map(l => <option key={l}>{l}</option>)}</select></label>
+            <label>Alt-tekst taal <Select value={altLocale} onChange={e => setAltLocale(e.target.value as CmsLocale)}>{cmsLocales.map(l => <option key={l}>{l}</option>)}</Select></label>
             <label>Alt-tekst <input value={metadata.alt[altLocale] ?? ""} maxLength={500} onChange={e => setMetadata({...metadata,alt:{...metadata.alt,[altLocale]:e.target.value}})} /></label>
             <label>Labels, gescheiden door komma’s <input value={metadata.tags} onChange={e => setMetadata({...metadata,tags:e.target.value})} /></label>
-            <label>Zichtbaarheid <select disabled={source.visibility === "public"} value={metadata.visibility} onChange={e => setMetadata({...metadata,visibility:e.target.value as Asset["visibility"]})}><option value="private">Privé</option><option value="public">Openbaar</option></select></label>
+            <label>Zichtbaarheid <Select disabled={source.visibility === "public"} value={metadata.visibility} onChange={e => setMetadata({...metadata,visibility:e.target.value as Asset["visibility"]})}><option value="private">Privé</option><option value="public">Openbaar</option></Select></label>
             <button type="button" disabled={reason.trim().length < 3} onClick={() => void act(async change_reason => {
               if (source.visibility === "private" && metadata.visibility === "public" && !window.confirm("Deze afbeelding openbaar maken?")) return;
               await mutation(path,"PATCH",{change_reason,alt_text:metadata.alt,tags:[...new Set(metadata.tags.split(",").map(t => t.trim()).filter(Boolean))],visibility:metadata.visibility},source.version);

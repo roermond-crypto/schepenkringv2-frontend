@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useState } from "react";
 import { api, mutation } from "../api-client";
 import { externalProofUrl, feedPath, reviewFeedError, type FeedError, type FeedReport, type ProviderEvidence } from "../feed-api";
@@ -21,7 +22,7 @@ export function FeedErrorWorkspace({connectionId, listingId, locale = "en"}: {co
   const state = useApi<FeedError[]>(feedPath(connectionId) + "/errors?" + query);
   return <section className="feed-detail" aria-label="Feed errors">
     <h4>{locale === "nl" ? "Feedfouten en herstel" : "Feed errors & recovery"}</h4>
-    <label>{locale === "nl" ? "Filter op status" : "Filter by status"}<select value={status} onChange={event => {setPage(1);setStatus(event.target.value);}}><option value="">All</option><option value="open">Open</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label>
+    <label>{locale === "nl" ? "Filter op status" : "Filter by status"}<Select value={status} onChange={event => {setPage(1);setStatus(event.target.value);}}><option value="">All</option><option value="open">Open</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></Select></label>
     <ApiState error={state.error} retry={state.reload}>{state.result && <>
       {!state.result.data.length && <p>No recorded errors. This does not confirm external publication.</p>}
       {state.result.data.map(error => <ErrorReview key={error.id + ":" + error.version} error={error} connectionId={connectionId} locale={locale} reload={state.reload}/>)}
@@ -32,9 +33,9 @@ export function FeedErrorWorkspace({connectionId, listingId, locale = "en"}: {co
       void action.run(async () => {await mutation(feedPath(connectionId) + "/errors", "POST", {build_id: field(data,"build"), listing_id: field(data,"listing"), code: field(data,"code"), source_field: field(data,"source"), target_xpath: field(data,"xpath") || null, severity: field(data,"severity")});state.reload();});
     }}><fieldset className="workspace-form" disabled={action.busy}><legend>New error</legend>
       <label>Build ID<input name="build" required pattern={ulid}/></label><label>Listing ID<input name="listing" required pattern={ulid} defaultValue={listingId} readOnly={!!listingId}/></label>
-      <label>Category<select name="code"><option>MAPPING_REVIEW_REQUIRED</option><option>MEDIA_RIGHTS_REQUIRED</option><option>PARTNER_REJECTION</option></select></label>
+      <label>Category<Select name="code"><option>MAPPING_REVIEW_REQUIRED</option><option>MEDIA_RIGHTS_REQUIRED</option><option>PARTNER_REJECTION</option></Select></label>
       <label>Source field<input name="source" required maxLength={120} placeholder="engine.fuel"/></label><label>Target XPath<input name="xpath" maxLength={200} placeholder="Use the verified mapping path"/></label>
-      <label>Severity<select name="severity"><option value="error">Blocking error</option><option value="warning">Warning</option></select></label><button>Record failure</button>
+      <label>Severity<Select name="severity"><option value="error">Blocking error</option><option value="warning">Warning</option></Select></label><button>Record failure</button>
     </fieldset></form></details><YachtActionState action={action} locale={locale} reload={state.reload}/>
   </section>;
 }
@@ -46,7 +47,7 @@ function ErrorReview({connectionId, error, locale, reload}: {connectionId: strin
     <dl className="feed-facts"><div><dt>Source field</dt><dd>{error.source_field ?? "—"}</dd></div><div><dt>Target XPath</dt><dd><code>{error.target_xpath ?? "Not supplied"}</code></dd></div><div><dt>Listing</dt><dd>{error.listing_id ?? "Connection-wide"}</dd></div><div><dt>Build / mapping version</dt><dd>{error.build_id} / {error.mapping_version ?? "—"}</dd></div><div><dt>Severity / origin</dt><dd>{error.severity} / {error.origin}</dd></div><div><dt>Recorded / reviewed</dt><dd>{stamp(error.created_at)} / {stamp(error.reviewed_at)}</dd></div><div><dt>Review reason</dt><dd>{error.reason_code ?? "—"}</dd></div></dl>
     <p>Correct the source field or destination mapping, then prepare this connection again. Resolution requires a newer valid build that includes this listing and clears the failure. Review annotations preserve the original failure.</p>
     <form onSubmit={event => {event.preventDefault();const data = new FormData(event.currentTarget);void action.run(async () => {await reviewFeedError(connectionId, error, status, field(data,"reason"), field(data,"verified"));reload();});}}><fieldset className="workspace-form" disabled={action.busy}><legend>Review failure</legend>
-      <label>Status<select value={status} onChange={event => setStatus(event.target.value)}><option value="open">Open</option><option value="resolved">Resolved after verification</option>{error.origin === "manual" && <option value="dismissed">Dismissed</option>}</select></label>
+      <label>Status<Select value={status} onChange={event => setStatus(event.target.value)}><option value="open">Open</option><option value="resolved">Resolved after verification</option>{error.origin === "manual" && <option value="dismissed">Dismissed</option>}</Select></label>
       <label>Audit reason code<input name="reason" required pattern="[A-Z][A-Z0-9_]+" maxLength={64} defaultValue={error.reason_code ?? ""} placeholder="SOURCE_CORRECTED"/></label>
       {status === "resolved" && <label>Newer verification build ID<input name="verified" required pattern={ulid}/></label>}<button>Save review</button>
     </fieldset></form><YachtActionState action={action} locale={locale} reload={reload}/>
@@ -85,7 +86,7 @@ export function FeedEvidenceWorkspace({connectionId, listingId, locale = "en"}: 
       {!state.result.data.some(row => !listingId || row.listing_id === listingId) && <p>No evidence on this page. External publication remains unconfirmed.</p>}<Pages page={page} count={state.result.data.length} onPage={setPage}/>
     </>}</ApiState>
     <details><summary>Record external partner proof</summary><form onSubmit={event => {event.preventDefault();const data = new FormData(event.currentTarget);void action.run(async () => {const url = externalProofUrl(field(data,"url"));if (!url) throw new Error("Use a clean HTTPS partner URL.");await mutation(feedPath(connectionId) + "/provider-evidence", "POST", {listing_id: field(data,"listing"), build_id: field(data,"build"), kind: field(data,"kind"), external_listing_id: field(data,"external") || null, external_url: url, evidence_ref: field(data,"reference"), evidence_sha256: field(data,"digest")});state.reload();});}}><fieldset className="workspace-form" disabled={action.busy}><legend>External evidence report</legend>
-      <label>Listing ID<input name="listing" required pattern={ulid} defaultValue={listingId} readOnly={!!listingId}/></label><label>Exported build ID<input name="build" required pattern={ulid}/></label><label>Milestone<select name="kind"><option>PARTNER_RECEIVED</option><option>PUBLISHED</option><option>WITHDRAWN</option></select></label><label>External listing ID (required for published / withdrawn)<input name="external" maxLength={128} pattern="[A-Za-z0-9_-]+"/></label><label>Partner proof URL<input name="url" type="url" required pattern="https://.*" maxLength={1000}/></label><label>Evidence reference<input name="reference" required minLength={5} maxLength={200}/></label><label>Evidence SHA-256<input name="digest" required pattern="[a-f0-9]{64}"/></label><p>Use an approved provider host. An independent administrator must review this evidence before confirmation.</p><button>Submit for independent review</button>
+      <label>Listing ID<input name="listing" required pattern={ulid} defaultValue={listingId} readOnly={!!listingId}/></label><label>Exported build ID<input name="build" required pattern={ulid}/></label><label>Milestone<Select name="kind"><option>PARTNER_RECEIVED</option><option>PUBLISHED</option><option>WITHDRAWN</option></Select></label><label>External listing ID (required for published / withdrawn)<input name="external" maxLength={128} pattern="[A-Za-z0-9_-]+"/></label><label>Partner proof URL<input name="url" type="url" required pattern="https://.*" maxLength={1000}/></label><label>Evidence reference<input name="reference" required minLength={5} maxLength={200}/></label><label>Evidence SHA-256<input name="digest" required pattern="[a-f0-9]{64}"/></label><p>Use an approved provider host. An independent administrator must review this evidence before confirmation.</p><button>Submit for independent review</button>
     </fieldset></form></details><YachtActionState action={action} locale={locale} reload={state.reload}/>
   </section>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -230,7 +231,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
   const platformAdmin = activeRole?.key === "super_admin" && activeRole.scope_type === "platform";
   const cmsWorkspace = pathname === "/admin/content" || pathname === "/admin/media";
   const roleSwitcher = account.roles.length > 1 || account.roles.some(({ scope_type }) => scope_type !== "platform") ? (
-    <label>{t({nl: "Actieve rol", en: "Active role", de: "Aktive Rolle"})} <select value={activeRole ? roleId(activeRole) : ""} disabled={switching || calendarOffline}
+    <label>{t({nl: "Actieve rol", en: "Active role", de: "Aktive Rolle"})} <Select value={activeRole ? roleId(activeRole) : ""} disabled={switching || calendarOffline}
       onChange={(event) => {
         const role = account.roles.find((item) => roleId(item) === event.target.value);
         if (!role) return;
@@ -262,7 +263,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
           {term(locale, "role", role.key)}{role.scope_id ? " · " + (location?.name ?? organizations.find(({ id }) => id === role.scope_id)?.name ?? role.scope_id) : ""}
         </option>;
       })}
-    </select></label>
+    </Select></label>
   ) : null;
   const content = switching || signingOut ? <LoadingRows /> : <Fragment key={activeRole ? roleId(activeRole) : "no-role"}>{children}</Fragment>;
 

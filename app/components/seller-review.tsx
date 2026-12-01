@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, errorMessage, mutation } from "../api-client";
 import { groups } from "../seller-intake";
@@ -95,9 +96,9 @@ export function SellerReview({ id, workflow }: { id: string; workflow?: string }
         {!photos.length && <p>Er zijn geen foto's opgenomen in deze presentatie.</p>}
         {Object.entries(groups).filter(([group]) => photos.some(photo => photo.group === group)).map(([group, title]) => <section key={group} className="seller-photo-section"><h3>{title}</h3><div className="seller-gallery">{photos.filter(photo => photo.group === group).map((photo, index) => <figure key={photo.id}><PrivatePhoto path={path} photo={photo} /><figcaption>
           <span>Foto {index + 1}{photo.confidence != null && <> · AI-zekerheid {Math.round(photo.confidence * 100)}%</>}</span>
-          {editable && <label>Fotogroep<select disabled={unavailable} value={changes[photo.id] ?? photo.group} onChange={event => {
+          {editable && <label>Fotogroep<Select disabled={unavailable} value={changes[photo.id] ?? photo.group} onChange={event => {
             const value = event.target.value; setConfirmed(false); setChanges(previous => { const next = { ...previous }; if (value === photo.group) delete next[photo.id]; else next[photo.id] = value; return next; });
-          }}>{Object.entries(groups).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>}
+          }}>{Object.entries(groups).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</Select></label>}
         </figcaption></figure>)}</div></section>)}
         {dirty && <button disabled={unavailable} onClick={() => void run(async () => {
           const current = await change("photos/seller-corrections", { snapshot_hash: review.snapshot_hash, photos: Object.entries(changes).map(([asset_id, group]) => ({ asset_id, group, ...(group === "document" ? { tags: ["document"] } : {}) })) }, review);
@@ -115,7 +116,7 @@ export function SellerReview({ id, workflow }: { id: string; workflow?: string }
       {editable && <section className="seller-card"><h2>Een gegeven laten aanpassen</h2><p>Selecteer het gegeven en beschrijf wat er moet veranderen. Je verzoek gaat terug naar de beoordelaar.</p><form onSubmit={event => { event.preventDefault(); void run(async () => {
         const current = await change("request-changes", { snapshot_hash: review.snapshot_hash, decisions: [{ suggestion_id: selected, decision: "reject", reason }] }, review);
         setReview(current); setConfirmed(false); setMessage("Je wijzigingsverzoek is opgeslagen. De presentatie wordt opnieuw beoordeeld.");
-      }); }}><label>Gegeven<select value={selected} required disabled={unavailable || dirty} onChange={event => setSelected(event.target.value)}><option value="">Kies een gegeven</option>{suggestions.map(item => <option key={item.id} value={item.id}>{fields.find(field => field.id === item.field_id) ? label(fields.find(field => field.id === item.field_id)!) : "Veldvoorstel"}{item.row_key ? " · onderdeel " + item.row_key : ""}</option>)}</select></label><label>Wat moet er veranderen?<textarea required maxLength={4000} value={reason} onChange={event => setReason(event.target.value)} rows={3} disabled={unavailable || dirty} /></label><button className="seller-secondary" disabled={unavailable || dirty || !selected}>Wijziging aanvragen</button></form></section>}
+      }); }}><label>Gegeven<Select value={selected} required disabled={unavailable || dirty} onChange={event => setSelected(event.target.value)}><option value="">Kies een gegeven</option>{suggestions.map(item => <option key={item.id} value={item.id}>{fields.find(field => field.id === item.field_id) ? label(fields.find(field => field.id === item.field_id)!) : "Veldvoorstel"}{item.row_key ? " · onderdeel " + item.row_key : ""}</option>)}</Select></label><label>Wat moet er veranderen?<textarea required maxLength={4000} value={reason} onChange={event => setReason(event.target.value)} rows={3} disabled={unavailable || dirty} /></label><button className="seller-secondary" disabled={unavailable || dirty || !selected}>Wijziging aanvragen</button></form></section>}
       <section className="seller-card seller-consent"><h2>{review.status === "seller_approved" || review.status === "committed" ? "Je goedkeuring is opgeslagen" : "Klaar om akkoord te geven?"}</h2>
         <p>Goedkeuring geldt voor deze exacte presentatie. Publicatie volgt pas als ook alle vereiste stappen en controles zijn afgerond.</p>
         {review.status === "broker_ready" && <><label className="seller-checkbox"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} disabled={unavailable || dirty} />Ik heb deze presentatie gecontroleerd en keur deze goed.</label><button disabled={unavailable || dirty || !confirmed} onClick={() => void run(async () => {

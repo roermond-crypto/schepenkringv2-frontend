@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "../api-client";
 import type { CmsDocument, Fields, Seo } from "../cms";
@@ -51,9 +52,9 @@ export function CmsConflict({id, locale, base, local, defaults, reconcile, revok
       <p>Actuele versie: {remote.version}{remote.status === "archived" ? " · Gearchiveerd" : ""}</p>
       {keys.map(key => <div className="cms-card" key={key}><strong>{key}</strong>
         <div className="cms-conflict-values"><div>Oorspronkelijk<pre>{show(before[key])}</pre></div><div>Jouw wijziging<pre>{show(mine[key])}</pre></div><div>Actueel opgeslagen<pre>{show(theirs[key])}</pre></div></div>
-        {overlaps.includes(key) && <label>Keuze voor {key}<select value={choices[key] ?? ""} onChange={e => setChoices({...choices, [key]: e.target.value as "local" | "remote"})}>
+        {overlaps.includes(key) && <label>Keuze voor {key}<Select value={choices[key] ?? ""} onChange={e => setChoices({...choices, [key]: e.target.value as "local" | "remote"})}>
           <option value="" disabled>Kies een waarde</option><option value="local">Mijn wijziging behouden</option><option value="remote">Actuele waarde behouden</option>
-        </select></label>}
+        </Select></label>}
       </div>)}
       {!keys.length && <p>Geen veldverschillen; de documentversie is wel gewijzigd.</p>}
       <button type="button" disabled={remote.status === "archived" || overlaps.some(key => !choices[key])} onClick={apply}>Keuzes toepassen op concept</button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useState, type FormEvent } from "react";
 import { ApiError, mutation } from "../api-client";
 import { ApiState, useApi } from "./api-state";
@@ -32,10 +33,10 @@ export function OfficeIntakeReview({ id, locale, onReviewed }: { id: string; loc
     <h4>{t("Seller draft evidence", "Bronnen voor verkopersconcept")}</h4>
     <ApiState error={intake.error ?? suggestions.error ?? assets.error} retry={reload}>
       {intake.result && list && assets.result && (list.length ? <>
-        <label>{t("Field to review", "Te beoordelen veld")}<select value={selected} onChange={event => setSelected(event.target.value)}>
+        <label>{t("Field to review", "Te beoordelen veld")}<Select value={selected} onChange={event => setSelected(event.target.value)}>
           <option value="">{t("Choose a field", "Kies een veld")}</option>
           {list.map(item => <option key={item.id} value={item.id}>{name(item)} · {item.review_status}</option>)}
-        </select></label>
+        </Select></label>
         {row && <IntakeField key={row.id + ":" + intake.result.data.version} path={path} row={row} assets={assets.result.data}
           intake={intake.result.data} locale={locale} reload={reload} onReviewed={onReviewed} />}
       </> : <p>{t("There are no field suggestions.", "Er zijn geen veldvoorstellen.")}</p>)}
@@ -82,11 +83,11 @@ function IntakeField({ path, row, intake, assets, locale, reload, onReviewed }: 
       </section>
     </div>
     {row.review_status === "pending" && intake.status === "review_ready" && <form className="office-fields" onSubmit={submit}>
-      <label>{t("Decision", "Beslissing")}<select value={decision} onChange={event => setDecision(event.target.value)}>
+      <label>{t("Decision", "Beslissing")}<Select value={decision} onChange={event => setDecision(event.target.value)}>
         <option value="accept">{t("Accept value", "Waarde accepteren")}</option>
         <option value="edit">{t("Correct value", "Waarde corrigeren")}</option>
         <option value="reject">{t("Reject value", "Waarde afwijzen")}</option>
-      </select></label>
+      </Select></label>
       {decision === "edit" && <label>{typeof row.value === "string" ? t("Corrected value", "Gecorrigeerde waarde") : t("Corrected value (JSON)", "Gecorrigeerde waarde (JSON)")}
         <textarea name="value" required rows={2} defaultValue={typeof row.value === "string" ? row.value : JSON.stringify(row.value)} /></label>}
       <label>{t("Reason", "Reden")}<textarea name="reason" required rows={2} maxLength={500} /></label>

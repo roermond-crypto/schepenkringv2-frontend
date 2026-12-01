@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
@@ -541,7 +542,7 @@ function Composer({ thread, locale, canNote, onSent, onDraft, onNote }: { thread
       {canReply && <button type="button" role="tab" aria-selected={mode === "reply"} onClick={() => setMode("reply")}>{email ? <Mail size={14} aria-hidden="true" /> : <MessageCircle size={14} aria-hidden="true" />}{t(copy.reply)}</button>}
       {canNote && <button type="button" role="tab" aria-selected={mode === "note"} onClick={() => setMode("note")}><StickyNote size={14} aria-hidden="true" />{t(copy.note)}</button>}
       {mode === "reply" && email && <label className="inbox-composer-language"><span className="sr-only">{t({ nl: "Taal van het antwoord", en: "Reply language", de: "Sprache der Antwort", fr: "Langue de la réponse" })}</span>
-        <select value={language} onChange={event => setLanguage(event.target.value as typeof language)}><option value="nl">NL</option><option value="en">EN</option><option value="de">DE</option></select></label>}
+        <Select value={language} onChange={event => setLanguage(event.target.value as typeof language)}><option value="nl">NL</option><option value="en">EN</option><option value="de">DE</option></Select></label>}
     </div>
     <textarea value={body} onChange={event => { setBody(event.target.value); setDone(""); }} onKeyDown={onKey} rows={3} maxLength={mode === "reply" && email ? 20000 : 5000} placeholder={placeholder} aria-label={placeholder} />
     <div className="inbox-composer-bar">

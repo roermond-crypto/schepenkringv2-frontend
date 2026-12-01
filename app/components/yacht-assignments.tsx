@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { mutation } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { pretty, useYachtAction, YachtActionState, type Locale } from "./yacht-actions";
@@ -47,10 +48,10 @@ export function YachtAssignments({path, locale}: {path: string; locale: Locale})
       }}><fieldset className="workspace-form" disabled={action.busy}>
         <legend>{translate(locale as UiLocale, {nl: "Nieuwe toewijzing", en: "New assignment", de: "Neue Zuweisung", fr: "Nouvelle attribution"})}</legend>
         <label>{translate(locale as UiLocale, {nl: "Gebruikers-ID", en: "User ID", de: "Benutzer-ID", fr: "ID utilisateur"})}<input name="user" type="number" min={1} step={1} required /></label>
-        <label>{translate(locale as UiLocale, {nl: "Rol", en: "Capacity", de: "Rolle", fr: "Rôle"})}<select name="capacity">
+        <label>{translate(locale as UiLocale, {nl: "Rol", en: "Capacity", de: "Rolle", fr: "Rôle"})}<Select name="capacity">
           <option value="broker">{translate(locale as UiLocale, {nl: "Makelaar", en: "Broker", de: "Makler", fr: "Courtier"})}</option><option value="seller">{translate(locale as UiLocale, {nl: "Verkoper", en: "Seller", de: "Verkäufer", fr: "Vendeur"})}</option>
           <option value="location_staff">{translate(locale as UiLocale, {nl: "Havenmedewerker", en: "Harbour staff", de: "Hafenmitarbeiter", fr: "Personnel du port"})}</option>
-        </select></label>
+        </Select></label>
         <label>{translate(locale as UiLocale, {nl: "Reden", en: "Reason", de: "Grund", fr: "Motif"})}<input required minLength={3} maxLength={500} name="reason" /></label>
         <button>{translate(locale as UiLocale, {nl: "Toewijzen", en: "Assign", de: "Zuweisen", fr: "Attribuer"})}</button>
       </fieldset></form>

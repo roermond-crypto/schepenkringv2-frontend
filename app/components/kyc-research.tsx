@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "./ui-select";
 import { useLocale as useWorkspaceLocale } from "./locale-context";
 import { translate as translateText } from "../i18n";
 
@@ -45,7 +46,7 @@ function RunHistory({ submissionId, onSelect }: { submissionId?: string; onSelec
   const params = new URLSearchParams({ limit: "25" }); if (cursor) params.set("cursor", cursor); if (status) params.set("status", status);
   const list = useApi<RunSummary[]>("/kyc/research-runs?" + params);
   const items = list.result?.data.filter(run => !submissionId || run.submission_id === submissionId);
-  return <section><h4>Research history</h4><label>Research status<select value={status} onChange={e => { setStatus(e.target.value); setCursor(undefined); }}><option value="">All</option>{["queued", "running", "completed", "partial_budget", "needs_attention", "blocked"].map(s => <option key={s} value={s}>{readable(s)}</option>)}</select></label>
+  return <section><h4>Research history</h4><label>Research status<Select value={status} onChange={e => { setStatus(e.target.value); setCursor(undefined); }}><option value="">All</option>{["queued", "running", "completed", "partial_budget", "needs_attention", "blocked"].map(s => <option key={s} value={s}>{readable(s)}</option>)}</Select></label>
     <button type="button" onClick={list.reload}>Refresh history</button><ApiState error={list.error} retry={list.reload}>{items && <>
       {items.length ? <ul>{items.map(run => <li key={run.id}><button type="button" onClick={() => onSelect(run.id)}>{run.person_name ?? run.id} · {readable(run.status)}</button> · {money(run.cost_usd_minor)} · {run.undecided_candidates ?? 0} awaiting review{run.created_at && " · " + new Date(run.created_at).toLocaleString()}{run.incident_id && " · Incident " + run.incident_id}</li>)}</ul> : <p>No runs on this page.</p>}
       <button type="button" disabled={!cursor} onClick={() => setCursor(undefined)}>Latest runs</button><button type="button" disabled={!list.result?.meta?.next_cursor} onClick={() => setCursor(list.result?.meta?.next_cursor ?? undefined)}>Older runs</button>
@@ -95,10 +96,10 @@ function CandidateReview({ candidate, sources, stale, pending, onDecision }: { c
   return <fieldset disabled={pending}><legend>{readable(candidate.field_key)} · {readable(candidate.identity_status)}</legend>
     <p>Current answer: {candidate.existing_value == null ? "Missing" : typeof candidate.existing_value === "string" ? candidate.existing_value : JSON.stringify(candidate.existing_value)}</p>
     {!canAccept && <p>Manual identity review required. No autofill is available.</p>}
-    {candidate.suggestions_json.length > 0 && <label>Proposed answer<select value={selected} onChange={e => { const index = Number(e.target.value); setSelected(index); setValue(candidate.suggestions_json[index].value); setConfirmed(false); }}>{candidate.suggestions_json.map((s, i) => <option key={i} value={i}>{s.value}</option>)}</select></label>}
+    {candidate.suggestions_json.length > 0 && <label>Proposed answer<Select value={selected} onChange={e => { const index = Number(e.target.value); setSelected(index); setValue(candidate.suggestions_json[index].value); setConfirmed(false); }}>{candidate.suggestions_json.map((s, i) => <option key={i} value={i}>{s.value}</option>)}</Select></label>}
     {suggestion && <><blockquote>{suggestion.quote}</blockquote>{suggestion.match_reason && <p>Match basis: {suggestion.match_reason}</p>}{source && <SourceLink source={source} />}</>}
     {candidate.status === "pending" ? <form className="workspace-fields" onSubmit={decide}>
-      <label>Suggestion decision<select value={action} onChange={e => { setAction(e.target.value); setConfirmed(false); }}><option value="reject">Reject</option><option value="accept" disabled={!canAccept}>Accept</option><option value="edit" disabled={!canAccept}>Edit</option></select></label>
+      <label>Suggestion decision<Select value={action} onChange={e => { setAction(e.target.value); setConfirmed(false); }}><option value="reject">Reject</option><option value="accept" disabled={!canAccept}>Accept</option><option value="edit" disabled={!canAccept}>Edit</option></Select></label>
       {action === "edit" && <label>Edited answer<input required maxLength={300} value={value} onChange={e => setValue(e.target.value)} />{!suggestion.quote.includes(value) && <span>Answer must be supported verbatim by this citation.</span>}</label>}
       {action !== "reject" && <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} />I independently confirmed this person's identity and checked the source supports this exact answer.</label>}
       <label>Suggestion decision reason<textarea name="reason" required minLength={10} maxLength={500} /></label>

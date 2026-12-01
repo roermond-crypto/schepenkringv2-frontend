@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "./ui-select";
 /** Small client pieces for the public catalogue: filter sheet, sort control and "back to the listings" memory. */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -52,10 +53,10 @@ export function SortSelect({ locale, value, options }: { locale: Locale; value: 
   const router = useRouter();
   const params = useSearchParams();
   const label = translate(locale, { nl: "Sorteren", en: "Sort", de: "Sortieren", fr: "Trier" });
-  return <label className="ym-sort"><span>{label}</span><select aria-label={label} value={value} onChange={event => {
+  return <label className="ym-sort"><span>{label}</span><Select aria-label={label} value={value} onChange={event => {
     const next = new URLSearchParams(params.toString());
     next.delete("cursor");
     if (event.target.value === "newest") next.delete("sort"); else next.set("sort", event.target.value);
     router.push(marketplacePath(locale) + (next.size ? "?" + next : ""), { scroll: false });
-  }}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</select></label>;
+  }}>{options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}</Select></label>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { calendarProblem, useCalendarCopy } from "./calendar-language";
 import { usePeople } from "./sales-context";
@@ -125,12 +126,12 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
       <button type="button" disabled={busy || !online} onClick={() => void send("ics-links", undefined, true)}>{t("Download calendar invite", "Download agenda-uitnodiging")}</button>
     </div>
     {open && ownParticipant && <label className="schedule-attendance">{t("My attendance", "Mijn aanwezigheid")}
-      <select disabled={busy || !online} value={ownParticipant.attendance} onChange={(event) => void send("participants/" + encodeURIComponent(ownParticipant.id) + "/respond", { attendance: event.target.value })}>
+      <Select disabled={busy || !online} value={ownParticipant.attendance} onChange={(event) => void send("participants/" + encodeURIComponent(ownParticipant.id) + "/respond", { attendance: event.target.value })}>
         {ownParticipant.attendance === "invited" && <option value="invited" disabled>{t("Invited", "Uitgenodigd")}</option>}
         <option value="accepted">{t("Accept", "Accepteren")}</option>
         <option value="tentative">{t("Maybe", "Misschien")}</option>
         <option value="declined">{t("Decline", "Afwijzen")}</option>
-      </select>
+      </Select>
     </label>}
     {action && <form className="workspace-fields schedule-form" onChange={() => setDirty(true)} onSubmit={(event) => {
       event.preventDefault();
@@ -142,19 +143,19 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
         onChange={(event) => { setTime(event.target.value); setOffsetTime(""); setFailure(undefined); }} /></label>}
       {action === "reschedule" && offsetTime && <p>{f.format(new Date(offsetTime))} · UTC{offsetTime.slice(-6)}</p>}
       {action === "assign" && <>
-        <ApiState error={types.error} retry={types.reload}>{types.result && <label>{t("Required role", "Vereiste rol")}<select required value={role} onChange={event => { setRole(event.target.value); setResource(""); }}>
+        <ApiState error={types.error} retry={types.reload}>{types.result && <label>{t("Required role", "Vereiste rol")}<Select required value={role} onChange={event => { setRole(event.target.value); setResource(""); }}>
           <option value="" disabled>{t("Choose role", "Kies rol")}</option>{Array.from(new Set([role, ...requiredRoles])).filter(value => requiredRoles.includes(value)).map(value => <option key={value} value={value}>{appointmentLabel(value, language)}</option>)}
-        </select></label>}</ApiState>
-        <ApiState error={resources.error} retry={resources.reload}>{resources.result && <label>{t("Staff resource", "Medewerker")}<select required value={resource} onChange={event => setResource(event.target.value)}>
+        </Select></label>}</ApiState>
+        <ApiState error={resources.error} retry={resources.reload}>{resources.result && <label>{t("Staff resource", "Medewerker")}<Select required value={resource} onChange={event => setResource(event.target.value)}>
           <option value="">{t("Choose staff", "Kies medewerker")}</option>{resources.result.data.filter(value => value.active && value.user_id && value.kind === (role === "broker" ? "broker" : "employee")).map(value => <option key={value.id} value={value.id}>{value.name}</option>)}
-        </select></label>}</ApiState>
+        </Select></label>}</ApiState>
         <p>{t("Availability, skills and permissions are checked when you apply the assignment.", "Beschikbaarheid, vaardigheden en rechten worden gecontroleerd bij het toewijzen.")}</p>
       </>}
       {(action === "cancel" || action === "decline" || action === "assign") && <label>{t("Reason", "Reden")}<textarea required maxLength={500} value={reason}
         onChange={(event) => setReason(event.target.value)} /></label>}
-      {action === "complete" && <label>{t("Outcome", "Uitkomst")}<select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
+      {action === "complete" && <label>{t("Outcome", "Uitkomst")}<Select value={outcome} onChange={(event) => setOutcome(event.target.value)}>
         <option value="completed">{appointmentLabel("completed", language)}</option><option value="no_show">{appointmentLabel("no_show", language)}</option>
-      </select></label>}
+      </Select></label>}
       <div className="ns-form-actions"><button disabled={busy || !online || (action === "assign" && (!resource || !requiredRoles.includes(role)))} type="submit">{t("Apply change", "Wijziging toepassen")}</button></div>
     </form>}
     {failure != null && <p role="alert">{calendarProblem(failure, locale, error => alternatives.length ? (error as ApiError).message : errorMessage(error))}</p>}

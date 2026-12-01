@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import {useUnsavedChanges} from "./unsaved-changes";
 import { useEffect, useRef, useState } from "react";
@@ -215,7 +216,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
       {record && !record.draft && <p>{c("Er is nog geen concept voor deze taal. De website behoudt haar bestaande inhoud.")}</p>}
       <fieldset className="cms-stack cms-fieldset" ref={form} disabled={busy || !editable || conflict} onChange={()=>setDirty(true)}>
         {!record && !binding && <div className="cms-fields">
-          <label>{c("Type")} <select value={newType} onChange={e => setType(e.target.value as typeof newType)}><option value="page">{c("Pagina")}</option><option value="block">{c("Blok")}</option></select></label>
+          <label>{c("Type")} <Select value={newType} onChange={e => setType(e.target.value as typeof newType)}><option value="page">{c("Pagina")}</option><option value="block">{c("Blok")}</option></Select></label>
           <label>{c("Route")} <input placeholder="/voorbeeld" value={newPath} onChange={e => setPath(e.target.value)} /></label>
           <label>{c("Sleutel")} <input value={newKey} onChange={e => setKey(e.target.value)} /></label>
         </div>}

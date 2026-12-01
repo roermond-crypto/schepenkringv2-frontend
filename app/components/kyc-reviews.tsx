@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
 import {ResourcePage,useResourcePage} from "./resource-page";
@@ -74,9 +75,9 @@ export function KycReviews() {
     <section>
       <div className="ag-toolbar" style={{ marginBottom: 14 }}>
         <nav className="ag-seg" aria-label={t({ nl: "Status", en: "Status", de: "Status", fr: "Statut" })}>{["", "submitted", "under_review", "needs_correction", "approved", "rejected"].map(value => <button key={value || "open"} type="button" aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1); }}>{value ? <StatusText value={value} locale={locale} /> : t({ nl: "Open", en: "Open", de: "Offen", fr: "Ouvertes" })}</button>)}</nav>
-        <select className="ag-select" value={role} aria-label={t({ nl: "Rol", en: "Role", de: "Rolle", fr: "Rôle" })} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
+        <Select className="ag-select" value={role} aria-label={t({ nl: "Rol", en: "Role", de: "Rolle", fr: "Rôle" })} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
           <option value="">{t({ nl: "Alle rollen", en: "All roles", de: "Alle Rollen", fr: "Tous les rôles" })}</option><option value="buyer">{term(locale, "role", "buyer")}</option><option value="seller">{term(locale, "role", "seller")}</option>
-        </select>
+        </Select>
       </div>
       <ApiState error={list.error} retry={list.reload}>
         {!list.result && !list.error && <Skeleton rows={4} height={48} />}
@@ -226,10 +227,10 @@ function ReviewDetails({ review, reload, editable=true }: { review: Review; relo
             <div className="kyc-choices" role="radiogroup" aria-label={t({ nl: "Besluit", en: "Decision", de: "Entscheidung", fr: "Décision" })}>{choices.map(choice => { const Icon = choice.icon;
               return <button key={choice.value} type="button" role="radio" aria-checked={decision === choice.value} className={`kyc-choice kyc-choice-${choice.tone}`} onClick={() => setDecision(choice.value)}><Icon size={17} aria-hidden="true" />{choice.label}</button>; })}</div>
             {company ? <label className="kyc-field">{t({ nl: "Toelichting", en: "Reason", de: "Begründung", fr: "Motif" })}<input name="reason" required minLength={5} maxLength={500} pattern="[^<>]*" /></label>
-              : <label className="kyc-field">{t({ nl: "Reden", en: "Reason", de: "Grund", fr: "Motif" })}<select name="reason" key={decision} required>
+              : <label className="kyc-field">{t({ nl: "Reden", en: "Reason", de: "Grund", fr: "Motif" })}<Select name="reason" key={decision} required>
                 {decision === "approved" ? <option value="verified">{t(reasons.verified)}</option>
                   : (["missing_information", "document_unreadable", "information_mismatch", "not_eligible"] as const).map((reason) => <option value={reason} key={reason}>{t(reasons[reason])}</option>)}
-              </select></label>}
+              </Select></label>}
             {!company && decision === "needs_correction" && review.schema && <fieldset className="kyc-field"><legend>{t({ nl: "Te corrigeren velden", en: "Fields to correct", de: "Zu korrigierende Felder", fr: "Champs à corriger" })}</legend>
               <div className="kyc-fieldlist">{review.schema.fields.map((field) => <label className="ag-toggle" key={field.key}><input type="checkbox" name="field_keys" value={field.key} />{label(field.key)}</label>)}</div>
             </fieldset>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useId, useState, type FormEvent } from "react";
 import { useApi, ApiState } from "./api-state";
 import { useSession } from "./session-workspace";
@@ -25,15 +26,15 @@ export function InboxScopeFilters({ locale, value, onChange }: { locale: Locale;
     onChange(next.toString());
   }
   return <form className="inbox-scope-form" key={value} onSubmit={apply}>
-    {platformAdmin ? <ApiState error={mailboxes.error} retry={mailboxes.reload}>{mailboxes.result && <label><span>{t({ nl: "Mailbox", en: "Mailbox", de: "Postfach", fr: "Boîte mail" })}</span><select name="mailbox_id" defaultValue={params.get("mailbox_id") || ""}><option value="">{t({ nl: "Alle mailboxen", en: "All mailboxes", de: "Alle Postfächer", fr: "Toutes les boîtes mail" })}</option>{mailboxes.result.data.map(row => <option key={row.id} value={row.id}>{row.address}</option>)}</select></label>}</ApiState>
+    {platformAdmin ? <ApiState error={mailboxes.error} retry={mailboxes.reload}>{mailboxes.result && <label><span>{t({ nl: "Mailbox", en: "Mailbox", de: "Postfach", fr: "Boîte mail" })}</span><Select name="mailbox_id" defaultValue={params.get("mailbox_id") || ""}><option value="">{t({ nl: "Alle mailboxen", en: "All mailboxes", de: "Alle Postfächer", fr: "Toutes les boîtes mail" })}</option>{mailboxes.result.data.map(row => <option key={row.id} value={row.id}>{row.address}</option>)}</Select></label>}</ApiState>
       : <label><span>{t({ nl: "Mailboxreferentie", en: "Mailbox reference", de: "Postfach-Referenz", fr: "Référence de la boîte mail" })}</span><input name="mailbox_id" defaultValue={params.get("mailbox_id") || ""} pattern="[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}" /></label>}
     <label><span>{t({ nl: "Jacht", en: "Yacht", de: "Yacht", fr: "Yacht" })}</span>
       <ApiState error={listings.error} retry={listings.reload}>
-        <select name="yacht_id" defaultValue={params.get("yacht_id") || ""}>
+        <Select name="yacht_id" defaultValue={params.get("yacht_id") || ""}>
           <option value="">{t({ nl: "Alle jachten", en: "All yachts", de: "Alle Yachten", fr: "Tous les yachts" })}</option>
           {params.get("yacht_id") && !listings.result?.data.some(row => row.yacht_id === params.get("yacht_id")) && <option value={params.get("yacht_id")!}>{params.get("yacht_id")}</option>}
           {listings.result?.data.map(row => <option key={row.id} value={row.yacht_id}>{row.title}</option>)}
-        </select>
+        </Select>
       </ApiState></label>
     {(listings.result?.meta?.prev_cursor || listings.result?.meta?.next_cursor) && <div className="inbox-scope-pager">
       <button type="button" className="inbox-link-button" disabled={!listings.result?.meta?.prev_cursor} onClick={() => setCursor(listings.result?.meta?.prev_cursor || null)}>{t({ nl: "Vorige jachten", en: "Previous yachts", de: "Vorherige Yachten", fr: "Yachts précédents" })}</button>

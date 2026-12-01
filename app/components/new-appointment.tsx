@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "./ui-select";
 import { translate } from "../i18n";
 import { useCalendarCopy } from "./calendar-language";
 
@@ -74,20 +75,20 @@ export function BookingForm({ locale, location, locations, booked }: {
   }
   return <form className="workspace-fields schedule-form" onSubmit={submit}>
     <ApiState error={services.error} retry={services.reload}>{services.result && <label>{t("Appointment type", "Type afspraak")}
-      <select value={code} onChange={(event) => { setCode(event.target.value); setSelected(""); setFailure(undefined); }}>
+      <Select value={code} onChange={(event) => { setCode(event.target.value); setSelected(""); setFailure(undefined); }}>
         <option value="">{t("Choose a type", "Kies een type")}</option>
         {services.result.data.map((type) => <option value={type.code} key={type.code}>{type.label_i18n[locale] || appointmentLabel(type.code, locale)}</option>)}
-      </select>
+      </Select>
     </label>}</ApiState>
     {!location && <AddressMarinaPicker kind="marina" title={t("Marina", "Jachthaven")} locale={locale}
       locations={locations ?? []} value={selectedLocation} allowSuggestions onConfirm={id => {
         setSelectedLocation(id); setSelected(""); setFailure(undefined);
       }} />}
     {service?.requires_yacht && <ApiState error={yachts.error} retry={yachts.reload}>{yachts.result && <label>{t("Yacht", "Jacht")}
-      <select value={yacht} onChange={(event) => { setYacht(event.target.value); setSelected(""); setFailure(undefined); }}>
+      <Select value={yacht} onChange={(event) => { setYacht(event.target.value); setSelected(""); setFailure(undefined); }}>
         <option value="">{t("Choose a yacht", "Kies een jacht")}</option>
         {yachts.result.data.map((item) => <option value={item.id} key={item.id}>{item.make} {item.model}</option>)}
-      </select></label>}</ApiState>}
+      </Select></label>}</ApiState>}
     {ready && <>
       <label>{t("Search from", "Zoeken vanaf")}<input type="date" value={from || dayIn(new Date(), zone)} min={dayIn(new Date(), zone)}
         onChange={(event) => { if (event.target.value) { setFrom(event.target.value); setSelected(""); setFailure(undefined); } }} /></label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useState } from "react";
 import { api } from "../api-client";
 import { videoLanguages, type VideoLocale } from "../video-studio";
@@ -29,7 +30,7 @@ export function YachtVideoPlayer({slug, locale = "nl"}: {slug: string; locale?: 
   if (!manifest || !variant || !safePath(variant.url)) return null;
   const text = copy[locale] ?? copy.en;
   return <section className="ym-section ym-video" aria-label={text.section}>
-    <div className="ym-video-head"><p className="ym-section-kicker">{text.title}</p><label>{text.language} <select value={language} onChange={event => {setLanguage(event.target.value as VideoLocale); setFailed(false);}}>{manifest.available_locales.map(code => <option key={code} value={code}>{videoLanguages[code]}</option>)}</select></label></div>
+    <div className="ym-video-head"><p className="ym-section-kicker">{text.title}</p><label>{text.language} <Select value={language} onChange={event => {setLanguage(event.target.value as VideoLocale); setFailed(false);}}>{manifest.available_locales.map(code => <option key={code} value={code}>{videoLanguages[code]}</option>)}</Select></label></div>
     <video key={variant.id} controls preload="none" src={safePath(variant.url)} onError={() => setFailed(true)}>
       {safePath(variant.vtt_url) && <track key={language} kind="subtitles" src={safePath(variant.vtt_url)} srcLang={language} label={videoLanguages[language]} default/>}
     </video>

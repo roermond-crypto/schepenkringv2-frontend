@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSectionRouter as useRouter } from "./parent-section";
@@ -54,7 +55,7 @@ export function SalesBids({ parts, locale }: { parts: string[]; locale: Locale }
       <section className="sales-surface">
         <div className="sales-toolbar">
           <label className="sales-search"><Search size={16} aria-hidden="true" /><span className="sr-only">{t("Zoeken", "Search", "Suchen", "Rechercher")}</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Zoek op jacht of dossier…", "Search yacht or dossier…", "Yacht oder Dossier suchen…", "Rechercher un yacht ou un dossier…")} /></label>
-          <select aria-label={t("Fase", "Stage", "Phase", "Étape")} value={stage} onChange={event => { setStage(event.target.value); setCursor(null); }}><option value="">{t("Alle fasen", "All stages", "Alle Phasen", "Toutes les étapes")}</option>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}</select>
+          <Select aria-label={t("Fase", "Stage", "Phase", "Étape")} value={stage} onChange={event => { setStage(event.target.value); setCursor(null); }}><option value="">{t("Alle fasen", "All stages", "Alle Phasen", "Toutes les étapes")}</option>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}</Select>
           {(statusFilter || yachtFilter) && <Link className="sales-filter-chip" href={base}>{statusFilter ? t("Alleen open biedingen", "Open offers only", "Nur offene Angebote", "Offres ouvertes uniquement") : t("Eén jacht", "One yacht", "Eine Yacht", "Un yacht")} ×</Link>}
         </div>
         <ApiState error={cases.error} retry={cases.reload}>{!cases.result ? <Skeleton rows={4} height={18} /> : !rows.length ? <EmptyState icon={<Inbox size={22} />} title={t("Geen dossiers gevonden", "No dossiers found", "Keine Dossiers gefunden", "Aucun dossier trouvé")}>{t("Biedingen verschijnen hier zodra een koper een bod doet.", "Offers appear here as soon as a buyer makes one.", "Angebote erscheinen hier, sobald ein Käufer eines abgibt.", "Les offres apparaissent ici dès qu’un acheteur en fait une.")}</EmptyState> :
@@ -125,7 +126,7 @@ function OfferForm({ locale, deal, offer, saved }: { locale: Locale; deal: Deal;
     <h3>{offer ? t("Opvolging en besluit", "Follow-up and decision", "Nachverfolgung und Entscheidung", "Suivi et décision") : t("Bodgegevens", "Offer details", "Angebotsdaten", "Détails de l’offre")}</h3>
     {offer && <p className="sales-muted">{t("Een tegenbod bewaart de onderhandelingshistorie. Een ingediend bod wordt niet overschreven.", "A counteroffer preserves the negotiation history. Submitted offers are never overwritten.", "Ein Gegenangebot bewahrt den Verhandlungsverlauf. Eingereichte Angebote werden nicht überschrieben.", "Une contre-offre conserve l’historique. Une offre soumise n’est jamais écrasée.")}</p>}
     <fieldset disabled={busy} className="sales-form-grid">
-      {offer && <label>{t("Actie", "Action", "Aktion", "Action")}<select value={action} onChange={event => setAction(event.target.value)}>{actions.map(value => <option key={value} value={value}>{term(locale, "offerAction", value)}</option>)}</select></label>}
+      {offer && <label>{t("Actie", "Action", "Aktion", "Action")}<Select value={action} onChange={event => setAction(event.target.value)}>{actions.map(value => <option key={value} value={value}>{term(locale, "offerAction", value)}</option>)}</Select></label>}
       {(!offer || action === "counter") && <label>{t("Bedrag (EUR)", "Amount (EUR)", "Betrag (EUR)", "Montant (EUR)")}<input name="amount" inputMode="decimal" defaultValue={offer ? offer.amount_minor / 100 : ""} required /></label>}
       {!offer && <label>{t("Geldig tot", "Valid until", "Gültig bis", "Valable jusqu’au")}<input name="expires_at" type="datetime-local" /></label>}
     </fieldset>

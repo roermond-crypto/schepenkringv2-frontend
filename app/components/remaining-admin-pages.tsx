@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import { useState } from "react";
 import { AdminEmpty, AdminStatus } from "./admin-module";
@@ -48,8 +49,8 @@ export function AuditWorkspace({ timelinePreview = false }: { timelinePreview?: 
       setCursor(null);
     }}>
       <label>{t("Type record", "Resource type", "Ressourcentyp")} <input name="resource" maxLength={64} pattern="[a-zA-Z][a-zA-Z0-9_.\-]*" /></label>
-      <label>{t("Uitkomst", "Outcome", "Ergebnis")} <select name="outcome"><option value="">{t("Alle uitkomsten", "All outcomes", "Alle Ergebnisse")}</option><option value="success">{t("Geslaagd", "Success", "Erfolgreich")}</option>
-        <option value="denied">{t("Geweigerd", "Denied", "Verweigert")}</option><option value="failed">{t("Mislukt", "Failed", "Fehlgeschlagen")}</option></select></label>
+      <label>{t("Uitkomst", "Outcome", "Ergebnis")} <Select name="outcome"><option value="">{t("Alle uitkomsten", "All outcomes", "Alle Ergebnisse")}</option><option value="success">{t("Geslaagd", "Success", "Erfolgreich")}</option>
+        <option value="denied">{t("Geweigerd", "Denied", "Verweigert")}</option><option value="failed">{t("Mislukt", "Failed", "Fehlgeschlagen")}</option></Select></label>
       <button>{t("Filteren", "Filter", "Filtern")}</button>
     </form></FilterPanel>
     {timelinePreview && <label className="workspace-checkbox"><input type="checkbox" checked={showRequestId}
@@ -81,7 +82,7 @@ export function KeywordsWorkspace() {
   const [source, setSource] = useState("all");
   const internal = state.result?.data.internal_search;
   const organic = state.result?.data.organic_search;
-  return <><FilterPanel><div className="workspace-actions"><label>{t("Zoekwoord zoeken", "Search keyword", "Suchbegriff suchen")}<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Zoekwoord…", "Search keyword…", "Suchbegriff…")} maxLength={100}/></label><label>{t("Bron", "Source", "Quelle")}<select value={source} onChange={event => setSource(event.target.value)}><option value="all">{t("Alle bronnen", "All sources", "Alle Quellen")}</option><option value="internal">{t("Zoekopdrachten op de website", "Site searches", "Suchen auf der Website")}</option><option value="organic">{t("Organische zoekopdrachten", "Organic search queries", "Organische Suchanfragen")}</option></select></label><button type="button" onClick={state.reload}>{t("Vernieuwen", "Refresh", "Aktualisieren")}</button></div></FilterPanel>
+  return <><FilterPanel><div className="workspace-actions"><label>{t("Zoekwoord zoeken", "Search keyword", "Suchbegriff suchen")}<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Zoekwoord…", "Search keyword…", "Suchbegriff…")} maxLength={100}/></label><label>{t("Bron", "Source", "Quelle")}<Select value={source} onChange={event => setSource(event.target.value)}><option value="all">{t("Alle bronnen", "All sources", "Alle Quellen")}</option><option value="internal">{t("Zoekopdrachten op de website", "Site searches", "Suchen auf der Website")}</option><option value="organic">{t("Organische zoekopdrachten", "Organic search queries", "Organische Suchanfragen")}</option></Select></label><button type="button" onClick={state.reload}>{t("Vernieuwen", "Refresh", "Aktualisieren")}</button></div></FilterPanel>
     {state.result && <ReferenceMetrics items={[{label:t("Zoektermen op de website", "Site search terms", "Suchbegriffe auf der Website"),value:Array.isArray(internal)?internal.length:t("Niet gekoppeld", "Not connected", "Nicht verbunden")},{label:t("Organische zoekopdrachten", "Organic queries", "Organische Suchanfragen"),value:Array.isArray(organic)?organic.length:t("Niet gekoppeld", "Not connected", "Nicht verbunden")}]} />}
     <ApiState error={state.error} retry={state.reload}>
     {state.result && <div className="admin-module-grid">
@@ -144,18 +145,18 @@ export function CmsLanguageWorkspace({ legal = false }: { legal?: boolean }) {
   return <>
     <section className="workspace-panel">
     <FilterPanel><div className="workspace-actions">
-      {legal ? <label>{t("Beleid", "Policy", "Richtlinie")} <select value={legalPolicy.path} onChange={(event) => {
+      {legal ? <label>{t("Beleid", "Policy", "Richtlinie")} <Select value={legalPolicy.path} onChange={(event) => {
         setLegalPolicy(legalRoutes.find(({ path }) => path === event.target.value) ?? legalRoutes[0]);
         setPage(1); setSelected("");
-      }}>{legalRoutes.map(({ path, title }) => <option key={path} value={path}>{translate(uiLocale, title)}</option>)}</select></label>
+      }}>{legalRoutes.map(({ path, title }) => <option key={path} value={path}>{translate(uiLocale, title)}</option>)}</Select></label>
         : <form className="workspace-actions" onSubmit={(event) => {
           event.preventDefault();
           setSearch(String(new FormData(event.currentTarget).get("query")).trim());
           setPage(1); setSelected("");
         }}><label>{t("Documenten zoeken", "Search documents", "Dokumente suchen")} <input name="query" maxLength={100} /></label><button>{t("Zoeken", "Search", "Suchen")}</button></form>}
-      <label>{t("Taal", "Language", "Sprache")} <select value={locale} onChange={(event) => setLocale(event.target.value)}>
+      <label>{t("Taal", "Language", "Sprache")} <Select value={locale} onChange={(event) => setLocale(event.target.value)}>
         <option value="nl">{t("Nederlands", "Dutch", "Niederländisch")}</option><option value="en">{t("Engels", "English", "Englisch")}</option><option value="de">{t("Duits", "German", "Deutsch")}</option>
-      </select></label>
+      </Select></label>
     </div></FilterPanel>
     <ApiState error={documents.error} retry={documents.reload}>
       {records && (records.length ? <div className="admin-module-grid">{records.map((document) => <article key={document.id} className="admin-panel">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, errorMessage, mutation, uploadEvidence } from "../api-client";
 import { ApiState, useApi } from "./api-state";
@@ -415,17 +416,17 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
   const object = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const nl = locale === "nl";
   if (field.type === "readonly_text" || readOnly) return <p>{title}{scalar !== "" && ": " + scalar}{help && " — " + help}</p>;
-  if (field.type === "boolean") return <label>{title}<select value={value === null ? "" : String(value)} onChange={(event) => onChange(event.target.value ? event.target.value === "true" : null)}>
+  if (field.type === "boolean") return <label>{title}<Select value={value === null ? "" : String(value)} onChange={(event) => onChange(event.target.value ? event.target.value === "true" : null)}>
     <option value="">—</option><option value="true">{translate(locale, { nl: "Ja", en: "Yes", de: "Ja", fr: "Oui" })}</option><option value="false">{translate(locale, { nl: "Nee", en: "No", de: "Nein", fr: "Non" })}</option>
-  </select></label>;
+  </Select></label>;
   if (field.type === "consent") return <label className="workspace-checkbox"><input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} />{title}</label>;
   if (field.type === "single_select" || field.type === "multi_select") return <label>{title}
     {field.type === "multi_select" ? <select multiple value={Array.isArray(value) ? value : []}
       onChange={(event) => onChange(Array.from(event.target.selectedOptions, (option) => option.value))}>
       {field.options?.map((item) => <option key={item.key} value={item.key}>{label(item.label_i18n, locale, fallback, item.key)}</option>)}
-    </select> : <select value={scalar} onChange={(event) => onChange(event.target.value || null)}>
+    </select> : <Select value={scalar} onChange={(event) => onChange(event.target.value || null)}>
       <option value="">—</option>{field.options?.map((item) => <option key={item.key} value={item.key}>{label(item.label_i18n, locale, fallback, item.key)}</option>)}
-    </select>}
+    </Select>}
   </label>;
   if (field.type === "file" || field.type === "image") return <label>{title}<input type="file"
     accept={field.validation?.file_mimes?.join(",") || (field.type === "image" ? "image/jpeg,image/png,image/webp" : "application/pdf,image/jpeg,image/png,image/webp")}

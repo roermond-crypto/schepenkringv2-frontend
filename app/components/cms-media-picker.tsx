@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "../api-client";
 import { chosenVariant, mediaPath, query, readyVariants, type Asset, type Scope, type Variant } from "../cms";
@@ -53,10 +54,10 @@ export function MediaPicker({ scope, context, onPick, logos = false, exclude, va
       </div>
     </>}
     {picked && <label>Gebruik een variant van {picked.filename}
-      <select value="" onChange={e => { const variant = readyVariants(picked).find(v => v.id === e.target.value); if (variant) onPick(picked, variant); }}>
+      <Select value="" onChange={e => { const variant = readyVariants(picked).find(v => v.id === e.target.value); if (variant) onPick(picked, variant); }}>
         <option value="">Kies formaat en afmetingen</option>
         {readyVariants(picked).map(v => <option key={v.id} value={v.id}>{v.recipe?.profile} · {v.width}×{v.height} · {v.format} · {v.id.slice(-6)}</option>)}
-      </select>
+      </Select>
     </label>}
   </div>;
 }

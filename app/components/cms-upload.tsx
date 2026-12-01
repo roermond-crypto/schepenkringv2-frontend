@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useState, type FormEvent } from "react";
 import { api, ApiError, csrfToken, errorMessage, signedApiPath } from "../api-client";
 import type { Asset, Scope } from "../cms";
@@ -78,8 +79,8 @@ export function CmsUpload({scope, brand, onAsset, fixed}: {scope: Scope; brand: 
     <fieldset className="cms-fields cms-fieldset" disabled={busy}>
       <label>Bestand (JPEG, PNG, WebP) <input type="file" accept="image/jpeg,image/png,image/webp" required onChange={e => setFile(e.target.files?.[0])}/></label>
       {!fixed && <>
-        <label>Gebruik <select value={purpose} onChange={e => setPurpose(e.target.value)}><option value="cms_image">Websitefoto</option><option value="yacht_image">Jachtfoto</option><option value="avatar">Profielfoto</option>{brand && <option value="brand_logo">Officieel logo</option>}</select></label>
-        <label>Zichtbaarheid <select disabled={purpose === "brand_logo"} value={purpose === "brand_logo" ? "public" : visibility} onChange={e => setVisibility(e.target.value as Asset["visibility"])}><option value="private">Privé</option><option value="public">Openbaar</option></select></label>
+        <label>Gebruik <Select value={purpose} onChange={e => setPurpose(e.target.value)}><option value="cms_image">Websitefoto</option><option value="yacht_image">Jachtfoto</option><option value="avatar">Profielfoto</option>{brand && <option value="brand_logo">Officieel logo</option>}</Select></label>
+        <label>Zichtbaarheid <Select disabled={purpose === "brand_logo"} value={purpose === "brand_logo" ? "public" : visibility} onChange={e => setVisibility(e.target.value as Asset["visibility"])}><option value="private">Privé</option><option value="public">Openbaar</option></Select></label>
       </>}
       <label>Reden <input required minLength={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label>
     </fieldset>

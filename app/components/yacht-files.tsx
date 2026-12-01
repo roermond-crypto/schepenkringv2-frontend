@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, GripVertical, ImageIcon, Star, Unlink } from "lucide-react";
@@ -117,7 +118,7 @@ export function DossierMedia({path, yacht, editable, locale, onChanged}: {
               ...(alt ? {alt_i18n:{[locale]:alt}} : {}), ...(caption ? {caption_i18n:{[locale]:caption}} : {})}, yacht.version);
             onChanged();
           });
-        }}><label>{translate(locale as UiLocale, {nl: "Gebruik", en: "Usage", de: "Verwendung"})}<select name="usage"><option value="gallery">{translate(locale as UiLocale, {nl: "Galerij", en: "Gallery", de: "Galerie"})}</option><option value="hero">{translate(locale as UiLocale, {nl: "Omslagfoto", en: "Cover", de: "Titelbild"})}</option><option value="plan">{translate(locale as UiLocale, {nl: "Plattegrond", en: "Plan", de: "Grundriss"})}</option></select></label>
+        }}><label>{translate(locale as UiLocale, {nl: "Gebruik", en: "Usage", de: "Verwendung"})}<Select name="usage"><option value="gallery">{translate(locale as UiLocale, {nl: "Galerij", en: "Gallery", de: "Galerie"})}</option><option value="hero">{translate(locale as UiLocale, {nl: "Omslagfoto", en: "Cover", de: "Titelbild"})}</option><option value="plan">{translate(locale as UiLocale, {nl: "Plattegrond", en: "Plan", de: "Grundriss"})}</option></Select></label>
           <label>{translate(locale as UiLocale, {nl: "Beschrijving voor schermlezers", en: "Image alt text", de: "Alternativtext für Screenreader"})}<input name="alt" maxLength={300} /></label>
           <label>{translate(locale as UiLocale, {nl: "Bijschrift", en: "Caption", de: "Bildunterschrift"})}<input name="caption" maxLength={300} /></label>
           <button disabled={action.busy}>{translate(locale as UiLocale, {nl: "Foto koppelen", en: "Attach photo", de: "Foto verknüpfen"})}</button>
@@ -191,7 +192,7 @@ export function DossierRecords({locale, path, editable, reviewer, onChanged}: {l
         ownerships.reload();onChanged?.();
       });
     }}><fieldset className="workspace-form" disabled={action.busy}><legend>{translate(locale as UiLocale, {nl: "Eigendomsclaim", en: "Ownership claim", de: "Eigentumsanspruch"})}</legend>
-      {reviewer && <><label>{translate(locale as UiLocale, {nl: "Type eigenaar", en: "Owner type", de: "Eigentümertyp"})}<select name="type"><option value="user">{translate(locale as UiLocale, {nl: "Gebruiker", en: "User", de: "Benutzer"})}</option><option value="organization">{translate(locale as UiLocale, {nl: "Organisatie", en: "Organization", de: "Organisation"})}</option></select></label>
+      {reviewer && <><label>{translate(locale as UiLocale, {nl: "Type eigenaar", en: "Owner type", de: "Eigentümertyp"})}<Select name="type"><option value="user">{translate(locale as UiLocale, {nl: "Gebruiker", en: "User", de: "Benutzer"})}</option><option value="organization">{translate(locale as UiLocale, {nl: "Organisatie", en: "Organization", de: "Organisation"})}</option></Select></label>
         <label>{translate(locale as UiLocale, {nl: "Eigenaar-ID", en: "Owner ID", de: "Eigentümer-ID"})}<input name="owner" required maxLength={64} /></label></>}
       <label>{translate(locale as UiLocale, {nl: "Aandeel (%)", en: "Share (%)", de: "Anteil (%)"})}<input name="share" type="number" min="0.01" max="100" step="0.01" defaultValue="100" required /></label>
       <label>{translate(locale as UiLocale, {nl: "Ingangsdatum", en: "Effective date", de: "Gültig ab"})}<input name="from" type="date" required /></label>
@@ -232,7 +233,7 @@ export function DossierRecords({locale, path, editable, reviewer, onChanged}: {l
           : privateId && !privateReady ? <p className="ns-muted" role="status">{translate(locale,{nl:"Bestand wordt gecontroleerd…",en:"Checking file…",de:"Datei wird geprüft…"})}</p>
           : privateId ? <p className="ns-file-ready" role="status"><CheckCircle2 size={18} aria-hidden="true"/>{translate(locale,{nl:"Bestand gereed om te koppelen",en:"File ready to attach",de:"Datei bereit zum Verknüpfen"})}<input type="hidden" name="asset" value={privateId}/></p>
           : <p className="ns-muted">{translate(locale,{nl:"Upload eerst het document via ‘Privéafbeelding uploaden’. Daarna kun je het hier koppelen.",en:"First upload the document with ‘Upload private image’, then attach it here.",de:"Laden Sie das Dokument zuerst über „Private Datei hochladen“ hoch und verknüpfen Sie es dann hier."})}</p>}
-        <label>{translate(locale,{nl:"Soort document",en:"Document type",de:"Dokumentart"})}<select name="type">{documentTypes.map(type => <option value={type} key={type}>{term(locale,"documentType",type)}</option>)}</select></label>
+        <label>{translate(locale,{nl:"Soort document",en:"Document type",de:"Dokumentart"})}<Select name="type">{documentTypes.map(type => <option value={type} key={type}>{term(locale,"documentType",type)}</option>)}</Select></label>
         <button disabled={!privateReady}>{translate(locale as UiLocale, {nl: "Document koppelen", en: "Attach document", de: "Dokument verknüpfen"})}</button>
       </fieldset></form></details>}
     <YachtActionState action={action} locale={locale} reload={reload} />
@@ -252,8 +253,8 @@ function ReviewRecord({choices, locale, disabled, review, ownership}: {choices: 
     review({decision, reason:value(form,"reason"), ...(decision === "end" ? {effective_to:value(form,"end")} : {})});
   }}><fieldset className="workspace-form" disabled={disabled}>
     <legend>{translate(locale as UiLocale, {nl: "Beoordeling", en: "Review decision", de: "Prüfentscheidung"})}</legend>
-    <label>{translate(locale as UiLocale, {nl: "Besluit", en: "Decision", de: "Entscheidung"})}<select name="decision" required value={decision} onChange={event => setDecision(event.target.value)}>
-      <option value="">—</option>{choices.map(choice => <option value={choice} key={choice}>{reviewChoices[choice] ? translate(locale as UiLocale, reviewChoices[choice]) : statusLabel(locale as UiLocale, choice)}</option>)}</select></label>
+    <label>{translate(locale as UiLocale, {nl: "Besluit", en: "Decision", de: "Entscheidung"})}<Select name="decision" required value={decision} onChange={event => setDecision(event.target.value)}>
+      <option value="">—</option>{choices.map(choice => <option value={choice} key={choice}>{reviewChoices[choice] ? translate(locale as UiLocale, reviewChoices[choice]) : statusLabel(locale as UiLocale, choice)}</option>)}</Select></label>
     {ownership && decision === "end" && <label>{translate(locale as UiLocale, {nl: "Einddatum", en: "End date", de: "Enddatum"})}<input name="end" type="date" required /></label>}
     <label>{translate(locale as UiLocale, {nl: "Reden", en: "Reason", de: "Grund"})}<input name="reason" required minLength={3} maxLength={500} /></label>
     <button>{translate(locale as UiLocale, {nl: "Beoordeling opslaan", en: "Save decision", de: "Entscheidung speichern"})}</button>

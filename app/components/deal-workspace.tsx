@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -117,12 +118,12 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
       <div className="sales-toolbar">
         <label className="sales-search"><Search size={16} aria-hidden="true" /><span className="sr-only">{t("Zoeken", "Search", "Suchen", "Rechercher")}</span>
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Zoek op jacht, referentie of dossier…", "Search yacht, reference or dossier…", "Yacht, Referenz oder Dossier suchen…", "Rechercher un yacht, une référence ou un dossier…")} /></label>
-        <select aria-label={t("Fase", "Stage", "Phase", "Étape")} value={stage} onChange={event => { setStage(event.target.value); setCursor(null); }}>
+        <Select aria-label={t("Fase", "Stage", "Phase", "Étape")} value={stage} onChange={event => { setStage(event.target.value); setCursor(null); }}>
           <option value="">{t("Alle fasen", "All stages", "Alle Phasen", "Toutes les étapes")}</option>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}
-        </select>
-        <select aria-label={t("Prioriteit", "Priority", "Priorität", "Priorité")} value={priority} onChange={event => setPriority(event.target.value)}>
+        </Select>
+        <Select aria-label={t("Prioriteit", "Priority", "Priorität", "Priorité")} value={priority} onChange={event => setPriority(event.target.value)}>
           <option value="">{t("Alle prioriteiten", "All priorities", "Alle Prioritäten", "Toutes les priorités")}</option>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}
-        </select>
+        </Select>
         <div className="sales-segment" role="group" aria-label={t("Weergave", "View", "Ansicht", "Affichage")}>
           <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")}><KanbanSquare size={15} aria-hidden="true" />{t("Pijplijn", "Pipeline", "Pipeline", "Pipeline")}</button>
           <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}><LayoutList size={15} aria-hidden="true" />{t("Lijst", "List", "Liste", "Liste")}</button>
@@ -406,8 +407,8 @@ function CaseSettings({ deal, locale, saved }: { deal: Deal; locale: Locale; sav
   return <form className="ui-card sales-settings" onSubmit={save}>
     <header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Briefcase size={17} /></span><div className="ui-card-titles"><h2>{t("Dossier bijwerken", "Update dossier", "Dossier aktualisieren", "Mettre à jour le dossier")}</h2><p>{t("Wijzigingen worden vastgelegd in de historie.", "Changes are recorded in the history.", "Änderungen werden im Verlauf gespeichert.", "Les modifications sont historisées.")}</p></div></header>
     <div className="ui-card-body">
-      <label>{t("Fase", "Stage", "Phase", "Étape")}<select value={stage} onChange={event => { setStage(event.target.value); setDone(""); }}>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}</select></label>
-      <label>{t("Prioriteit", "Priority", "Priorität", "Priorité")}<select value={priority} onChange={event => { setPriority(event.target.value); setDone(""); }}>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}</select></label>
+      <label>{t("Fase", "Stage", "Phase", "Étape")}<Select value={stage} onChange={event => { setStage(event.target.value); setDone(""); }}>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}</Select></label>
+      <label>{t("Prioriteit", "Priority", "Priorität", "Priorité")}<Select value={priority} onChange={event => { setPriority(event.target.value); setDone(""); }}>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}</Select></label>
       {fault != null && <p className="sales-alert" role="alert">{errorMessage(fault)}</p>}
       {done && <p className="sales-success" role="status"><CheckCircle2 size={15} aria-hidden="true" />{done}</p>}
       <button className="ns-primary" disabled={!dirty || busy}>{busy ? t("Opslaan…", "Saving…", "Speichern…", "Enregistrement…") : t("Wijzigingen opslaan", "Save changes", "Änderungen speichern", "Enregistrer")}</button>

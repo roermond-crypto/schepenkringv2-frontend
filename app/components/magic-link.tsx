@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Hash, Mail } from "lucide-react";
@@ -75,12 +76,12 @@ export function MagicLink() {
     {resend && <form className="auth-form" onSubmit={send} style={{ marginTop: 18 }}>
       <AuthField id="magic-email" label={t({ nl: "E-mailadres", en: "Email address", de: "E-Mail-Adresse", fr: "Adresse e-mail" })} icon={<Mail size={17} />}><input id="magic-email" name="email" type="email" required maxLength={254} autoComplete="email" /></AuthField>
       <div className="auth-field"><div className="auth-label-row"><label htmlFor="magic-purpose">{t({ nl: "Waarvoor is de link?", en: "What is the link for?", de: "Wofür ist der Link?", fr: "À quoi sert le lien ?" })}</label></div>
-        <div className="auth-control"><select id="magic-purpose" name="purpose" className="auth-select">
+        <div className="auth-control"><Select id="magic-purpose" name="purpose" className="auth-select">
           <option value="intake_completion">{t({ nl: "Verkoopaanmelding", en: "Yacht sale registration", de: "Verkaufsanmeldung", fr: "Inscription de vente" })}</option>
           <option value="buyer_verification">{t({ nl: "Vraag of bezichtiging", en: "Question or viewing", de: "Frage oder Besichtigung", fr: "Question ou visite" })}</option>
           <option value="offer_confirmation">{t({ nl: "Bod", en: "Offer", de: "Angebot", fr: "Offre" })}</option>
           <option value="case_reply">{t({ nl: "Dossierbericht", en: "Case message", de: "Dossiernachricht", fr: "Message de dossier" })}</option>
-        </select></div></div>
+        </Select></div></div>
       <AuthField id="magic-resource" label={t({ nl: "Aanmeld- of dossiernummer", en: "Registration or case reference", de: "Anmelde- oder Dossiernummer", fr: "Référence d’inscription ou de dossier" })} icon={<Hash size={17} />}><input id="magic-resource" name="resource_id" value={resourceId} onChange={event => setResourceId(event.target.value)} pattern="[A-Za-z0-9]+" maxLength={64} required /></AuthField>
       <button className="auth-primary" disabled={busy}>{t({ nl: "Stuur een nieuwe link", en: "Send a new link", de: "Neuen Link senden", fr: "Envoyer un nouveau lien" })}</button>
     </form>}

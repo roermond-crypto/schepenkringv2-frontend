@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import {useEffect, useState} from "react";
 import {useSearchParams} from "next/navigation";
@@ -25,7 +26,7 @@ export function PaymentReturn() {
     }
     void poll(); return () => {controller.abort(); clearTimeout(timer);};
   }, [id, valid, attempt, revision]);
-  return <section className="workspace-panel finance-return" lang={locale}><label>{t("Language", "Taal", "Sprache")}<select aria-label="Finance language" value={locale} onChange={e => setLocale(e.target.value as FinanceLocale)}><option value="en">English</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></select></label>
+  return <section className="workspace-panel finance-return" lang={locale}><label>{t("Language", "Taal", "Sprache")}<Select aria-label="Finance language" value={locale} onChange={e => setLocale(e.target.value as FinanceLocale)}><option value="en">English</option><option value="nl">Nederlands</option><option value="de">Deutsch</option></Select></label>
     <h1>{t("Payment status", "Betaalstatus", "Zahlungsstatus")}</h1>
     {!valid ? <p role="alert">{t("This payment link is incomplete. Open your invoices to continue.", "Deze betaallink is onvolledig. Open uw facturen om verder te gaan.", "Dieser Zahlungslink ist unvollständig. Öffnen Sie Ihre Rechnungen.")}</p> : <>
       <div role="status" aria-live="polite"><FinanceStatus value={result?.display_status ?? "checking"} locale={locale} /></div>

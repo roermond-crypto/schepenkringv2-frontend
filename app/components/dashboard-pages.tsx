@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import { FinanceWorkspace } from "./finance-workspace";
 
@@ -182,10 +183,10 @@ function DashboardList({ page, list, locale }: { page: AdminViewKey; list: List;
     <section className="workspace-panel">
       {title && <h2>{title}</h2>}
       {(list.statusFilter || list.search) && <FilterPanel>{list.statusFilter && <div className="workspace-actions"><label>{t("Status", "Status", "Status")}
-        <select value={status} onChange={(event) => setStatus(event.target.value)}>
+        <Select value={status} onChange={(event) => setStatus(event.target.value)}>
           <option value="">{listText(list.statusFilter.initial, locale)}</option>
           {list.statusFilter.options.map(([value, label]) => <option key={value} value={value}>{listText(label, locale)}</option>)}
-        </select>
+        </Select>
       </label></div>}
       {list.search && <form className="workspace-actions" onSubmit={(event) => {
         event.preventDefault();

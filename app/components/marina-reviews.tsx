@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import { useState } from "react";
 import { mutation } from "../api-client";
 import { ApiState, useApi } from "./api-state";
@@ -41,7 +42,7 @@ function Review({ item, locations, locale, reload }: { item: Suggestion; locatio
     {item.note && <p>{item.note}</p>}
     <MarinaMap name={item.name} city={item.city} country={item.country_iso2} placeId={item.place_id} latitude={item.latitude} longitude={item.longitude} locale={locale} />
     <label>{t("Match an existing approved marina", "Koppel een bestaande goedgekeurde haven", "Vorhandenen freigegebenen Hafen zuordnen")}
-      <select value={location} onChange={event => setLocation(event.target.value)}><option value="">—</option>{locations.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}</select>
+      <Select value={location} onChange={event => setLocation(event.target.value)}><option value="">—</option>{locations.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}</Select>
     </label>
     <label>{t("Review reason", "Reden voor beoordeling", "Begründung")}<textarea value={reason} minLength={3} maxLength={500} onChange={event => setReason(event.target.value)} /></label>
     <div className="workspace-actions"><button type="button" disabled={!location || reason.trim().length < 3} onClick={() => void decide("link")}>{t("Approve and link", "Goedkeuren en koppelen", "Freigeben und verknüpfen")}</button>

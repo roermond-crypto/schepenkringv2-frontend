@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "./ui-select";
 import Link from "next/link";
 import { CalendarLanguage, calendarProblem, useCalendarCopy } from "./calendar-language";
 import { CalendarCheck2, CalendarClock, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Plus, Sailboat, X } from "lucide-react";
@@ -193,11 +194,11 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
         </div>
         <div className="pl-filters">
           <label className="pl-date"><span className="sr-only">{t("Date", "Datum")}</span><input type="date" value={date} onChange={event => { if (event.target.value) setDate(event.target.value); }} /></label>
-          {locations.result && <select aria-label={t("Marina", "Jachthaven")} value={location} onChange={event => setLocation(event.target.value)}><option value="">{t("All locations", "Alle locaties")}</option>{locations.result.data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
-          <select aria-label={t("Service", "Dienst")} value={service} onChange={event => setService(event.target.value)}><option value="">{t("All services", "Alle diensten")}</option>{services.map(value => <option key={value} value={value}>{appointmentLabel(value, language)}</option>)}</select>
-          <select aria-label="Status" value={status} onChange={event => setStatus(event.target.value)}><option value="">{t("All statuses", "Alle statussen")}</option>{states.map(value => <option key={value} value={value}>{appointmentLabel(value, language)}</option>)}</select>
-          {(yachtIds.length > 0 || yacht) && <select aria-label={t("Yacht", "Jacht")} value={yacht} onChange={event => setYacht(event.target.value)}><option value="">{t("All yachts", "Alle jachten")}</option>{Array.from(new Set([...yachtIds, ...(yacht ? [yacht] : [])])).map(id => <option key={id} value={id}>{yachtName(id) || id.slice(-8)}</option>)}</select>}
-          {(staffIds.length > 0 || staff) && <select aria-label={t("Staff", "Medewerker")} value={staff} onChange={event => setStaff(event.target.value)}><option value="">{t("All staff", "Alle medewerkers")}</option>{Array.from(new Set([...staffIds, ...(staff ? [staff] : [])])).map(id => <option key={id} value={id}>{person(id) ?? "#" + id}</option>)}</select>}
+          {locations.result && <Select aria-label={t("Marina", "Jachthaven")} value={location} onChange={event => setLocation(event.target.value)}><option value="">{t("All locations", "Alle locaties")}</option>{locations.result.data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>}
+          <Select aria-label={t("Service", "Dienst")} value={service} onChange={event => setService(event.target.value)}><option value="">{t("All services", "Alle diensten")}</option>{services.map(value => <option key={value} value={value}>{appointmentLabel(value, language)}</option>)}</Select>
+          <Select aria-label="Status" value={status} onChange={event => setStatus(event.target.value)}><option value="">{t("All statuses", "Alle statussen")}</option>{states.map(value => <option key={value} value={value}>{appointmentLabel(value, language)}</option>)}</Select>
+          {(yachtIds.length > 0 || yacht) && <Select aria-label={t("Yacht", "Jacht")} value={yacht} onChange={event => setYacht(event.target.value)}><option value="">{t("All yachts", "Alle jachten")}</option>{Array.from(new Set([...yachtIds, ...(yacht ? [yacht] : [])])).map(id => <option key={id} value={id}>{yachtName(id) || id.slice(-8)}</option>)}</Select>}
+          {(staffIds.length > 0 || staff) && <Select aria-label={t("Staff", "Medewerker")} value={staff} onChange={event => setStaff(event.target.value)}><option value="">{t("All staff", "Alle medewerkers")}</option>{Array.from(new Set([...staffIds, ...(staff ? [staff] : [])])).map(id => <option key={id} value={id}>{person(id) ?? "#" + id}</option>)}</Select>}
           <span className="pl-legend">{services.slice(0, 4).map(value => <span key={value} data-tone={typeTone[value]}>{appointmentLabel(value, language)}</span>)}</span>
         </div>
         <ApiState error={state.error} retry={state.reload}>
