@@ -195,7 +195,7 @@
 .ym-contact-who { display: flex; gap: .8rem; align-items: center; }
 .ym-contact-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: linear-gradient(135deg, #d4eef7, #a9dbec); color: #08506e; flex: none; }
 .ym-contact-who strong { display: block; font-size: .95rem; }
-.ym-contact-who span { display: block; color: var(--ym-text-2); font-size: .82rem; line-height: 1.4; }
+.ym-contact-who div > span { display: block; color: var(--ym-text-2); font-size: .82rem; line-height: 1.4; }
 .ym-quick-actions { display: grid; gap: .5rem; }
 .ym-action { display: flex; align-items: center; gap: .75rem; min-height: 50px; padding: 0 1rem; border-radius: 14px; border: 1px solid #e3e7eb; background: #fbfcfd; color: var(--ym-text); font: 600 .92rem/1.2 var(--ui-font); transition: border-color .2s, background .2s, transform .2s; }
 .ym-action svg { color: var(--ym-teal); flex: none; }
