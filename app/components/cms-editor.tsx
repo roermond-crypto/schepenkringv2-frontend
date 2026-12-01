@@ -8,6 +8,7 @@ import { fieldText, previewImage, query, seoFields, textFields, type Binding, ty
 import { MediaPicker } from "./cms-media-picker";
 import { SectionsEditor, SnapshotDetails } from "./cms-sections";
 import { CmsConflict } from "./cms-conflict";
+import { useCmsCopy } from "./cms-copy";
 
 export type EditorProps = {
   row?: DocumentRow; binding?: Binding; initialSeo?: Seo; locale: CmsLocale; scope: Scope; context?: string; capabilities: string[];
@@ -35,6 +36,7 @@ export async function revisionPreview(id: string, revision: string): Promise<Sna
 }
 
 export function CmsEditor({ row, binding, initialSeo, locale, scope, context, capabilities, focus, onPreview, onChange, close, platformAdmin, onGuardChange, onCreated }: EditorProps) {
+  const c = useCmsCopy();
   const [record, setRecord] = useState<CmsDocument>();
   const [fields, setFields] = useState<Fields>(binding?.fields ?? {});
   const [seo, setSeo] = useState<Seo>({});
@@ -167,13 +169,13 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
 
   async function lifecycle(action: "publish"|"rollback"|"archive", revision_id?: string) {
     if (!record || inFlight.current || conflict || dirty || reason.trim().length < 3) return;
-    const question = action === "publish" ? "Deze versie publiceren?" : action === "rollback" ? "Deze eerder gepubliceerde versie weer live zetten?" : "Dit item archiveren en eventuele live versies verwijderen?";
+    const question = action === "publish" ? c("Deze versie publiceren?") : action === "rollback" ? c("Deze eerder gepubliceerde versie weer live zetten?") : c("Dit item archiveren en eventuele live versies verwijderen?");
     if (!window.confirm(question)) return;
     inFlight.current = true; setBusy(true); setError("");
     try {
       const {data} = await mutation<CmsDocument>(`/content/${record.id}/${action}${localeQuery}`, "POST",
         {locale, revision_id, change_reason: reason.trim()}, record.version);
-      setRecord(data); setStatus(action === "archive" ? "Gearchiveerd" : "Live versie bijgewerkt"); setPreview(undefined); onChange();
+      setRecord(data); setStatus(action === "archive" ? c("Gearchiveerd") : c("Live versie bijgewerkt")); setPreview(undefined); onChange();
     } catch (e) { failure(e); }
     finally { inFlight.current = false; setBusy(false); }
   }
@@ -206,28 +208,28 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
       if (window.confirm("Laatste versie laden en lokale wijzigingen weggooien?")) {
         setPreview(undefined); setStatus(""); if (row) setReload(reload + 1); else close();
       }
-    }}>Laatste versie laden</button>}
-    {blocked ? <button type="button" onClick={close}>Sluiten</button> : !ready ? (!error && <p role="status">Concept laden…</p>) : <>
-      <p>{locale.toUpperCase()} · {record?.path ?? binding?.path ?? "Nieuw item"} · {live ? "Gepubliceerd" : "Geen live vertaling"}
+    }}>{c("Laatste versie laden")}</button>}
+    {blocked ? <button type="button" onClick={close}>{c("Sluiten")}</button> : !ready ? (!error && <p role="status">{c("Concept laden…")}</p>) : <>
+      <p>{locale.toUpperCase()} · {record?.path ?? binding?.path ?? c("Nieuw item")} · {live ? c("Gepubliceerd") : c("Geen live vertaling")}
         {record?.draft && live?.revision_id !== record.draft.revision_id ? " · Nieuw concept" : ""}</p>
-      {record && !record.draft && <p>Er is nog geen concept voor deze taal. De website behoudt haar bestaande inhoud.</p>}
+      {record && !record.draft && <p>{c("Er is nog geen concept voor deze taal. De website behoudt haar bestaande inhoud.")}</p>}
       <fieldset className="cms-stack cms-fieldset" ref={form} disabled={busy || !editable || conflict} onChange={()=>setDirty(true)}>
         {!record && !binding && <div className="cms-fields">
-          <label>Type <select value={newType} onChange={e => setType(e.target.value as typeof newType)}><option value="page">Pagina</option><option value="block">Blok</option></select></label>
-          <label>Route <input placeholder="/voorbeeld" value={newPath} onChange={e => setPath(e.target.value)} /></label>
-          <label>Sleutel <input value={newKey} onChange={e => setKey(e.target.value)} /></label>
+          <label>{c("Type")} <select value={newType} onChange={e => setType(e.target.value as typeof newType)}><option value="page">{c("Pagina")}</option><option value="block">{c("Blok")}</option></select></label>
+          <label>{c("Route")} <input placeholder="/voorbeeld" value={newPath} onChange={e => setPath(e.target.value)} /></label>
+          <label>{c("Sleutel")} <input value={newKey} onChange={e => setKey(e.target.value)} /></label>
         </div>}
         {(!focus || focus !== "hero.image") && <div className="cms-fields">
           {textFields.map(([key, label, max]) => {
             const value = fieldText(fields, key);
-            return <label key={key}>{label}{max > 2048
+            return <label key={key}>{c(label)}{max > 2048
               ? <textarea data-cms-field={key} maxLength={max} value={value} onChange={e => update(key, e.target.value)} />
               : <input data-cms-field={key} maxLength={max} value={value} onChange={e => update(key, e.target.value)} />}</label>;
           })}
         </div>}
         {hasMedia && <div className="cms-actions">
-          <button data-cms-field="hero.image" type="button" onClick={() => setPicker(picker === "hero.image" ? undefined : "hero.image")}>Kies hoofdfoto</button>
-          <span>{selectedImage ? "Nieuwe variant geselecteerd" : fields["hero.image"] ? "CMS-afbeelding geselecteerd" : "Bestaande sitefoto"}</span>
+          <button data-cms-field="hero.image" type="button" onClick={() => setPicker(picker === "hero.image" ? undefined : "hero.image")}>{c("Kies hoofdfoto")}</button>
+          <span>{selectedImage ? c("Nieuwe variant geselecteerd") : fields["hero.image"] ? c("CMS-afbeelding geselecteerd") : c("Bestaande sitefoto")}</span>
         </div>}
         {picker && <MediaPicker scope={scope} context={context} onPick={(asset, variant) => {
           if (picker === "hero.image") {
@@ -239,36 +241,36 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
           setPicker(undefined);
         }} />}
         {focus !== "hero.image" && <>
-          <div className="cms-fields">{seoFields.map(([key, label, max]) => <label key={key}>{label}<input data-cms-field={"seo." + key} maxLength={max} value={seo[key] ?? initialSeo?.[key] ?? ""} onChange={e => {setSeo(previous => ({...previous, [key]: e.target.value})); setDirty(true);}}/></label>)}</div>
-          <details><summary>Secties</summary><SectionsEditor sections={Array.isArray(fields.sections) ? fields.sections : []} update={s => update("sections", s)} chooseImage={hasMedia ? setPicker : undefined} /></details>
+          <div className="cms-fields">{seoFields.map(([key, label, max]) => <label key={key}>{c(label)}<input data-cms-field={"seo." + key} maxLength={max} value={seo[key] ?? initialSeo?.[key] ?? ""} onChange={e => {setSeo(previous => ({...previous, [key]: e.target.value})); setDirty(true);}}/></label>)}</div>
+          <details><summary>{c("Secties")}</summary><SectionsEditor sections={Array.isArray(fields.sections) ? fields.sections : []} update={s => update("sections", s)} chooseImage={hasMedia ? setPicker : undefined} /></details>
         </>}
       </fieldset>
-      <label>Reden van wijziging <input value={reason} minLength={3} maxLength={500} disabled={busy} onChange={e => setReason(e.target.value)}/></label>
+      <label>{c("Reden van wijziging")} <input value={reason} minLength={3} maxLength={500} disabled={busy} onChange={e => setReason(e.target.value)}/></label>
       <div className="cms-actions">
-        {editable && <button type="button" disabled={busy || conflict || reason.trim().length < 3 || (record && !dirty) || (!record && (!title.trim() || !newPath || !newKey))} onClick={save}>Concept opslaan</button>}
-        {record?.draft && <button type="button" disabled={busy || dirty} onClick={() => showPreview(record.draft!.revision_id)}>Concept bekijken</button>}
-        {editable && record?.draft && record.draft.revision_id !== live?.revision_id && <button type="button" disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={submitReview}>Indienen voor review</button>}
+        {editable && <button type="button" disabled={busy || conflict || reason.trim().length < 3 || (record && !dirty) || (!record && (!title.trim() || !newPath || !newKey))} onClick={save} className="ag-btn">{c("Concept opslaan")}</button>}
+        {record?.draft && <button type="button" disabled={busy || dirty} onClick={() => showPreview(record.draft!.revision_id)} className="ag-btn">{c("Concept bekijken")}</button>}
+        {editable && record?.draft && record.draft.revision_id !== live?.revision_id && <button type="button" disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={submitReview} className="ag-btn">{c("Indienen voor review")}</button>}
         {canPublish && record?.draft && record.status === "active" && record.draft.revision_id !== live?.revision_id && <button type="button"
-          disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("publish", record.draft!.revision_id)}>Publiceren</button>}
-        {record && <button type="button" disabled={busy} onClick={() => loadHistory(1)}>Geschiedenis</button>}
-        {record?.status === "active" && can("pages.archive") && <button type="button" disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("archive")}>Archiveren</button>}
-        <button type="button" disabled={busy} onClick={discard}>{dirty ? "Annuleren" : "Sluiten"}</button>
+          disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("publish", record.draft!.revision_id)} className="ag-btn ag-btn-primary">{c("Publiceren")}</button>}
+        {record && <button type="button" disabled={busy} onClick={() => loadHistory(1)} className="ag-btn">{c("Geschiedenis")}</button>}
+        {record?.status === "active" && can("pages.archive") && <button type="button" disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("archive")} className="ag-btn ag-btn-danger">{c("Archiveren")}</button>}
+        <button type="button" disabled={busy} onClick={discard} className="ag-btn ag-btn-ghost">{dirty ? c("Annuleren") : c("Sluiten")}</button>
       </div>
-      <p role="status">{status || (dirty ? "Niet opgeslagen wijzigingen" : "")}</p>
+      <p role="status">{status || (dirty ? c("Niet opgeslagen wijzigingen") : "")}</p>
       {history && <div className="cms-stack">
         {history.map(s => <div className="cms-card" key={s.id}>
           <p>Versie {s.revision_no} · auteur {s.author_id} · {new Date(s.created_at).toLocaleString("nl-NL")}</p><p>{s.change_reason}</p>
           <div className="cms-actions">
-            <button type="button" disabled={busy || dirty} onClick={() => showPreview(s.id)}>Bekijken</button>
+            <button type="button" disabled={busy || dirty} onClick={() => showPreview(s.id)}>{c("Bekijken")}</button>
             {canPublish && live && live.revision_id !== s.id && record?.status === "active" && <button type="button"
-              title="Alleen eerder gepubliceerde versies kunnen worden teruggezet" disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("rollback", s.id)}>Terugzetten indien eerder live</button>}
+              title={c("Alleen eerder gepubliceerde versies kunnen worden teruggezet")} disabled={busy || dirty || conflict || reason.trim().length < 3} onClick={() => lifecycle("rollback", s.id)}>{c("Terugzetten indien eerder live")}</button>}
           </div>
         </div>)}
-        <div className="cms-actions"><button type="button" disabled={busy || historyPage <= 1} onClick={() => loadHistory(historyPage - 1)}>Vorige</button>
-          <span>{historyPage} / {historyLast}</span><button type="button" disabled={busy || historyPage >= historyLast} onClick={() => loadHistory(historyPage + 1)}>Volgende</button></div>
+        <div className="cms-actions"><button type="button" disabled={busy || historyPage <= 1} onClick={() => loadHistory(historyPage - 1)}>{c("Vorige")}</button>
+          <span>{historyPage} / {historyLast}</span><button type="button" disabled={busy || historyPage >= historyLast} onClick={() => loadHistory(historyPage + 1)}>{c("Volgende")}</button></div>
       </div>}
-      {preview && <section className="cms-card"><h3>Privévoorbeeld · {preview.locale.toUpperCase()}</h3><SnapshotDetails snapshot={preview}/><button type="button" onClick={() => setPreview(undefined)}>Voorbeeld sluiten</button></section>}
-      {row?.type === "page" && row.scope_type === "platform" && ["/","/aankopen","/verkopen"].includes(row.path) && <Link href={"/" + locale + (row.path === "/" ? "" : row.path)}>Op de website openen</Link>}
+      {preview && <section className="cms-card"><h3>{c("Privévoorbeeld")} · {preview.locale.toUpperCase()}</h3><SnapshotDetails snapshot={preview}/><button type="button" onClick={() => setPreview(undefined)}>{c("Voorbeeld sluiten")}</button></section>}
+      {row?.type === "page" && row.scope_type === "platform" && ["/","/aankopen","/verkopen"].includes(row.path) && <Link href={"/" + locale + (row.path === "/" ? "" : row.path)}>{c("Op de website openen")}</Link>}
     </>}
   </div>;
 }

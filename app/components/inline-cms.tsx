@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Eye, Pencil } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter , usePathname} from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, errorMessage } from "../api-client";
 import { usePublicSession } from "./public-site-chrome";
@@ -42,7 +42,8 @@ export function InlineCms({ binding, published, children, locale = "nl", nativeF
   const [guard, setGuard] = useState({dirty: false, busy: false});
   const authorized = Boolean(account?.capabilities.includes("pages.view") && account.capabilities.includes("pages.update") &&
     account.roles.some(role => role.scope_type === "platform" && role.key === "super_admin") && account.active_context?.scope_type === "platform");
-  const t = locale === "de" ? {edit:"Bearbeiten",view:"Ansehen",seo:"SEO und Veröffentlichung",manage:"Inhalte verwalten",preview:"Private Vorschau",discard:"Nicht gespeicherte Änderungen verwerfen?"} : locale === "en" ? {edit:"Edit",view:"View",seo:"SEO and publishing",manage:"Manage content",preview:"Private preview",discard:"Discard unsaved changes?"} : {edit:"Bewerken",view:"Bekijken",seo:"SEO en publicatie",manage:"Inhoud beheren",preview:"Privévoorbeeld",discard:"Niet opgeslagen wijzigingen weggooien?"};
+  const uiLocale = usePathname()?.split("/")[1] ?? locale;
+  const t = uiLocale === "fr" ? {edit:"Modifier",view:"Voir",seo:"SEO et publication",manage:"Gérer le contenu",preview:"Aperçu privé",discard:"Abandonner les modifications non enregistrées ?"} : locale === "de" ? {edit:"Bearbeiten",view:"Ansehen",seo:"SEO und Veröffentlichung",manage:"Inhalte verwalten",preview:"Private Vorschau",discard:"Nicht gespeicherte Änderungen verwerfen?"} : locale === "en" ? {edit:"Edit",view:"View",seo:"SEO and publishing",manage:"Manage content",preview:"Private preview",discard:"Discard unsaved changes?"} : {edit:"Bewerken",view:"Bekijken",seo:"SEO en publicatie",manage:"Inhoud beheren",preview:"Privévoorbeeld",discard:"Niet opgeslagen wijzigingen weggooien?"};
 
   useEffect(() => {
     if (!authorized) { setEditing(false); setFocus(undefined); setPreview(undefined); setResolved(false); setRow(undefined); }

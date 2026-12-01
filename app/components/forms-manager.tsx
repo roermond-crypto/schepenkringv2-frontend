@@ -13,8 +13,15 @@ import { FormBuilder, FormPreview, type FormSchema } from "./form-builder";
 import { KycResearchWorkspace } from "./kyc-research";
 import { useLocale } from "./locale-context";
 import { translate } from "../i18n";
+import { statusLabel } from "../i18n-terms";
+import { BadgeCheck, ChevronRight, FileText, Plus, Search, Ship } from "lucide-react";
+import { EmptyState, Meta, Skeleton, StatusBadge, statusTone } from "./ui";
+import "../admin-center.css";
 
-const useT = () => { const locale = useLocale(); return (nl: string, en: string, de: string) => translate(locale, { nl, en, de }); };
+const useT = () => { const locale = useLocale(); return (nl: string, en: string, de: string, fr?: string) => translate(locale, { nl, en, de, fr }); };
+const purposeNames: Record<string, [string, string, string, string]> = { general: ["Algemeen", "General", "Allgemein", "Général"], kyc: ["KYC / identiteit", "KYC / identity", "KYC / Identität", "KYC / identité"], yacht_attributes: ["Jachtkenmerken", "Yacht attributes", "Yachtmerkmale", "Caractéristiques du yacht"] };
+const purposeIcon = (purpose: string) => purpose === "kyc" ? BadgeCheck : purpose === "yacht_attributes" ? Ship : FileText;
+const purposeTone = (purpose: string) => purpose === "kyc" ? "violet" : purpose === "yacht_attributes" ? "accent" : "amber";
 
 type Version = { id: string; version_no: number; status: string; schema?: FormSchema; warnings?: string[] };
 type Definition = {
@@ -33,7 +40,7 @@ export function FormsManager() {
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const route = useResourcePage("forms");
-  const t = useT();
+  const t = useT(); const uiLocale = useLocale();
   const selected = route.id, creating = route.creating;
   const params = new URLSearchParams({ page: String(page), per_page: "25" });
   if (search) params.set("q", search);
@@ -44,47 +51,73 @@ export function FormsManager() {
   const selectedForm = detail.result?.data;
 
   if (creating || selected) return <ResourcePage title={creating ? t("Formulier maken", "Create form", "Formular erstellen") : selectedForm?.name ?? t("Formuliergegevens", "Form details", "Formulardetails")} back={route.href()} edit={selected && !route.editing ? route.href(selected,true) : undefined}>
-    {creating ? <FormEditor onSaved={route.saved}/> : <ApiState error={detail.error} retry={detail.reload}>{selectedForm && (route.editing ? <FormEditor key={selectedForm.id+":"+selectedForm.version} form={selectedForm} onSaved={id => {detail.reload();route.saved(id);}}/> : <section className="workspace-panel"><AdminStatus value={selectedForm.status}/><dl className="ns-detail"><div><dt>{t("Sleutel", "Key", "Schlüssel")}</dt><dd>{selectedForm.key}</dd></div><div><dt>{t("Doel", "Purpose", "Zweck")}</dt><dd>{selectedForm.purpose}</dd></div><div><dt>{t("Versie", "Version", "Version")}</dt><dd>{selectedForm.version}</dd></div></dl>{selectedForm.latest_version && <FormPreview formId={selectedForm.id} versionId={selectedForm.latest_version.id}/>}</section>)}</ApiState>}
+    {creating ? <FormEditor onSaved={route.saved}/> : <ApiState error={detail.error} retry={detail.reload}>{selectedForm && (route.editing ? <FormEditor key={selectedForm.id+":"+selectedForm.version} form={selectedForm} onSaved={id => {detail.reload();route.saved(id);}}/> : <div className="ag-stack"><FormHero form={selectedForm} />{selectedForm.latest_version && <FormPreview formId={selectedForm.id} versionId={selectedForm.latest_version.id}/>}</div>)}</ApiState>}
   </ResourcePage>;
-  return <>
-    <nav className="workspace-actions" aria-label={t("Formulieren", "Forms workspace", "Formulare")}><a href="/admin/forms">{t("Formulieren", "Forms", "Formulare")}</a><a href="/admin/forms/reviews">{t("KYC-beoordelingen en inzendingen", "KYC reviews and submissions", "KYC-Prüfungen und Einreichungen")}</a></nav>
-    <section className="workspace-panel">
-      <FilterPanel><form className="workspace-actions" onSubmit={(event) => {
-        event.preventDefault();
-        const inputs = new FormData(event.currentTarget);
-        setSearch(String(inputs.get("search")).trim());
-        setPurpose(String(inputs.get("purpose")));
-        setStatus(String(inputs.get("status")));
-        setPage(1);
-      }}>
-        <label>{t("Zoeken", "Search", "Suchen")} <input name="search" maxLength={100} /></label>
-        <label>{t("Doel", "Purpose", "Zweck")} <select name="purpose"><option value="">{t("Alle", "All", "Alle")}</option><option value="general">{t("Algemeen", "General", "Allgemein")}</option><option value="kyc">KYC</option><option value="yacht_attributes">{t("Jachtkenmerken", "Yacht attributes", "Yachtmerkmale")}</option></select></label>
-        <label>Status <select name="status"><option value="">{t("Alle", "All", "Alle")}</option><option value="draft">{t("Concept", "Draft", "Entwurf")}</option><option value="active">{t("Actief", "Active", "Aktiv")}</option><option value="archived">{t("Gearchiveerd", "Archived", "Archiviert")}</option></select></label>
-        <button>{t("Filteren", "Filter", "Filtern")}</button>
-      </form></FilterPanel>
-      <ApiState error={list.error} retry={list.reload}>
-        {list.result && <>
-          {list.result.data.length ? <div className="workspace-table"><table>
-            <thead><tr><th>{t("Naam", "Name", "Name")}</th><th>{t("Doel", "Purpose", "Zweck")}</th><th>Status</th><th>{t("Versie", "Version", "Version")}</th></tr></thead>
-            <tbody>{list.result.data.map((form) => <tr key={form.id}><td><Link href={route.href(form.id)}>{form.name}</Link></td>
-              <td>{form.purpose.replaceAll("_", " ")}</td><td>{form.status}</td><td>{form.version}</td></tr>)}</tbody>
-          </table></div> : <p>{t("Geen formulieren gevonden.", "No forms match.", "Keine passenden Formulare.")}</p>}
-          <div className="workspace-actions">
-            <Link className="ns-button ns-primary" href={route.href("new")}>{t("Formulier maken", "Create form", "Formular erstellen")}</Link>
-            <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("Vorige pagina", "Previous page", "Vorherige Seite")}</button>
-            <span>{t("Pagina", "Page", "Seite")} {page}</span>
-            <button type="button" disabled={page >= (list.result.meta?.last_page ?? page)} onClick={() => setPage(page + 1)}>{t("Volgende pagina", "Next page", "Nächste Seite")}</button>
-          </div>
-        </>}
-      </ApiState>
-    </section>
+  const purposes = ["", "general", "kyc", "yacht_attributes"];
+  return <div className="ag-stack">
+    <div className="ag-row"><span className="ag-spacer" />
+      <Link className="ag-btn ag-btn-primary" href={route.href("new")}><Plus size={16} aria-hidden="true" />{t("Formulier maken", "Create form", "Formular erstellen", "Créer un formulaire")}</Link></div>
+    <form className="ag-toolbar" role="search" onSubmit={(event) => { event.preventDefault(); setSearch(String(new FormData(event.currentTarget).get("search")).trim()); setPage(1); }}>
+      <label className="ag-search"><Search size={16} aria-hidden="true" /><input type="search" name="search" maxLength={100} defaultValue={search} placeholder={t("Zoek een formulier…", "Search forms…", "Formular suchen…", "Rechercher un formulaire…")} aria-label={t("Zoeken", "Search", "Suchen", "Rechercher")} /></label>
+      <nav className="ag-seg" aria-label={t("Doel", "Purpose", "Zweck", "Finalité")}>{purposes.map(value => <button key={value || "all"} type="button" aria-pressed={purpose === value} onClick={() => { setPurpose(value); setPage(1); }}>{value ? t(...purposeNames[value]) : t("Alle", "All", "Alle", "Tous")}</button>)}</nav>
+      <select className="ag-select" value={status} aria-label={t("Status", "Status", "Status", "Statut")} onChange={event => { setStatus(event.target.value); setPage(1); }}><option value="">{t("Alle statussen", "All statuses", "Alle Status", "Tous les statuts")}</option><option value="draft">{t("Concept", "Draft", "Entwurf", "Brouillon")}</option><option value="active">{t("Actief", "Active", "Aktiv", "Actif")}</option><option value="archived">{t("Gearchiveerd", "Archived", "Archiviert", "Archivé")}</option></select>
+    </form>
+    <ApiState error={list.error} retry={list.reload}>
+      {!list.result && !list.error && <Skeleton rows={3} height={60} />}
+      {list.result && <>
+        {list.result.data.length ? <div className="ag-card-grid">{list.result.data.map((form) => { const Icon = purposeIcon(form.purpose);
+          return <Link key={form.id} className="ag-doc-card ui-rise" href={route.href(form.id)}>
+            <span className="ag-doc-card-top"><span className={`ag-tile-icon ui-chip-${purposeTone(form.purpose)}`} aria-hidden="true"><Icon size={19} /></span><span style={{ minWidth: 0, flex: 1 }}><strong>{form.name}</strong><br /><span className="ag-muted">{purposeNames[form.purpose] ? t(...purposeNames[form.purpose]) : form.purpose.replaceAll("_", " ")}</span></span><ChevronRight size={16} className="ag-chevron" aria-hidden="true" /></span>
+            <span className="ag-doc-card-foot"><StatusBadge tone={statusTone(form.status)}>{statusLabel(uiLocale, form.status)}</StatusBadge>{form.latest_version && <span>{t("Versie", "Version", "Version", "Version")} {form.latest_version.version_no}{form.latest_version.status === "draft" ? " · " + t("concept klaar", "draft pending", "Entwurf offen", "brouillon en attente") : ""}</span>}<span className="ag-spacer" /><span className="ag-code">{form.key}</span></span>
+          </Link>; })}</div>
+          : <EmptyState icon={<FileText size={22} />} title={t("Geen formulieren gevonden", "No forms match", "Keine passenden Formulare", "Aucun formulaire trouvé")} action={<Link className="ag-btn ag-btn-primary" href={route.href("new")}>{t("Formulier maken", "Create form", "Formular erstellen", "Créer un formulaire")}</Link>}>{t("Pas je zoekopdracht of filters aan.", "Adjust your search or filters.", "Passen Sie Suche oder Filter an.", "Ajustez la recherche ou les filtres.")}</EmptyState>}
+        {(list.result.meta?.last_page ?? 1) > 1 && <div className="ag-pager ui-card">
+          <button type="button" className="ag-btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t("Vorige", "Previous", "Zurück", "Précédent")}</button>
+          <span>{t("Pagina", "Page", "Seite", "Page")} {page} / {list.result.meta?.last_page}</span>
+          <button type="button" className="ag-btn" disabled={page >= (list.result.meta?.last_page ?? page)} onClick={() => setPage(page + 1)}>{t("Volgende", "Next", "Weiter", "Suivant")}</button>
+        </div>}
+      </>}
+    </ApiState>
     <KycResearchWorkspace />
-  </>;
+  </div>;
+}
+
+const targetNames: Record<string, [string, string, string, string]> = { user: ["Persoon", "Person", "Person", "Personne"], organization: ["Organisatie", "Organisation", "Organisation", "Organisation"], yacht: ["Jacht", "Yacht", "Yacht", "Yacht"] };
+
+/** Groups "missing translation" warnings per language instead of listing every field path. */
+function FormWarnings({ warnings }: { warnings: string[] }) {
+  const t = useT();
+  const missing: Record<string, number> = {};
+  const other: string[] = [];
+  for (const warning of warnings) { const match = /label_i18n\.([a-z]{2})$/.exec(warning); if (match) missing[match[1]] = (missing[match[1]] ?? 0) + 1; else other.push(warning); }
+  const names: Record<string, string> = { nl: t("Nederlandse", "Dutch", "niederländische", "néerlandaises"), en: t("Engelse", "English", "englische", "anglaises"), de: t("Duitse", "German", "deutsche", "allemandes") };
+  return <div className="ag-note ag-note-warn" style={{ display: "grid", gap: 6 }}>
+    {Object.entries(missing).map(([locale, count]) => <span key={locale}>{t(`${count} ${names[locale] ?? locale} vertalingen ontbreken; het formulier toont dan de standaardtaal.`, `${count} ${names[locale] ?? locale} translations are missing; the form falls back to the default language.`, `${count} ${names[locale] ?? locale} Übersetzungen fehlen; das Formular zeigt dann die Standardsprache.`, `${count} traductions ${names[locale] ?? locale} manquent ; le formulaire utilise la langue par défaut.`)}</span>)}
+    {other.length > 0 && <details><summary style={{ cursor: "pointer" }}>{other.length} {t("andere meldingen", "other notices", "weitere Hinweise", "autres remarques")}</summary><span className="ag-muted">{other.join(" · ")}</span></details>}
+  </div>;
+}
+
+function FormHero({ form }: { form: Definition }) {
+  const t = useT(); const locale = useLocale();
+  const Icon = purposeIcon(form.purpose);
+  const fields = form.latest_version?.schema?.fields.length, sections = form.latest_version?.schema?.sections.length;
+  return <div className="ag-stack">
+    <div className="ag-hero"><span className={`ag-hero-icon ui-chip-${purposeTone(form.purpose)}`} aria-hidden="true"><Icon size={24} /></span>
+      <div className="ag-hero-main"><h2 className="ag-title">{form.name}</h2><div className="ag-hero-meta"><StatusBadge tone={statusTone(form.status)}>{statusLabel(locale, form.status)}</StatusBadge>{form.latest_version && <StatusBadge tone={statusTone(form.latest_version.status)} dot={false}>{t("Laatste versie", "Latest version", "Neueste Version", "Dernière version")} {form.latest_version.version_no} · {statusLabel(locale, form.latest_version.status)}</StatusBadge>}<span className="ag-code">{form.key}</span></div></div></div>
+    <dl className="ag-meta-grid ui-card" style={{ padding: 20 }}>
+      <Meta label={t("Doel", "Purpose", "Zweck", "Finalité")}>{purposeNames[form.purpose] ? t(...purposeNames[form.purpose]) : form.purpose}</Meta>
+      <Meta label={t("Voor", "Target", "Zielobjekt", "Cible")}>{targetNames[form.target_type] ? t(...targetNames[form.target_type]) : form.target_type}</Meta>
+      {sections !== undefined && <Meta label={t("Secties", "Sections", "Abschnitte", "Sections")}>{sections}</Meta>}
+      {fields !== undefined && <Meta label={t("Velden", "Fields", "Felder", "Champs")}>{fields}</Meta>}
+      <Meta label={t("Revisie", "Revision", "Revision", "Révision")}>{form.version}</Meta>
+    </dl>
+    {!!form.latest_version?.warnings?.length && <FormWarnings warnings={form.latest_version.warnings} />}
+  </div>;
 }
 
 function FormEditor({ form, onSaved }: { form?: Definition; onSaved: (id: string) => void }) {
   const route = useResourcePage("forms");
-  const t = useT();
+  const t = useT(); const uiLocale = useLocale();
   const [dirty,setDirty] = useState(false);
   useUnsavedChanges(dirty,route.locale === "nl");
   const [pending, setPending] = useState(false);
@@ -125,18 +158,16 @@ function FormEditor({ form, onSaved }: { form?: Definition; onSaved: (id: string
     }
   }
 
-  return <section className="workspace-panel">
-    <h2>{form?.name ?? t("Formulier maken", "Create form", "Formular erstellen")}</h2>
+  return <section className="ag-stack">
+    {!form && <h2 className="ag-title">{t("Formulier maken", "Create form", "Formular erstellen", "Créer un formulaire")}</h2>}
     {form && <>
-      <p>{form.key} · {form.status} · {t("revisie", "revision", "Revision")} {form.version}</p>
-      {!!form.latest_version?.warnings?.length && <ul>{form.latest_version.warnings.map(warning => <li key={warning}>{warning}</li>)}</ul>}
-      <div className="workspace-actions">
-        <button type="button" onClick={() => setVersionsOpen(!versionsOpen)} aria-expanded={versionsOpen}>{t("Versies", "Versions", "Versionen")}</button>
-        {form.latest_version && <button type="button" onClick={() => setPreviewOpen(!previewOpen)}>{t("Voorbeeld per rol", "Role preview", "Rollenvorschau")}</button>}
-        {form.status === "active" && <button type="button" onClick={() => setPreviewOpen(!previewOpen)} aria-expanded={previewOpen}>{t("Gepubliceerd schema", "Published schema", "Veröffentlichtes Schema")}</button>}
+      <FormHero form={form} />
+      <div className="ag-row">
+        <button type="button" className="ag-btn" onClick={() => setVersionsOpen(!versionsOpen)} aria-expanded={versionsOpen}>{t("Versiegeschiedenis", "Version history", "Versionsverlauf", "Historique des versions")}</button>
+        {form.latest_version && <button type="button" className="ag-btn" onClick={() => setPreviewOpen(!previewOpen)} aria-expanded={previewOpen}>{t("Voorbeeld per rol", "Role preview", "Rollenvorschau", "Aperçu par rôle")}</button>}
       </div>
       {versionsOpen && <ApiState error={versions.error} retry={versions.reload}>
-        {versions.result && <ul>{versions.result.data.map((version) => <li key={version.id}>{t("Versie", "Version", "Version")} {version.version_no} · {version.status}</li>)}</ul>}
+        {versions.result && <div className="ag-list" style={{ ["--ag-cols" as string]: "minmax(0,1fr) 140px" }}>{versions.result.data.map((version) => <div className="ag-list-row" key={version.id}><span className="ag-person"><span className="ag-tile-icon ui-chip-neutral" aria-hidden="true">v{version.version_no}</span><strong>{t("Versie", "Version", "Version", "Version")} {version.version_no}{version.id === form.active_version_id ? " · " + t("live", "live", "live", "en ligne") : ""}</strong></span><span><StatusBadge tone={statusTone(version.status)}>{statusLabel(uiLocale, version.status)}</StatusBadge></span></div>)}</div>}
       </ApiState>}
       {previewOpen && <>
         {form.latest_version && <FormPreview formId={form.id} versionId={form.latest_version.id} />}

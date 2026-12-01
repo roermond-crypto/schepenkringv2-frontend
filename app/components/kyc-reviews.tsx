@@ -12,7 +12,10 @@ import { useLocale } from "./locale-context";
 import { KycResearch } from "./kyc-research";
 import { AdminStatus } from "./admin-module";
 import { intlLocale, translator, type Locale } from "../i18n";
-import { humanize, term } from "../i18n-terms";
+import { humanize, statusLabel, term } from "../i18n-terms";
+import { BadgeCheck, Building2, ChevronRight, Clock, Download, FileCheck2, Lock, ShieldAlert, ShieldCheck, User, XCircle, PencilLine, CheckCircle2 } from "lucide-react";
+import { Avatar, EmptyState, Skeleton, StatusBadge, statusTone } from "./ui";
+import "../admin-center.css";
 
 type Subject = { subject_type?: "user" | "organization" | "yacht"; subject_id?: string };
 type QueueItem = Subject & { submission_id: string; role_key: string; status: string; submitted_at: string | null };
@@ -37,7 +40,16 @@ const reasons = {
 /** Who an application is about: a person (personal KYC) or a company (KYB). */
 function subjectLabel(locale: Locale, item: Subject) {
   const t = translator(locale);
-  return item.subject_type === "organization" ? t({ nl: "Bedrijf", en: "Company", de: "Unternehmen" }) : t({ nl: "Persoon", en: "Person", de: "Person" });
+  return item.subject_type === "organization" ? t({ nl: "Bedrijf", en: "Company", de: "Unternehmen", fr: "Entreprise" }) : t({ nl: "Persoon", en: "Person", de: "Person", fr: "Personne" });
+}
+
+/** "3 days ago" in the interface language. */
+function ago(locale: Locale, iso: string | null) {
+  if (!iso) return "–";
+  const minutes = Math.round((Date.parse(iso) - Date.now()) / 60000), format = new Intl.RelativeTimeFormat(intlLocale[locale], { numeric: "auto" });
+  if (Math.abs(minutes) < 60) return format.format(minutes, "minute");
+  if (Math.abs(minutes) < 1440) return format.format(Math.round(minutes / 60), "hour");
+  return format.format(Math.round(minutes / 1440), "day");
 }
 
 export function KycReviews() {
@@ -59,32 +71,31 @@ export function KycReviews() {
 
   if(selected) return <ResourcePage title={t({ nl: "KYC-beoordeling", en: "KYC review", de: "KYC-Prüfung" })} back={route.href()} edit={!route.editing ? route.href(selected,true) : undefined}><ApiState error={detail.error} retry={detail.reload}>{detail.result && <ReviewDetails key={selected+":"+detail.result.data.version} review={detail.result.data} editable={route.editing} reload={detail.reload}/>}</ApiState></ResourcePage>;
   return <>
-    <section className="workspace-panel">
-      <FilterPanel><div className="workspace-actions">
-        <label>{t({ nl: "Rol", en: "Role", de: "Rolle" })} <select value={role} onChange={(event) => { setRole(event.target.value); setPage(1); setSelected(undefined); }}>
-          <option value="">{t({ nl: "Alle", en: "All", de: "Alle" })}</option><option value="buyer">{term(locale, "role", "buyer")}</option><option value="seller">{term(locale, "role", "seller")}</option>
-        </select></label>
-        <label>Status <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); setSelected(undefined); }}>
-          <option value="">{t({ nl: "Open (ingediend of in beoordeling)", en: "Open (submitted or under review)", de: "Offen (eingereicht oder in Prüfung)" })}</option>
-          {["submitted", "under_review", "needs_correction", "approved", "rejected"].map(value => <option key={value} value={value}><StatusText value={value} locale={locale} /></option>)}
-        </select></label>
-      </div></FilterPanel>
+    <section>
+      <div className="ag-toolbar" style={{ marginBottom: 14 }}>
+        <nav className="ag-seg" aria-label={t({ nl: "Status", en: "Status", de: "Status", fr: "Statut" })}>{["", "submitted", "under_review", "needs_correction", "approved", "rejected"].map(value => <button key={value || "open"} type="button" aria-pressed={status === value} onClick={() => { setStatus(value); setPage(1); }}>{value ? <StatusText value={value} locale={locale} /> : t({ nl: "Open", en: "Open", de: "Offen", fr: "Ouvertes" })}</button>)}</nav>
+        <select className="ag-select" value={role} aria-label={t({ nl: "Rol", en: "Role", de: "Rolle", fr: "Rôle" })} onChange={(event) => { setRole(event.target.value); setPage(1); }}>
+          <option value="">{t({ nl: "Alle rollen", en: "All roles", de: "Alle Rollen", fr: "Tous les rôles" })}</option><option value="buyer">{term(locale, "role", "buyer")}</option><option value="seller">{term(locale, "role", "seller")}</option>
+        </select>
+      </div>
       <ApiState error={list.error} retry={list.reload}>
+        {!list.result && !list.error && <Skeleton rows={4} height={48} />}
         {list.result && <>
-          {list.result.data.length ? <div className="workspace-table"><table>
-            <thead><tr><th>{t({ nl: "Aanvraag", en: "Submission", de: "Antrag" })}</th><th>{t({ nl: "Over", en: "About", de: "Betrifft" })}</th><th>{t({ nl: "Rol", en: "Role", de: "Rolle" })}</th><th>Status</th><th>{t({ nl: "Ingediend", en: "Submitted", de: "Eingereicht" })}</th></tr></thead>
-            <tbody>{list.result.data.map((item) => <tr key={item.submission_id}>
-              <td><Link href={route.href(item.submission_id)}>#{item.submission_id.slice(-8)}</Link></td>
-              <td>{subjectLabel(locale, item)}</td>
-              <td>{term(locale, "role", item.role_key)}</td><td><AdminStatus value={item.status} /></td>
-              <td>{item.submitted_at ? date.format(new Date(item.submitted_at)) : "–"}</td>
-            </tr>)}</tbody>
-          </table></div> : <p>{t({ nl: "Geen aanvragen gevonden.", en: "No reviews match.", de: "Keine Anträge gefunden." })}</p>}
-          <div className="workspace-actions">
-            <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t({ nl: "Vorige pagina", en: "Previous page", de: "Vorherige Seite" })}</button>
-            <span>{t({ nl: "Pagina", en: "Page", de: "Seite" })} {page}</span>
-            <button type="button" disabled={page >= (list.result.meta?.last_page ?? page)} onClick={() => setPage(page + 1)}>{t({ nl: "Volgende pagina", en: "Next page", de: "Nächste Seite" })}</button>
-          </div>
+          {list.result.data.length ? <div className="ag-list" style={{ ["--ag-cols" as string]: "minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 150px 24px" }}>
+            <div className="ag-list-head" aria-hidden="true"><span>{t({ nl: "Aanvraag", en: "Application", de: "Antrag", fr: "Demande" })}</span><span>{t({ nl: "Rol", en: "Role", de: "Rolle", fr: "Rôle" })}</span><span>{t({ nl: "Ingediend", en: "Submitted", de: "Eingereicht", fr: "Soumise" })}</span><span>Status</span><span /></div>
+            {list.result.data.map((item) => <Link className="ag-list-row" key={item.submission_id} href={route.href(item.submission_id)}>
+              <span className="ag-person"><span className={`ag-tile-icon ui-chip-${item.subject_type === "organization" ? "violet" : "sky"}`} aria-hidden="true">{item.subject_type === "organization" ? <Building2 size={18} /> : <User size={18} />}</span><span style={{ minWidth: 0 }}><strong>{subjectLabel(locale, item)} · {term(locale, "role", item.role_key)}</strong><span className="ag-muted">#{item.submission_id.slice(-8)}</span></span></span>
+              <span className="ag-cell">{term(locale, "role", item.role_key)}</span>
+              <span className="ag-cell" title={item.submitted_at ? date.format(new Date(item.submitted_at)) : undefined}><Clock size={13} aria-hidden="true" style={{ verticalAlign: -2, marginRight: 5 }} />{ago(locale, item.submitted_at)}</span>
+              <span><StatusBadge tone={statusTone(item.status)}><StatusText value={item.status} locale={locale} /></StatusBadge></span>
+              <ChevronRight size={16} className="ag-chevron" aria-hidden="true" />
+            </Link>)}
+          </div> : <EmptyState icon={<BadgeCheck size={22} />} title={t({ nl: "Geen aanvragen in deze wachtrij", en: "Nothing in this queue", de: "Keine Anträge in dieser Warteschlange", fr: "Aucune demande dans cette file" })}>{t({ nl: "Nieuwe KYC-aanvragen van kopers en verkopers verschijnen hier.", en: "New KYC applications from buyers and sellers appear here.", de: "Neue KYC-Anträge von Käufern und Verkäufern erscheinen hier.", fr: "Les nouvelles demandes KYC des acheteurs et vendeurs apparaissent ici." })}</EmptyState>}
+          {(list.result.meta?.last_page ?? 1) > 1 && <div className="ag-pager ui-card" style={{ marginTop: 12 }}>
+            <button type="button" className="ag-btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t({ nl: "Vorige", en: "Previous", de: "Zurück", fr: "Précédent" })}</button>
+            <span>{t({ nl: "Pagina", en: "Page", de: "Seite", fr: "Page" })} {page} / {list.result.meta?.last_page}</span>
+            <button type="button" className="ag-btn" disabled={page >= (list.result.meta?.last_page ?? page)} onClick={() => setPage(page + 1)}>{t({ nl: "Volgende", en: "Next", de: "Weiter", fr: "Suivant" })}</button>
+          </div>}
         </>}
       </ApiState>
     </section>
@@ -158,64 +169,82 @@ function ReviewDetails({ review, reload, editable=true }: { review: Review; relo
   }
 
   const companyReview = companyState.result?.data.review;
-  return <section className="workspace-panel">
-    <h2>{t({ nl: "Beoordelingsdetails", en: "Review details", de: "Prüfungsdetails" })}</h2>
-    <p>{subjectLabel(locale, review)} · {term(locale, "role", review.role_key)} · <AdminStatus value={review.status} /> · {t({ nl: "versie", en: "revision", de: "Version" })} {review.version}</p>
-    {company && <div className="ns-company-review" role="status">
-      <strong>{t({ nl: "Bedrijfsverificatie (KYB)", en: "Company verification (KYB)", de: "Unternehmensprüfung (KYB)" })}</strong>
-      <span>{companyReview ? <><AdminStatus value={companyReview.decision} /> · {companyReview.reason}{companyReview.expires_at && <> · {t({ nl: "geldig tot", en: "valid until", de: "gültig bis" })} {date.format(new Date(companyReview.expires_at))}</>}</>
-        : t({ nl: "Nog geen besluit over dit bedrijf.", en: "No decision for this company yet.", de: "Noch keine Entscheidung zu diesem Unternehmen." })}</span>
-    </div>}
-    <h3>{t({ nl: "Antwoorden", en: "Answers", de: "Antworten" })}</h3>
-    {(revealed ?? review).answers.length ? <dl>{(revealed ?? review).answers.map(({ field_key, value }) =>
-      <div key={field_key}><dt>{label(field_key)}</dt><dd>{typeof value === "string" ? value : JSON.stringify(value)}</dd></div>)}</dl> : <p>{t({ nl: "Geen leesbare antwoorden.", en: "No readable answers.", de: "Keine lesbaren Antworten." })}</p>}
-    {canReadSensitive && !company && <div className="workspace-actions">
-      {revealed ? <button type="button" onClick={() => setRevealed(undefined)}>{t({ nl: "Gevoelige antwoorden verbergen", en: "Hide sensitive answers", de: "Sensible Antworten ausblenden" })}</button>
-        : <button type="button" disabled={pending} onClick={() => void act(async () => {
-          const { data } = await mutation<Review>(path + "/sensitive-read", "POST", { reason_code: "kyc_review" });
-          setRevealed(data);
-        })}>{t({ nl: "Tonen voor KYC-beoordeling", en: "Reveal for KYC review", de: "Für KYC-Prüfung anzeigen" })}</button>}
-    </div>}
-    <h3>{t({ nl: "Bewijsstukken", en: "Evidence", de: "Nachweise" })}</h3>
-    {review.evidence.length ? <ul>{review.evidence.map((item) =>
-      <li key={item.id}>{label(item.field_key)}{item.row_key && " · " + t({ nl: "Regel", en: "Row", de: "Zeile" }) + " " + item.row_key} · <AdminStatus value={item.status} />{" "}
-        {canReadSensitive && item.status === "ready" && <button type="button" disabled={pending} onClick={() => void act(async () => {
-          const evidencePath = path + "/evidence/" + item.id;
-          const { data } = await mutation<{ download_url: string }>(evidencePath + "/download-intents", "POST", { reason_code: "kyc_review" });
-          const link = document.createElement("a");
-          link.href = signedApiPath(data.download_url, evidencePath + "/download");
-          link.click();
-        })}>{t({ nl: "Downloaden voor beoordeling", en: "Download for review", de: "Zur Prüfung herunterladen" })}</button>}
-      </li>)}</ul> : <p>{t({ nl: "Geen bewijsstukken toegevoegd.", en: "No evidence attached.", de: "Keine Nachweise angehängt." })}</p>}
-    {review.reviews.length > 0 && <><h3>{t({ nl: "Besluitgeschiedenis", en: "Decision history", de: "Entscheidungsverlauf" })}</h3><ul>{review.reviews.map((item) => <li key={item.id}>
-      <AdminStatus value={item.decision} /> · {item.reason_code in reasons ? t(reasons[item.reason_code as keyof typeof reasons]) : humanize(item.reason_code)} · {date.format(new Date(item.reviewed_at))}
-    </li>)}</ul></>}
-    {editable && !company && review.status === "submitted" && <button type="button" disabled={pending} onClick={() => void act(async () => {
-      await mutation(path + "/claim", "POST", {}, review.version);
-      reload();
-    })}>{t({ nl: "Beoordeling oppakken", en: "Claim review", de: "Prüfung übernehmen" })}</button>}
-    {editable && canDecide && <form className="workspace-fields" onSubmit={decide} onChange={()=>setDirty(true)}>
-      <label>{t({ nl: "Besluit", en: "Decision", de: "Entscheidung" })} <select value={decision} onChange={(event) => setDecision(event.target.value)}>
-        <option value="approved">{t({ nl: "Goedkeuren", en: "Approve", de: "Genehmigen" })}</option>
-        {!company && <option value="needs_correction">{t({ nl: "Correctie vragen", en: "Request correction", de: "Korrektur anfordern" })}</option>}
-        <option value="rejected">{t({ nl: "Afwijzen", en: "Reject", de: "Ablehnen" })}</option>
-      </select></label>
-      {company ? <label>{t({ nl: "Toelichting", en: "Reason", de: "Begründung" })}<input name="reason" required minLength={5} maxLength={500} pattern="[^<>]*" /></label>
-        : <label>{t({ nl: "Reden", en: "Reason", de: "Grund" })} <select name="reason" key={decision} required>
-          {decision === "approved" ? <option value="verified">{t(reasons.verified)}</option>
-            : (["missing_information", "document_unreadable", "information_mismatch", "not_eligible"] as const).map((reason) => <option value={reason} key={reason}>{t(reasons[reason])}</option>)}
-        </select></label>}
-      {!company && decision === "needs_correction" && review.schema && <fieldset><legend>{t({ nl: "Te corrigeren velden", en: "Fields to correct", de: "Zu korrigierende Felder" })}</legend>
-        {review.schema.fields.map((field) => <label className="workspace-checkbox" key={field.key}><input type="checkbox" name="field_keys" value={field.key} />{label(field.key)}</label>)}
-      </fieldset>}
-      {decision === "approved" && (company
-        ? <label>{t({ nl: "Geldig tot (verplicht, max. 1 jaar)", en: "Valid until (required, max. 1 year)", de: "Gültig bis (erforderlich, max. 1 Jahr)" })}<input name="expires" type="date" required min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} max={maxExpiry} /></label>
-        : <label>{t({ nl: "Vervaldatum (optioneel, lokale tijd)", en: "Expiry (optional, local time)", de: "Ablaufdatum (optional, Ortszeit)" })}<input name="expires" type="datetime-local" /></label>)}
-      {!company && <label>{t({ nl: "Privénotities (optioneel)", en: "Private notes (optional)", de: "Interne Notizen (optional)" })}<textarea name="notes" maxLength={4000} /></label>}
-      {evidenceNotReady && decision === "approved" && <p role="status">{t({ nl: "Goedkeuren kan pas als alle bewijsstukken zijn gecontroleerd.", en: "Approval is blocked until all evidence scans are ready.", de: "Die Genehmigung ist erst möglich, wenn alle Nachweise geprüft sind." })}</p>}
-      <button disabled={pending || (decision === "approved" && evidenceNotReady)}>{t({ nl: "Besluit vastleggen", en: "Record decision", de: "Entscheidung speichern" })}</button>
-    </form>}
-    {error !== undefined && <ApiState error={error} retry={reload} />}
-    {!company && <KycResearch submissionId={review.submission_id} />}
-  </section>;
+  const answers = (revealed ?? review).answers;
+  const choices = [
+    { value: "approved", icon: CheckCircle2, tone: "success", label: t({ nl: "Goedkeuren", en: "Approve", de: "Genehmigen", fr: "Approuver" }) },
+    ...(!company ? [{ value: "needs_correction", icon: PencilLine, tone: "warning", label: t({ nl: "Correctie vragen", en: "Request correction", de: "Korrektur anfordern", fr: "Demander une correction" }) }] : []),
+    { value: "rejected", icon: XCircle, tone: "danger", label: t({ nl: "Afwijzen", en: "Reject", de: "Ablehnen", fr: "Rejeter" }) },
+  ];
+  return <div className="ag-stack">
+    <div className="ag-hero">
+      <span className={`ag-hero-icon ui-chip-${company ? "violet" : "sky"}`} aria-hidden="true">{company ? <Building2 size={24} /> : <User size={24} />}</span>
+      <div className="ag-hero-main"><h2 className="ag-title">{subjectLabel(locale, review)} · {term(locale, "role", review.role_key)}</h2>
+        <div className="ag-hero-meta"><StatusBadge tone={statusTone(review.status)}><StatusText value={review.status} locale={locale} /></StatusBadge>{review.submitted_at && <span className="ag-muted"><Clock size={13} aria-hidden="true" style={{ verticalAlign: -2 }} /> {t({ nl: "Ingediend", en: "Submitted", de: "Eingereicht", fr: "Soumise" })} {date.format(new Date(review.submitted_at))}</span>}<span className="ag-code">#{review.submission_id.slice(-8)} · v{review.version}</span></div></div>
+      {editable && !company && review.status === "submitted" && <button type="button" className="ag-btn ag-btn-primary" disabled={pending} onClick={() => void act(async () => {
+        await mutation(path + "/claim", "POST", {}, review.version);
+        reload();
+      })}><ShieldCheck size={16} aria-hidden="true" />{t({ nl: "Beoordeling oppakken", en: "Claim review", de: "Prüfung übernehmen", fr: "Prendre en charge" })}</button>}
+    </div>
+    <div className="kyc-layout">
+      <div className="ag-stack">
+        {company && <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Building2 size={17} /></span><div className="ui-card-titles"><h2>{t({ nl: "Bedrijfsverificatie (KYB)", en: "Company verification (KYB)", de: "Unternehmensprüfung (KYB)", fr: "Vérification de l’entreprise (KYB)" })}</h2></div></header>
+          <div className="ui-card-body">{companyReview ? <div className="ag-row"><StatusBadge tone={statusTone(companyReview.decision)}>{statusLabel(locale, companyReview.decision)}</StatusBadge><span className="ag-cell">{companyReview.reason}</span>{companyReview.expires_at && <span className="ag-muted">{t({ nl: "geldig tot", en: "valid until", de: "gültig bis", fr: "valable jusqu’au" })} {date.format(new Date(companyReview.expires_at))}</span>}</div>
+            : <p className="ag-muted" style={{ margin: 0 }}>{t({ nl: "Nog geen besluit over dit bedrijf.", en: "No decision for this company yet.", de: "Noch keine Entscheidung zu diesem Unternehmen.", fr: "Aucune décision pour cette entreprise." })}</p>}</div></section>}
+        <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><User size={17} /></span><div className="ui-card-titles"><h2>{t({ nl: "Opgegeven gegevens", en: "Submitted information", de: "Angegebene Daten", fr: "Informations fournies" })}</h2><p>{revealed ? t({ nl: "Gevoelige antwoorden zichtbaar — deze inzage wordt gelogd.", en: "Sensitive answers visible — this access is logged.", de: "Sensible Antworten sichtbar — dieser Zugriff wird protokolliert.", fr: "Réponses sensibles visibles — cet accès est journalisé." }) : t({ nl: "Gevoelige antwoorden blijven afgeschermd.", en: "Sensitive answers stay masked.", de: "Sensible Antworten bleiben verborgen.", fr: "Les réponses sensibles restent masquées." })}</p></div>
+          {canReadSensitive && !company && <div className="ui-card-action">{revealed ? <button type="button" className="ag-btn" onClick={() => setRevealed(undefined)}><Lock size={15} aria-hidden="true" />{t({ nl: "Verbergen", en: "Hide", de: "Ausblenden", fr: "Masquer" })}</button>
+            : <button type="button" className="ag-btn" disabled={pending} onClick={() => void act(async () => {
+              const { data } = await mutation<Review>(path + "/sensitive-read", "POST", { reason_code: "kyc_review" });
+              setRevealed(data);
+            })}><ShieldAlert size={15} aria-hidden="true" />{t({ nl: "Tonen voor beoordeling", en: "Reveal for review", de: "Zur Prüfung anzeigen", fr: "Afficher pour l’examen" })}</button>}</div>}</header>
+          <div className="ui-card-body">{answers.length ? <dl className="ag-meta-grid">{answers.map(({ field_key, value }) =>
+            <div className="ui-meta" key={field_key}><dt>{label(field_key)}</dt><dd>{typeof value === "string" ? value : typeof value === "boolean" ? (value ? "✓" : "—") : JSON.stringify(value)}</dd></div>)}</dl>
+            : <p className="ag-muted" style={{ margin: 0 }}>{t({ nl: "Geen leesbare antwoorden.", en: "No readable answers.", de: "Keine lesbaren Antworten.", fr: "Aucune réponse lisible." })}</p>}</div></section>
+        <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><FileCheck2 size={17} /></span><div className="ui-card-titles"><h2>{t({ nl: "Bewijsstukken", en: "Evidence", de: "Nachweise", fr: "Pièces justificatives" })}</h2><p>{t({ nl: "Privé opgeslagen en gescand op beveiliging.", en: "Stored privately and security-scanned.", de: "Privat gespeichert und auf Sicherheit geprüft.", fr: "Stockées en privé et analysées." })}</p></div></header>
+          <div className="ui-card-body">{review.evidence.length ? review.evidence.map((item) => <div className="ag-assign" key={item.id}>
+            <span className={`ag-tile-icon ui-chip-${item.status === "ready" ? "emerald" : "amber"}`} aria-hidden="true"><FileCheck2 size={18} /></span>
+            <span style={{ flex: 1, minWidth: 0 }}><strong>{label(item.field_key)}</strong>{item.row_key && <span className="ag-muted"> · {t({ nl: "Regel", en: "Row", de: "Zeile", fr: "Ligne" })} {item.row_key}</span>}</span>
+            <StatusBadge tone={statusTone(item.status === "ready" ? "verified" : item.status)}>{statusLabel(locale, item.status)}</StatusBadge>
+            {canReadSensitive && item.status === "ready" && <button type="button" className="ag-btn" disabled={pending} onClick={() => void act(async () => {
+              const evidencePath = path + "/evidence/" + item.id;
+              const { data } = await mutation<{ download_url: string }>(evidencePath + "/download-intents", "POST", { reason_code: "kyc_review" });
+              const link = document.createElement("a");
+              link.href = signedApiPath(data.download_url, evidencePath + "/download");
+              link.click();
+            })}><Download size={15} aria-hidden="true" />{t({ nl: "Downloaden", en: "Download", de: "Herunterladen", fr: "Télécharger" })}</button>}
+          </div>) : <p className="ag-muted" style={{ margin: 0 }}>{t({ nl: "Geen bewijsstukken toegevoegd.", en: "No evidence attached.", de: "Keine Nachweise angehängt.", fr: "Aucune pièce jointe." })}</p>}</div></section>
+        <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Clock size={17} /></span><div className="ui-card-titles"><h2>{t({ nl: "Besluitgeschiedenis", en: "Decision history", de: "Entscheidungsverlauf", fr: "Historique des décisions" })}</h2></div></header>
+          <div className="ui-card-body">{review.reviews.length ? <ol className="kyc-timeline">{review.reviews.map((item) => <li key={item.id}>
+            <StatusBadge tone={statusTone(item.decision)}>{statusLabel(locale, item.decision)}</StatusBadge> <span className="ag-cell">{item.reason_code in reasons ? t(reasons[item.reason_code as keyof typeof reasons]) : humanize(item.reason_code)}</span> <span className="ag-muted">· {date.format(new Date(item.reviewed_at))}</span>
+            {item.field_keys.length > 0 && <div className="ag-muted">{item.field_keys.map(label).join(", ")}</div>}
+          </li>)}</ol> : <p className="ag-muted" style={{ margin: 0 }}>{t({ nl: "Nog geen besluiten.", en: "No decisions yet.", de: "Noch keine Entscheidungen.", fr: "Aucune décision pour l’instant." })}</p>}</div></section>
+        {!company && <KycResearch submissionId={review.submission_id} />}
+      </div>
+      <aside className="ui-card kyc-decision">
+        <header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><ShieldCheck size={17} /></span><div className="ui-card-titles"><h2>{t({ nl: "Besluit", en: "Decision", de: "Entscheidung", fr: "Décision" })}</h2></div></header>
+        <div className="ui-card-body">
+          {editable && canDecide ? <form className="ag-stack" style={{ gap: 14 }} onSubmit={decide} onChange={()=>setDirty(true)}>
+            <div className="kyc-choices" role="radiogroup" aria-label={t({ nl: "Besluit", en: "Decision", de: "Entscheidung", fr: "Décision" })}>{choices.map(choice => { const Icon = choice.icon;
+              return <button key={choice.value} type="button" role="radio" aria-checked={decision === choice.value} className={`kyc-choice kyc-choice-${choice.tone}`} onClick={() => setDecision(choice.value)}><Icon size={17} aria-hidden="true" />{choice.label}</button>; })}</div>
+            {company ? <label className="kyc-field">{t({ nl: "Toelichting", en: "Reason", de: "Begründung", fr: "Motif" })}<input name="reason" required minLength={5} maxLength={500} pattern="[^<>]*" /></label>
+              : <label className="kyc-field">{t({ nl: "Reden", en: "Reason", de: "Grund", fr: "Motif" })}<select name="reason" key={decision} required>
+                {decision === "approved" ? <option value="verified">{t(reasons.verified)}</option>
+                  : (["missing_information", "document_unreadable", "information_mismatch", "not_eligible"] as const).map((reason) => <option value={reason} key={reason}>{t(reasons[reason])}</option>)}
+              </select></label>}
+            {!company && decision === "needs_correction" && review.schema && <fieldset className="kyc-field"><legend>{t({ nl: "Te corrigeren velden", en: "Fields to correct", de: "Zu korrigierende Felder", fr: "Champs à corriger" })}</legend>
+              <div className="kyc-fieldlist">{review.schema.fields.map((field) => <label className="ag-toggle" key={field.key}><input type="checkbox" name="field_keys" value={field.key} />{label(field.key)}</label>)}</div>
+            </fieldset>}
+            {decision === "approved" && (company
+              ? <label className="kyc-field">{t({ nl: "Geldig tot (verplicht, max. 1 jaar)", en: "Valid until (required, max. 1 year)", de: "Gültig bis (erforderlich, max. 1 Jahr)", fr: "Valable jusqu’au (obligatoire, 1 an max.)" })}<input name="expires" type="date" required min={new Date(Date.now() + 86400000).toISOString().slice(0, 10)} max={maxExpiry} /></label>
+              : <label className="kyc-field">{t({ nl: "Vervaldatum (optioneel)", en: "Expiry (optional)", de: "Ablaufdatum (optional)", fr: "Expiration (facultatif)" })}<input name="expires" type="datetime-local" /></label>)}
+            {!company && <label className="kyc-field">{t({ nl: "Privénotities (optioneel)", en: "Private notes (optional)", de: "Interne Notizen (optional)", fr: "Notes privées (facultatif)" })}<textarea name="notes" maxLength={4000} /></label>}
+            {evidenceNotReady && decision === "approved" && <p className="ag-note ag-note-warn" role="status">{t({ nl: "Goedkeuren kan pas als alle bewijsstukken zijn gecontroleerd.", en: "Approval is blocked until all evidence scans are ready.", de: "Die Genehmigung ist erst möglich, wenn alle Nachweise geprüft sind.", fr: "L’approbation est bloquée tant que toutes les pièces n’ont pas été analysées." })}</p>}
+            <button className="ag-btn ag-btn-primary" disabled={pending || (decision === "approved" && evidenceNotReady)}>{t({ nl: "Besluit vastleggen", en: "Record decision", de: "Entscheidung speichern", fr: "Enregistrer la décision" })}</button>
+          </form> : <p className="ag-note">{review.status === "submitted" ? t({ nl: "Pak de beoordeling eerst op. Je kunt nooit je eigen aanvraag beoordelen.", en: "Claim the review first. You can never decide your own application.", de: "Übernehmen Sie die Prüfung zuerst. Eigene Anträge können Sie nie entscheiden.", fr: "Prenez d’abord l’examen en charge. Vous ne pouvez jamais décider de votre propre demande." })
+            : ["approved", "rejected"].includes(review.status) ? t({ nl: "Over deze aanvraag is al besloten.", en: "This application has been decided.", de: "Über diesen Antrag wurde entschieden.", fr: "Cette demande a déjà été traitée." })
+            : t({ nl: "Een andere beoordelaar behandelt deze aanvraag, of je hebt geen beslisrecht.", en: "Another reviewer handles this application, or you lack decision rights.", de: "Ein anderer Prüfer bearbeitet diesen Antrag, oder Ihnen fehlt das Entscheidungsrecht.", fr: "Un autre examinateur traite cette demande, ou vous n’avez pas le droit de décider." })}</p>}
+          {error !== undefined && <ApiState error={error} retry={reload} />}
+        </div>
+      </aside>
+    </div>
+  </div>;
 }
