@@ -726,3 +726,6 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 /* Info box actions: equal pills with the trailing badge; stack full-width on small screens */
 .sk-info .sk-actions { gap: 10px; margin-top: 12px; }
 @media (max-width: 720px) { .sk-info .sk-actions { display: grid; } .sk-info .sk-actions .sk-btn { justify-content: space-between; } }
+/* Sign-up label: a compact pill in the site's label style (not a full-width bar) */
+:is(.seller-modern, .seller-page) .seller-eyebrow { display: inline-flex !important; align-items: center; gap: 8px; width: fit-content !important; max-width: 100%; padding: 7px 14px !important; margin-bottom: 14px; border: 0; border-radius: 999px; background: var(--sk-blue-soft) !important; color: var(--sk-navy) !important; font: 500 13.5px/1.2 var(--sk-body) !important; letter-spacing: 0 !important; text-transform: none !important; }
+:is(.seller-modern, .seller-page) .seller-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sk-red); flex: none; }

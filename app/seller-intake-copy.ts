@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 const copy: Record<string, [string, string]> = {
-  "JE BOOT VERKOPEN": ["SELL YOUR BOAT", "BOOT VERKAUFEN"],
+  "Je boot verkopen": ["Sell your boat", "Boot verkaufen"],
   "Bedankt voor je aanmelding": ["Thank you for your submission", "Vielen Dank für Ihre Anmeldung"],
   "Jouw boot. Het begint met foto's.": ["Your boat. It starts with photos.", "Ihr Boot. Es beginnt mit Fotos."],
   "We bereiden je bootpresentatie voor. Je ontvangt een link zodra je concept klaarstaat.": ["We are preparing your boat presentation. You will receive a link when your draft is ready.", "Wir bereiten Ihre Bootspräsentation vor. Sie erhalten einen Link, sobald der Entwurf bereitsteht."],

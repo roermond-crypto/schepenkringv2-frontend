@@ -79,7 +79,7 @@ export function SellerReview({ id, workflow }: { id: string; workflow?: string }
   const needsLogin = error instanceof ApiError && error.status === 401;
 
   return <main id="inhoud" className="seller-page">
-    <div className="seller-intro"><p className="seller-eyebrow">PRIVÉ BOOTPRESENTATIE</p><h1>Bekijk je bootpresentatie</h1><p>Controleer de tekst, gegevens en foto's. Jij bepaalt of deze presentatie klopt.</p></div>
+    <div className="seller-intro"><p className="seller-eyebrow">Privé bootpresentatie</p><h1>Bekijk je bootpresentatie</h1><p>Controleer de tekst, gegevens en foto's. Jij bepaalt of deze presentatie klopt.</p></div>
     {loading && <p role="status">Je beveiligde concept openen…</p>}
     {error != null && <div className="seller-card seller-error" role="alert"><p>{errorMessage(error)}</p>{needsLogin ? <><p>Log in met het verkopersaccount waarvoor deze link is bedoeld.</p><a href={"/nl/auth?return=intake&next=" + encodeURIComponent(workflow ? `/dashboard/intakes/${id}/review/${workflow}` : `/nl/verkopen/beoordelen/${id}`)}>Inloggen</a></> : <button disabled={busy} onClick={() => void run(async () => { await load(); })}>Nieuwste versie laden</button>}</div>}
     {review && snapshot && <>
