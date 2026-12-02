@@ -59,7 +59,7 @@
 .reference-note-bottom { right: 0; bottom: 0; display: flex; gap: 10px; max-width: 308px; background: #082032; }
 .reference-note strong, .reference-image strong { display: block; font: 900 10px/1.4 var(--ui); letter-spacing: .18em; text-transform: uppercase; }
 .reference-note p, .reference-image figcaption p { margin-top: 7px; font-size: 14px; line-height: 1.7; }
-.reference-note-bottom svg, .reference-note-bottom strong { flex-shrink: 0; color: #9fe9f3; }
+.reference-note-bottom svg, .reference-note-bottom strong { flex-shrink: 0; color: #c7def2; }
 
 .reference-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-block: 80px; }
 .reference-overview article { padding: 30px; border: 1px solid #e8eef2; border-radius: 32px; background: white; box-shadow: var(--reference-shadow); text-align: center; }
@@ -74,14 +74,14 @@
 .reference-image-dark { color: #fff; background: #0d2c43; }
 .reference-image-light { color: var(--ink); background: white; }
 .reference-image figcaption { width: 100%; padding: 20px; border-radius: 20px; background: #08263def; }
-.reference-image-dark strong { color: #9fe9f3; }
+.reference-image-dark strong { color: #c7def2; }
 .reference-image-light figcaption { background: #f4fafcf5; }
 .reference-image-light strong { color: #2a77b1; }
 .reference-checklist { display: grid; gap: 12px; margin-top: 24px; padding: 0; list-style: none; }
 .reference-checklist li { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 16px; background: white; font-size: 14px; }
 .reference-checklist svg, .reference-audiences svg { flex-shrink: 0; color: #2a77b1; }
 .reference-services { padding-block: 80px; color: #fff; background: #082032; }
-.reference-services .eyebrow, .reference-services article > span, .reference-closing .eyebrow { color: #9fe9f3; }
+.reference-services .eyebrow, .reference-services article > span, .reference-closing .eyebrow { color: #c7def2; }
 .reference-services-intro { align-items: end; }
 .reference-services-intro p:not(.eyebrow) { color: #d6e4ee; }
 .reference-service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 34px; }

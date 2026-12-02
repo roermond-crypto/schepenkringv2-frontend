@@ -648,3 +648,78 @@
 .sk-hero-lead { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .sk-hero .sk-hero-lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sk-text-row .sk-text-head { align-self: stretch; }
+
+/* Mega menus: icon centred in its circle (the text-span rule must not hit the icon), feature card in its own column. */
+.sk-mega .sk-mega-link > .sk-mega-icon { display: grid; place-items: center; width: 42px; height: 42px; margin: 0; flex: none; }
+.sk-mega .sk-mega-link > .sk-mega-icon svg { display: block; width: 19px; height: 19px; }
+.sk-mega .sk-mega-link > span:last-child { display: block; margin: 0; }
+.sk-mega .sk-mega-link > span:last-child span { display: block; margin-top: 3px; }
+.sk-mega-wide .sk-mega-grid { grid-template-columns: 1fr 1fr 250px; }
+.sk-mega-wide .sk-mega-feature { grid-column: 3; grid-row: 1 / 4; min-height: 0; }
+/* Mega menu: titles dark, descriptions muted */
+.sk-mega .sk-mega-link > span:last-child { color: var(--sk-text); }
+.sk-mega .sk-mega-link > span:last-child strong { color: var(--sk-text); }
+.sk-mega .sk-mega-link > span:last-child span { color: var(--sk-muted); }
+/* Long URLs / e-mail addresses wrap instead of pushing cards off-screen */
+.sk-card, .sk-prose, .sk-info dd, .sk-loc small, .sk-footer a { overflow-wrap: anywhere; }
+@media (max-width: 720px) { .sk-info dl { grid-template-columns: 1fr; } .sk-info dt { padding-bottom: 2px; border-bottom: 0; } .sk-info { padding: 22px 18px; } }
+
+/* ===== Platform pages (login, online sign-up, enquiry, catalogue, yacht page) in the same design language ===== */
+/* Login / account */
+.auth-shell { --auth-ink: var(--sk-navy); --auth-accent: var(--sk-blue); font-family: var(--sk-body); background: #fff; }
+.auth-shell :is(h1, h2, .auth-display, .auth-heading) { font-family: var(--sk-display); font-weight: 500; letter-spacing: -.035em; }
+.auth-shell .auth-display em, .auth-shell .auth-display :is(i, span[class*="accent"]) { font-style: normal; color: #bcd7ee; font-family: inherit; }
+.auth-visual { border-radius: var(--sk-r-xl) !important; }
+.auth-brand-logo { height: 52px; width: auto; display: block; filter: drop-shadow(0 2px 10px rgba(8, 22, 36, .3)); }
+.auth-shell :is(.auth-primary, .auth-secondary) { min-height: 54px; border-radius: 999px; font-weight: 500; font-size: 15.5px; }
+.auth-shell .auth-primary { background: var(--sk-navy); border-color: var(--sk-navy); box-shadow: none; }
+.auth-shell .auth-primary:hover:not(:disabled) { background: var(--sk-ink); }
+.auth-shell .auth-secondary { background: #fff; border: 1px solid var(--sk-line); color: var(--sk-text); }
+.auth-shell .auth-secondary:hover:not(:disabled) { border-color: var(--sk-text); }
+.auth-shell :is(input:not([type=checkbox]):not([type=radio]), .auth-control) { border-radius: 16px !important; }
+.auth-shell .auth-control { background: var(--sk-tint); border-color: transparent; min-height: 52px; }
+.auth-shell .auth-control:focus-within { background: #fff; border-color: var(--sk-blue); box-shadow: 0 0 0 4px var(--sk-blue-soft); }
+.auth-shell .auth-control input { background: transparent; }
+.auth-shell .auth-segmented { border-radius: 999px; }
+.auth-shell .auth-segmented :is(button, a, label) { border-radius: 999px; }
+.auth-shell :is(.auth-kicker, .auth-eyebrow) { letter-spacing: .02em; text-transform: none; font-size: 14px; font-weight: 500; }
+
+/* Online sign-up + enquiry forms */
+:is(.seller-modern, .seller-page) { font-family: var(--sk-body); color: var(--sk-text); }
+main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
+:is(.seller-modern, .seller-page) :is(h1, h2, h3) { font-family: var(--sk-display); font-weight: 500; letter-spacing: -.03em; color: var(--sk-text); }
+:is(.seller-modern, .seller-page) .seller-card { border-radius: var(--sk-r-lg); border: 1px solid var(--sk-line); box-shadow: var(--sk-shadow); background: #fff; }
+:is(.seller-modern, .seller-page) .seller-eyebrow { border-radius: 999px; background: var(--sk-blue-soft); color: var(--sk-blue); }
+:is(.seller-modern, .seller-page) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select, .ui-select-trigger) { border-radius: 16px !important; border: 1px solid transparent !important; background: var(--sk-tint) !important; color: var(--sk-text) !important; min-height: 52px; box-shadow: none !important; }
+:is(.seller-modern, .seller-page) :is(input, textarea, select, .ui-select-trigger):focus, :is(.seller-modern, .seller-page) .ui-select-trigger[data-state="open"] { border-color: var(--sk-blue) !important; background: #fff !important; box-shadow: 0 0 0 4px var(--sk-blue-soft) !important; }
+:is(.seller-modern, .seller-page) .ui-select-trigger * { color: var(--sk-text) !important; }
+:is(.seller-modern, .seller-page) input[type="file"] { border-radius: 16px; border: 1.5px dashed #b8cde0; background: var(--sk-tint); }
+:is(.seller-modern, .seller-page) input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 16px; border: 0; border-radius: 999px; background: var(--sk-navy); color: #fff; font: 500 14px/1 var(--sk-body); cursor: pointer; }
+:is(.seller-modern, .seller-page) :is(button[type="submit"], .seller-primary, .button-dark, .button-primary) { min-height: 54px; padding: 0 28px; border-radius: 999px !important; border: 0; background: var(--sk-navy) !important; color: #fff !important; font: 500 15.5px/1 var(--sk-body); box-shadow: none; }
+:is(.seller-modern, .seller-page) :is(button[type="submit"], .seller-primary, .button-dark, .button-primary):hover:not(:disabled) { background: var(--sk-ink) !important; }
+:is(.seller-modern, .seller-page) .seller-secondary { min-height: 48px; padding: 0 22px; border-radius: 999px !important; border: 1px solid var(--sk-line); background: #fff; color: var(--sk-text); }
+:is(.seller-modern, .seller-page) .seller-checkbox input { accent-color: var(--sk-navy); }
+
+/* Catalogue + yacht page */
+.yacht-market, .ym-page { font-family: var(--sk-body); }
+.ym-page { background: var(--sk-tint); }
+.ym-hero { border-radius: var(--sk-r-xl); }
+.ym-hero-search { border-radius: 999px !important; padding: 8px !important; }
+.ym-hero-search :is(input, select, .ui-select-trigger) { border-radius: 14px !important; }
+.ym-hero-search button[type="submit"], .ym-btn-primary { border-radius: 999px !important; background: var(--sk-navy) !important; color: #fff !important; border: 0 !important; font-weight: 500 !important; }
+.ym-btn-primary:hover { background: var(--sk-ink) !important; }
+.ym-btn-ghost, .ym-btn:not(.ym-btn-primary) { border-radius: 999px !important; }
+.yacht-market :is(input:not([type=checkbox]):not([type=radio]), select, .ui-select-trigger, textarea) { border-radius: 14px !important; }
+.yacht-market :is(.ym-card, article[class*="ym-card"], .ym-result, .ym-contact-card, .filter-panel, .ym-receipt) { border-radius: var(--sk-r-lg) !important; }
+.yacht-market :is(.ym-card, article) img { border-radius: 0; }
+.yacht-market :is(.ym-chip, .ym-type-chips a, .ym-type-chips button, .ym-sort, .ym-filter-trigger, .ym-page-link, .ym-pager a) { border-radius: 999px !important; }
+.ym-contact-card :is(button, a.ym-btn) { border-radius: 999px !important; }
+/* Platform pages: Schepenkring values win over the platform's more specific rules */
+.auth-shell :is(.auth-primary, .auth-secondary), .auth-shell .auth-form :is(.auth-primary, .auth-secondary) { border-radius: 999px !important; }
+:is(.seller-modern, .seller-page) form button:not(.seller-secondary):not(.ym-icon-button):not([class*="link"]):not(.ui-select-trigger):not([role="combobox"]):not([aria-haspopup]) { min-height: 54px; padding: 0 28px; border-radius: 999px !important; border: 0; background: var(--sk-navy) !important; color: #fff !important; font: 500 15.5px/1 var(--sk-body); }
+:is(.seller-modern, .seller-page) form button:not(.seller-secondary):not(.ym-icon-button):not([class*="link"]):not(.ui-select-trigger):not([role="combobox"]):not([aria-haspopup]):hover:not(:disabled) { background: var(--sk-ink) !important; }
+:root, .yacht-market, .ym-page, .ym-detail-page { --ym-ivory: var(--sk-tint); --ym-teal: var(--sk-blue); }
+.ym-action { border-radius: 999px !important; }
+.ym-fact-icon { border-radius: 50% !important; background: var(--sk-blue-soft) !important; color: var(--sk-blue) !important; }
+.ym-field :is(input, select) { border-radius: 14px !important; }
+.ym-page.ym-page, .ym-advert-preview.ym-advert-preview { --ym-ivory: var(--sk-tint); --ym-teal: var(--sk-blue); --ym-line: var(--sk-line); --ym-navy: var(--sk-navy); }

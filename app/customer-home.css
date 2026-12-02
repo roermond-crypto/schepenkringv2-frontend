@@ -51,7 +51,7 @@
   box-shadow: 0 10px 30px rgba(11, 31, 51, .22);
 }
 .ch-next-label { margin: 0; color: rgba(255, 255, 255, .66); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
-.ch-next-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-top: 8px; border-radius: 12px; background: rgba(255, 255, 255, .12); color: #bfe7f4; }
+.ch-next-icon { display: grid; place-items: center; width: 40px; height: 40px; margin-top: 8px; border-radius: 12px; background: rgba(255, 255, 255, .12); color: #d6e6f5; }
 .ch-next h2 { margin: 6px 0 0; font-size: 20px; font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
 .ch-next p { margin: 0; color: rgba(255, 255, 255, .78); font-size: 14px; line-height: 1.55; }
 .ch-next-button { display: inline-flex; align-items: center; gap: 8px; justify-self: start; margin-top: 12px; padding: 10px 16px; border-radius: 10px; background: #fff; color: var(--ui-navy-900); font-size: 14px; font-weight: 600; text-decoration: none; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); transition: transform .2s var(--ui-ease), box-shadow .2s; }
@@ -114,7 +114,7 @@
 /* Customer identity verification (participant-kyc.tsx) */
 .kyc { display: grid; gap: 18px; padding-bottom: 32px; font-family: var(--ui-font); color: var(--ui-text); }
 .kyc-hero { display: flex; gap: 18px; align-items: flex-start; padding: 26px 30px; border: 1px solid var(--ui-line); border-radius: 20px; background: radial-gradient(900px 240px at 0% 0%, rgba(14, 143, 180, .1), transparent 62%), linear-gradient(180deg, #f6fbfb, #fff); box-shadow: var(--ui-shadow-card); }
-.kyc-hero-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--ui-navy-900); color: #bfe7f4; }
+.kyc-hero-icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--ui-navy-900); color: #d6e6f5; }
 .kyc-hero h1 { margin: 2px 0 8px; font-size: clamp(24px, 2.4vw, 30px); font-weight: 600; letter-spacing: -.02em; color: var(--ui-navy-900); }
 .kyc-hero p { max-width: 70ch; margin: 0; color: var(--ui-text-2); font-size: 15px; line-height: 1.6; }
 .kyc-promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }

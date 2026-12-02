@@ -58,8 +58,8 @@
 .account-field input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; }
 .account-field button { display: grid; min-width: 38px; min-height: 38px; place-items: center; padding: 0; border: 0; border-radius: 8px; color: inherit; background: transparent; cursor: pointer; }
 .account-field button:hover { background: #e4eef5; }
-.account-primary { width: 100%; min-height: 52px; border-radius: 15px; color: #fff; background: linear-gradient(120deg, #123a5e, #0c5a70); white-space: normal; text-align: center; }
-.account-primary:hover { background: linear-gradient(120deg, #0a2440, #0c5a70); }
+.account-primary { width: 100%; min-height: 52px; border-radius: 15px; color: #fff; background: linear-gradient(120deg, #123a5e, #1f5c94); white-space: normal; text-align: center; }
+.account-primary:hover { background: linear-gradient(120deg, #0a2440, #1f5c94); }
 .account-live-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 13px; color: #123a5e; font: 750 14px/1.4 var(--ui); }
 .account-live-link:hover { background: #f2f6f8; }
 

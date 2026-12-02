@@ -1,4 +1,4 @@
-.flow-workspace { --flow-navy: #072c49; --flow-teal: #008e92; color: var(--flow-navy); display: grid; gap: 22px; min-width: 0; }
+.flow-workspace { --flow-navy: #072c49; --flow-teal: #2a77b1; color: var(--flow-navy); display: grid; gap: 22px; min-width: 0; }
 .flow-workspace button,.flow-studio button { cursor: pointer; }
 .workspace .flow-workspace .flow-card { background: #fff; color: #072c49; }
 .workspace .flow-workspace .flow-card[aria-pressed=true] { background: #f0f9f8; }
@@ -12,19 +12,19 @@
 .flow-heading,.flow-studio-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .flow-heading h2 { font-size: 30px; margin: 8px 0; letter-spacing: -.7px; }
 .flow-heading p { color: #607587; margin: 0; }
-.flow-eyebrow { color: #008489; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
-.flow-primary { background: #008e92 !important; color: white !important; border: 1px solid #008e92 !important; border-radius: 7px; padding: 11px 16px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+.flow-eyebrow { color: #1f5c94; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+.flow-primary { background: #2a77b1 !important; color: white !important; border: 1px solid #2a77b1 !important; border-radius: 7px; padding: 11px 16px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
 .flow-tabs { display: flex; flex-wrap: wrap; gap: 24px; border-bottom: 1px solid #dce5e9; }
 .flow-tabs a { display: inline-flex; gap: 8px; align-items: center; padding: 14px 0; text-decoration: none; color: #607587; border-bottom: 3px solid transparent; font-size: 13px; }
-.flow-tabs a[aria-current] { color: #008489; border-color: #008e92; font-weight: 700; }
+.flow-tabs a[aria-current] { color: #1f5c94; border-color: #2a77b1; font-weight: 700; }
 .flow-catalog,.flow-studio { background: #fff; border: 1px solid #dce5e9; border-radius: 12px; padding: 24px; min-width: 0; }
 .flow-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 16px; margin: 20px 0; }
 .flow-card { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 20px; text-align: left; border: 1px solid #dce5e9; border-radius: 10px; background: #fff; color: #072c49; }
 .admin-shell.ns-template .admin-workspace .flow-card { display: grid; grid-template-columns: minmax(0,1fr) auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-.flow-card:hover,.flow-card[aria-pressed=true] { border-color: #008e92; box-shadow: 0 3px 12px #008e9210; }
+.flow-card:hover,.flow-card[aria-pressed=true] { border-color: #2a77b1; box-shadow: 0 3px 12px #008e9210; }
 .flow-card strong,.flow-card > span:not(.flow-card-icon):not(.flow-badge),.flow-card small { grid-column: 1 / -1; }
 .flow-card > span:not(.flow-card-icon):not(.flow-badge),.flow-card small { color: #607587; font-size: 12px; }
-.flow-card-icon { color: #008e92; background: #e8f5f4; border-radius: 9px; padding: 11px; width: fit-content; }
+.flow-card-icon { color: #2a77b1; background: #e8f5f4; border-radius: 9px; padding: 11px; width: fit-content; }
 .flow-badge { align-self: start; border-radius: 20px; font-size: 10px; text-transform: uppercase; letter-spacing: .7px; font-weight: 700; padding: 6px 10px; background: #eef5f6; color: #466575; }
 .flow-studio { display: grid; gap: 22px; }
 .flow-studio h3 { margin: 7px 0 0; font-size: 23px; }
@@ -37,7 +37,7 @@
 .flow-studio fieldset { min-width: 0; }
 .flow-role-options { display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 0; }
 .flow-role-options label { display: flex; align-items: center; font-weight: 400; }
-.flow-role-options input { accent-color: #008e92; }
+.flow-role-options input { accent-color: #2a77b1; }
 .flow-designer { display: grid; grid-template-columns: minmax(0,1fr) 300px; border: 1px solid #dae5e8; border-radius: 10px; overflow: hidden; }
 .flow-canvas { background-color: #f4f8fa; background-image: radial-gradient(#c4d5dd 1px,transparent 1px); background-size: 18px 18px; padding: 22px; min-width: 0; }
 .flow-canvas-title { display: flex; align-items: center; gap: 8px; font-size: 12px; }
@@ -47,10 +47,10 @@
 .flow-node-routes { display: grid; gap: 4px; margin-top: 6px; }
 .flow-node-routes button { text-align: left; border: 0 !important; padding: 3px 0 !important; background: transparent !important; color: #007b80 !important; font-size: 10px !important; }
 .flow-studio .flow-node { display: flex; align-items: center; gap: 14px; width: 100%; padding: 17px; border-radius: 9px; text-align: left; box-shadow: 0 2px 5px #072c4906; }
-.flow-studio .flow-node[aria-pressed=true] { border: 2px solid #008e92; box-shadow: 0 0 0 3px #008e9212; }
+.flow-studio .flow-node[aria-pressed=true] { border: 2px solid #2a77b1; box-shadow: 0 0 0 3px #008e9212; }
 .flow-node strong { display: block; margin-top: 6px; font-size: 14px; }
 .flow-node small { color: #637e8d; font-size: 9px; letter-spacing: .8px; }
-.flow-number { display: grid; place-items: center; border-radius: 8px; background: #e5f3f2; color: #008489; font-weight: 800; width: 34px; height: 34px; flex-shrink: 0; }
+.flow-number { display: grid; place-items: center; border-radius: 8px; background: #e5f3f2; color: #1f5c94; font-weight: 800; width: 34px; height: 34px; flex-shrink: 0; }
 .flow-node-tools { display: flex; gap: 4px; margin-top: 6px; justify-content: flex-end; }
 .flow-node-tools button { padding: 3px 7px !important; }
 .flow-inspector { padding: 20px; border-left: 1px solid #dae5e8; background: #fff; min-width: 0; }
@@ -78,7 +78,7 @@
 .flow-review { padding: 18px 0; border-bottom: 1px solid #dce5e9; }
 .flow-progress { list-style: none; padding: 0; border-left: 2px solid #b8dedb; margin-left: 8px; }
 .flow-progress li { position: relative; padding: 8px 16px 16px; }
-.flow-progress li::before { content: ''; position: absolute; left: -5px; top: 15px; width: 8px; height: 8px; background: #008e92; border-radius: 50%; }
+.flow-progress li::before { content: ''; position: absolute; left: -5px; top: 15px; width: 8px; height: 8px; background: #2a77b1; border-radius: 50%; }
 .flow-progress small { display: block; color: #607587; }
 @media(max-width:520px) { .flow-workspace .flow-edge { grid-template-columns: minmax(0, 1fr); } }
 [data-theme=dark] .flow-workspace { color: #072c49; }

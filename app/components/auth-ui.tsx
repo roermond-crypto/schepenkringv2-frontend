@@ -60,7 +60,7 @@ export function AuthLayout({ locale, visual = "login", children }: { locale: Loc
   const story = visuals[visual];
   return <main className="auth-shell" id="inhoud" lang={locale}>
     <aside className="auth-visual" style={{ backgroundImage: `url(${story.image})` }}>
-      <Link className="auth-brand" href={`/${locale}`}><span className="auth-brand-mark">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/brand/shield.png" alt="" width={34} height={34} /></span><span>{pwaBrand.name}</span></Link>
+      <Link className="auth-brand" href={`/${locale}`} aria-label={pwaBrand.name}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className="auth-brand-logo" src="/sk/logo-light.png" alt={pwaBrand.name} width={233} height={110} /></Link>
       <div className="auth-story">
         <p className="auth-kicker">{t(story.kicker)}</p>
         <h2 className="auth-display">{t(story.title[0])} <AccentLast text={t(story.title[1])} /></h2>

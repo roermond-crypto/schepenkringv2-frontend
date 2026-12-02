@@ -13,12 +13,12 @@
 }
 .office-area textarea { resize: vertical; }
 .office-area button, .office-area .office-nav a {
-  display: inline-block; min-height: 2.5rem; padding: .5rem .75rem; border: 1px solid #0b5971; border-radius: .4rem;
-  background: #fff; color: #0b5971; font: inherit; cursor: pointer; text-decoration: none; white-space: normal;
+  display: inline-block; min-height: 2.5rem; padding: .5rem .75rem; border: 1px solid #1f5c94; border-radius: .4rem;
+  background: #fff; color: #1f5c94; font: inherit; cursor: pointer; text-decoration: none; white-space: normal;
 }
 .office-area button:hover:not(:disabled), .office-area .office-nav a:hover,
-.office-area .office-nav [aria-current=page] { background: #0b5971; color: #fff; }
-.office-area button[aria-pressed=true] { background: #e5f4f8; color: #0b5971; border-color: #0b5971; }
+.office-area .office-nav [aria-current=page] { background: #1f5c94; color: #fff; }
+.office-area button[aria-pressed=true] { background: #e5f4f8; color: #1f5c94; border-color: #1f5c94; }
 .office-area button:disabled { opacity: .6; cursor: default; }
 .office-area :focus-visible { outline: 3px solid #2784a7; outline-offset: 2px; }
 .office-area .office-metrics { display: flex; flex-wrap: wrap; gap: .65rem; }
@@ -46,10 +46,10 @@
 .release-review details { margin-block: 1rem; }
 .release-review summary { cursor: pointer; }
 .admin-shell.ns-template .admin-workspace .release-review button {
-  color: #0b5971; background: #fff; border: 1px solid #0b5971; min-height: 44px;
+  color: #1f5c94; background: #fff; border: 1px solid #1f5c94; min-height: 44px;
 }
 .admin-shell.ns-template .admin-workspace .release-review button:hover:not(:disabled) {
-  color: #fff; background: #0b5971;
+  color: #fff; background: #1f5c94;
 }
 .admin-shell.ns-template .admin-workspace .release-review .admin-table th {
   color: var(--admin-text, #102440); background: var(--admin-surface, #f3f6fa);

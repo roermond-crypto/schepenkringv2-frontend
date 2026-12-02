@@ -19,7 +19,7 @@
 .ov .ns-count-card > div > span { line-height: 1.35; }
 .ov .ns-count-card > strong { font-variant-numeric: tabular-nums; font-size: 32px; }
 .ov .ns-count-card > strong a { color: inherit; text-decoration: none; }
-.ov .ns-count-card > strong a:hover { color: #087fa6; }
+.ov .ns-count-card > strong a:hover { color: #2a77b1; }
 
 /* Two-column panels */
 .ov-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -31,7 +31,7 @@
 .ov-panel-head h2 { margin: 0; font-size: 20px; letter-spacing: -.4px; }
 .ov-panel-head p { margin: 4px 0 0; color: var(--ns-muted); font-size: 14px; line-height: 1.5; }
 .ov-date::first-letter { text-transform: uppercase; }
-.ov-link { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 0; font-size: 14px; font-weight: 650; color: #087fa6; text-decoration: none; white-space: nowrap; }
+.ov-link { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 0; font-size: 14px; font-weight: 650; color: #2a77b1; text-decoration: none; white-space: nowrap; }
 .ov-link:hover { text-decoration: underline; }
 
 /* Dossier table */
@@ -39,9 +39,9 @@
 .admin-shell.ns-template .admin-workspace .ov-table th { padding: 13px 18px; background: var(--ns-page); color: var(--ns-muted); font-size: 11.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; text-align: left; }
 .admin-shell.ns-template .admin-workspace .ov-table td { padding: 16px 18px; border-top: 1px solid var(--ns-border); vertical-align: middle; }
 .admin-shell.ns-template .admin-workspace .ov-table td:first-child a { font-weight: 650; color: var(--ns-text); text-decoration: none; font-variant-numeric: tabular-nums; }
-.admin-shell.ns-template .admin-workspace .ov-table td:first-child a:hover { color: #087fa6; text-decoration: underline; }
+.admin-shell.ns-template .admin-workspace .ov-table td:first-child a:hover { color: #2a77b1; text-decoration: underline; }
 .admin-shell.ns-template .admin-workspace .ov-table td:last-child { color: var(--ns-muted); white-space: nowrap; }
-.ov-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 13px; font-weight: 650; line-height: 1.2; background: #eaf5fa; color: #0b6c8f; }
+.ov-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 13px; font-weight: 650; line-height: 1.2; background: #eaf5fa; color: #2a77b1; }
 .ov-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .ov-badge[data-tone=positive] { background: #e6f6ee; color: #1f7a4f; }
 .ov-badge[data-tone=negative] { background: #fcebec; color: #b3343f; }
@@ -53,7 +53,7 @@
 .ov-agenda li + li { border-top: 1px solid var(--ns-border); }
 .ov-agenda a { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 4px; color: inherit; text-decoration: none; border-radius: 12px; }
 .ov-agenda a:hover { background: var(--ns-page); }
-.ov-agenda time { display: grid; place-items: center; min-height: 52px; border-radius: 12px; background: #eaf5fa; color: #0b6c8f; font-weight: 750; font-size: 17px; font-variant-numeric: tabular-nums; }
+.ov-agenda time { display: grid; place-items: center; min-height: 52px; border-radius: 12px; background: #eaf5fa; color: #2a77b1; font-weight: 750; font-size: 17px; font-variant-numeric: tabular-nums; }
 .ov-agenda strong { display: block; font-size: 15px; }
 .ov-agenda small { display: block; margin-top: 3px; color: var(--ns-muted); font-size: 13px; }
 .ov-agenda small::first-letter { text-transform: uppercase; }

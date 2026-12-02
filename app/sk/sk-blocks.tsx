@@ -24,7 +24,7 @@ export function SkImage({ field, src, alt, priority = false, sizes = "(max-width
   if (asset && snapshot && mediaPath(asset.url, preview)) return <CmsPicture image={asset} locale={snapshot.locale} fallbackAlt={alt} priority={priority} privatePreview={preview} />;
   if (!src) return null;
   const small = src.replace(/\.webp$/, "-960.webp");
-  return <img src={src} srcSet={src.endsWith(".webp") && src.startsWith("/sk/") ? `${small} 960w, ${src} 2000w` : undefined} sizes={sizes} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />;
+  return <img src={src} srcSet={/^\/sk\/[^/]+\.webp$/.test(src) ? `${small} 960w, ${src} 2000w` : undefined} sizes={sizes} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />;
 }
 
 /** Editors open the section list from any block. */

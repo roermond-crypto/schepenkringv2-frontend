@@ -2,7 +2,7 @@
 .ns-security .account-fields label { display: grid; gap: .65rem; font-size: .875rem; letter-spacing: normal; text-transform: none; }
 .ns-security .account-fields input { width: 100%; min-height: 48px; box-sizing: border-box; border: 1px solid #c9d7e1; border-radius: 10px; padding: .75rem; background: #fff; color: #18364d; font: inherit; font-size: 1rem; }
 .ns-security .account-login-card p { line-height: 1.6; }
-.ns-security .account-login-card button { min-height: 44px; max-width: 100%; border: 1px solid #087fa6; border-radius: 10px; padding: .7rem 1rem; background: #087fa6; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.ns-security .account-login-card button { min-height: 44px; max-width: 100%; border: 1px solid #2a77b1; border-radius: 10px; padding: .7rem 1rem; background: #2a77b1; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
 .ns-security .account-login-card button:disabled { opacity: .6; cursor: wait; }
 .ns-security .account-login-card a { color: #086886; text-decoration: underline; text-underline-offset: .2em; }
 .ns-security .account-login-card code { font-size: .95rem; overflow-wrap: anywhere; user-select: all; }

@@ -14,7 +14,7 @@
 .admin-shell.ns-template .ns-menu-button { display: none; }
 .admin-shell.ns-template .ns-main-nav a { display: inline-flex; align-items: center; gap: 8px; }
 .admin-shell.ns-template .ns-main-nav a:focus-visible,
-.admin-shell.ns-template .admin-topbar :is(a, button):focus-visible { outline: 3px solid #8fd3ea; outline-offset: 2px; }
+.admin-shell.ns-template .admin-topbar :is(a, button):focus-visible { outline: 3px solid #b9d6ee; outline-offset: 2px; }
 
 /* Tablet: brand and tools on the first row, the five tabs share the full second row. */
 @media (max-width: 1100px) {
@@ -44,7 +44,7 @@
     border-top: 1px solid var(--ns-border); box-shadow: 0 -6px 24px #0f2a3c12; overflow: visible;
   }
   .admin-shell.ns-template .ns-main-nav a { flex-direction: column; justify-content: center; gap: 3px; min-height: 52px; padding: 6px 2px; border-radius: 12px; font-size: 11px; font-weight: 600; letter-spacing: .01em; box-shadow: none; background: transparent; }
-  .admin-shell.ns-template .ns-main-nav a[aria-current=page] { background: transparent; box-shadow: none; color: #087fa6; }
+  .admin-shell.ns-template .ns-main-nav a[aria-current=page] { background: transparent; box-shadow: none; color: #2a77b1; }
   .admin-shell.ns-template .ns-main-nav a[aria-current=page] .ns-nav-icon { stroke-width: 2.3; }
   .admin-shell.ns-template .ns-nav-icon { display: block; }
   .admin-shell.ns-template .ns-nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -64,13 +64,13 @@
 .admin-shell.ns-template .ns-drawer-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px; padding: 18px 16px 16px 20px; background: var(--ns-surface); border-bottom: 1px solid var(--ns-border); }
 .admin-shell.ns-template .ns-drawer-head h2 { margin: 0; font-size: 17px; letter-spacing: -.2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-shell.ns-template .ns-drawer-head p { margin: 2px 0 0; font-size: 13px; color: var(--ns-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-shell.ns-template .ns-drawer-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e3f1f8; color: #0b6c8f; font-weight: 700; font-size: 15px; }
+.admin-shell.ns-template .ns-drawer-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e3f1f8; color: #2a77b1; font-weight: 700; font-size: 15px; }
 .admin-shell.ns-template .ns-drawer-close { display: grid; padding: 0; min-height: 0; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ns-page); color: var(--ns-text); cursor: pointer; }
 .admin-shell.ns-template .ns-drawer-close:hover { background: #e7eef3; }
 .admin-shell.ns-template .ns-drawer-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 28px; display: grid; align-content: start; gap: 22px; }
 .admin-shell.ns-template .ns-drawer-search { display: flex; flex-direction: row; margin: 0; font-weight: 400; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1px solid var(--ns-border); border-radius: 14px; background: var(--ns-surface); color: var(--ns-muted); }
 .admin-shell.ns-template .ns-drawer-search input { flex: 1; width: auto; min-width: 0; min-height: 0; height: 46px; margin: 0; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--ns-text); font-size: 16px; }
-.admin-shell.ns-template .ns-drawer-search:focus-within { border-color: #8fd3ea; box-shadow: 0 0 0 3px #8fd3ea55; }
+.admin-shell.ns-template .ns-drawer-search:focus-within { border-color: #b9d6ee; box-shadow: 0 0 0 3px #8fd3ea55; }
 .admin-shell.ns-template .ns-drawer-group { display: grid; border-radius: 16px; background: var(--ns-surface); border: 1px solid var(--ns-border); overflow: hidden; }
 .admin-shell.ns-template .ns-drawer-group h3 { margin: 0; padding: 14px 16px 6px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ns-muted); }
 .admin-shell.ns-template .ns-drawer-group > :is(a,
@@ -81,7 +81,7 @@
 .admin-shell.ns-template .ns-drawer-group > :is(a,
 .admin-shell.ns-template button):hover { background: var(--ns-page); }
 .admin-shell.ns-template .ns-drawer-group > :is(a,
-.admin-shell.ns-template button):focus-visible { outline: 3px solid #8fd3ea; outline-offset: -3px; }
+.admin-shell.ns-template button):focus-visible { outline: 3px solid #b9d6ee; outline-offset: -3px; }
 .admin-shell.ns-template .ns-drawer-group > :is(a,
 .admin-shell.ns-template button) > svg { color: #4f6c80; }
 .admin-shell.ns-template .ns-drawer-group > :is(a,
@@ -93,11 +93,11 @@
 .admin-shell.ns-template .ns-drawer-note { margin: 0; padding: 16px; color: var(--ns-muted); font-size: 14px; }
 .admin-shell.ns-template .ns-switch { position: relative; width: 46px; height: 28px; border-radius: 14px; background: #cfdbe3; transition: background .2s; }
 .admin-shell.ns-template .ns-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0003; transition: transform .2s; }
-.admin-shell.ns-template [aria-checked=true] > .ns-switch { background: #0b8fb6; }
+.admin-shell.ns-template [aria-checked=true] > .ns-switch { background: #3b8fcc; }
 .admin-shell.ns-template [aria-checked=true] > .ns-switch::after { transform: translateX(18px); }
 .admin-shell.ns-template .ns-drawer-languages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 12px 14px; border-top: 1px solid var(--ns-border); }
 .admin-shell.ns-template .ns-drawer-languages a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 6px; border-radius: 11px; background: var(--ns-page); color: var(--ns-text); font-size: 14px; font-weight: 600; text-decoration: none; }
-.admin-shell.ns-template .ns-drawer-languages a[aria-current=true] { background: #e3f1f8; color: #0b6c8f; box-shadow: inset 0 0 0 1.5px #8fd3ea; }
+.admin-shell.ns-template .ns-drawer-languages a[aria-current=true] { background: #e3f1f8; color: #2a77b1; box-shadow: inset 0 0 0 1.5px #b9d6ee; }
 .admin-shell.ns-template .ns-drawer-signout { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 1px solid #f1c9cd; border-radius: 16px; background: var(--ns-surface); color: #b3343f; font: inherit; font-weight: 650; cursor: pointer; }
 .admin-shell.ns-template .ns-drawer-signout:hover { background: #fdf1f2; }
 .admin-shell.ns-template[data-theme=dark] .ns-drawer-avatar,
@@ -111,16 +111,16 @@
 /* Inbox filters: compact pill chips that wrap, instead of full-width stacked buttons. */
 .admin-shell.ns-template .admin-workspace .admin-chat .filter-panel-body > .admin-chat-filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button { width: auto; flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--ns-border); border-radius: 999px; background: var(--ns-surface); color: var(--ns-text); font: 600 13px/1 Inter, ui-sans-serif, system-ui, sans-serif; box-shadow: none; }
-.admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button:hover { border-color: #9fcbdd; background: #f3f9fc; }
-.admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button[aria-pressed=true] { border-color: #0b6c8f; background: #0b6c8f; color: #fff; }
-.admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button:focus-visible { outline: 3px solid #8fd3ea; outline-offset: 2px; }
+.admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button:hover { border-color: #b9d0e6; background: #f3f9fc; }
+.admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button[aria-pressed=true] { border-color: #2a77b1; background: #2a77b1; color: #fff; }
+.admin-shell.ns-template .admin-workspace .admin-chat .admin-chat-filters button:focus-visible { outline: 3px solid #b9d6ee; outline-offset: 2px; }
 
 /* Icon buttons: never let padding squeeze the icon (calendar arrows rendered 4 px wide). */
 .admin-shell.ns-template .admin-workspace .admin-icon-button { display: inline-grid; place-items: center; padding: 0; min-width: 42px; }
 .admin-shell.ns-template .admin-workspace :is(.admin-icon-button, .ns-button, button) > svg { flex: none; }
 /* Period controls: light outlined buttons, the period label stays the focus. */
 .admin-shell.ns-template .admin-workspace .admin-month-control > button { min-height: 42px; border: 1px solid var(--ns-border); border-radius: 12px; background: var(--ns-surface); color: var(--ns-text); box-shadow: none; font-weight: 600; }
-.admin-shell.ns-template .admin-workspace .admin-month-control > button:hover { border-color: #9fcbdd; background: #f3f9fc; }
+.admin-shell.ns-template .admin-workspace .admin-month-control > button:hover { border-color: #b9d0e6; background: #f3f9fc; }
 .admin-shell.ns-template .admin-workspace .admin-month-control > button:not(.admin-icon-button) { padding: 0 16px; }
 .admin-shell.ns-template .admin-workspace .admin-month-control > strong { min-width: 10ch; text-align: center; font-variant-numeric: tabular-nums; }
 
@@ -133,9 +133,9 @@
 
 /* Calendar day row: light days, only the selected day is filled. */
 .admin-shell.ns-template .admin-workspace .admin-calendar-grid > button { border: 1px solid var(--ns-border); background: var(--ns-surface); color: var(--ns-text); box-shadow: none; font-weight: 650; font-variant-numeric: tabular-nums; }
-.admin-shell.ns-template .admin-workspace .admin-calendar-grid > button:hover { border-color: #9fcbdd; background: #f3f9fc; }
-.admin-shell.ns-template .admin-workspace .admin-calendar-grid > button[aria-pressed=true] { border-color: #0b6c8f; background: #0b6c8f; color: #fff; }
-.admin-shell.ns-template .admin-workspace .admin-calendar-grid > button[aria-current=date]:not([aria-pressed=true]) { border-color: #0b8fb6; color: #0b6c8f; box-shadow: inset 0 0 0 1px #0b8fb6; }
+.admin-shell.ns-template .admin-workspace .admin-calendar-grid > button:hover { border-color: #b9d0e6; background: #f3f9fc; }
+.admin-shell.ns-template .admin-workspace .admin-calendar-grid > button[aria-pressed=true] { border-color: #2a77b1; background: #2a77b1; color: #fff; }
+.admin-shell.ns-template .admin-workspace .admin-calendar-grid > button[aria-current=date]:not([aria-pressed=true]) { border-color: #3b8fcc; color: #2a77b1; box-shadow: inset 0 0 0 1px #3b8fcc; }
 @media (max-width: 560px) {
   .admin-shell.ns-template .admin-workspace .admin-calendar-tools { display: grid; gap: 12px; }
   .admin-shell.ns-template .admin-workspace .admin-calendar-tools > .admin-segments { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
@@ -145,7 +145,7 @@
 
 /* Yacht editor: autosave toggle row and section tabs as an even grid (scroll strip on phones). */
 .admin-shell.ns-template .admin-workspace .ns-autosave { display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 22px; padding: 8px 14px; border: 1px solid var(--ns-border); border-radius: 10px; background: var(--ns-page); font-size: 14px; font-weight: 600; color: var(--ns-text); cursor: pointer; }
-.admin-shell.ns-template .admin-workspace .ns-autosave input { width: 18px; height: 18px; margin: 0; accent-color: #0b6c8f; }
+.admin-shell.ns-template .admin-workspace .ns-autosave input { width: 18px; height: 18px; margin: 0; accent-color: #2a77b1; }
 .admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 18px 0 22px; padding: 6px; border: 1px solid var(--ns-border); border-radius: 14px; background: var(--ns-page); }
 .admin-shell.ns-template .admin-workspace nav.workspace-actions.ns-section-tabs.ns-yacht-editor-tabs > button { min-height: 42px; padding: 8px 10px; text-align: center; white-space: normal; line-height: 1.25; border-radius: 10px; font-size: 13.5px; }
 .ns-blockers { display: grid; gap: 6px; margin: 14px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
@@ -172,7 +172,7 @@
 .admin-shell.ns-template .admin-workspace .ns-spec-field > label:not(.ns-spec-unknown) { display: grid; gap: 8px; min-width: 0; }
 .admin-shell.ns-template .admin-workspace .ns-spec-field :is(input:not([type=checkbox]), select, textarea) { width: 100%; min-width: 0; }
 .admin-shell.ns-template .admin-workspace .ns-spec-unknown { display: inline-flex; align-items: center; gap: 8px; width: fit-content; font-size: 13px; font-weight: 500; color: var(--ns-muted); cursor: pointer; }
-.admin-shell.ns-template .admin-workspace .ns-spec-unknown input { width: 16px; height: 16px; margin: 0; accent-color: #0b6c8f; }
+.admin-shell.ns-template .admin-workspace .ns-spec-unknown input { width: 16px; height: 16px; margin: 0; accent-color: #2a77b1; }
 .admin-shell.ns-template .admin-workspace .ns-spec-field > small { color: var(--ns-muted); font-size: 12px; }
 @media (max-width: 640px) {
   .admin-shell.ns-template .admin-workspace .ns-spec-section { padding: 16px; }
@@ -182,17 +182,17 @@
 /* Yacht photo gallery: responsive thumbnail grid with cover badge and compact actions. */
 .admin-shell.ns-template .admin-workspace .ns-gallery { list-style: none; margin: 14px 0 22px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 16px; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-item { display: grid; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--ns-border); border-radius: 14px; background: var(--ns-surface); }
-.admin-shell.ns-template .admin-workspace .ns-gallery-item[data-cover=true] { border-color: #0b8fb6; box-shadow: 0 0 0 1px #0b8fb6; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-item[data-cover=true] { border-color: #3b8fcc; box-shadow: 0 0 0 1px #3b8fcc; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-item figure { position: relative; margin: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; background: var(--ns-page); }
 .admin-shell.ns-template .admin-workspace .ns-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-empty { display: grid; place-items: center; height: 100%; color: var(--ns-muted); }
 .admin-shell.ns-template .admin-workspace .ns-gallery-index { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 8px; background: #0b2a3dcc; color: #fff; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.admin-shell.ns-template .admin-workspace .ns-gallery-badge { position: absolute; bottom: 8px; left: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; background: #fff; color: #0b6c8f; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px #0003; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-badge { position: absolute; bottom: 8px; left: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; background: #fff; color: #2a77b1; font-size: 12px; font-weight: 700; box-shadow: 0 2px 8px #0003; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-private { left: auto; right: 8px; color: #8a5a0b; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-title { margin: 0; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-actions > button { min-height: 34px; margin: 0; border: 1px solid var(--ns-border); border-radius: 9px; background: var(--ns-surface); color: var(--ns-text); box-shadow: none; font-size: 12.5px; font-weight: 600; }
-.admin-shell.ns-template .admin-workspace .ns-gallery-actions > button:hover:not(:disabled) { border-color: #9fcbdd; background: #f3f9fc; }
+.admin-shell.ns-template .admin-workspace .ns-gallery-actions > button:hover:not(:disabled) { border-color: #b9d0e6; background: #f3f9fc; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-actions > button:disabled { opacity: .45; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only { display: inline-grid; place-items: center; width: 34px; padding: 0; }
 .admin-shell.ns-template .admin-workspace .ns-gallery-actions > .ns-icon-only[draggable=true] { cursor: grab; }

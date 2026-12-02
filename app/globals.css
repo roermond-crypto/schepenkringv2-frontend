@@ -1,7 +1,7 @@
 @font-face {
-  font-family: "Plus Jakarta Sans";
-  src: url("/brand/jakarta.woff2") format("woff2");
-  font-weight: 400 800;
+  font-family: "Inter Tight";
+  src: url("/brand/inter-tight.woff2") format("woff2");
+  font-weight: 300 700;
   font-display: swap;
 }
 @font-face {
@@ -257,7 +257,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .footer-actions .language-panel { top: auto; bottom: calc(100% + 10px); color: var(--ink); }
 .footer-actions .language-panel a:hover { color: var(--dark); }
 .live-assistant { position: fixed; z-index: 3; right: 24px; bottom: 24px; display: grid; width: 54px; height: 54px; place-items: center; border: 1px solid #83cbd9; border-radius: 50%; color: white; background: var(--dark); box-shadow: 0 8px 22px #001d3d50; }
-.live-assistant:hover { background: #0c5a70; }
+.live-assistant:hover { background: #1f5c94; }
 
 @media (max-width: 1020px) {
   .container { width: calc(100% - 56px); }

@@ -3,7 +3,7 @@
 .workspace { width: min(100% - 2rem, 76rem); margin: 0 auto; padding-bottom: 3rem; color: #0c2a47; }
 .workspace-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid #d3e2ea; }
 .workspace-header nav, .workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.workspace a { color: #0b5971; text-underline-offset: .2em; }
+.workspace a { color: #1f5c94; text-underline-offset: .2em; }
 .workspace-panel { padding: clamp(1rem, 3vw, 1.75rem); margin-block: 1rem; border: 1px solid #d3e2ea; border-radius: .75rem; background: #fff; overflow-wrap: anywhere; }
 .workspace-panel h1, .workspace-panel h2, .workspace-panel h3 { margin: 0 0 .65rem; }
 .workspace-panel h1 { font-size: clamp(1.65rem, 4vw, 2.3rem); }
@@ -15,7 +15,7 @@
 .workspace input:not([type="checkbox"]), .workspace select, .workspace textarea { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid #839ba9; border-radius: .4rem; background: white; color: inherit; font: inherit; }
 .workspace textarea { min-height: 5rem; }
 .workspace textarea.workspace-schema { min-height: 22rem; font-family: ui-monospace, monospace; }
-.workspace button { padding: .55rem .8rem; border: 1px solid #0b5971; border-radius: .4rem; background: #0b5971; color: white; font: inherit; cursor: pointer; }
+.workspace button { padding: .55rem .8rem; border: 1px solid #1f5c94; border-radius: .4rem; background: #1f5c94; color: white; font: inherit; cursor: pointer; }
 .workspace button:disabled { opacity: .65; cursor: default; }
 .workspace [role="alert"] { color: #8c2331; }
 .workspace-table { overflow-x: auto; }

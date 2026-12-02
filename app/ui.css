@@ -11,7 +11,7 @@
   --ui-teal-50: #f1f7fc;
   --ui-brass-500: #e0332d;
   --ui-brass-100: #fde8e7;
-  --ui-ivory: #f8f5ef;
+  --ui-ivory: #eef4fa;
   --ui-canvas: #f3f5f8;
   --ui-surface: #ffffff;
   --ui-line: #e3e8ef;
@@ -35,7 +35,7 @@
   --ui-shadow-hover: 0 2px 4px rgba(15, 29, 44, .05), 0 12px 28px rgba(15, 29, 44, .10);
   --ui-shadow-pop: 0 18px 48px rgba(11, 31, 51, .18), 0 3px 10px rgba(11, 31, 51, .08);
   --ui-font: Geist, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --ui-font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+  --ui-font-display: "Inter Tight", Inter, system-ui, sans-serif;
   --ui-ease: cubic-bezier(.2, .7, .2, 1);
 }
 

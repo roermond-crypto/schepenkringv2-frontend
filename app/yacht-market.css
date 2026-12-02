@@ -3,7 +3,7 @@
    Calm, professional marketplace — refs: NOVA, Yacht-Xchange "LAUREL", Tanzil, Aurelia (Dribbble).
    Tokens from app/ui.css (--ui-*). Namespace: .ym-*
    ============================================================ */
-.ym-page, .ym-advert-preview { --ym-navy: var(--ui-navy-900, #0c2a47); --ym-teal: var(--ui-teal-600, #2a77b1); --ym-ivory: var(--ui-ivory, #f8f5ef); --ym-line: #e6e1d8; --ym-text: #13212f; --ym-text-2: #55616d; --ym-text-3: #8a929b;
+.ym-page, .ym-advert-preview { --ym-navy: var(--ui-navy-900, #0c2a47); --ym-teal: var(--ui-teal-600, #2a77b1); --ym-ivory: var(--ui-ivory, #eef4fa); --ym-line: #e1e8ef; --ym-text: #13212f; --ym-text-2: #55616d; --ym-text-3: #8a929b;
   background: #fff; color: var(--ym-text); font-family: var(--ui-font); overflow-x: clip; }
 .ym-shell { width: min(100% - 48px, 1240px); margin-inline: auto; }
 .ym-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
