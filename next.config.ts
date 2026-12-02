@@ -48,9 +48,10 @@ const config: NextConfig = {
       ["/vaarberichten", "/nl/services/vaarberichten"],
       ["/services/taxatie", "/nl/taxatie"],
       ["/gebruikte-boot-verkopen", "/nl/boot-verkopen"],
-      ["/blog/:path*", "/nl/nieuws"],
-      ["/nieuws/:slug+", "/nl/nieuws"],
-      ["/:page(boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|services|vestigingen|contact|nieuws|verkochte-boten)/:rest*", "/nl/:page/:rest*"],
+      ["/blog/:path*", "/nl"],
+      ["/nieuws/:path*", "/nl"],
+      ["/:locale(en|nl|de|fr)/nieuws/:path*", "/:locale"],
+      ["/:page(boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|services|vestigingen|contact|verkochte-boten)/:rest*", "/nl/:page/:rest*"],
       ["/:locale(en|nl|de|fr)/services/taxatie", "/:locale/taxatie"],
     ].map(([source, destination]) => ({ source, destination, permanent: true }));
     // The platform's generic page names map onto the Schepenkring structure.

@@ -65,7 +65,7 @@ function LocationsMega({ locale, close }: { locale: Locale; close: () => void })
   </div>;
 }
 
-const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|nieuws|services|vestigingen|contact)(?:\/[a-z-]+)*)?\/?$/;
+const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|services|vestigingen|contact)(?:\/[a-z-]+)*)?\/?$/;
 
 export function SkHeader() {
   const locale = useLocale();
@@ -206,7 +206,6 @@ export function SkFooter() {
             <Link href={local("/boot-verkopen")}>{tr(locale, skNav.sell.label)}</Link>
             <Link href={local("/actie")}>{t.action}</Link>
             <Link href={local("/vestigingen/vereniging-schepenkring")}>{c.about}</Link>
-            <Link href={local("/nieuws")}>{c.news}</Link>
             <Link href={local("/contact")}>{t.contact}</Link>
             <Link href={local("/auth")}>{t.login}</Link>
           </nav>

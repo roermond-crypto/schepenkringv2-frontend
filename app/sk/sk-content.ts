@@ -4,7 +4,6 @@ import type { Locale } from "../i18n";
 import pagesJson from "./content/pages.json";
 import locationsJson from "./content/locations.json";
 import homeJson from "./content/home.json";
-import newsJson from "./content/news.json";
 import faqJson from "./content/faq.json";
 import type { L } from "./sk-nav";
 
@@ -15,7 +14,6 @@ export type SkBranch = { slug: string; branch: boolean; name: string; short: str
 export const skPages = pagesJson as unknown as Record<string, SkPageData>;
 export const skBranches = locationsJson as unknown as SkBranch[];
 export const skHome = homeJson as unknown as { seo: { title: L; description: L }; intro: { title: L; body: L[] }; usps: L[]; numbers: { value: string; value_en: string; label: L }[]; full_service: SkSection | null; news: SkSection | null };
-export const skNews = newsJson as { title: string; date: string; slug: string; url: string; excerpt: string | null; image: string | null }[];
 export const skFaq = faqJson as unknown as { q: L; a: L; topic: string }[];
 
 export const t = (locale: Locale, text?: L | null) => text ? (text[locale] || text.nl) : "";
@@ -41,7 +39,6 @@ export const pageHero: Record<string, string> = {
   contact: "/sk/contact-office.webp",
   "contact/openingstijden": "/sk/site/loc-gelderland-haven.webp",
   "verkochte-boten": "/sk/hero-marina.webp",
-  nieuws: "/sk/closing-bluehour.webp",
   vestigingen: "/sk/svc-havens.webp",
 };
 

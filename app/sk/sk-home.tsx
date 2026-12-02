@@ -9,7 +9,7 @@ import { SkImage } from "./sk-blocks";
 import { locatorItems } from "./sk-branches";
 import { SkLocator } from "./sk-locator";
 import { SkAccordion } from "./sk-accordion";
-import { skHome, skNews, skPages, t } from "./sk-content";
+import { skHome, skPages, t } from "./sk-content";
 import { skLocations } from "./sk-data";
 import { skNav, tr } from "./sk-nav";
 import { SkHomeSearch } from "./sk-search";
@@ -190,17 +190,6 @@ export async function SkHome({ locale }: { locale: Locale }) {
 
       <div className="sk-wrap"><InlineSections /></div>
 
-      {skNews.length > 0 && <section className="sk-section sk-tint" aria-labelledby="sk-news">
-        <div className="sk-wrap">
-          <header className="sk-head"><div><p className="sk-label">{c.news}</p><h2 id="sk-news" className="sk-h2">{t(locale, skHome.news?.title) || c.news}</h2></div>
-            <Link className="sk-btn sk-btn-outline" href={local("/nieuws")}>{c.newsAll}<ArrowUpRight size={16} aria-hidden="true" /></Link></header>
-          <div className="sk-news">{skNews.slice(0, 3).map(item => <article key={item.slug} lang="nl">
-            <div className="sk-news-media"><img src={item.image ?? "/sk/hero-marina-960.webp"} alt="" loading="lazy" /></div>
-            <time dateTime={item.date}>{new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "long", year: "numeric" }).format(new Date(item.date))}</time>
-            <h3 className="sk-h3"><Link href={local("/nieuws")}>{item.title}</Link></h3>
-          </article>)}</div>
-        </div>
-      </section>}
     </main>
   </InlineCms>;
 }

@@ -2,7 +2,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "../i18n";
 import { SkContactForm } from "./sk-contact-form";
-import { skBranches, skNews, t } from "./sk-content";
+import { skBranches, t } from "./sk-content";
 import { skBrand } from "./sk-data";
 import { SkContentPage } from "./sk-page";
 
@@ -47,17 +47,5 @@ export function HoursPage({ locale }: { locale: Locale }) {
     </table></div>
     <p className="sk-muted" style={{ marginTop: 14 }}>{c.note}</p>
     <ul className="sk-checks">{branches.filter(item => item.hours).map(item => <li key={item.slug}><span /><div><strong>{item.short}</strong><span>{t(locale, item.hours)}</span></div></li>)}</ul>
-  </div></section>} />;
-}
-
-export function NewsPage({ locale }: { locale: Locale }) {
-  const date = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale === "de" ? "de-DE" : locale === "fr" ? "fr-FR" : "nl-NL", { day: "numeric", month: "long", year: "numeric" });
-  return <SkContentPage pageKey="nieuws" locale={locale} afterHero={<section className="sk-section-tight" style={{ paddingTop: 96 }}><div className="sk-wrap">
-    <div className="sk-news">{skNews.map(item => <article key={item.slug} lang="nl">
-      <div className="sk-news-media">{item.image ? <img src={item.image} alt="" loading="lazy" /> : <img src="/sk/hero-marina-960.webp" alt="" loading="lazy" />}</div>
-      <time dateTime={item.date}>{date.format(new Date(item.date))}</time>
-      <h3 className="sk-h3">{item.title}</h3>
-      {item.excerpt && <p className="sk-muted">{item.excerpt.length > 220 ? item.excerpt.slice(0, 217).trimEnd() + "…" : item.excerpt}</p>}
-    </article>)}</div>
   </div></section>} />;
 }

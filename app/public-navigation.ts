@@ -54,7 +54,7 @@ export function visibleNavigation(bootstrap: PublicBootstrap | undefined, placem
 export function languageHref(pathname: string, locale: CmsLocale) {
   const suffix = pathname.replace(/^\/(nl|en|de|fr)(?=\/|$)/, "");
   // Resource details and private flows without translations retain their valid route.
-  const shared = /^(?:\/?|\/(?:boot-kopen(?:\/[a-z-]+)?|boot-verkopen(?:\/[a-z-]+){0,2}|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|nieuws|services(?:\/[a-z-]+)?|vestigingen(?:\/[a-z-]+)?|contact\/openingstijden|aankopen|verkopen|yachts|harbors|contact|faq|auth(?:\/register)?|login|signup(?:\/buyer|\/seller)?|forgot-password|reset-password|verify-email|invitations\/accept|verkopen\/start)|\/jachten\/[^/]+|\/legal\/(?:privacy-policy|terms-of-service|cookie-policy))$/;
+  const shared = /^(?:\/?|\/(?:boot-kopen(?:\/[a-z-]+)?|boot-verkopen(?:\/[a-z-]+){0,2}|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|services(?:\/[a-z-]+)?|vestigingen(?:\/[a-z-]+)?|contact\/openingstijden|aankopen|verkopen|yachts|harbors|contact|faq|auth(?:\/register)?|login|signup(?:\/buyer|\/seller)?|forgot-password|reset-password|verify-email|invitations\/accept|verkopen\/start)|\/jachten\/[^/]+|\/legal\/(?:privacy-policy|terms-of-service|cookie-policy))$/;
   if (!shared.test(suffix) && !/^\/dashboard(?:\/|$)/.test(suffix)) return pathname;
   return `/${locale}${suffix === "/" ? "" : suffix}`;
 }
