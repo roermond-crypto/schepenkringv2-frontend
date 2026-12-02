@@ -136,7 +136,7 @@ function ListingTransitions({item, locale, editable, reviewer, publisher, action
   if (reviewer && pending) actions.push(["approve",translate(locale as UiLocale, {nl: "Goedkeuren", en: "Approve", de: "Freigeben", fr: "Approuver"})],["reject",translate(locale as UiLocale, {nl: "Wijzigingen vragen", en: "Request changes", de: "Änderungen anfordern", fr: "Demander des modifications"})]);
   if (publisher && item.review?.approval_status === "approved" && item.review.revision_id !== item.active_revision_id && ["approved","published","paused"].includes(item.status)) actions.push(["publish",translate(locale as UiLocale, {nl: "Publiceren", en: "Publish", de: "Veröffentlichen", fr: "Publier"})]);
   if (editable && ["published","reserved"].includes(item.status)) actions.push(["pause",translate(locale as UiLocale, {nl: "Pauzeren", en: "Pause", de: "Pausieren", fr: "Mettre en pause"})]);
-  if (publisher && item.status === "published") actions.push(["reserve",translate(locale as UiLocale, {nl: "Reserveren", en: "Reserve", de: "Reservieren", fr: "Réserver"})]);
+  if (publisher && item.status === "published") actions.push(["reserve",translate(locale as UiLocale, {nl: "Onder bod zetten", en: "Mark under offer", de: "Als unter Angebot markieren", fr: "Marquer sous offre"})]);
   if (publisher && ["published","paused","reserved"].includes(item.status)) actions.push(["mark-sold",translate(locale as UiLocale, {nl: "Markeren als verkocht", en: "Mark sold", de: "Als verkauft markieren", fr: "Marquer comme vendu"})]);
   if (editable && item.status !== "archived") actions.push(["archive",translate(locale as UiLocale, {nl: "Archiveren", en: "Archive", de: "Archivieren", fr: "Archiver"})]);
   if (!actions.length) return null;

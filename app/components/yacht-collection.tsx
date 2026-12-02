@@ -88,7 +88,7 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
         <p className="ym-kicker"><Compass size={15} aria-hidden="true" />{pwaBrandName} · {t("De jachtcollectie", "The yacht collection", "Die Yachtkollektion", "La collection")}</p>
         <h1 className="ym-display">{t("Vind jouw volgende", "Find your next", "Finden Sie Ihre nächste", "Trouvez votre prochain")} <em>{t("jacht.", "yacht.", "Yacht.", "yacht.")}</em></h1>
         <p className="ym-hero-lead">{t("Zorgvuldig gecontroleerde advertenties, begeleid door gecertificeerde makelaars. Vrij te bekijken, zonder account.", "Carefully checked listings, guided by certified brokers. Free to browse, no account needed.", "Sorgfältig geprüfte Inserate, begleitet von zertifizierten Maklern. Frei zugänglich, ohne Konto.", "Des annonces soigneusement vérifiées, accompagnées par des courtiers certifiés. Consultation libre, sans compte.")}</p>
-        <form className="ym-hero-search" action={marketplace} role="search">
+        <form key={"hero:" + JSON.stringify(filters)} className="ym-hero-search" action={marketplace} role="search">
           <label className="ym-hero-field ym-hero-field-wide"><span>{t("Merk of model", "Make or model", "Marke oder Modell", "Marque ou modèle")}</span><input name="q" type="search" minLength={2} maxLength={80} defaultValue={field("q")} placeholder={t("Bijvoorbeeld Sealord", "e.g. Sealord", "z. B. Sealord", "p. ex. Sealord")} /></label>
           <label className="ym-hero-field"><span>{t("Type", "Type", "Typ", "Type")}</span><Select name="vessel_type[]" defaultValue={selectedType}><option value="">{t("Alle types", "All types", "Alle Typen", "Tous les types")}</option>{(values?.vessel_type ?? []).map(option => <option key={option.value} value={option.value}>{vesselName(option.value, locale)}</option>)}</Select></label>
           <label className="ym-hero-field"><span>{t("Max. prijs", "Max. price", "Max. Preis", "Prix max.")}</span><input name="max_amount" type="number" min={0} step="1000" inputMode="numeric" defaultValue={field("max_amount")} placeholder={currency} /></label>
@@ -104,7 +104,7 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
 
     <section className="ym-shell yacht-market ym-catalogue">
       <CatalogueFilters locale={locale} active={chips.length}>
-        <form className="ym-filter-form" action={marketplace}>
+        <form key={"filters:" + JSON.stringify(filters)} className="ym-filter-form" action={marketplace}>
           <label className="ym-field">{t("Zoeken", "Search", "Suchen", "Rechercher")}<input name="q" type="search" minLength={2} maxLength={80} defaultValue={field("q")} placeholder={t("Merk of model", "Make or model", "Marke oder Modell", "Marque ou modèle")} /></label>
           {select("vessel_type", t("Type", "Type", "Typ", "Type"))}
           {select("make", t("Merk", "Make", "Marke", "Marque"))}
