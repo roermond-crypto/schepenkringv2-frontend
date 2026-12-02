@@ -17,7 +17,7 @@ import { translate, type Locale } from "../i18n";
 import "../deals.css";
 import "../sales.css";
 
-export type Deal = { id: string; listing_id: string; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
+export type Deal = { id: string; listing_id: string; buyer_name?: string | null; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
 export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null; proposer_role?: string | null; case_id?: string };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };
 type Note = { id: string; body: string; author_id?: string | number | null; created_at?: string | null; due_at?: string | null };
@@ -253,7 +253,7 @@ export function CaseDetail({ caseId, locale }: { caseId: string; locale: Locale 
     { role: "seller", id: deal.seller_id, label: t("Verkoper", "Seller", "Verkäufer", "Vendeur") },
     { role: "broker", id: deal.broker_id, label: t("Makelaar", "Broker", "Makler", "Courtier") },
   ];
-  const fallbackName = (role: string, id: string | number | null | undefined) => id ? `${term(locale, "role", role)} ${id}` : role === "buyer" && deal.source === "site" ? t("Websitebezoeker", "Website visitor", "Website-Besucher", "Visiteur du site") : t("Nog niet gekoppeld", "Not linked yet", "Noch nicht verknüpft", "Pas encore lié");
+  const fallbackName = (role: string, id: string | number | null | undefined) => role === "buyer" && deal.buyer_name ? deal.buyer_name : id ? `${term(locale, "role", role)} ${id}` : role === "buyer" && deal.source === "site" ? t("Websitebezoeker", "Website visitor", "Website-Besucher", "Visiteur du site") : t("Nog niet gekoppeld", "Not linked yet", "Noch nicht verknüpft", "Pas encore lié");
   return <div className="sales-detail">
     <header className="sales-hero ui-card">
       <div className="sales-hero-photo">{info?.photo ? <img src={info.photo} alt="" /> : <YachtThumb size={120} />}</div>
