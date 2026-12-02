@@ -98,7 +98,10 @@ export function SkHeader() {
   const local = (href: string) => `/${locale}${href}`;
   const isActive = (href: string) => pathname === local(href) || pathname.startsWith(local(href) + "/");
   const groups: NavGroup[] = [skNav.buy, skNav.sell, skNav.services];
-  const item = (group: NavGroup) => <div key={group.key} className={`sk-nav-item${open === group.key ? " is-open" : ""}${closed === group.key ? " is-closed" : ""}${isActive(group.href) || group.links.some(link => isActive(link.href)) ? " is-active" : ""}`}
+  // Exactly one menu item is active: the section whose own path matches, else the first group listing the page.
+  const activeGroup = isActive("/vestigingen") || isActive("/yachts") || isActive("/contact") ? undefined
+    : (groups.find(group => isActive(group.href)) ?? groups.find(group => group.links.some(link => isActive(link.href))))?.key;
+  const item = (group: NavGroup) => <div key={group.key} className={`sk-nav-item${open === group.key ? " is-open" : ""}${closed === group.key ? " is-closed" : ""}${activeGroup === group.key ? " is-active" : ""}`}
     onMouseLeave={() => setClosed(undefined)}>
     <button type="button" className="sk-nav-trigger" aria-expanded={open === group.key} onClick={() => { setClosed(undefined); setOpen(open === group.key ? undefined : group.key); }}>{tr(locale, group.short ?? group.label)}<ChevronDown size={15} aria-hidden="true" /></button>
     <Mega group={group} locale={locale} close={() => closeMenu(group.key)} />

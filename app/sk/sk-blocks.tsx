@@ -77,8 +77,8 @@ export function SkSections({ defaults, images = {}, phone }: { defaults: Section
   return <div className="sk-blocks">
     {sections.map(section => {
       const head = <><h2 className="sk-h2">{section.title}<SectionPencil label="Secties bewerken" /></h2></>;
-      if (section.id.startsWith("faq") ) return <section key={section.id} className="sk-wrap sk-narrow" style={{ marginInline: "auto" }}>
-        <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
+      if (section.id.startsWith("faq") ) return <section key={section.id} className="sk-wrap sk-text-row">
+        <div className="sk-text-head">{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div>
         <div className="sk-faq">{section.items?.map((item, i) => <details key={i}><summary>{item.title}<Plus size={20} aria-hidden="true" /></summary><div className="sk-prose"><RichText text={item.body} /></div></details>)}</div>
       </section>;
       if (section.id.startsWith("cards") || (section.type === "steps" && !section.id.startsWith("steps"))) return <section key={section.id} className="sk-wrap">
@@ -109,8 +109,9 @@ export function SkSections({ defaults, images = {}, phone }: { defaults: Section
           <div className="sk-prose">{head}<RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
         </section>;
       }
-      return <section key={section.id} className="sk-wrap sk-narrow" style={{ marginInline: "auto" }}>
-        <div className="sk-prose">{head}<RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
+      return <section key={section.id} className="sk-wrap sk-text-row">
+        <div className="sk-text-head">{head}</div>
+        <div className="sk-prose"><RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
       </section>;
     })}
   </div>;

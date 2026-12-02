@@ -629,3 +629,22 @@
 @media (max-width: 720px) { :root { --sk-frame-gap: 6px; } }
 /* Padding % is relative to the frame's content box (screen minus the frame gap), hence the gap correction. */
 .sk-hero, .sk-page-hero { padding-left: calc((100% - min(100% + 2 * var(--sk-frame-gap) - 2 * var(--sk-gutter), var(--sk-max))) / 2); padding-right: calc((100% - min(100% + 2 * var(--sk-frame-gap) - 2 * var(--sk-gutter), var(--sk-max))) / 2); }
+
+/* Fluid grid: one edge for everything — 12px frame + 48px inner padding = 60px from the screen side. */
+:root { --sk-max: 1800px; --sk-gutter: 60px; --sk-frame-gap: 12px; --sk-hero-pad: 48px; }
+@media (max-width: 1024px) { :root { --sk-gutter: 34px; --sk-hero-pad: 22px; } }
+@media (max-width: 720px) { :root { --sk-gutter: 18px; --sk-frame-gap: 6px; --sk-hero-pad: 12px; } }
+/* Boat cards always fill the row (fluid columns, ~300px minimum) */
+.sk-yachts { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+@media (max-width: 720px) { .sk-yachts { grid-template-columns: none; } }
+
+/* Text sections use the full grid: heading left, text right — same edges as everything else. */
+.sk-text-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+.sk-text-row .sk-text-head .sk-h2 { position: sticky; top: calc(var(--sk-header-h) + 40px); }
+.sk-text-row .sk-prose { max-width: 820px; }
+.sk-text-row .sk-faq { max-width: none; }
+@media (max-width: 1024px) { .sk-text-row { grid-template-columns: 1fr; gap: 24px; } .sk-text-row .sk-text-head .sk-h2 { position: static; } }
+/* Only the home hero clamps its intro; inner pages show the full introduction. */
+.sk-hero-lead { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.sk-hero .sk-hero-lead { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sk-text-row .sk-text-head { align-self: stretch; }
