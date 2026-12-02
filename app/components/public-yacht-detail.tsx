@@ -98,14 +98,17 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
   }
   relatedCards = relatedCards.slice(0, 3);
   const sold = data.status === "sold";
-  const brochure = `/api/v1/public/listings/${encodeURIComponent(slug)}/brochure`;
+  const brochure = `/api/v1/public/listings/${encodeURIComponent(data.slug)}/brochure?locale=${locale}`;
+  const broker = data.sales_contact?.broker?.name;
+  const office = data.sales_contact?.office;
   const canOffer = !sold && data.inquiry?.enabled !== false;
   const brochureAvailable = data.inquiry?.brochure_available !== false;
 
   const aside = <>
     <div className="ym-contact-card">
       <h2 className="ym-contact-title">{t("Informeer naar", "Enquire about", "Anfrage zu", "Se renseigner sur")} {data.yacht.name || [data.yacht.make, data.yacht.model].filter(Boolean).join(" ") || data.title}</h2>
-      <div className="ym-contact-who"><span className="ym-contact-avatar" aria-hidden="true"><UserRound size={20} /></span><div><strong>{t(`${pwaBrandName}-makelaar`, `${pwaBrandName} broker`, `${pwaBrandName}-Makler`, `Courtier ${pwaBrandName}`)}</strong><span>{t("Begeleidt bezichtiging, bod en overdracht", "Guides viewing, offer and handover", "Begleitet Besichtigung, Angebot und Übergabe", "Accompagne visite, offre et remise")}</span></div></div>
+      <div className="ym-contact-who"><span className="ym-contact-avatar" aria-hidden="true"><UserRound size={20} /></span><div><strong>{broker ?? t(`${pwaBrandName}-makelaar`, `${pwaBrandName} broker`, `${pwaBrandName}-Makler`, `Courtier ${pwaBrandName}`)}</strong><span>{office ? [office.name, office.town].filter(Boolean).join(", ") : t("Begeleidt bezichtiging, bod en overdracht", "Guides viewing, offer and handover", "Begleitet Besichtigung, Angebot und Übergabe", "Accompagne visite, offre et remise")}</span></div></div>
+      {(office?.phone || office?.email) && <p className="ym-contact-lines">{office.phone && <a href={`tel:${office.phone.replace(/[^+\d]/g, "")}`}>{office.phone}</a>}{office.email && <a href={`mailto:${office.email}`}>{office.email}</a>}</p>}
       {sold ? <p className="ym-sold-note">{t("Dit jacht is verkocht. Bekijk hieronder vergelijkbare jachten die nog te koop zijn.", "This yacht has been sold. See similar yachts that are still for sale below.", "Diese Yacht ist verkauft. Ähnliche Yachten, die noch zum Verkauf stehen, finden Sie unten.", "Ce yacht a été vendu. Découvrez ci-dessous des yachts similaires encore à vendre.")}</p> : <div className="ym-quick-actions">
         <a className="ym-action" href="#ask"><MessageCircle size={18} aria-hidden="true" /><span>{t("Vraag stellen", "Ask a question", "Frage stellen", "Poser une question")}</span></a>
         <a className="ym-action" href="#viewing"><CalendarCheck size={18} aria-hidden="true" /><span>{t("Bezichtiging aanvragen", "Request a viewing", "Besichtigung anfragen", "Demander une visite")}</span></a>

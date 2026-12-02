@@ -47,7 +47,7 @@ export function YachtInteractionTracking() {
         else if (href.startsWith("mailto:")) trackAnalytics("email_clicked", context);
         else if (/\/jachten\//.test(href) && listing) trackAnalytics("select_item", context);
         else if (/\/contact(?:[/?#]|$)|[?&]listing=/.test(href)) trackAnalytics("contact_clicked", { ...context, cta_position: "website" });
-        else if (/\.pdf(?:[?#]|$)/i.test(href)) trackAnalytics("brochure_downloaded", context);
+        else if (/\.pdf(?:[?#]|$)|\/brochure(?:[?#]|$)/i.test(href)) trackAnalytics("brochure_downloaded", anchor.dataset.analyticsBrochure ? { ...context, listing_public_id: anchor.dataset.analyticsBrochure } : context);
       }
       if (target?.closest(".yacht-market-gallery img")) trackAnalytics("photo_viewed", context);
     }

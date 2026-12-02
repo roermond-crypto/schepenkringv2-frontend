@@ -13,6 +13,8 @@ export type PublicListing = Pick<ListingCard, "id" | "slug" | "title" | "status"
   inquiry?: { enabled: boolean; reason: string | null; offers?: { minimum_disclosed: boolean; minimum_minor: number | null; currency: string | null }; brochure_available?: boolean };
   /** Stable public reference (e.g. "NS123") and availability (for_sale / under_offer / sold) from the API. */
   reference?: string | null; availability?: "for_sale" | "under_offer" | "sold";
+  /** Public sales contact: assigned broker and selling office (phone/e-mail only for an approved office). */
+  sales_contact?: { broker: { name: string } | null; office: { name: string; address: string | null; postcode: string | null; town: string | null; country: string | null; phone: string | null; email: string | null } | null } | null;
   /** Optional when the API starts issuing a stable public slug (brand-model-year-reference). */
   canonical_slug?: string | null;
   published_at?: string | null;
