@@ -182,6 +182,7 @@ const UNITS: Record<string, Words> = {
   m: w("m", "m", "m", "m"), kg: w("kg", "kg", "kg", "kg"), l: w("liter", "L", "l", "L"), lh: w("l/u", "L/h", "l/h", "L/h"),
   kmh: w("km/u", "km/h", "km/h", "km/h"), kn: w("kn", "kn", "kn", "nœuds"), hp: w("pk", "hp", "PS", "ch"), kw: w("kW", "kW", "kW", "kW"),
   rpm: w("tpm", "rpm", "U/min", "tr/min"), hours: w("uur", "h", "Std.", "h"),
+  m2: w("m²", "m²", "m²", "m²"), nm: w("NM", "nm", "sm", "NM"), ah: w("Ah", "Ah", "Ah", "Ah"),
 };
 const UNIT_SUFFIX = /_(m|cm|kg|l|lh|kmh|kn|knots|hp|kw|rpm)$/;
 
@@ -232,9 +233,11 @@ export function sectionLabel(section: SpecSectionInput, locale: Locale): string 
 }
 
 export function fieldLabel(field: Pick<SpecFieldInput, "field_key" | "label_i18n">, locale: Locale): string {
+  // The API's own label for this language is the central, approved presentation; local words only fill gaps.
+  if (field.label_i18n[locale]) return cleanLabel(field.label_i18n[locale]!);
   const known = FIELDS[field.field_key];
   if (known) return pick(known, locale);
-  const api = field.label_i18n[locale] ?? (locale === "nl" ? undefined : field.label_i18n.en) ?? field.label_i18n.nl;
+  const api = (locale === "nl" ? undefined : field.label_i18n.en) ?? field.label_i18n.nl;
   return cleanLabel(api ?? humanize(field.field_key));
 }
 

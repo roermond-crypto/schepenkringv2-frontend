@@ -11,6 +11,8 @@ export type PublicListing = Pick<ListingCard, "id" | "slug" | "title" | "status"
   yacht: Pick<ListingCard, "make" | "model" | "vessel_type" | "build_year" | "loa_cm"> & { name: string | null; beam_cm: number | null; draft_cm: number | null; hull_material: string | null };
   seo: { canonical_url: string; hreflang: Labels; robots: string; open_graph: { image?: string; title?: string; description?: string }; schema_org: object };
   inquiry?: { enabled: boolean; reason: string | null; offers?: { minimum_disclosed: boolean; minimum_minor: number | null; currency: string | null }; brochure_available?: boolean };
+  /** Stable public reference (e.g. "NS123") and availability (for_sale / under_offer / sold) from the API. */
+  reference?: string | null; availability?: "for_sale" | "under_offer" | "sold";
   /** Optional when the API starts issuing a stable public slug (brand-model-year-reference). */
   canonical_slug?: string | null;
   published_at?: string | null;
@@ -37,7 +39,7 @@ const listingStatuses: Record<string, Record<Locale, string>> = {
   published: { nl: "Te koop", en: "For sale", de: "Zu verkaufen", fr: "À vendre" },
   for_sale: { nl: "Te koop", en: "For sale", de: "Zu verkaufen", fr: "À vendre" },
   under_offer: { nl: "Onder bod", en: "Under offer", de: "Unter Angebot", fr: "Sous offre" },
-  reserved: { nl: "Gereserveerd", en: "Reserved", de: "Reserviert", fr: "Réservé" },
+  reserved: { nl: "Onder bod", en: "Under offer", de: "Unter Angebot", fr: "Sous offre" },
   sold: { nl: "Verkocht", en: "Sold", de: "Verkauft", fr: "Vendu" },
   withdrawn: { nl: "Uit de verkoop", en: "Withdrawn", de: "Zurückgezogen", fr: "Retiré de la vente" },
 };

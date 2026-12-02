@@ -32,7 +32,9 @@ function canonicalPath(data: PublicListing, locale: Locale, slug: string) {
 
 export async function generateMetadata({ params, locale = "nl" }: Props & { locale?: Locale }): Promise<Metadata> {
   const {slug} = await params;
-  const data = valid(slug) ? (await publicListing(slug, contentLocale(locale))).payload?.data : undefined;
+  const read = valid(slug) ? await publicListing(slug, contentLocale(locale)) : undefined;
+  if (read?.status === 410) return { title: translate(locale, { nl: "Advertentie ingetrokken", en: "Advert withdrawn", de: "Anzeige zurückgezogen", fr: "Annonce retirée" }), robots: { index: false, follow: true } };
+  const data = read?.payload?.data;
   if (!data || "redirect_to" in data) return { title: translate(locale, { nl: "Jacht", en: "Yacht", de: "Yacht", fr: "Yacht" }), robots: {index: false, follow: false} };
   const canonical = canonicalPath(data, locale, slug);
   const languages = Object.fromEntries(locales.map(code => [code, canonicalPath(data, code, slug)]));
@@ -60,6 +62,17 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
   if (!valid(slug)) notFound();
   const {status, payload} = await publicListing(slug, contentLocale(locale));
   if (status === 404) notFound();
+  if (status === 410) {
+    // Withdrawn advert: say so plainly, never show an outdated price, and offer available alternatives.
+    const alternatives = (await publicYachtData<ListingCard[]>("/" + encodeURIComponent(slug) + "/related")).payload?.data ?? [];
+    return <main id="inhoud" className="ym-page"><div className="ym-shell yacht-market ym-unavailable">
+      <h1 className="ym-display">{t("Deze advertentie is ingetrokken", "This advert has been withdrawn", "Diese Anzeige wurde zurückgezogen", "Cette annonce a été retirée")}</h1>
+      <p>{t("Dit jacht staat niet meer te koop via ons. Bekijk vergelijkbare jachten die nog beschikbaar zijn.", "This yacht is no longer for sale through us. See similar yachts that are still available.", "Diese Yacht wird nicht mehr über uns angeboten. Sehen Sie sich ähnliche, noch verfügbare Yachten an.", "Ce yacht n’est plus en vente chez nous. Découvrez des yachts similaires encore disponibles.")}</p>
+      <Link className="ym-btn ym-btn-primary" href={marketplace}>{t("Naar het aanbod", "Browse the listings", "Zum Angebot", "Voir les annonces")}</Link>
+    </div>
+    {alternatives.length > 0 && <section className="ym-shell ym-related market-related"><h2 className="ym-section-title">{t("Vergelijkbare jachten", "Similar yachts", "Ähnliche Yachten", "Yachts similaires")}</h2><ListingCards listings={alternatives.slice(0, 3)} locale={locale} compact /></section>}
+    </main>;
+  }
   const data = payload?.data;
   if (status === 301 && data && "redirect_to" in data && valid(data.redirect_to) && data.redirect_to !== slug) {
     const current = (await publicListing(data.redirect_to, contentLocale(locale))).payload?.data;
@@ -73,9 +86,13 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
   if (locale === "nl" && approvedPath && approvedPath !== requestedPath) permanentRedirect(approvedPath);
   if ((locale !== "nl" || !approvedPath) && requestedPath !== listingPath(locale, slug)) permanentRedirect(listingPath(locale, slug));
 
-  const sameType = await publicYachtData<ListingCard[]>("?" + new URLSearchParams({"vessel_type[]": data.yacht.vessel_type}));
-  let relatedCards = sameType.payload?.data.filter(item => item.id !== data.id && item.status !== "sold") ?? [];
-  if (relatedCards.length < 3) {
+  const related = await publicYachtData<ListingCard[]>("/" + encodeURIComponent(data.slug) + "/related");
+  let relatedCards = related.status === 200 ? related.payload?.data ?? [] : [];
+  if (related.status !== 200) {
+    const sameType = await publicYachtData<ListingCard[]>("?" + new URLSearchParams({"vessel_type[]": data.yacht.vessel_type}));
+    relatedCards = sameType.payload?.data.filter(item => item.id !== data.id && item.status !== "sold") ?? [];
+  }
+  if (related.status !== 200 && relatedCards.length < 3) {
     const newest = await publicYachtData<ListingCard[]>("");
     relatedCards = [...relatedCards, ...(newest.payload?.data.filter(item => item.id !== data.id && item.status !== "sold" && !relatedCards.some(card => card.id === item.id)) ?? [])];
   }
