@@ -158,3 +158,4 @@ npm-audit.json
 !marketplace-refresh.spec.ts
 !marketplace-refresh.playwright.config.ts
 !marketplace-refresh-fixture.mjs
+!.env.example
