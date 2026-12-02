@@ -1,5 +1,5 @@
 /**
- * Shared NauticSecure UI primitives (dashboard + public site).
+ * Shared Schepenkring UI primitives (dashboard + public site).
  * One design system: styles live in app/ui.css (loaded globally). Tokens: --ui-*.
  */
 import Link from "next/link";

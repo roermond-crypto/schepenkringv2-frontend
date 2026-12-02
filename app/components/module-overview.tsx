@@ -259,10 +259,10 @@ function WeekCurve({ values, labels, label }: { values: number[]; labels: string
   }).join(" ");
   return <figure className="wc-curve" aria-label={`${label}: ${values.map((value, index) => `${labels[index]} ${value}`).join(", ")}`}>
     <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="wc-curve-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#0e8fb4" stopOpacity=".22" /><stop offset="1" stopColor="#0e8fb4" stopOpacity="0" /></linearGradient></defs>
+      <defs><linearGradient id="wc-curve-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3b8fcc" stopOpacity=".22" /><stop offset="1" stopColor="#3b8fcc" stopOpacity="0" /></linearGradient></defs>
       <path d={`${path} L${width},${height} L0,${height} Z`} fill="url(#wc-curve-fill)" />
-      <path d={path} fill="none" stroke="#0b6d96" strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      {points.map(([x, y], index) => values[index] > 0 && <circle key={index} cx={x} cy={y} r="3.5" fill="#fff" stroke="#0b6d96" strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+      <path d={path} fill="none" stroke="#2a77b1" strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {points.map(([x, y], index) => values[index] > 0 && <circle key={index} cx={x} cy={y} r="3.5" fill="#fff" stroke="#2a77b1" strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
     </svg>
     <figcaption>{labels.map((day, index) => <span key={index}>{day}<b>{values[index] || ""}</b></span>)}</figcaption>
   </figure>;

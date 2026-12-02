@@ -2,7 +2,7 @@
 .reference-interior .reference-hero {
   background: radial-gradient(ellipse at top left, #c6a46c45, transparent 34%),
     radial-gradient(ellipse at top right, #bcd8ea4a, transparent 34%),
-    linear-gradient(135deg, #08263d, #173f63);
+    linear-gradient(135deg, #0c2a47, #173f63);
 }
 .reference-interior .reference-hero .public-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .reference-interior .reference-photo-first .public-hero-visual { grid-area: 1 / 1; }

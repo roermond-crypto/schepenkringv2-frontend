@@ -1,7 +1,7 @@
 .reference-home {
   --reference-serif: "Playfair Display", Georgia, serif;
-  --reference-navy: #08263d;
-  --reference-teal: #0f6c86;
+  --reference-navy: #0c2a47;
+  --reference-teal: #2a77b1;
   --reference-shadow: 0 22px 48px #08263d12;
   background: #f2f6f8;
 }
@@ -17,7 +17,7 @@
   padding: 0;
   background: radial-gradient(circle at 2% 20%, #2b788e78, transparent 22%),
     radial-gradient(circle at 43% 100%, #d6effa42, transparent 25%),
-    linear-gradient(135deg, #08263d, #173f63);
+    linear-gradient(135deg, #0c2a47, #173f63);
 }
 .reference-hero::before {
   content: "";
@@ -46,7 +46,7 @@
 .reference-hero .button, .reference-closing .button, .reference-video .button { min-height: 48px; padding-inline: 26px; font: 900 11px/1.4 var(--ui); letter-spacing: .16em; text-transform: uppercase; }
 .reference-hero .button { padding-inline: 32px; letter-spacing: .19em; }
 .reference-hero .button-primary, .reference-closing .button-primary { color: white; background: linear-gradient(135deg, #1b4d74, #a48046); }
-.reference-hero .button-primary:hover, .reference-closing .button-primary:hover { background: linear-gradient(135deg, #003566, #926e38); }
+.reference-hero .button-primary:hover, .reference-closing .button-primary:hover { background: linear-gradient(135deg, #123a5e, #926e38); }
 .reference-hero .button-outline { background: #ffffff17; }
 .reference-hero-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 40px; padding: 0; list-style: none; }
 .reference-hero-highlights li { min-height: 224px; padding: 20px; border: 1px solid #ffffff29; border-radius: 24px; background: #ffffff1a; }
@@ -65,7 +65,7 @@
 .reference-overview article { padding: 30px; border: 1px solid #e8eef2; border-radius: 32px; background: white; box-shadow: var(--reference-shadow); text-align: center; }
 .reference-overview h2 { margin-block: 16px 10px; font-size: 24px; }
 .reference-overview p, .reference-split > div > p:not(.eyebrow), .reference-video p { color: var(--muted); font-size: 15px; line-height: 1.8; }
-.reference-icon { display: inline-grid; width: 54px; height: 54px; place-items: center; border: 2px solid #14788c; border-radius: 17px; color: #b9f4fa; background: #08263d; }
+.reference-icon { display: inline-grid; width: 54px; height: 54px; place-items: center; border: 2px solid #14788c; border-radius: 17px; color: #b9f4fa; background: #0c2a47; }
 .reference-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
 .reference-split h2 { margin-bottom: 18px; }
 .reference-process { padding-bottom: 80px; }
@@ -76,10 +76,10 @@
 .reference-image figcaption { width: 100%; padding: 20px; border-radius: 20px; background: #08263def; }
 .reference-image-dark strong { color: #9fe9f3; }
 .reference-image-light figcaption { background: #f4fafcf5; }
-.reference-image-light strong { color: #0f6c86; }
+.reference-image-light strong { color: #2a77b1; }
 .reference-checklist { display: grid; gap: 12px; margin-top: 24px; padding: 0; list-style: none; }
 .reference-checklist li { display: flex; align-items: center; gap: 12px; padding: 15px 18px; border-radius: 16px; background: white; font-size: 14px; }
-.reference-checklist svg, .reference-audiences svg { flex-shrink: 0; color: #0f6c86; }
+.reference-checklist svg, .reference-audiences svg { flex-shrink: 0; color: #2a77b1; }
 .reference-services { padding-block: 80px; color: #fff; background: #082032; }
 .reference-services .eyebrow, .reference-services article > span, .reference-closing .eyebrow { color: #9fe9f3; }
 .reference-services-intro { align-items: end; }
@@ -101,17 +101,17 @@
 .reference-video-header p:not(.eyebrow) { margin-top: 10px; }
 .reference-video-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .reference-video-tabs button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); cursor: pointer; }
-.reference-video-tabs [aria-pressed="true"], .reference-video .button-dark { color: #fff; border-color: #0f6c86; background: #0f6c86; }
+.reference-video-tabs [aria-pressed="true"], .reference-video .button-dark { color: #fff; border-color: #2a77b1; background: #2a77b1; }
 .reference-video-frame { position: relative; display: grid; width: 100%; aspect-ratio: 16 / 9; margin-top: 24px; overflow: hidden; border: 0; border-radius: 25px; background: #0d2c43; }
 .reference-video-preview { isolation: isolate; align-content: end; padding: 24px; color: #fff; text-align: left; cursor: pointer; background: linear-gradient(0deg, #08263df7, #08263d22), #85949c; }
 .reference-video-preview::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #082032e8, transparent 75%), url("/brand/home-hero.png") center / cover; }
-.reference-video-preview > svg { position: absolute; top: 20px; right: 20px; box-sizing: content-box; padding: 12px; border-radius: 50%; color: #0f6c86; background: white; }
+.reference-video-preview > svg { position: absolute; top: 20px; right: 20px; box-sizing: content-box; padding: 12px; border-radius: 50%; color: #2a77b1; background: white; }
 .reference-video-preview strong { font-size: clamp(21px, 3vw, 34px); }
 .reference-video-preview span { max-width: 66ch; }
 .reference-video-details { margin-top: 18px; padding: 20px; border: 1px solid var(--line); border-radius: 24px; background: #fbfdfe; }
 .reference-video-details h3 { margin-bottom: 4px; font: italic 400 24px/1.3 var(--reference-serif); }
 .reference-video-details .button-outline { border-color: var(--line); }
-.reference-closing { display: flex; justify-content: space-between; align-items: center; gap: 26px; width: min(100% - 72px, 1280px); margin: 80px auto 0; padding: clamp(24px, 5vw, 52px); border-radius: 34px; color: #fff; background: linear-gradient(135deg, #173f63, #08263d); box-shadow: 0 28px 48px #08263d35; }
+.reference-closing { display: flex; justify-content: space-between; align-items: center; gap: 26px; width: min(100% - 72px, 1280px); margin: 80px auto 0; padding: clamp(24px, 5vw, 52px); border-radius: 34px; color: #fff; background: linear-gradient(135deg, #173f63, #0c2a47); box-shadow: 0 28px 48px #08263d35; }
 .reference-closing h2 { max-width: 700px; font-size: clamp(32px, 3.6vw, 42px); }
 .reference-closing p:not(.eyebrow) { margin-top: 12px; color: #d6e4ee; }
 .reference-home { padding-bottom: 88px; }

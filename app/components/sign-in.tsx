@@ -140,7 +140,7 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
       <button className="auth-primary" type="submit" disabled={pending || !ready}>{pending ? t({ nl: "Inloggen…", en: "Signing in…", de: "Anmeldung läuft…", fr: "Connexion…" }) : t({ nl: "Inloggen", en: "Sign in", de: "Anmelden", fr: "Se connecter" })}</button>
     </form>}
 
-    <div className="auth-divider"><span>{t({ nl: "Nieuw bij NauticSecure?", en: "New to NauticSecure?", de: "Neu bei NauticSecure?", fr: "Nouveau sur NauticSecure ?" })}</span></div>
+    <div className="auth-divider"><span>{t({ nl: "Nieuw bij Schepenkring?", en: "New to Schepenkring?", de: "Neu bei Schepenkring?", fr: "Nouveau sur Schepenkring ?" })}</span></div>
     <div className="auth-choice-row">
       <Link href={`/${locale}/signup/buyer`} className="auth-secondary">{t({ nl: "Account als koper", en: "Buyer account", de: "Käuferkonto", fr: "Compte acheteur" })}</Link>
       <Link href={`/${locale}/signup/seller`} className="auth-secondary">{t({ nl: "Mijn jacht verkopen", en: "Sell my yacht", de: "Meine Yacht verkaufen", fr: "Vendre mon yacht" })}</Link>

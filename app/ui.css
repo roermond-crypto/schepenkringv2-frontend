@@ -1,16 +1,16 @@
-/* NauticSecure UI kit — shared tokens and primitives (see app/components/ui.tsx). Loaded globally. */
+/* Schepenkring UI kit — shared tokens and primitives (see app/components/ui.tsx). Loaded globally. */
 :root {
-  --ui-navy-950: #061423;
-  --ui-navy-900: #0b1f33;
-  --ui-navy-800: #12304b;
-  --ui-navy-700: #1b4566;
-  --ui-teal-700: #095a7c;
-  --ui-teal-600: #0b6d96;
-  --ui-teal-500: #0e8fb4;
-  --ui-teal-100: #e3f2f8;
-  --ui-teal-50: #f0f8fb;
-  --ui-brass-500: #c8a46a;
-  --ui-brass-100: #f6eedf;
+  --ui-navy-950: #071a2e;
+  --ui-navy-900: #0c2a47;
+  --ui-navy-800: #123a5e;
+  --ui-navy-700: #1b4d78;
+  --ui-teal-700: #1f5c94;
+  --ui-teal-600: #2a77b1;
+  --ui-teal-500: #3b8fcc;
+  --ui-teal-100: #e3eff8;
+  --ui-teal-50: #f1f7fc;
+  --ui-brass-500: #e0332d;
+  --ui-brass-100: #fde8e7;
   --ui-ivory: #f8f5ef;
   --ui-canvas: #f3f5f8;
   --ui-surface: #ffffff;
@@ -35,7 +35,7 @@
   --ui-shadow-hover: 0 2px 4px rgba(15, 29, 44, .05), 0 12px 28px rgba(15, 29, 44, .10);
   --ui-shadow-pop: 0 18px 48px rgba(11, 31, 51, .18), 0 3px 10px rgba(11, 31, 51, .08);
   --ui-font: Geist, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --ui-font-display: var(--font-display, "Instrument Serif"), "Playfair Display", Georgia, serif;
+  --ui-font-display: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
   --ui-ease: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -43,13 +43,13 @@
 .ui-avatar { display: inline-grid; place-items: center; flex: none; border-radius: 999px; font: 600 13px/1 var(--ui-font); letter-spacing: .02em; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
 .ui-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ui-avatar-teal { background: linear-gradient(135deg, #d4eef7, #a9dbec); color: #08506e; }
-.ui-avatar-navy { background: linear-gradient(135deg, #dbe4ef, #b9c9dc); color: #12304b; }
+.ui-avatar-navy { background: linear-gradient(135deg, #dbe4ef, #b9c9dc); color: #123a5e; }
 .ui-avatar-violet { background: linear-gradient(135deg, #ebe5fd, #d5c9fa); color: #4d33b0; }
 .ui-avatar-amber { background: linear-gradient(135deg, #fdf0d4, #f8dca2); color: #8a5300; }
 .ui-avatar-rose { background: linear-gradient(135deg, #fde4ee, #f8c4d8); color: #a52659; }
 .ui-avatar-emerald { background: linear-gradient(135deg, #dcf4ea, #b4e6d2); color: #0b6b4e; }
 .ui-avatar-sky { background: linear-gradient(135deg, #dff1fb, #b8e0f5); color: #08628f; }
-.ui-avatar-brass { background: linear-gradient(135deg, #f7eedd, #e8d3ae); color: #7a5a22; }
+.ui-avatar-brass { background: linear-gradient(135deg, #f7eedd, #f4a29e); color: #7a5a22; }
 
 /* Badges */
 .ui-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font: 500 12px/1 var(--ui-font); white-space: nowrap; background: #eef1f5; color: #3f4c5c; }

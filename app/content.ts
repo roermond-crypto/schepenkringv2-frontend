@@ -10,7 +10,7 @@ export const routes = {
   dashboard: "/nl/dashboard",
 };
 
-export const liveSite = "https://www.nauticsecure.nl";
+export const liveSite = "https://www.schepenkring.nl";
 
 export const navigation = [
   { label: "Boot kopen", href: routes.buy },
@@ -23,14 +23,14 @@ export const navigation = [
 export const questions = [
   {
     question: "Kan ik mijn boot zelf verkopen?",
-    answer: "Ja. Je houdt zelf de regie over de verkoop. NauticSecure helpt je bij de presentatie, de afspraken, de betaling en de overdracht.",
+    answer: "Ja. Je houdt zelf de regie over de verkoop. Schepenkring helpt je bij de presentatie, de afspraken, de betaling en de overdracht.",
   },
   {
     question: "Hoe wordt de betaling geregeld?",
-    answer: "De betaling loopt via een onafhankelijke derdenrekening. NauticSecure begeleidt de afhandeling tussen koper en verkoper.",
+    answer: "De betaling loopt via een onafhankelijke derdenrekening. Schepenkring begeleidt de afhandeling tussen koper en verkoper.",
   },
   {
     question: "Kan ik begeleiding krijgen als koper?",
-    answer: "Ja. NauticSecure biedt kopers begeleiding door NBMS-makelaars, onder andere bij de koopovereenkomst, betaling en overdracht.",
+    answer: "Ja. Schepenkring biedt kopers begeleiding door NBMS-makelaars, onder andere bij de koopovereenkomst, betaling en overdracht.",
   },
 ] as const;

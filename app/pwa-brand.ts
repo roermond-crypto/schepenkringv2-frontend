@@ -1,9 +1,9 @@
 const brands = {
-  nauticsecure: { name: "NauticSecure", mark: "NS", color: "#102c3f" },
-  schepenkring: { name: "Schepenkring", mark: "SK", color: "#173d58" },
+  nauticsecure: { name: "NauticSecure", mark: "NS", color: "#0c2a47" },
+  schepenkring: { name: "Schepenkring", mark: "SK", color: "#0f2f4f" },
 } as const;
 
-const deploymentBrand = process.env.PLATFORM_BRAND ?? "nauticsecure";
+const deploymentBrand = process.env.PLATFORM_BRAND ?? "schepenkring";
 if (deploymentBrand !== "nauticsecure" && deploymentBrand !== "schepenkring") {
   throw new Error("PLATFORM_BRAND must be nauticsecure or schepenkring.");
 }

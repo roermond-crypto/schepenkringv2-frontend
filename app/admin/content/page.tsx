@@ -4,7 +4,7 @@ import { SessionWorkspace } from "../../components/session-workspace";
 import "../../workspace.css";
 import "../../cms.css";
 
-export const metadata: Metadata = {title: "Inhoud beheren | NauticSecure", robots: {index: false, follow: false}};
+export const metadata: Metadata = {title: "Inhoud beheren | Schepenkring", robots: {index: false, follow: false}};
 
 export default function ContentPage() {
   return <SessionWorkspace locale="nl"><ContentManager /></SessionWorkspace>;

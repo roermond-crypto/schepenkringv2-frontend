@@ -1,0 +1,117 @@
+"use client";
+
+import { ArrowRight, Check, Pencil, Phone, Plus } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { fieldText, internalHref, mediaPath, type Section } from "../cms";
+import { CmsPicture } from "../components/cms-image";
+import { EditField, InlineText, useInlineCms } from "../components/inline-cms";
+
+/** Plain-text CMS body → paragraphs; lines starting with "- " become a list. */
+export function RichText({ text }: { text?: string }) {
+  if (!text) return null;
+  return <>{text.split(/\n{2,}/).map((block, i) => {
+    const lines = block.split("\n").map(line => line.trim()).filter(Boolean);
+    if (lines.length && lines.every(line => line.startsWith("- "))) return <ul key={i}>{lines.map((line, j) => <li key={j}>{line.slice(2)}</li>)}</ul>;
+    return <p key={i}>{lines.join(" ")}</p>;
+  })}</>;
+}
+
+/** CMS image for a field, else the built-in photo. */
+export function SkImage({ field, src, alt, priority = false, sizes = "(max-width: 1024px) 100vw, 50vw" }: { field: string; src?: string; alt: string; priority?: boolean; sizes?: string }) {
+  const { snapshot, preview } = useInlineCms();
+  const asset = snapshot?.media?.find(item => item.field_key === field);
+  if (asset && snapshot && mediaPath(asset.url, preview)) return <CmsPicture image={asset} locale={snapshot.locale} fallbackAlt={alt} priority={priority} privatePreview={preview} />;
+  if (!src) return null;
+  const small = src.replace(/\.webp$/, "-960.webp");
+  return <img src={src} srcSet={src.endsWith(".webp") && src.startsWith("/sk/") ? `${small} 960w, ${src} 2000w` : undefined} sizes={sizes} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />;
+}
+
+/** Editors open the section list from any block. */
+function SectionPencil({ label }: { label: string }) {
+  const { editing, open } = useInlineCms();
+  if (!editing) return null;
+  return <button type="button" className="cms-pencil" aria-label={label} title={label} onClick={() => open?.("sections")}><Pencil size={14} aria-hidden="true" /></button>;
+}
+
+export type Crumb = { href?: string; label: string };
+export type PageHeroProps = { crumbs: Crumb[]; eyebrow: string; title: string; intro: string; image?: string; imageAlt: string; action?: { label: string; href: string }; secondary?: { label: string; href: string }; phone?: { label: string; number: string }; children?: ReactNode };
+
+/** Interior split hero: text + CTA + phone on the left, editable photo on the right. */
+export function SkPageHero({ crumbs, eyebrow, title, intro, image, imageAlt, action, secondary, phone, children }: PageHeroProps) {
+  const { snapshot } = useInlineCms();
+  const href = action ? internalHref(fieldText(snapshot?.fields, "cta.href"), action.href) : undefined;
+  return <section className="sk-page-hero">
+    <div className="sk-wrap">
+      <nav aria-label="Kruimelpad"><ol className="sk-crumbs">{crumbs.map((crumb, i) => <li key={i}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}</li>)}</ol></nav>
+      <div className="sk-page-hero-grid">
+        <div>
+          <p className="sk-eyebrow">{eyebrow}</p>
+          <h1 className="sk-h1"><InlineText name="hero.title" label="Paginakop" fallback={title} /></h1>
+        </div>
+        <div className="sk-page-hero-aside">
+          <div className="sk-lead"><InlineText name="hero.description" label="Introductie" fallback={intro} /></div>
+          {(action || secondary) && <div className="sk-actions">
+            {action && href && <Link className="sk-btn sk-btn-navy" href={href}>{fieldText(snapshot?.fields, "cta.label", action.label)}<ArrowRight size={17} aria-hidden="true" /></Link>}
+            {action && <EditField name="cta.label" label="Hoofdknop" />}
+            {secondary && <Link className="sk-btn sk-btn-outline" href={secondary.href}>{secondary.label}</Link>}
+          </div>}
+          {phone && <a className="sk-phone-cta" href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><span><Phone size={18} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
+          {children}
+        </div>
+      </div>
+      {image !== undefined && <div className="sk-page-hero-media"><SkImage field="hero.image" src={image} alt={imageAlt} priority sizes="100vw" /><EditField name="hero.image" label="Hoofdfoto" /></div>}
+    </div>
+  </section>;
+}
+
+/**
+ * Page sections from the CMS (published or private preview) or, until an editor saves the page, the built-in
+ * defaults. Section ids decide the layout: "faq-*" accordion, "cards-*" cards, "steps-*" numbered steps,
+ * image_text alternating photo rows, text prose, cta a navy band.
+ */
+export function SkSections({ defaults, images = {}, phone }: { defaults: Section[]; images?: Record<string, string>; phone?: { label: string; number: string } }) {
+  const { snapshot } = useInlineCms();
+  const sections = Array.isArray(snapshot?.fields.sections) && snapshot.fields.sections.length ? snapshot.fields.sections : defaults;
+  let photo = 0;
+  return <div className="sk-blocks">
+    {sections.map(section => {
+      const head = <><h2 className="sk-h2">{section.title}<SectionPencil label="Secties bewerken" /></h2></>;
+      if (section.id.startsWith("faq") ) return <section key={section.id} className="sk-wrap sk-narrow" style={{ marginInline: "auto" }}>
+        <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
+        <div className="sk-faq">{section.items?.map((item, i) => <details key={i}><summary>{item.title}<Plus size={20} aria-hidden="true" /></summary><div className="sk-prose"><RichText text={item.body} /></div></details>)}</div>
+      </section>;
+      if (section.id.startsWith("cards") || (section.type === "steps" && !section.id.startsWith("steps"))) return <section key={section.id} className="sk-wrap">
+        <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
+        <div className="sk-cards3">{section.items?.map((item, i) => <article key={i} className="sk-card"><span className="sk-card-icon"><Check size={22} aria-hidden="true" /></span><h3 className="sk-h3">{item.title}</h3><div className="sk-prose" style={{ fontSize: 16 }}><RichText text={item.body} /></div></article>)}</div>
+      </section>;
+      if (section.type === "steps") return <section key={section.id} className="sk-wrap">
+        <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
+        <ol className="sk-steps" style={{ ["--n" as string]: Math.min(4, section.items?.length ?? 4) }}>{section.items?.map((item, i) => <li key={i}><h3 className="sk-h3">{item.title}</h3><p>{item.body}</p></li>)}</ol>
+      </section>;
+      if (section.type === "cta") {
+        const href = section.cta && internalHref(section.cta.href, "");
+        return <section key={section.id} className="sk-wrap"><div className="sk-cta">
+          <img src="/sk/closing-bluehour-960.webp" alt="" loading="lazy" />
+          <div><h2 className="sk-h2">{section.title}<SectionPencil label="Secties bewerken" /></h2>{section.body && <div className="sk-prose" style={{ color: "#c3d2e4" }}><RichText text={section.body} /></div>}</div>
+          <div className="sk-cta-side">
+            {href && <Link className="sk-btn sk-btn-red" href={href}>{section.cta?.label}<ArrowRight size={17} aria-hidden="true" /></Link>}
+            {phone && <a className="sk-phone-cta" href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><span><Phone size={18} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
+          </div>
+        </div></section>;
+      }
+      const image = images[section.id];
+      const hasImage = section.type === "image_text" && (image || section.image_id);
+      if (hasImage) {
+        const reversed = photo++ % 2 === 1;
+        return <section key={section.id} className={`sk-wrap sk-split${reversed ? " is-reversed" : ""}`}>
+          <div className="sk-split-media"><SkImage field={`sections.${section.id}.image`} src={image} alt={section.title} /></div>
+          <div className="sk-prose">{head}<RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
+        </section>;
+      }
+      return <section key={section.id} className="sk-wrap sk-narrow" style={{ marginInline: "auto" }}>
+        <div className="sk-prose">{head}<RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
+      </section>;
+    })}
+  </div>;
+}

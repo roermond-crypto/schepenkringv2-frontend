@@ -1,11 +1,11 @@
 /* Authentication pages (login, sign-up, verification, invitations, recovery, MFA). Tokens from app/ui.css. */
 .auth-shell {
-  --auth-ink: var(--ui-navy-900, #0b1f33);
+  --auth-ink: var(--ui-navy-900, #0c2a47);
   --auth-text: var(--ui-text, #0f1d2c);
   --auth-muted: var(--ui-text-2, #4f5d6e);
   --auth-faint: var(--ui-text-3, #8592a3);
   --auth-line: var(--ui-line-strong, #cfd7e2);
-  --auth-accent: var(--ui-teal-600, #0b6d96);
+  --auth-accent: var(--ui-teal-600, #2a77b1);
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   min-height: 100dvh;
@@ -79,7 +79,7 @@
 /* Buttons */
 .auth-primary, .auth-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 18px; border-radius: 11px; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s, transform .15s; }
 .auth-primary { border: 1px solid var(--auth-ink); background: var(--auth-ink); color: #fff; box-shadow: 0 1px 2px rgba(11, 31, 51, .2), inset 0 1px 0 rgba(255, 255, 255, .08); }
-.auth-primary:hover:not(:disabled) { background: var(--ui-navy-800, #12304b); }
+.auth-primary:hover:not(:disabled) { background: var(--ui-navy-800, #123a5e); }
 .auth-primary:active:not(:disabled) { transform: translateY(1px); }
 .auth-primary:disabled { opacity: .55; cursor: not-allowed; }
 .auth-secondary { border: 1px solid var(--ui-line); background: #fff; color: var(--auth-ink); }
@@ -107,7 +107,7 @@
 /* Alerts */
 .auth-alert { display: flex; gap: 10px; padding: 11px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
 .auth-alert-error { border: 1px solid #f3c9cd; background: #fdf2f3; color: #9e2b33; }
-.auth-alert-info { border: 1px solid #cfe6ef; background: #f0f8fb; color: #0c5674; }
+.auth-alert-info { border: 1px solid #cfe6ef; background: #f1f7fc; color: #0c5674; }
 .auth-alert-success { border: 1px solid #c4e8d6; background: #effaf4; color: #0d6e4b; }
 
 /* Divider, links, choices */
@@ -125,8 +125,8 @@
 .auth-role-card strong { display: block; color: var(--auth-ink); font-size: 15.5px; font-weight: 600; }
 .auth-role-card small { display: block; margin-top: 3px; color: var(--auth-muted); font-size: 13.5px; line-height: 1.5; }
 .auth-role-card > svg { color: var(--auth-faint); }
-.auth-role-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ui-teal-50, #f0f8fb); color: var(--auth-accent); }
-.auth-role-icon-brass { background: var(--ui-brass-100, #f6eedf); color: #8a6526; }
+.auth-role-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ui-teal-50, #f1f7fc); color: var(--auth-accent); }
+.auth-role-icon-brass { background: var(--ui-brass-100, #fde8e7); color: #8a6526; }
 
 /* Check email + success */
 .auth-check-email, .auth-success { display: grid; }

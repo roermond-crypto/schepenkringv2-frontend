@@ -1,0 +1,222 @@
+{
+ "seo": {
+  "title": {
+   "nl": "Boten kopen en verkopen | Jachtmakelaar Schepenkring",
+   "en": "Buy and sell boats | Schepenkring Yacht Brokers",
+   "de": "Boote kaufen und verkaufen | Yachtmakler Schepenkring",
+   "fr": "Acheter et vendre un bateau | Courtier en yachts Schepenkring"
+  },
+  "description": {
+   "nl": "Uw boot verkopen of een boot kopen? Schepenkring bemiddelt bij de aan- en verkoop van motorboten, motorjachten en zeiljachten. Ontdek ons aanbod en onze verkoopservice.",
+   "en": "Selling your boat or buying one? Schepenkring brokers the purchase and sale of motor boats, motor yachts and sailing yachts. Discover our boats for sale and our sales service.",
+   "de": "Ihr Boot verkaufen oder ein Boot kaufen? Schepenkring vermittelt beim An- und Verkauf von Motorbooten, Motoryachten und Segelyachten. Entdecken Sie unser Angebot und unseren Verkaufsservice.",
+   "fr": "Vendre ou acheter un bateau ? Schepenkring intervient dans l'achat et la vente de bateaux à moteur, de yachts à moteur et de voiliers. Découvrez nos bateaux à vendre et notre service de vente."
+  }
+ },
+ "intro": {
+  "title": {
+   "nl": "Schip kopen of verkopen bij Schepenkring",
+   "en": "Buy or sell a boat with Schepenkring",
+   "de": "Boot kaufen oder verkaufen mit Schepenkring",
+   "fr": "Acheter ou vendre un bateau avec Schepenkring"
+  },
+  "body": [
+   {
+    "nl": "Bent u op zoek naar een motorboot, motorjacht of zeiljacht? Of wilt u juist uw eigen boot verkopen? Dan bent u bij Schepenkring aan het juiste adres. Als ervaren jachtmakelaar bemiddelen wij bij de aan- en verkoop van gebruikte boten. Wij verkopen boten in opdracht van particuliere eigenaren en brengen vraag en aanbod samen.",
+    "en": "Looking for a motor boat, motor yacht or sailing yacht? Or would you rather sell your own boat? Then Schepenkring is the place to be. As experienced yacht brokers we handle the purchase and sale of pre-owned boats. We sell boats on behalf of private owners and bring buyers and sellers together.",
+    "de": "Sie suchen ein Motorboot, eine Motoryacht oder eine Segelyacht? Oder möchten Sie Ihr eigenes Boot verkaufen? Dann sind Sie bei Schepenkring genau richtig. Als erfahrene Yachtmakler vermitteln wir beim An- und Verkauf gebrauchter Boote. Wir verkaufen Boote im Auftrag privater Eigner und bringen Angebot und Nachfrage zusammen.",
+    "fr": "Vous cherchez un bateau à moteur, un yacht à moteur ou un voilier ? Ou souhaitez-vous plutôt vendre votre propre bateau ? Vous êtes au bon endroit chez Schepenkring. Courtiers en yachts expérimentés, nous intervenons dans l'achat et la vente de bateaux d'occasion. Nous vendons des bateaux pour le compte de propriétaires particuliers et mettons en relation acheteurs et vendeurs."
+   }
+  ]
+ },
+ "usps": [
+  {
+   "nl": "Jarenlange ervaring en deskundigheid",
+   "en": "Years of experience and expertise",
+   "de": "Langjährige Erfahrung und Fachkompetenz",
+   "fr": "Des années d'expérience et d'expertise"
+  },
+  {
+   "nl": "Verkopen voor een marktconforme prijs",
+   "en": "Sold at a fair market price",
+   "de": "Verkauf zum marktgerechten Preis",
+   "fr": "Une vente au juste prix du marché"
+  },
+  {
+   "nl": "Verschillende vestigingen in heel Nederland",
+   "en": "Branches throughout the Netherlands",
+   "de": "Standorte in den ganzen Niederlanden",
+   "fr": "Des agences dans tous les Pays-Bas"
+  }
+ ],
+ "numbers": [
+  {
+   "value": "35+",
+   "value_en": "35+",
+   "label": {
+    "nl": "jaar ervaring",
+    "en": "years of experience",
+    "de": "Jahre Erfahrung",
+    "fr": "ans d'expérience"
+   }
+  },
+  {
+   "value": "12.000+",
+   "value_en": "12,000+",
+   "label": {
+    "nl": "jachten verkocht",
+    "en": "yachts sold",
+    "de": "verkaufte Yachten",
+    "fr": "yachts vendus"
+   }
+  },
+  {
+   "value": "7",
+   "value_en": "7",
+   "label": {
+    "nl": "vestigingen met eigen verkoophaven",
+    "en": "branches with their own sales marina",
+    "de": "Standorte mit eigenem Verkaufshafen",
+    "fr": "agences avec port de vente"
+   }
+  },
+  {
+   "value": "30+",
+   "value_en": "30+",
+   "label": {
+    "nl": "verkoopwebsites",
+    "en": "sales websites",
+    "de": "Verkaufsportale",
+    "fr": "sites de vente"
+   }
+  },
+  {
+   "value": "550.000+",
+   "value_en": "550,000+",
+   "label": {
+    "nl": "pageviews per maand",
+    "en": "page views a month",
+    "de": "Seitenaufrufe pro Monat",
+    "fr": "pages vues par mois"
+   }
+  }
+ ],
+ "full_service": {
+  "id": "full_service",
+  "title": {
+   "nl": "Full service center Schepenkring",
+   "en": "Schepenkring full-service centre",
+   "de": "Full-Service-Center Schepenkring",
+   "fr": "Schepenkring, centre de services complet"
+  },
+  "body": [
+   {
+    "nl": "Schepenkring is uitgegroeid tot een full service center met vestigingen door heel Nederland. Wat maakt ruim 35 jaar Schepenkring zo bijzonder?",
+    "en": "Schepenkring has grown into a full-service centre with branches across the Netherlands. What makes more than 35 years of Schepenkring so special?",
+    "de": "Schepenkring hat sich zu einem Full-Service-Center mit Standorten in den ganzen Niederlanden entwickelt. Was macht über 35 Jahre Schepenkring so besonders?",
+    "fr": "Schepenkring est devenu un centre de services complet avec des agences dans tous les Pays-Bas. Qu'est-ce qui rend plus de 35 ans de Schepenkring si particuliers ?"
+   }
+  ],
+  "cta": {
+   "label": {
+    "nl": "Over de vereniging",
+    "en": "About the association",
+    "de": "Über den Verein",
+    "fr": "À propos de l'association"
+   },
+   "href": "/vestigingen/vereniging-schepenkring"
+  },
+  "cards": [
+   {
+    "title": {
+     "nl": "Jachtservices",
+     "en": "Yacht services",
+     "de": "Yacht-Services",
+     "fr": "Services yachting"
+    },
+    "body": {
+     "nl": "Bij de aan- en verkoop van een boot komt veel kijken. Daarom helpt uw Schepenkring-makelaar u bij een aantal belangrijke zaken.",
+     "en": "Buying or selling a boat involves a lot. That's why your Schepenkring broker helps you with a number of important matters.",
+     "de": "Beim Kauf oder Verkauf eines Bootes gibt es viel zu beachten. Deshalb unterstützt Ihr Schepenkring-Makler Sie bei einigen wichtigen Punkten.",
+     "fr": "L'achat ou la vente d'un bateau implique de nombreuses démarches. Votre courtier Schepenkring vous aide donc sur plusieurs points essentiels."
+    },
+    "url": null,
+    "href": "/services"
+   },
+   {
+    "title": {
+     "nl": "Vestigingen",
+     "en": "Branches",
+     "de": "Standorte",
+     "fr": "Agences"
+    },
+    "body": {
+     "nl": "Schepenkring Yachtbrokers heeft 7 vestigingen verspreid over heel Nederland. Neem voor vragen direct contact op met een vestiging.",
+     "en": "Schepenkring Yachtbrokers has 7 branches across the Netherlands. Contact a branch directly with any questions.",
+     "de": "Schepenkring Yachtbrokers ist mit 7 Standorten in den ganzen Niederlanden vertreten. Bei Fragen wenden Sie sich direkt an einen Standort.",
+     "fr": "Schepenkring Yachtbrokers compte 7 agences dans tous les Pays-Bas. Pour toute question, contactez directement une agence."
+    },
+    "url": null,
+    "href": "/vestigingen"
+   },
+   {
+    "title": {
+     "nl": "Boot verkopen",
+     "en": "Sell a boat",
+     "de": "Boot verkaufen",
+     "fr": "Vendre un bateau"
+    },
+    "body": {
+     "nl": "Speelt u met het idee om uw boot te verkopen? Schepenkring biedt op aanvraag een complete full service voor de verkoop van uw boot.",
+     "en": "Thinking about selling your boat? On request, Schepenkring offers a complete full-service package for the sale of your boat.",
+     "de": "Sie denken darüber nach, Ihr Boot zu verkaufen? Auf Wunsch bietet Schepenkring einen kompletten Full Service für den Verkauf Ihres Bootes.",
+     "fr": "Vous envisagez de vendre votre bateau ? Sur demande, Schepenkring propose un service complet pour la vente de votre bateau."
+    },
+    "url": null,
+    "href": "/boot-verkopen"
+   },
+   {
+    "title": {
+     "nl": "Boot kopen",
+     "en": "Buy a boat",
+     "de": "Boot kaufen",
+     "fr": "Acheter un bateau"
+    },
+    "body": {
+     "nl": "Schepenkring Yachtbrokers heeft veel ervaring met de aankoop van uiteenlopende soorten boten. Neem contact op met een van onze makelaars.",
+     "en": "Schepenkring Yachtbrokers has extensive experience in buying all kinds of boats. Get in touch with one of our brokers.",
+     "de": "Schepenkring Yachtbrokers hat viel Erfahrung mit dem Kauf unterschiedlichster Boote. Nehmen Sie Kontakt mit einem unserer Makler auf.",
+     "fr": "Schepenkring Yachtbrokers possède une grande expérience de l'achat de bateaux de tous types. Contactez l'un de nos courtiers."
+    },
+    "url": null,
+    "href": "/boot-kopen"
+   }
+  ]
+ },
+ "news": {
+  "id": "news",
+  "title": {
+   "nl": "Nieuws en updates",
+   "en": "News and updates",
+   "de": "Neuigkeiten und Updates",
+   "fr": "Actualités"
+  },
+  "body": [
+   {
+    "nl": "Blijf op de hoogte van alle aanbiedingen, updates en ontwikkelingen bij Schepenkring. Bekijk ook onze Facebook-berichten.",
+    "en": "Stay up to date with all offers, updates and news from Schepenkring. Also take a look at our Facebook posts.",
+    "de": "Bleiben Sie über alle Angebote, Updates und Entwicklungen bei Schepenkring auf dem Laufenden. Schauen Sie auch auf unsere Facebook-Seite.",
+    "fr": "Suivez toutes les offres, nouveautés et actualités de Schepenkring. Retrouvez-nous aussi sur Facebook."
+   }
+  ],
+  "cta": {
+   "label": {
+    "nl": "Lees alle berichten",
+    "en": "Read all posts",
+    "de": "Alle Beiträge lesen",
+    "fr": "Lire tous les articles"
+   },
+   "href": "/nieuws"
+  }
+ }
+}

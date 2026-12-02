@@ -8,7 +8,7 @@
 .office-area .office-fields > label:not(.office-check), .office-area .office-fields > .office-columns { width: min(100%, 54rem); }
 .office-area .office-check { display: flex; align-items: center; gap: .45rem; min-height: 2.5rem; }
 .office-area input:not([type=checkbox]), .office-area select, .office-area textarea {
-  max-width: 100%; min-width: 0; width: 100%; padding: .5rem .65rem; font: inherit; color: #08263d;
+  max-width: 100%; min-width: 0; width: 100%; padding: .5rem .65rem; font: inherit; color: #0c2a47;
   border: 1px solid #849dad; border-radius: .4rem; background: #fff;
 }
 .office-area textarea { resize: vertical; }

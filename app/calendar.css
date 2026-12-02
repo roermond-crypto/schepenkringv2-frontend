@@ -1,6 +1,6 @@
 .schedule { display: grid; gap: 1rem; min-width: 0; }
 .schedule-language { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block-end: 1rem; }
-.schedule-language select { font: inherit; padding: .5rem; border: 1px solid #839ba9; border-radius: .4rem; background: white; color: #08263d; }
+.schedule-language select { font: inherit; padding: .5rem; border: 1px solid #839ba9; border-radius: .4rem; background: white; color: #0c2a47; }
 .schedule-event[draggable="true"] { cursor: grab; }
 .schedule-event:disabled { color: inherit; opacity: 1; cursor: default; }
 .workspace .schedule .admin-segments button { background: transparent; color: #0b5971; border-color: transparent; }
@@ -16,7 +16,7 @@
 .schedule-days li[data-state="hold"] { border-inline-start-color: #4879ba; }
 .schedule .schedule-event { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; width: 100%; padding: .75rem; text-align: start; border: 0; color: inherit; background: transparent; }
 .schedule-event:hover, .schedule-event:focus-visible { background: var(--admin-surface, #eef6f8); }
-.schedule-agenda, .schedule-dialog { color: var(--admin-text, #08263d); background: var(--admin-panel, #fff); border: 1px solid var(--admin-line, #d3e2ea); border-radius: .75rem; padding: 1rem; min-width: 0; }
+.schedule-agenda, .schedule-dialog { color: var(--admin-text, #0c2a47); background: var(--admin-panel, #fff); border: 1px solid var(--admin-line, #d3e2ea); border-radius: .75rem; padding: 1rem; min-width: 0; }
 .schedule-dialog { max-width: min(calc(100% - 2rem), 36rem); width: 100%; max-height: calc(100dvh - 2rem); overflow: auto; margin: auto; }
 .schedule-dialog::backdrop { background: rgb(5 23 40 / 65%); }
 .schedule-dialog header { justify-content: space-between; }

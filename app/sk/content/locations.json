@@ -1,0 +1,1202 @@
+[
+ {
+  "slug": "jachtmakelaardij-lelystad",
+  "branch": true,
+  "name": "Schepenkring Lelystad",
+  "short": "Lelystad",
+  "marina": "DEKO Marina",
+  "street": "Parkhaven 3",
+  "postcode": "8242 PE",
+  "city": "Lelystad",
+  "province": "Flevoland",
+  "phone": "+31 (0)320 711340",
+  "email": "lelystad@schepenkring.nl",
+  "since": "1988",
+  "lat": 52.5326309,
+  "lng": 5.441987,
+  "route": "https://www.google.nl/maps/dir//Parkhaven+3,+8242+PE+Lelystad/",
+  "hours": {
+   "nl": "Maandag t/m zaterdag 9.00–17.00 uur. Zondag en woensdag gesloten.",
+   "en": "Monday to Saturday 9:00–17:00. Closed on Sunday and Wednesday.",
+   "de": "Montag bis Samstag 9:00–17:00 Uhr. Sonntag und Mittwoch geschlossen.",
+   "fr": "Du lundi au samedi de 9 h à 17 h. Fermé le dimanche et le mercredi."
+  },
+  "hoursTable": {
+   "mon": "09:00-17:00",
+   "tue": "09:00-17:00",
+   "wed": null,
+   "thu": "09:00-17:00",
+   "fri": "09:00-17:00",
+   "sat": "09:00-17:00",
+   "sun": null
+  },
+  "description": {
+   "nl": "Sinds 1988 het info- en adviescentrum van Schepenkring, in DEKO Marina in Lelystad. Aan de verkoopsteiger liggen meer dan 50 zeiljachten van 9 tot 16 meter ter bezichtiging.",
+   "en": "Schepenkring's information and advice centre since 1988, located in DEKO Marina, Lelystad. More than 50 sailing yachts from 9 to 16 metres are on display at the sales pontoon.",
+   "de": "Seit 1988 das Info- und Beratungszentrum von Schepenkring in der DEKO Marina in Lelystad. Am Verkaufssteg liegen über 50 Segelyachten von 9 bis 16 Metern zur Besichtigung.",
+   "fr": "Centre d'information et de conseil de Schepenkring depuis 1988, à la DEKO Marina de Lelystad. Plus de 50 voiliers de 9 à 16 mètres sont exposés au ponton de vente."
+  },
+  "contacts": [
+   {
+    "name": "Bouke Thijsseling",
+    "role": {
+     "nl": "Beëdigd jachtmakelaar (sinds 1987)",
+     "en": "Sworn yacht broker (since 1987)",
+     "de": "Vereidigter Yachtmakler (seit 1987)",
+     "fr": "Courtier en yachts assermenté (depuis 1987)"
+    }
+   },
+   {
+    "name": "Lennart Noorlander",
+    "role": {
+     "nl": "Jachtmakelaar",
+     "en": "Yacht broker",
+     "de": "Yachtmakler",
+     "fr": "Courtier en yachts"
+    }
+   }
+  ],
+  "card": "/sk/site/loc-lelystad-card.webp",
+  "team": "/sk/site/loc-lelystad-team.webp",
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Meer over Schepenkring Lelystad",
+     "en": "About Schepenkring Lelystad",
+     "de": "Über Schepenkring Lelystad",
+     "fr": "À propos de Schepenkring Lelystad"
+    },
+    "body": [
+     {
+      "nl": "Schepenkring Lelystad is sinds 1988 gevestigd in Lelystad. Sinds 2021 staan Bouke Thijsseling en Lennart Noorlander hier samen aan het roer; u vindt hen vrijwel dagelijks in DEKO Marina. Schepenkring Lelystad is gespecialiseerd in de begeleiding van zowel aan- als verkoop van schepen. De haven met verkoopsteiger is het ideale startpunt voor uw zoektocht naar een schip dat bij u past, en tegelijk de plek met alle faciliteiten voor een snelle verkoop van uw schip.",
+      "en": "Schepenkring Lelystad has been based in Lelystad since 1988. Since 2021, Bouke Thijsseling and Lennart Noorlander have been at the helm together, and you'll find them in DEKO Marina almost every day. Schepenkring Lelystad specialises in guiding both the purchase and sale of boats. The marina with its sales pontoon is the ideal starting point in your search for the right boat – and the place with every facility for a quick sale of yours.",
+      "de": "Schepenkring Lelystad ist seit 1988 in Lelystad ansässig. Seit 2021 stehen Bouke Thijsseling und Lennart Noorlander gemeinsam am Ruder; Sie finden sie fast täglich in der DEKO Marina. Schepenkring Lelystad ist auf die Begleitung von Kauf und Verkauf spezialisiert. Der Hafen mit Verkaufssteg ist der ideale Ausgangspunkt für die Suche nach Ihrem passenden Schiff – und bietet zugleich alle Voraussetzungen für einen schnellen Verkauf.",
+      "fr": "Schepenkring Lelystad est implanté à Lelystad depuis 1988. Depuis 2021, Bouke Thijsseling et Lennart Noorlander tiennent la barre ensemble ; vous les trouverez presque tous les jours à la DEKO Marina. L'agence accompagne aussi bien l'achat que la vente de bateaux. Le port et son ponton de vente sont le point de départ idéal pour trouver le bateau qui vous convient – et offrent toutes les installations pour vendre rapidement le vôtre."
+     },
+     {
+      "nl": "Bouke Thijsseling is sinds 1987 beëdigd jachtmakelaar en een groot watersportliefhebber: ook in zijn vrije tijd is hij een enthousiast toer- en wedstrijdzeiler. Lennart Noorlander heeft ruime ervaring in de watersport en werkte bij grote jachtmerken als Dehler, Winner en C-Yacht. Het zeilen is hem met de paplepel ingegeven; hij heeft jarenlange ervaring met wedstrijdzeilen en lange afstanden op nationale en internationale wateren.",
+      "en": "Bouke Thijsseling has been a sworn yacht broker since 1987 and is a keen watersports enthusiast, cruising and racing in his spare time too. Lennart Noorlander has broad watersports experience and has worked for major yacht brands including Dehler, Winner and C-Yacht. Sailing is in his blood, with years of racing and long-distance sailing on national and international waters.",
+      "de": "Bouke Thijsseling ist seit 1987 vereidigter Yachtmakler und begeisterter Wassersportler – auch in seiner Freizeit segelt er Touren und Regatten. Lennart Noorlander bringt viel Wassersporterfahrung mit und arbeitete für große Werften wie Dehler, Winner und C-Yacht. Das Segeln wurde ihm in die Wiege gelegt; er hat jahrelange Regatta- und Langstreckenerfahrung auf nationalen und internationalen Gewässern.",
+      "fr": "Bouke Thijsseling est courtier assermenté depuis 1987 et passionné de nautisme : pendant ses loisirs, il pratique la croisière et la régate. Lennart Noorlander possède une solide expérience du nautisme et a travaillé pour de grandes marques comme Dehler, Winner et C-Yacht. Tombé dans la voile tout petit, il a des années de régate et de navigation au long cours, aux Pays-Bas et à l'étranger."
+     }
+    ],
+    "image": "/sk/site/loc-lelystad-team.webp"
+   },
+   {
+    "id": "facilities",
+    "title": {
+     "nl": "Alles voor aankoop en verkoop",
+     "en": "Everything for buying and selling",
+     "de": "Alles für Kauf und Verkauf",
+     "fr": "Tout pour acheter et vendre"
+    },
+    "body": [
+     {
+      "nl": "Deze twee zeilers in hart en nieren zijn het ideale team om u te adviseren bij uw zoektocht. Die begint in DEKO Marina, waar alleen al aan de verkoopsteiger van Schepenkring Lelystad meer dan 50 zeiljachten van 9 tot 16 meter ter bezichtiging liggen. Naast een 30-tonskraan voor aankoopkeuringen heeft de haven brede antislipsteigers voor veilige bezichtigingen, en in de winter kan uw schip vanuit de winterstalling (binnen of buiten) worden aangeboden.",
+      "en": "These two dedicated sailors are the ideal team to advise you in your search, which starts in DEKO Marina: the Schepenkring Lelystad sales pontoon alone has more than 50 sailing yachts from 9 to 16 metres on display. Besides a 30-tonne crane for pre-purchase surveys, the marina has wide non-slip pontoons for safe viewings, and in winter your boat can be offered from indoor or outdoor winter storage.",
+      "de": "Diese beiden Segler mit Leib und Seele sind das ideale Team für Ihre Suche. Sie beginnt in der DEKO Marina, wo allein am Verkaufssteg von Schepenkring Lelystad über 50 Segelyachten von 9 bis 16 Metern zur Besichtigung liegen. Neben einem 30-Tonnen-Kran für Kaufgutachten bietet der Hafen breite rutschfeste Stege für sichere Besichtigungen, und im Winter kann Ihr Schiff aus dem Winterlager (innen oder außen) angeboten werden.",
+      "fr": "Ces deux marins passionnés forment l'équipe idéale pour vous conseiller. Tout commence à la DEKO Marina, où le seul ponton de vente de Schepenkring Lelystad accueille plus de 50 voiliers de 9 à 16 mètres. Outre une grue de 30 tonnes pour les expertises, le port dispose de larges pontons antidérapants pour des visites en toute sécurité, et en hiver votre bateau peut être proposé depuis l'hivernage, à l'intérieur ou à l'extérieur."
+     },
+     {
+      "nl": "Vanuit DEKO Marina kunt u werkelijk alle kanten op: het IJsselmeer, de Friese meren, de Waddenzee of de Noordzee. Proefvaarten zijn snel en eenvoudig te regelen. Een dagje niet buitengaats? Ontdek dan de Oostvaardersplassen, ga shoppen in Batavia Stad of geniet van de relaxte sfeer in de haven.",
+      "en": "From DEKO Marina you can head in any direction: the IJsselmeer, the Frisian lakes, the Wadden Sea or the North Sea. Sea trials are quick and easy to arrange. Staying ashore for the day? Explore the Oostvaardersplassen nature reserve, go shopping at Batavia Stad or enjoy the relaxed atmosphere in the marina.",
+      "de": "Von der DEKO Marina aus steht Ihnen alles offen: IJsselmeer, Friesische Seen, Wattenmeer oder Nordsee. Probefahrten sind schnell und einfach organisiert. Einen Tag an Land? Entdecken Sie die Oostvaardersplassen, gehen Sie in Batavia Stad shoppen oder genießen Sie die entspannte Atmosphäre im Hafen.",
+      "fr": "Depuis la DEKO Marina, toutes les directions s'offrent à vous : l'IJsselmeer, les lacs frisons, la mer des Wadden ou la mer du Nord. Les essais s'organisent rapidement. Une journée à terre ? Découvrez la réserve des Oostvaardersplassen, faites du shopping à Batavia Stad ou profitez de l'ambiance détendue du port."
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-lelystad-havengebouw.webp",
+    "caption": {
+     "nl": "Kantoor Schepenkring en havenkantoor",
+     "en": "Schepenkring office and harbour office",
+     "de": "Schepenkring-Büro und Hafenbüro",
+     "fr": "Bureau Schepenkring et capitainerie"
+    }
+   },
+   {
+    "image": "/sk/site/home-hero-sell.webp",
+    "caption": {
+     "nl": "Uitgebreide rondleidingen op onze schepen",
+     "en": "Detailed tours of our boats",
+     "de": "Ausführliche Besichtigungen an Bord",
+     "fr": "Visites détaillées à bord"
+    }
+   },
+   {
+    "image": "/sk/site/loc-lelystad-haven-sluis.webp",
+    "caption": {
+     "nl": "Werkplaats met kraan tot 30 ton",
+     "en": "Workshop with crane up to 30 tonnes",
+     "de": "Werkstatt mit Kran bis 30 Tonnen",
+     "fr": "Atelier avec grue jusqu'à 30 tonnes"
+    }
+   },
+   {
+    "image": "/sk/site/loc-verkoopsteiger.webp",
+    "caption": {
+     "nl": "Verkoopsteiger",
+     "en": "Sales pontoon",
+     "de": "Verkaufssteg",
+     "fr": "Ponton de vente"
+    }
+   },
+   {
+    "image": "/sk/site/loc-lelystad-ingang.webp",
+    "caption": {
+     "nl": "Ingang haven Lelystad",
+     "en": "Entrance to Lelystad marina",
+     "de": "Hafeneinfahrt Lelystad",
+     "fr": "Entrée du port de Lelystad"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "jachtmakelaardij-gelderland",
+  "branch": true,
+  "name": "Schepenkring Gelderland",
+  "short": "Gelderland",
+  "marina": "Jachthaven 't Eiland",
+  "street": "De Muggenwaard 16",
+  "postcode": "6988 BX",
+  "city": "Lathum",
+  "province": "Gelderland",
+  "phone": "+31 (0)313 631620",
+  "email": "lathum@schepenkring.nl",
+  "since": null,
+  "lat": 51.9891316,
+  "lng": 6.0503508,
+  "route": "https://www.google.nl/maps/dir//Schepenkring,+De+Muggenwaard+16,+6988+BX+Lathum/",
+  "hours": {
+   "nl": "Maandag t/m zaterdag 9.00–17.00 uur. Zondag op afspraak. Woensdag gesloten.",
+   "en": "Monday to Saturday 9:00–17:00. Sunday by appointment. Closed on Wednesday.",
+   "de": "Montag bis Samstag 9:00–17:00 Uhr. Sonntag nach Vereinbarung. Mittwoch geschlossen.",
+   "fr": "Du lundi au samedi de 9 h à 17 h. Dimanche sur rendez-vous. Fermé le mercredi."
+  },
+  "hoursTable": {
+   "mon": "09:00-17:00",
+   "tue": "09:00-17:00",
+   "wed": null,
+   "thu": "09:00-17:00",
+   "fri": "09:00-17:00",
+   "sat": "09:00-17:00",
+   "sun": "by appointment"
+  },
+  "description": {
+   "nl": "Op het terrein van Jachthaven 't Eiland in Lathum, dé full-service jachthaven van Oost-Nederland aan de Gelderse IJssel, op 20 minuten van de Duitse grens. Verkoop vanaf de verkoopsteiger of uit de verkooploods.",
+   "en": "Located at Jachthaven 't Eiland in Lathum – the full-service marina of the eastern Netherlands on the Gelderse IJssel, 20 minutes from the German border. Boats are sold from the sales pontoon or the indoor sales hall.",
+   "de": "Auf dem Gelände von Jachthaven 't Eiland in Lathum – dem Full-Service-Hafen der östlichen Niederlande an der Gelderse IJssel, 20 Minuten von der deutschen Grenze. Verkauf vom Verkaufssteg oder aus der Verkaufshalle.",
+   "fr": "Sur le site de Jachthaven 't Eiland à Lathum, le port de plaisance tout-en-un de l'est des Pays-Bas, sur l'IJssel gueldroise, à 20 minutes de l'Allemagne. Vente depuis le ponton ou le hall de vente couvert."
+  },
+  "contacts": [
+   {
+    "name": "Niels Gasseling",
+    "role": {
+     "nl": "Eigenaar Jachthaven 't Eiland en Schepenkring Gelderland",
+     "en": "Owner of Jachthaven 't Eiland and Schepenkring Gelderland",
+     "de": "Inhaber von Jachthaven 't Eiland und Schepenkring Gelderland",
+     "fr": "Propriétaire de Jachthaven 't Eiland et de Schepenkring Gelderland"
+    }
+   }
+  ],
+  "card": "/sk/site/harbour-gelderland-card.webp",
+  "team": "/sk/site/loc-gelderland-team.webp",
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Persoonlijke service, passie voor boten en ondernemerschap",
+     "en": "Personal service, a passion for boats and entrepreneurship",
+     "de": "Persönlicher Service, Leidenschaft für Boote und Unternehmergeist",
+     "fr": "Service personnalisé, passion des bateaux et esprit d'entreprise"
+    },
+    "body": [
+     {
+      "nl": "Met veel enthousiasme heeft Niels Gasseling Jachthaven 't Eiland én Schepenkring Jachtmakelaardij Gelderland overgenomen. Ondernemen zit Niels in het bloed. Met zijn aanstekelijke enthousiasme, passie voor de watersport en grote gedrevenheid zet hij zich elke dag in om klanten zo goed mogelijk te helpen. Hij denkt graag mee, gaat geen uitdaging uit de weg en doet er alles aan om voor iedere klant het beste resultaat te bereiken.",
+      "en": "Niels Gasseling has enthusiastically taken over both Jachthaven 't Eiland and Schepenkring Jachtmakelaardij Gelderland. Entrepreneurship runs in his blood. With infectious enthusiasm, a passion for watersports and great drive, he works every day to help his clients as well as possible. He likes to think along, never shies away from a challenge and does everything to achieve the best result for every client.",
+      "de": "Mit großer Begeisterung hat Niels Gasseling Jachthaven 't Eiland und Schepenkring Jachtmakelaardij Gelderland übernommen. Unternehmergeist liegt ihm im Blut. Mit ansteckendem Enthusiasmus, Leidenschaft für den Wassersport und viel Engagement setzt er sich täglich für seine Kunden ein. Er denkt mit, scheut keine Herausforderung und tut alles, um für jeden Kunden das beste Ergebnis zu erzielen.",
+      "fr": "C'est avec enthousiasme que Niels Gasseling a repris Jachthaven 't Eiland et Schepenkring Jachtmakelaardij Gelderland. L'esprit d'entreprise, il l'a dans le sang. Avec un enthousiasme communicatif, une passion pour le nautisme et une grande détermination, il s'engage chaque jour à aider au mieux ses clients. Il aime réfléchir avec eux, ne recule devant aucun défi et fait tout pour obtenir le meilleur résultat."
+     }
+    ],
+    "image": "/sk/site/loc-gelderland-team.webp"
+   },
+   {
+    "id": "sell",
+    "title": {
+     "nl": "Uw boot verkopen? Wij helpen u graag!",
+     "en": "Selling your boat? We're happy to help!",
+     "de": "Boot verkaufen? Wir helfen gern!",
+     "fr": "Vous vendez votre bateau ? Nous sommes là pour vous aider !"
+    },
+    "body": [
+     {
+      "nl": "Schepenkring Gelderland heeft een breed aanbod aan verkoopschepen, van zeilboten tot jonge, luxueuze motorjachten. Of u nu uw boot wilt verkopen of op zoek bent naar een nieuw avontuur op het water: u kunt rekenen op persoonlijke begeleiding, betrokkenheid en service.",
+      "en": "Schepenkring Gelderland offers a wide range of boats for sale, from sailing boats to young, luxurious motor yachts. Whether you want to sell your boat or are looking for a new adventure on the water, you can count on personal guidance, commitment and service.",
+      "de": "Schepenkring Gelderland hat ein breites Angebot an Verkaufsbooten – von Segelbooten bis zu jungen, luxuriösen Motoryachten. Ob Sie Ihr Boot verkaufen oder ein neues Abenteuer auf dem Wasser suchen: Sie können auf persönliche Begleitung, Engagement und Service zählen.",
+      "fr": "Schepenkring Gelderland propose un large choix de bateaux, des voiliers aux yachts à moteur récents et luxueux. Que vous vendiez votre bateau ou cherchiez une nouvelle aventure sur l'eau, vous bénéficiez d'un accompagnement personnalisé, d'un réel engagement et d'un vrai service."
+     },
+     {
+      "nl": "De vestiging ligt op het terrein van Jachthaven 't Eiland in Lathum, dé full-service jachthaven van Oost-Nederland. Centraal aan de Gelderse IJssel en op slechts 20 minuten van de Duitse grens biedt de haven veel faciliteiten: circa 400 ligplaatsen, een bootlift tot 30 ton, winter- en zomerberging, een hobbyloods, een privéstrand, een servicecenter, een camperplaats en een eigen horecagelegenheid.",
+      "en": "The branch is located at Jachthaven 't Eiland in Lathum, the full-service marina of the eastern Netherlands. Centrally located on the Gelderse IJssel and just 20 minutes from the German border, the marina offers extensive facilities: around 400 berths, a boat lift up to 30 tonnes, winter and summer storage, a DIY hall, a private beach, a service centre, a motorhome site and its own restaurant.",
+      "de": "Der Standort liegt auf dem Gelände von Jachthaven 't Eiland in Lathum, dem Full-Service-Hafen der östlichen Niederlande. Zentral an der Gelderse IJssel und nur 20 Minuten von der deutschen Grenze bietet der Hafen zahlreiche Einrichtungen: rund 400 Liegeplätze, einen Bootslift bis 30 Tonnen, Winter- und Sommerlager, eine Hobbyhalle, einen Privatstrand, ein Servicecenter, einen Wohnmobilstellplatz und eine eigene Gastronomie.",
+      "fr": "L'agence est située à Jachthaven 't Eiland à Lathum, le port tout-en-un de l'est des Pays-Bas. Au bord de l'IJssel gueldroise et à 20 minutes seulement de l'Allemagne, il offre de nombreux équipements : environ 400 places, un élévateur jusqu'à 30 tonnes, un hivernage et un gardiennage d'été, un hangar de bricolage, une plage privée, un centre de services, une aire pour camping-cars et un restaurant."
+     }
+    ]
+   },
+   {
+    "id": "options",
+    "title": {
+     "nl": "Verkopen via onze verkoopsteiger of verkooploods",
+     "en": "Selling from our sales pontoon or sales hall",
+     "de": "Verkauf über Verkaufssteg oder Verkaufshalle",
+     "fr": "Vendre depuis notre ponton ou notre hall de vente"
+    },
+    "body": [
+     {
+      "nl": "In het voorjaar kan uw boot uit het water worden gehaald, afgespoten en opgebokt, waarna hij een mooie plek krijgt in onze verkooploods. Daar staat uw boot droog en kunt u hem tijdens onze ruime openingstijden schoonmaken, onderhouden of verder verkoopklaar maken. In de wintermaanden kan uw boot aan de verkoopsteiger in de haven liggen. Liever op de wal of in de hal? Ook dat kan, tegen de geldende tarieven.",
+      "en": "In spring your boat can be lifted out, pressure-washed and put on stands, then given a prominent place in our indoor sales hall. There it stays dry, and during our generous opening hours you can clean, maintain or further prepare it for sale. In winter your boat can lie at the sales pontoon in the marina. Prefer it ashore or in the hall? That's also possible at the applicable rates.",
+      "de": "Im Frühjahr kann Ihr Boot ausgekrant, abgespritzt und aufgebockt werden und bekommt dann einen schönen Platz in unserer Verkaufshalle. Dort steht es trocken, und Sie können es während unserer großzügigen Öffnungszeiten reinigen, pflegen oder weiter verkaufsfertig machen. In den Wintermonaten kann Ihr Boot am Verkaufssteg im Hafen liegen. Lieber an Land oder in der Halle? Auch das ist zu den geltenden Tarifen möglich.",
+      "fr": "Au printemps, votre bateau peut être sorti de l'eau, nettoyé au jet et calé, puis exposé dans notre hall de vente couvert. Il y reste au sec et vous pouvez, pendant nos larges horaires, le nettoyer, l'entretenir ou le préparer pour la vente. En hiver, il peut être amarré au ponton de vente du port. Vous préférez à terre ou dans le hall ? C'est aussi possible, aux tarifs en vigueur."
+     },
+     {
+      "nl": "Met de combinatie van professionele jachtmakelaardij, uitgebreide havenfaciliteiten en de persoonlijke aanpak van Niels Gasseling biedt Schepenkring Gelderland alles onder één dak. Uw boot in goede handen.",
+      "en": "With professional yacht brokerage, extensive marina facilities and Niels Gasseling's personal approach, Schepenkring Gelderland offers everything under one roof. Your boat in good hands.",
+      "de": "Mit professioneller Yachtvermittlung, umfangreichen Hafeneinrichtungen und der persönlichen Art von Niels Gasseling bietet Schepenkring Gelderland alles unter einem Dach. Ihr Boot in guten Händen.",
+      "fr": "Courtage professionnel, équipements portuaires complets et approche personnelle de Niels Gasseling : Schepenkring Gelderland réunit tout sous un même toit. Votre bateau entre de bonnes mains."
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-gelderland-luchtfoto-2015.webp",
+    "caption": {
+     "nl": "Verkoophaven 't Eiland in Lathum",
+     "en": "'t Eiland sales marina in Lathum",
+     "de": "Verkaufshafen 't Eiland in Lathum",
+     "fr": "Port de vente 't Eiland à Lathum"
+    }
+   },
+   {
+    "image": "/sk/site/loc-gelderland-luchtfoto.webp",
+    "caption": {
+     "nl": "Overdekte stalling en eigen portaalkraan",
+     "en": "Covered storage and own gantry crane",
+     "de": "Überdachtes Lager und eigener Portalkran",
+     "fr": "Hivernage couvert et portique de levage"
+    }
+   },
+   {
+    "image": "/sk/site/loc-gelderland-verkoopsteigers.webp",
+    "caption": {
+     "nl": "Verkoopsteigers",
+     "en": "Sales pontoons",
+     "de": "Verkaufsstege",
+     "fr": "Pontons de vente"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "jachtmakelaardij-limburg",
+  "branch": true,
+  "name": "Schepenkring Roermond",
+  "short": "Roermond",
+  "marina": "Krekelberg Nautic",
+  "street": "Hertenerweg 2",
+  "postcode": "6049 AA",
+  "city": "Herten (Roermond)",
+  "province": "Limburg",
+  "phone": "+31 (0)475 315661",
+  "email": "roermond@schepenkring.nl",
+  "since": null,
+  "lat": 51.1862018,
+  "lng": 5.9706799,
+  "route": "https://www.google.nl/maps/dir//Schepenkring+Krekelberg+Nautic,+Hertenerweg+2,+6049+AA+Herten/",
+  "hours": {
+   "nl": "Maandag t/m zondag 10.00–17.00 uur. Woensdag gesloten.",
+   "en": "Monday to Sunday 10:00–17:00. Closed on Wednesday.",
+   "de": "Montag bis Sonntag 10:00–17:00 Uhr. Mittwoch geschlossen.",
+   "fr": "Du lundi au dimanche de 10 h à 17 h. Fermé le mercredi."
+  },
+  "hoursTable": {
+   "mon": "10:00-17:00",
+   "tue": "10:00-17:00",
+   "wed": null,
+   "thu": "10:00-17:00",
+   "fri": "10:00-17:00",
+   "sat": "10:00-17:00",
+   "sun": "10:00-17:00"
+  },
+  "description": {
+   "nl": "Krekelberg Nautic in Roermond, aan de Maasplassen: minimaal 60 verkoopschepen in een 'droge' verkoophaven met verkoopsteigers op hoogte, plus een doe-het-zelfjachtwerf met portaalkraan tot 30 ton.",
+   "en": "Krekelberg Nautic in Roermond on the Maasplassen lakes: at least 60 boats for sale in a 'dry' sales area with raised viewing pontoons, plus a DIY boatyard with a gantry crane up to 30 tonnes.",
+   "de": "Krekelberg Nautic in Roermond an den Maasplassen: mindestens 60 Verkaufsboote in einem „trockenen“ Verkaufshafen mit erhöhten Besichtigungsstegen, dazu eine Selbstmacher-Werft mit Portalkran bis 30 Tonnen.",
+   "fr": "Krekelberg Nautic à Roermond, sur les lacs de la Meuse : au moins 60 bateaux à vendre dans un port de vente « à sec » avec passerelles surélevées, et un chantier en libre-service avec portique jusqu'à 30 tonnes."
+  },
+  "contacts": [
+   {
+    "name": "Rolf Kroos",
+    "role": {
+     "nl": "Beëdigd en gecertificeerd jachtmakelaar en taxateur",
+     "en": "Sworn and certified yacht broker and valuer",
+     "de": "Vereidigter und zertifizierter Yachtmakler und Gutachter",
+     "fr": "Courtier et expert assermenté et certifié"
+    }
+   },
+   {
+    "name": "Stephanie Kroos",
+    "role": {
+     "nl": "Gecertificeerd jachtmakelaar en taxateur",
+     "en": "Certified yacht broker and valuer",
+     "de": "Zertifizierte Yachtmaklerin und Gutachterin",
+     "fr": "Courtière et experte certifiée"
+    }
+   },
+   {
+    "name": "Davy Mannaerts",
+    "role": {
+     "nl": "Makelaar",
+     "en": "Broker",
+     "de": "Makler",
+     "fr": "Courtier"
+    }
+   }
+  ],
+  "card": "/sk/site/loc-roermond-card.webp",
+  "team": null,
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Meer over Schepenkring Roermond",
+     "en": "About Schepenkring Roermond",
+     "de": "Über Schepenkring Roermond",
+     "fr": "À propos de Schepenkring Roermond"
+    },
+    "body": [
+     {
+      "nl": "De Schepenkring-jachtmakelaardij in Limburg is Krekelberg Nautic in Roermond. Hier staan zes dagen per week drie makelaars voor u klaar om uw schip te verkopen of uw aankoop te begeleiden. Er zijn minimaal 60 verkoopschepen in het aanbod, van zeilboot tot jong, luxueus motorjacht. Bijna alle schepen staan in de 'droge' verkoophaven aan een steiger op hoogte, zodat u snel een goed beeld krijgt van de staat van de boot.",
+      "en": "Schepenkring's brokerage in Limburg is Krekelberg Nautic in Roermond. Three brokers are available six days a week to sell your boat or guide your purchase. There are at least 60 boats for sale, from sailing boats to young, luxurious motor yachts. Almost all of them stand in the 'dry' sales area alongside raised walkways, so you quickly get a good impression of each boat's condition.",
+      "de": "Die Schepenkring-Maklerei in Limburg ist Krekelberg Nautic in Roermond. Sechs Tage die Woche stehen hier drei Makler bereit, um Ihr Schiff zu verkaufen oder Ihren Kauf zu begleiten. Im Angebot sind mindestens 60 Verkaufsboote, vom Segelboot bis zur jungen, luxuriösen Motoryacht. Fast alle stehen im „trockenen“ Verkaufshafen an erhöhten Stegen, sodass Sie sich schnell ein gutes Bild vom Zustand machen können.",
+      "fr": "L'agence Schepenkring du Limbourg, c'est Krekelberg Nautic à Roermond. Trois courtiers vous y accueillent six jours sur sept pour vendre votre bateau ou accompagner votre achat. Au moins 60 bateaux sont proposés, du voilier au yacht à moteur récent et luxueux. Presque tous sont exposés à sec le long de passerelles surélevées, pour juger rapidement de leur état."
+     }
+    ]
+   },
+   {
+    "id": "yard",
+    "title": {
+     "nl": "Jachtwerf en faciliteiten",
+     "en": "Boatyard and facilities",
+     "de": "Werft und Einrichtungen",
+     "fr": "Chantier et équipements"
+    },
+    "body": [
+     {
+      "nl": "Naast de makelaardij vindt u bij Krekelberg Nautic dé doe-het-zelfjachtwerf van Zuid-Nederland, met een eigen portaalkraan die schepen tot 30 ton op het droge zet. Er is 10.000 m² winter- en zomerberging, er zijn twee werkhallen voor diverse reparaties, en als certified dealer van Raymarine rust Krekelberg uw (nieuwe) schip optimaal uit. Op het terrein bevinden zich bovendien zes appartementen voor (langere) verhuur.",
+      "en": "Besides brokerage, Krekelberg Nautic is home to the leading DIY boatyard of the southern Netherlands, with its own gantry crane that lifts boats of up to 30 tonnes. There is 10,000 m² of winter and summer storage and two workshops for all kinds of repairs, and as a Raymarine certified dealer Krekelberg can fully equip your (new) boat. The site also has six apartments for (longer-term) rental.",
+      "de": "Neben der Maklerei finden Sie bei Krekelberg Nautic die Selbstmacher-Werft Südhollands mit eigenem Portalkran für Schiffe bis 30 Tonnen. Es gibt 10.000 m² Winter- und Sommerlager und zwei Werkhallen für Reparaturen, und als Raymarine Certified Dealer rüstet Krekelberg Ihr (neues) Schiff optimal aus. Auf dem Gelände befinden sich zudem sechs Apartments zur (längeren) Vermietung.",
+      "fr": "Outre le courtage, Krekelberg Nautic abrite le chantier en libre-service de référence du sud des Pays-Bas, avec un portique qui sort de l'eau les bateaux jusqu'à 30 tonnes. On y trouve 10 000 m² de stockage hiver et été, deux ateliers pour les réparations et, en tant que revendeur certifié Raymarine, Krekelberg équipe au mieux votre (nouveau) bateau. Six appartements sont également proposés à la location (longue durée)."
+     },
+     {
+      "nl": "Roermond ligt centraal aan het grootste aaneengesloten binnenwater van Nederland, de Maasplassen, en tussen Duitsland en België: binnen een uur rijden wonen meer dan 20 miljoen potentiële kopers.",
+      "en": "Roermond lies on the Maasplassen, the largest continuous inland waterway area in the Netherlands, and between Germany and Belgium: more than 20 million potential buyers live within an hour's drive.",
+      "de": "Roermond liegt an den Maasplassen, dem größten zusammenhängenden Binnengewässer der Niederlande, und zentral zwischen Deutschland und Belgien: Innerhalb einer Autostunde leben über 20 Millionen potenzielle Käufer.",
+      "fr": "Roermond se trouve sur les Maasplassen, le plus grand plan d'eau intérieur continu des Pays-Bas, entre l'Allemagne et la Belgique : plus de 20 millions d'acheteurs potentiels vivent à moins d'une heure de route."
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-roermond-hero.webp",
+    "caption": {
+     "nl": "Verkoophaven op de wal in Roermond",
+     "en": "Dry-land sales area in Roermond",
+     "de": "Verkaufshafen an Land in Roermond",
+     "fr": "Port de vente à terre à Roermond"
+    }
+   },
+   {
+    "image": "/sk/site/loc-roermond-maas.webp",
+    "caption": {
+     "nl": "Direct gelegen aan de Maas",
+     "en": "Right on the river Maas",
+     "de": "Direkt an der Maas",
+     "fr": "Directement sur la Meuse"
+    }
+   },
+   {
+    "image": "/sk/site/loc-roermond-werkplaats.webp",
+    "caption": {
+     "nl": "Werkplaats met kraan tot 30 ton",
+     "en": "Workshop with crane up to 30 tonnes",
+     "de": "Werkstatt mit Kran bis 30 Tonnen",
+     "fr": "Atelier avec grue jusqu'à 30 tonnes"
+    }
+   },
+   {
+    "image": "/sk/site/loc-roermond-kraan.webp",
+    "caption": {
+     "nl": "Wij kranen vijf dagen per week, dus een proefvaart is snel geregeld",
+     "en": "We lift boats five days a week, so a sea trial is quickly arranged",
+     "de": "Wir kranen fünf Tage die Woche – eine Probefahrt ist schnell organisiert",
+     "fr": "Nous grutons cinq jours par semaine : un essai s'organise vite"
+    }
+   },
+   {
+    "image": "/sk/site/home-hero-buy.webp",
+    "caption": {
+     "nl": "Aanbod schepen voor de verkoop",
+     "en": "Boats for sale",
+     "de": "Verkaufsboote im Angebot",
+     "fr": "Bateaux à vendre"
+    }
+   },
+   {
+    "image": "/sk/site/loc-roermond-verkoopterrein.webp",
+    "caption": {
+     "nl": "Schepen zijn makkelijk te betreden via de verkoopsteigers",
+     "en": "Boats are easy to board from the viewing pontoons",
+     "de": "Die Boote sind über die Verkaufsstege leicht zugänglich",
+     "fr": "Les bateaux sont faciles d'accès grâce aux passerelles"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "jachtmakelaardij-zeeland",
+  "branch": true,
+  "name": "Schepenkring Kortgene",
+  "short": "Kortgene",
+  "marina": "Delta Marina",
+  "street": "Veerdam 3",
+  "postcode": "4484 NV",
+  "city": "Kortgene",
+  "province": "Zeeland",
+  "phone": "+31 (0)113 307178",
+  "email": "kortgene@schepenkring.nl",
+  "since": "2010",
+  "lat": 51.5528832,
+  "lng": 3.8097001,
+  "route": "https://www.google.nl/maps/dir//Jachtmakelaardij+Schepenkring+Delta+Marina+Kortgene,+Veerdam+3,+4484+NV+Kortgene/",
+  "hours": {
+   "nl": "Dinsdag t/m zaterdag 9.00–17.00 uur. Zondag en maandag gesloten. Openingstijden kunnen in de wintermaanden afwijken.",
+   "en": "Tuesday to Saturday 9:00–17:00. Closed on Sunday and Monday. Hours may differ in winter.",
+   "de": "Dienstag bis Samstag 9:00–17:00 Uhr. Sonntag und Montag geschlossen. Im Winter können die Zeiten abweichen.",
+   "fr": "Du mardi au samedi de 9 h à 17 h. Fermé le dimanche et le lundi. Horaires différents possibles en hiver."
+  },
+  "hoursTable": {
+   "mon": null,
+   "tue": "09:00-17:00",
+   "wed": "09:00-17:00",
+   "thu": "09:00-17:00",
+   "fri": "09:00-17:00",
+   "sat": "09:00-17:00",
+   "sun": null
+  },
+  "description": {
+   "nl": "Sinds 2010 Schepenkring-vestiging in Delta Marina Kortgene: een moderne familiehaven met ruim 700 ligplaatsen direct aan het Veerse Meer, op een uur rijden van Rotterdam en vlak bij België.",
+   "en": "A Schepenkring branch since 2010 in Delta Marina Kortgene: a modern family marina with over 700 berths right on the Veerse Meer, an hour from Rotterdam and close to Belgium.",
+   "de": "Seit 2010 Schepenkring-Standort in der Delta Marina Kortgene: ein moderner Familienhafen mit über 700 Liegeplätzen direkt am Veerse Meer, eine Stunde von Rotterdam und nahe Belgien.",
+   "fr": "Agence Schepenkring depuis 2010 à la Delta Marina de Kortgene : un port familial moderne de plus de 700 places sur le Veerse Meer, à une heure de Rotterdam et tout près de la Belgique."
+  },
+  "contacts": [
+   {
+    "name": "Jonas Pluym",
+    "role": {
+     "nl": "Jachtmakelaar",
+     "en": "Yacht broker",
+     "de": "Yachtmakler",
+     "fr": "Courtier en yachts"
+    }
+   },
+   {
+    "name": "Evelien Baartmans",
+    "role": {
+     "nl": "Jachtmakelaar",
+     "en": "Yacht broker",
+     "de": "Yachtmaklerin",
+     "fr": "Courtière en yachts"
+    }
+   },
+   {
+    "name": "Vivian",
+    "role": null
+   }
+  ],
+  "card": "/sk/site/loc-kortgene-card.webp",
+  "team": "/sk/site/loc-kortgene-team.webp",
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Meer over Schepenkring Kortgene",
+     "en": "About Schepenkring Kortgene",
+     "de": "Über Schepenkring Kortgene",
+     "fr": "À propos de Schepenkring Kortgene"
+    },
+    "body": [
+     {
+      "nl": "Welkom bij Schepenkring Kortgene, uw betrouwbare partner in jachtbemiddeling. In het sfeervolle Delta Marina in Kortgene staan Jonas, Evelien en Vivian dagelijks voor u klaar. Met hun passie voor watersport en jarenlange ervaring in de jachtmakelaardij begeleiden zij u persoonlijk bij de aan- of verkoop van uw schip. Heldere communicatie en transparantie tussen koper en verkoper staan centraal – essentieel voor een geslaagde transactie.",
+      "en": "Welcome to Schepenkring Kortgene, your reliable partner in yacht brokerage. In the charming Delta Marina in Kortgene, Jonas, Evelien and Vivian are ready to help you every day. With their passion for watersports and years of brokerage experience, they personally guide you through buying or selling your boat. Clear communication and transparency between buyer and seller are central – essential for a successful transaction.",
+      "de": "Willkommen bei Schepenkring Kortgene, Ihrem zuverlässigen Partner in der Yachtvermittlung. In der stimmungsvollen Delta Marina in Kortgene sind Jonas, Evelien und Vivian täglich für Sie da. Mit Leidenschaft für den Wassersport und langjähriger Erfahrung begleiten sie Sie persönlich beim Kauf oder Verkauf Ihres Schiffes. Klare Kommunikation und Transparenz zwischen Käufer und Verkäufer stehen im Mittelpunkt – unerlässlich für eine erfolgreiche Transaktion.",
+      "fr": "Bienvenue chez Schepenkring Kortgene, votre partenaire de confiance en courtage de yachts. Dans la charmante Delta Marina de Kortgene, Jonas, Evelien et Vivian vous accueillent chaque jour. Passionnés de nautisme et forts de longues années d'expérience, ils vous accompagnent personnellement dans l'achat ou la vente de votre bateau. Communication claire et transparence entre acheteur et vendeur sont au cœur de leur démarche – la clé d'une transaction réussie."
+     },
+     {
+      "nl": "Als officiële Schepenkring-vestiging sinds 2010 zijn wij gevestigd in de levendige Delta Marina, met ruim 700 ligplaatsen direct aan het Veerse Meer. Deze moderne familiehaven heeft alle denkbare voorzieningen: een reparatie- en onderhoudswerf, watersportwinkel, restaurant, botenverhuur, tankstation, gratis wifi, kinderboerderij en speeltuin.",
+      "en": "An official Schepenkring branch since 2010, we are based in the lively Delta Marina, with over 700 berths right on the Veerse Meer. This modern family marina has every facility you could wish for: a repair and maintenance yard, chandlery, restaurant, boat rental, fuel station, free Wi-Fi, petting farm and playground.",
+      "de": "Seit 2010 offizieller Schepenkring-Standort, sind wir in der lebhaften Delta Marina mit über 700 Liegeplätzen direkt am Veerse Meer ansässig. Der moderne Familienhafen bietet alle erdenklichen Einrichtungen: Reparatur- und Wartungswerft, Wassersportladen, Restaurant, Bootsverleih, Tankstelle, kostenloses WLAN, Streichelzoo und Spielplatz.",
+      "fr": "Agence officielle Schepenkring depuis 2010, nous sommes installés dans la très animée Delta Marina, qui compte plus de 700 places directement sur le Veerse Meer. Ce port familial moderne offre tous les services : chantier de réparation et d'entretien, accastillage, restaurant, location de bateaux, station-service, Wi-Fi gratuit, mini-ferme et aire de jeux."
+     }
+    ],
+    "image": "/sk/site/loc-kortgene-team.webp"
+   },
+   {
+    "id": "free_berth",
+    "title": {
+     "nl": "Uw schip kosteloos te koop aanbieden",
+     "en": "Offer your boat for sale free of charge",
+     "de": "Ihr Schiff kostenlos zum Verkauf anbieten",
+     "fr": "Proposez votre bateau à la vente gratuitement"
+    },
+    "body": [
+     {
+      "nl": "Uw schip kosteloos te koop aanbieden? Dat kan! Tijdens de verkoopperiode kunt u uw schip in het zomer- of winterseizoen gratis aan onze verkoopsteiger afmeren. Dankzij de centrale ligging – op slechts een uur rijden van Rotterdam en vlak bij België – trekken wij zowel Nederlandse als internationale klanten. De haven is goed bereikbaar met de auto en het openbaar vervoer, wat de kans op een snelle verkoop vergroot.",
+      "en": "Offer your boat for sale free of charge? You can! During the sales period you can moor your boat at our sales pontoon for free in the summer or winter season. Thanks to our central location – just an hour from Rotterdam and close to Belgium – we attract both Dutch and international buyers. The marina is easy to reach by car and public transport, increasing the chance of a quick sale.",
+      "de": "Ihr Schiff kostenlos anbieten? Das geht! Während der Verkaufszeit können Sie Ihr Schiff in der Sommer- oder Wintersaison kostenlos an unserem Verkaufssteg festmachen. Dank der zentralen Lage – nur eine Stunde von Rotterdam und nahe Belgien – ziehen wir niederländische und internationale Kunden an. Der Hafen ist mit Auto und öffentlichen Verkehrsmitteln gut erreichbar, was die Chance auf einen schnellen Verkauf erhöht.",
+      "fr": "Proposer votre bateau gratuitement ? C'est possible ! Pendant la période de vente, vous pouvez l'amarrer gratuitement à notre ponton en saison d'été ou d'hiver. Grâce à notre situation centrale – à une heure de Rotterdam et tout près de la Belgique – nous attirons une clientèle néerlandaise et internationale. Le port est facilement accessible en voiture et en transports en commun, ce qui accélère la vente."
+     },
+     {
+      "nl": "Kortom: Schepenkring Kortgene is dé plek om uw schip te verkopen of uw nieuwe droomboot te vinden.",
+      "en": "In short: Schepenkring Kortgene is the place to sell your boat or find your new dream boat.",
+      "de": "Kurz gesagt: Schepenkring Kortgene ist der Ort, um Ihr Schiff zu verkaufen oder Ihr neues Traumboot zu finden.",
+      "fr": "En bref : Schepenkring Kortgene est l'endroit idéal pour vendre votre bateau ou trouver celui de vos rêves."
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-kortgene-restaurant.webp",
+    "caption": {
+     "nl": "Restaurant en luxe sanitaire voorzieningen",
+     "en": "Restaurant and luxury sanitary facilities",
+     "de": "Restaurant und luxuriöse Sanitäranlagen",
+     "fr": "Restaurant et sanitaires haut de gamme"
+    }
+   },
+   {
+    "image": "/sk/site/loc-kortgene-kraan.webp",
+    "caption": {
+     "nl": "Botenkraan",
+     "en": "Boat crane",
+     "de": "Bootskran",
+     "fr": "Grue à bateaux"
+    }
+   },
+   {
+    "image": "/sk/site/loc-kortgene-terras.webp",
+    "caption": {
+     "nl": "Gezellig terras aan het water",
+     "en": "Cosy waterside terrace",
+     "de": "Gemütliche Terrasse am Wasser",
+     "fr": "Terrasse conviviale au bord de l'eau"
+    }
+   },
+   {
+    "image": "/sk/site/loc-kortgene-werf.webp",
+    "caption": {
+     "nl": "Werf voor onderhoud en stalling",
+     "en": "Yard for maintenance and storage",
+     "de": "Werft für Wartung und Lagerung",
+     "fr": "Chantier d'entretien et d'hivernage"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "jachtmakelaardij-randmeren",
+  "branch": true,
+  "name": "Schepenkring De Randmeren",
+  "short": "Randmeren",
+  "marina": "Jachthaven Flevostrand (Molecaten Park Flevostrand)",
+  "street": "Strandweg 1",
+  "postcode": "8256 RZ",
+  "city": "Biddinghuizen",
+  "province": "Flevoland",
+  "phone": "+31 (0)320 322199",
+  "email": "randmeren@schepenkring.nl",
+  "since": null,
+  "lat": 52.3844569,
+  "lng": 5.6278032,
+  "route": "https://www.google.nl/maps/dir//Schepenkring+Jachtmakelaardij+Sier-Randmeren,+Strandweg+1,+8256+RZ+Biddinghuizen/",
+  "hours": null,
+  "hoursTable": null,
+  "description": {
+   "nl": "In de Blauwe Vlag-jachthaven van Molecaten Park Flevostrand bij Harderwijk, aan de Randmeren. Gespecialiseerd in zeilboten tot circa 10 meter en motorboten van sloep tot luxe kruiser – en de koffie staat klaar.",
+   "en": "Based in the Blue Flag marina of Molecaten Park Flevostrand near Harderwijk, on the Randmeren lakes. Specialised in sailing boats up to about 10 metres and motor boats from sloops to luxury cruisers – and the coffee's on.",
+   "de": "Im Blaue-Flagge-Hafen von Molecaten Park Flevostrand bei Harderwijk an den Randmeren. Spezialisiert auf Segelboote bis etwa 10 Meter und Motorboote von der Sloep bis zum Luxuskreuzer – und der Kaffee steht bereit.",
+   "fr": "Dans le port Pavillon Bleu de Molecaten Park Flevostrand, près de Harderwijk, sur les Randmeren. Spécialiste des voiliers jusqu'à environ 10 mètres et des bateaux à moteur, du sloep au croiseur de luxe – et le café vous attend."
+  },
+  "contacts": [
+   {
+    "name": "Erik Jeuring",
+    "role": {
+     "nl": "Eigenaar (sinds 2024), oprichter zeilschool en bootverhuur De Randmeren",
+     "en": "Owner (since 2024), founder of De Randmeren sailing school and boat rental",
+     "de": "Inhaber (seit 2024), Gründer der Segelschule und Bootsvermietung De Randmeren",
+     "fr": "Propriétaire (depuis 2024), fondateur de l'école de voile et loueur De Randmeren"
+    }
+   }
+  ],
+  "card": "/sk/site/loc-randmeren-card.webp",
+  "team": "/sk/site/loc-randmeren-team.webp",
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Schepenkring De Randmeren",
+     "en": "Schepenkring De Randmeren",
+     "de": "Schepenkring De Randmeren",
+     "fr": "Schepenkring De Randmeren"
+    },
+    "body": [
+     {
+      "nl": "Sinds 2024 heeft Erik Jeuring de Schepenkring-vestiging De Randmeren overgenomen van Leo van Schijndel. Voor Erik hebben boten geen geheimen: dankzij vakanties met het gezin kon hij al varen voordat hij kon lopen. In 2006 startte hij zeilschool en bootverhuur De Randmeren, inmiddels uitgegroeid tot een full-service watersportbedrijf met winkel, onderhoud, tuigage-inspectie en opleidingen voor onder meer zeilen, motorbootvaren en vaarbewijs.",
+      "en": "In 2024 Erik Jeuring took over the Schepenkring De Randmeren branch from Leo van Schijndel. Boats hold no secrets for Erik: thanks to family holidays he could sail before he could walk. In 2006 he founded De Randmeren sailing school and boat rental, which has since grown into a full-service watersports business with a shop, maintenance, rigging inspections and courses in sailing, motor boating and boating licences.",
+      "de": "Seit 2024 führt Erik Jeuring den Schepenkring-Standort De Randmeren, den er von Leo van Schijndel übernommen hat. Boote haben für Erik keine Geheimnisse: Dank Familienurlauben konnte er segeln, bevor er laufen konnte. 2006 gründete er die Segelschule und Bootsvermietung De Randmeren – heute ein Full-Service-Wassersportbetrieb mit Shop, Wartung, Riggprüfung und Kursen für Segeln, Motorbootfahren und Bootsführerschein.",
+      "fr": "En 2024, Erik Jeuring a repris l'agence Schepenkring De Randmeren à Leo van Schijndel. Les bateaux n'ont aucun secret pour lui : grâce aux vacances en famille, il naviguait avant de savoir marcher. En 2006, il a fondé l'école de voile et de location De Randmeren, devenue une entreprise nautique complète avec boutique, entretien, contrôle du gréement et formations à la voile, au bateau à moteur et au permis."
+     },
+     {
+      "nl": "Met de jachtmakelaardij wil De Randmeren u als booteigenaar volledig ontzorgen. Naast aan- en verkoopbemiddeling bieden we tuigcontroles, motorservice, kleine reparaties, poetsen en schoonmaken, het aanbrengen van antifouling en meer. Kortom: van aankoop tot verkoop en alles daartussen.",
+      "en": "With the brokerage, De Randmeren aims to take every worry off boat owners' hands. Besides brokerage for buying and selling, we offer rigging checks, engine servicing, minor repairs, polishing and cleaning, antifouling and more. In short: from purchase to sale and everything in between.",
+      "de": "Mit der Yachtmaklerei möchte De Randmeren Bootseignern alle Sorgen abnehmen. Neben der Kauf- und Verkaufsvermittlung bieten wir Riggchecks, Motorservice, kleine Reparaturen, Polieren und Reinigen, Antifouling und mehr. Kurz: vom Kauf bis zum Verkauf und alles dazwischen.",
+      "fr": "Avec le courtage, De Randmeren veut décharger entièrement les propriétaires. Outre l'intermédiation à l'achat et à la vente, nous proposons contrôle du gréement, entretien moteur, petites réparations, polissage et nettoyage, antifouling et plus encore. Bref : de l'achat à la vente, et tout ce qui se passe entre les deux."
+     },
+     {
+      "nl": "Eriks grote passie is zeilen. Na jaren wedstrijdzeilen op internationaal niveau kent hij in binnen- en buitenland de weg op het water en in de jachthavens. De vestiging is gespecialiseerd in zeilboten tot circa 10 meter en motorboten van kleine sloep tot luxe kruiser, maar alle typen schepen zijn welkom in onze verkoophaven. Schepenkring De Randmeren ligt centraal en is goed bereikbaar vanuit heel Nederland en een groot deel van Duitsland. De koffie staat voor u klaar.",
+      "en": "Sailing is Erik's great passion. After years of international racing, he knows his way around the water and marinas at home and abroad. The branch specialises in sailing boats up to about 10 metres and motor boats from small sloops to luxury cruisers, but all types of boats are welcome in our sales marina. Schepenkring De Randmeren is centrally located and easy to reach from all over the Netherlands and much of Germany. The coffee's ready for you.",
+      "de": "Eriks große Leidenschaft ist das Segeln. Nach Jahren internationaler Regatten kennt er sich im In- und Ausland auf dem Wasser und in den Häfen bestens aus. Der Standort ist auf Segelboote bis etwa 10 Meter und Motorboote von der kleinen Sloep bis zum Luxuskreuzer spezialisiert, doch alle Bootstypen sind in unserem Verkaufshafen willkommen. Schepenkring De Randmeren liegt zentral und ist aus den ganzen Niederlanden und weiten Teilen Deutschlands gut erreichbar. Der Kaffee steht bereit.",
+      "fr": "La voile est la grande passion d'Erik. Après des années de régates internationales, il connaît les plans d'eau et les ports, aux Pays-Bas comme à l'étranger. L'agence est spécialisée dans les voiliers jusqu'à environ 10 mètres et les bateaux à moteur, du petit sloep au croiseur de luxe, mais tous les types de bateaux sont bienvenus. Schepenkring De Randmeren est idéalement situé, facilement accessible de tout le pays et d'une grande partie de l'Allemagne. Le café vous attend."
+     }
+    ],
+    "image": "/sk/site/loc-randmeren-team.webp"
+   },
+   {
+    "id": "marina",
+    "title": {
+     "nl": "Jachthaven Flevostrand",
+     "en": "Flevostrand marina",
+     "de": "Yachthafen Flevostrand",
+     "fr": "Port de Flevostrand"
+    },
+    "body": [
+     {
+      "nl": "De jachthaven van Molecaten Park Flevostrand, vlak bij Harderwijk, is een moderne haven met het Blauwe Vlag-keurmerk (milieuonderscheiding voor schone en veilige jachthavens en stranden) en een perfecte centrale ligging in waterrijk Nederland. Geniet van zeiltochten over de uitgestrekte Randmeren, altijd in de luwte van het land en met een gezellig voormalig Zuiderzeestadje in de buurt om aan te leggen. Terug in de haven wachten comfort, gezelligheid en vermaak.",
+      "en": "The marina of Molecaten Park Flevostrand near Harderwijk is a modern Blue Flag marina (an environmental award for clean and safe marinas and beaches), perfectly located in the heart of the Dutch waterways. Enjoy sailing on the wide Randmeren lakes, always sheltered by land and with a charming former Zuiderzee town nearby to moor at. Back in the marina, comfort, conviviality and entertainment await.",
+      "de": "Der Hafen von Molecaten Park Flevostrand bei Harderwijk ist ein moderner Hafen mit Blauer Flagge (Umweltauszeichnung für saubere und sichere Häfen und Strände) in idealer Lage im wasserreichen Holland. Genießen Sie Segeltörns auf den weiten Randmeren, stets im Schutz des Landes und mit einem gemütlichen ehemaligen Zuiderzee-Städtchen in der Nähe zum Anlegen. Zurück im Hafen erwarten Sie Komfort, Geselligkeit und Unterhaltung.",
+      "fr": "Le port de Molecaten Park Flevostrand, près de Harderwijk, est un port moderne labellisé Pavillon Bleu (distinction environnementale pour les ports et plages propres et sûrs), idéalement situé au cœur des Pays-Bas lacustres. Naviguez sur les vastes Randmeren, toujours à l'abri des terres, avec une charmante ancienne ville du Zuiderzee à proximité pour faire escale. De retour au port, confort, convivialité et loisirs vous attendent."
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-randmeren-drone-1.webp",
+    "caption": {
+     "nl": "Schepenkring Randmeren",
+     "en": "Schepenkring Randmeren",
+     "de": "Schepenkring Randmeren",
+     "fr": "Schepenkring Randmeren"
+    }
+   },
+   {
+    "image": "/sk/site/loc-randmeren-drone-2.webp",
+    "caption": {
+     "nl": "Jachthaven Flevostrand",
+     "en": "Flevostrand marina",
+     "de": "Yachthafen Flevostrand",
+     "fr": "Port de Flevostrand"
+    }
+   },
+   {
+    "image": "/sk/site/loc-randmeren-flevostrand-4.webp",
+    "caption": {
+     "nl": "Verkoopsteiger",
+     "en": "Sales pontoon",
+     "de": "Verkaufssteg",
+     "fr": "Ponton de vente"
+    }
+   },
+   {
+    "image": "/sk/site/loc-verkoopsteiger.webp",
+    "caption": {
+     "nl": "Steiger",
+     "en": "Pontoon",
+     "de": "Steg",
+     "fr": "Ponton"
+    }
+   },
+   {
+    "image": "/sk/site/loc-randmeren-flevostrand-kraan.webp",
+    "caption": {
+     "nl": "Eigen kraan in jachthaven Flevostrand",
+     "en": "Own crane at Flevostrand marina",
+     "de": "Eigener Kran im Hafen Flevostrand",
+     "fr": "Grue du port de Flevostrand"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "jachtmakelaardij-dordrecht",
+  "branch": true,
+  "name": "Schepenkring Dordrecht",
+  "short": "Dordrecht",
+  "marina": "Jachthaven Westergoot",
+  "street": "Baanhoekweg 1b",
+  "postcode": "3313 LA",
+  "city": "Dordrecht",
+  "province": "Zuid-Holland",
+  "phone": "+31 (0)78 6165201",
+  "email": "dordrecht@schepenkring.nl",
+  "since": "2020",
+  "lat": 51.8142837,
+  "lng": 4.7245519,
+  "route": "https://www.google.com/maps/dir//Jachthaven+Westergoot+Dordrecht+-+Biesbosch,+Baanhoekweg+1b,+3313+LA+Dordrecht/",
+  "hours": {
+   "nl": "7 dagen per week geopend van 8.30 tot 17.00 uur.",
+   "en": "Open 7 days a week from 8:30 to 17:00.",
+   "de": "7 Tage die Woche von 8:30 bis 17:00 Uhr geöffnet.",
+   "fr": "Ouvert 7 jours sur 7 de 8 h 30 à 17 h."
+  },
+  "hoursTable": {
+   "mon": "08:30-17:00",
+   "tue": "08:30-17:00",
+   "wed": "08:30-17:00",
+   "thu": "08:30-17:00",
+   "fri": "08:30-17:00",
+   "sat": "08:30-17:00",
+   "sun": "08:30-17:00"
+  },
+  "description": {
+   "nl": "Sinds 2020 Schepenkring-vestiging in Jachthaven Westergoot, met plaats voor ruim 500 schepen, tussen de Hollandse Biesbosch en de historische binnenstad van Dordrecht.",
+   "en": "A Schepenkring branch since 2020 in Jachthaven Westergoot, with room for over 500 boats, between the Hollandse Biesbosch national park and Dordrecht's historic centre.",
+   "de": "Seit 2020 Schepenkring-Standort im Yachthafen Westergoot mit Platz für über 500 Schiffe, zwischen dem Nationalpark Hollandse Biesbosch und der historischen Altstadt von Dordrecht.",
+   "fr": "Agence Schepenkring depuis 2020 au port de Westergoot, qui accueille plus de 500 bateaux, entre le parc national de la Hollandse Biesbosch et le centre historique de Dordrecht."
+  },
+  "contacts": [
+   {
+    "name": "Joseph",
+    "role": null
+   },
+   {
+    "name": "Peter",
+    "role": null
+   },
+   {
+    "name": "Jari van Geenen",
+    "role": null
+   }
+  ],
+  "card": "/sk/site/loc-dordrecht-card.webp",
+  "team": "/sk/site/loc-dordrecht-team.webp",
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Meer over Schepenkring Dordrecht",
+     "en": "About Schepenkring Dordrecht",
+     "de": "Über Schepenkring Dordrecht",
+     "fr": "À propos de Schepenkring Dordrecht"
+    },
+    "body": [
+     {
+      "nl": "Bij Jachtmakelaardij Dordrecht staan Joseph, Peter en Jari van Geenen voor u klaar om uw schip te verkopen of u te helpen bij de zoektocht naar uw nieuwe schip. Sinds 1 januari 2020 zijn wij een Schepenkring-vestiging.",
+      "en": "At Jachtmakelaardij Dordrecht, Joseph, Peter and Jari van Geenen are ready to sell your boat or help you find your next one. We have been a Schepenkring branch since 1 January 2020.",
+      "de": "Bei Jachtmakelaardij Dordrecht sind Joseph, Peter und Jari van Geenen für Sie da, um Ihr Schiff zu verkaufen oder Ihnen bei der Suche nach Ihrem neuen Schiff zu helfen. Seit dem 1. Januar 2020 sind wir ein Schepenkring-Standort.",
+      "fr": "Chez Jachtmakelaardij Dordrecht, Joseph, Peter et Jari van Geenen sont à votre disposition pour vendre votre bateau ou vous aider à trouver le prochain. Nous sommes une agence Schepenkring depuis le 1er janvier 2020."
+     },
+     {
+      "nl": "Sinds 1989 zijn wij eigenaar van Jachthaven Westergoot, met plaats voor ruim 500 schepen. Door de ligging is de haven een uitstekende uitvalsbasis, met alle faciliteiten (kraan, bootservice, bunkersteiger) op steenworp afstand. Westergoot is de ideale ligplaats voor uw motorboot: precies tussen de Hollandse Biesbosch en de historische binnenstad van Dordrecht, en bovendien centraal ten opzichte van de Brabantse Biesbosch en de rest van Nederland.",
+      "en": "We have owned Jachthaven Westergoot since 1989, with room for over 500 boats. Its location makes the marina an excellent base, with every facility (crane, boat service, fuel berth) close at hand. Westergoot is the ideal berth for your motor boat: right between the Hollandse Biesbosch and Dordrecht's historic city centre, and central to the Brabantse Biesbosch and the rest of the Netherlands.",
+      "de": "Seit 1989 gehört uns der Yachthafen Westergoot mit Platz für über 500 Schiffe. Durch seine Lage ist der Hafen ein hervorragender Ausgangspunkt, mit allen Einrichtungen (Kran, Bootsservice, Tankstelle) in unmittelbarer Nähe. Westergoot ist der ideale Liegeplatz für Ihr Motorboot: genau zwischen der Hollandse Biesbosch und der historischen Altstadt von Dordrecht und zentral zur Brabantse Biesbosch und zum Rest der Niederlande.",
+      "fr": "Nous sommes propriétaires du port de Westergoot depuis 1989, qui accueille plus de 500 bateaux. Sa situation en fait une excellente base, avec tous les services (grue, entretien, ponton carburant) à deux pas. Westergoot est la place idéale pour votre bateau à moteur : entre la Hollandse Biesbosch et le centre historique de Dordrecht, et au centre de la Brabantse Biesbosch et du reste du pays."
+     },
+     {
+      "nl": "Een prima vertrekpunt voor de mooiste tochten. De haven is goed bereikbaar met de auto en het openbaar vervoer – de stadsbus stopt voor de deur – en de binnenstad van Dordrecht is dichtbij. Winkels en restaurants liggen op loopafstand.",
+      "en": "A perfect starting point for wonderful trips. The marina is easy to reach by car and public transport – the city bus stops right outside – and Dordrecht's centre is close by, with shops and restaurants within walking distance.",
+      "de": "Ein idealer Ausgangspunkt für schöne Touren. Der Hafen ist mit Auto und öffentlichen Verkehrsmitteln gut erreichbar – der Stadtbus hält vor der Tür –, und die Altstadt von Dordrecht ist nah. Geschäfte und Restaurants sind zu Fuß erreichbar.",
+      "fr": "Un point de départ parfait pour de belles sorties. Le port est facilement accessible en voiture et en transports en commun – le bus urbain s'arrête devant – et le centre de Dordrecht est tout proche, avec boutiques et restaurants accessibles à pied."
+     }
+    ],
+    "image": "/sk/site/loc-dordrecht-team.webp"
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-dordrecht-drone.webp",
+    "caption": {
+     "nl": "Schepenkring Dordrecht in Jachthaven Westergoot",
+     "en": "Schepenkring Dordrecht at Jachthaven Westergoot",
+     "de": "Schepenkring Dordrecht im Yachthafen Westergoot",
+     "fr": "Schepenkring Dordrecht au port de Westergoot"
+    }
+   },
+   {
+    "image": "/sk/site/loc-dordrecht-verkoopsteiger.webp",
+    "caption": {
+     "nl": "Verkoopsteiger Dordrecht",
+     "en": "Sales pontoon Dordrecht",
+     "de": "Verkaufssteg Dordrecht",
+     "fr": "Ponton de vente de Dordrecht"
+    }
+   },
+   {
+    "image": "/sk/site/loc-dordrecht-ligplaatsen.webp",
+    "caption": {
+     "nl": "Royale ligplaatsen voor verkoopschepen",
+     "en": "Generous berths for boats for sale",
+     "de": "Großzügige Liegeplätze für Verkaufsboote",
+     "fr": "Places généreuses pour les bateaux à vendre"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "jachtmakelaardij-heeg",
+  "branch": true,
+  "name": "Schepenkring Heeg",
+  "short": "Heeg",
+  "marina": "Ottenhome Heeg (Jachthaven Heeg)",
+  "street": "Draei 3",
+  "postcode": "8621 CZ",
+  "city": "Heeg",
+  "province": "Friesland",
+  "phone": "+31 (0)515 442898",
+  "email": "heeg@schepenkring.nl",
+  "since": "2025",
+  "lat": 52.9768589,
+  "lng": 5.6136901,
+  "route": "https://maps.google.com/maps/dir//Ottenhome+Heeg+It+Butlan+2+8621+DV+Heeg/",
+  "hours": {
+   "nl": "Maandag t/m zondag 9.00–17.00 uur, vrijdag tot 21.00 uur.",
+   "en": "Monday to Sunday 9:00–17:00, Friday until 21:00.",
+   "de": "Montag bis Sonntag 9:00–17:00 Uhr, freitags bis 21:00 Uhr.",
+   "fr": "Du lundi au dimanche de 9 h à 17 h, le vendredi jusqu'à 21 h."
+  },
+  "hoursTable": {
+   "mon": "09:00-17:00",
+   "tue": "09:00-17:00",
+   "wed": "09:00-17:00",
+   "thu": "09:00-17:00",
+   "fri": "09:00-21:00",
+   "sat": "09:00-17:00",
+   "sun": "09:00-17:00"
+  },
+  "description": {
+   "nl": "Sinds najaar 2025 de eerste Schepenkring-vestiging in Friesland, bij Ottenhome Heeg aan het Heegermeer – het kloppend hart van de Friese watersport. Verkoop vanaf de verkoopsteiger en uit de overdekte stalling.",
+   "en": "Since autumn 2025 Schepenkring's first branch in Friesland, at Ottenhome Heeg on the Heegermeer – the beating heart of Frisian watersports. Boats are sold from the sales pontoon and from covered storage.",
+   "de": "Seit Herbst 2025 der erste Schepenkring-Standort in Friesland, bei Ottenhome Heeg am Heegermeer – dem Herzen des friesischen Wassersports. Verkauf vom Verkaufssteg und aus der überdachten Halle.",
+   "fr": "Depuis l'automne 2025, la première agence Schepenkring en Frise, à Ottenhome Heeg sur le Heegermeer – le cœur battant du nautisme frison. Vente depuis le ponton et depuis l'hivernage couvert."
+  },
+  "contacts": [
+   {
+    "name": "Jan IJben",
+    "role": {
+     "nl": "Algemeen directeur Ottenhome Heeg, jachtmakelaar",
+     "en": "Managing director of Ottenhome Heeg, yacht broker",
+     "de": "Geschäftsführer von Ottenhome Heeg, Yachtmakler",
+     "fr": "Directeur général d'Ottenhome Heeg, courtier en yachts"
+    }
+   },
+   {
+    "name": "Jochum van Tuinen",
+    "role": {
+     "nl": "Jachtmakelaar",
+     "en": "Yacht broker",
+     "de": "Yachtmakler",
+     "fr": "Courtier en yachts"
+    }
+   }
+  ],
+  "card": "/sk/site/loc-heeg-card.webp",
+  "team": "/sk/site/loc-heeg-team.webp",
+  "sections": [
+   {
+    "id": "about",
+    "title": {
+     "nl": "Meer over Schepenkring Heeg",
+     "en": "About Schepenkring Heeg",
+     "de": "Über Schepenkring Heeg",
+     "fr": "À propos de Schepenkring Heeg"
+    },
+    "body": [
+     {
+      "nl": "Welkom bij Schepenkring Heeg, gevestigd bij Ottenhome Heeg aan het prachtige Heegermeer, het kloppend hart van de Friese watersport. Wij zijn Jan IJben en Jochum van Tuinen, uw jachtmakelaars in Friesland. Samen delen we een grote passie voor het water en begeleiden we u graag bij de verkoop of aankoop van uw schip.",
+      "en": "Welcome to Schepenkring Heeg, located at Ottenhome Heeg on the beautiful Heegermeer, the beating heart of Frisian watersports. We are Jan IJben and Jochum van Tuinen, your yacht brokers in Friesland. We share a great passion for the water and are happy to guide you in selling or buying your boat.",
+      "de": "Willkommen bei Schepenkring Heeg bei Ottenhome Heeg am wunderschönen Heegermeer, dem Herzen des friesischen Wassersports. Wir sind Jan IJben und Jochum van Tuinen, Ihre Yachtmakler in Friesland. Wir teilen eine große Leidenschaft für das Wasser und begleiten Sie gern beim Verkauf oder Kauf Ihres Schiffes.",
+      "fr": "Bienvenue chez Schepenkring Heeg, à Ottenhome Heeg sur le magnifique Heegermeer, cœur battant du nautisme frison. Nous sommes Jan IJben et Jochum van Tuinen, vos courtiers en Frise. Nous partageons une grande passion pour l'eau et vous accompagnons volontiers dans la vente ou l'achat de votre bateau."
+     },
+     {
+      "nl": "Jan is algemeen directeur van Ottenhome Heeg en al jarenlang actief in de watersportbranche. Jochum heeft ruime ervaring in de jachtmakelaardij en staat bekend om zijn nuchtere aanpak, vakkennis en betrokkenheid bij zowel koper als verkoper. Sinds het najaar van 2025 maken wij met trots deel uit van het Schepenkring-netwerk. Zo combineren we onze lokale kennis en faciliteiten met het landelijke bereik en de betrouwbaarheid van Schepenkring – als eerste Schepenkring-vestiging in Friesland.",
+      "en": "Jan is managing director of Ottenhome Heeg and has been active in the watersports industry for many years. Jochum has extensive brokerage experience and is known for his down-to-earth approach, expertise and commitment to buyer and seller alike. Since autumn 2025 we have proudly been part of the Schepenkring network, combining our local knowledge and facilities with Schepenkring's national reach and reliability – as the first Schepenkring branch in Friesland.",
+      "de": "Jan ist Geschäftsführer von Ottenhome Heeg und seit vielen Jahren in der Wassersportbranche tätig. Jochum hat viel Erfahrung in der Yachtvermittlung und ist bekannt für seine bodenständige Art, sein Fachwissen und sein Engagement für Käufer und Verkäufer. Seit Herbst 2025 sind wir stolzer Teil des Schepenkring-Netzwerks und verbinden unser lokales Wissen und unsere Einrichtungen mit der landesweiten Reichweite und Zuverlässigkeit von Schepenkring – als erster Schepenkring-Standort in Friesland.",
+      "fr": "Jan est directeur général d'Ottenhome Heeg et actif dans le secteur nautique depuis de nombreuses années. Jochum possède une vaste expérience du courtage et est reconnu pour son pragmatisme, son expertise et son engagement envers l'acheteur comme le vendeur. Depuis l'automne 2025, nous faisons fièrement partie du réseau Schepenkring, alliant notre connaissance locale et nos installations à la portée nationale et à la fiabilité de Schepenkring – première agence Schepenkring en Frise."
+     }
+    ],
+    "image": "/sk/site/loc-heeg-team.webp"
+   },
+   {
+    "id": "sell",
+    "title": {
+     "nl": "Verkoop vanaf onze haven in Heeg",
+     "en": "Selling from our marina in Heeg",
+     "de": "Verkauf aus unserem Hafen in Heeg",
+     "fr": "Vendre depuis notre port de Heeg"
+    },
+    "body": [
+     {
+      "nl": "Onze haven ligt vlak aan het Heegermeer, een unieke locatie waar dagelijks watersporters, huurders en passanten langskomen. Daardoor krijgt uw schip maximale zichtbaarheid. Wij verkopen boten vanaf onze verkoopsteiger en vanuit de overdekte stalling.",
+      "en": "Our marina lies right on the Heegermeer, a unique spot visited every day by boaters, charter guests and passers-by – giving your boat maximum visibility. We sell boats from our sales pontoon and from covered storage.",
+      "de": "Unser Hafen liegt direkt am Heegermeer, einem einzigartigen Ort, an dem täglich Wassersportler, Charterkunden und Passanten vorbeikommen – maximale Sichtbarkeit für Ihr Schiff. Wir verkaufen Boote vom Verkaufssteg und aus der überdachten Halle.",
+      "fr": "Notre port se trouve au bord du Heegermeer, un lieu unique où passent chaque jour plaisanciers, locataires et visiteurs – une visibilité maximale pour votre bateau. Nous vendons depuis notre ponton et depuis l'hivernage couvert."
+     },
+     {
+      "nl": "Of u nu uw schip wilt verkopen of op zoek bent naar een nieuw avontuur op het water: bij Schepenkring Heeg bent u in vertrouwde handen. U bent van harte welkom in Heeg voor een kennismaking en om ons actuele aanbod te bekijken.",
+      "en": "Whether you want to sell your boat or are looking for a new adventure on the water, you're in safe hands at Schepenkring Heeg. You're warmly welcome in Heeg to meet us and view our current boats for sale.",
+      "de": "Ob Sie Ihr Schiff verkaufen oder ein neues Abenteuer auf dem Wasser suchen: Bei Schepenkring Heeg sind Sie in guten Händen. Besuchen Sie uns gern in Heeg zum Kennenlernen und um unser aktuelles Angebot anzusehen.",
+      "fr": "Que vous vendiez votre bateau ou cherchiez une nouvelle aventure sur l'eau, vous êtes entre de bonnes mains chez Schepenkring Heeg. Venez nous rencontrer à Heeg et découvrir nos bateaux à vendre."
+     }
+    ],
+    "bullets": [
+     {
+      "nl": "Kraanmogelijkheden voor onderhoud, transport en stalling",
+      "en": "Crane facilities for maintenance, transport and storage",
+      "de": "Kranmöglichkeiten für Wartung, Transport und Lagerung",
+      "fr": "Grutage pour l'entretien, le transport et l'hivernage"
+     },
+     {
+      "nl": "Seizoensligplaatsen in onze eigen haven, vlak bij het Heegermeer",
+      "en": "Seasonal berths in our own marina, close to the Heegermeer",
+      "de": "Saisonliegeplätze im eigenen Hafen, nahe dem Heegermeer",
+      "fr": "Places saisonnières dans notre port, près du Heegermeer"
+     },
+     {
+      "nl": "Specialist in onderhoud en reparatie, waaronder schilderwerk, polyesterreparaties en motoronderhoud",
+      "en": "Maintenance and repair specialists, including paintwork, GRP repairs and engine servicing",
+      "de": "Spezialisiert auf Wartung und Reparatur, u. a. Lackierung, GFK-Reparaturen und Motorwartung",
+      "fr": "Spécialiste de l'entretien et des réparations : peinture, réparations polyester, entretien moteur"
+     }
+    ]
+   }
+  ],
+  "gallery": [
+   {
+    "image": "/sk/site/loc-heeg-1.webp",
+    "caption": {
+     "nl": "Schepenkring Heeg",
+     "en": "Schepenkring Heeg",
+     "de": "Schepenkring Heeg",
+     "fr": "Schepenkring Heeg"
+    }
+   },
+   {
+    "image": "/sk/site/loc-heeg-2.webp",
+    "caption": {
+     "nl": "Schepenkring Heeg",
+     "en": "Schepenkring Heeg",
+     "de": "Schepenkring Heeg",
+     "fr": "Schepenkring Heeg"
+    }
+   },
+   {
+    "image": "/sk/site/loc-heeg-3.webp",
+    "caption": {
+     "nl": "Schepenkring Heeg",
+     "en": "Schepenkring Heeg",
+     "de": "Schepenkring Heeg",
+     "fr": "Schepenkring Heeg"
+    }
+   }
+  ]
+ },
+ {
+  "slug": "vereniging-schepenkring",
+  "branch": false,
+  "name": "Vereniging Schepenkring Yachtbrokers",
+  "short": "Vereniging",
+  "marina": null,
+  "street": "Parkhaven 3",
+  "postcode": "8242 PE",
+  "city": "Lelystad",
+  "province": "Flevoland",
+  "phone": "+31 (0)320 711340",
+  "email": "lelystad@schepenkring.nl",
+  "since": "1988",
+  "lat": 52.5326309,
+  "lng": 5.441987,
+  "route": null,
+  "hours": null,
+  "hoursTable": null,
+  "description": {
+   "nl": "In 1987 namen vijf zelfstandige jachtmakelaars het initiatief tot de Vereniging Schepenkring Nederland, opgericht op 1 augustus 1988. Vandaag bundelen 7 zelfstandige makelaars hun krachten in promotie, kennis en aanbod, met behoud van volledige zelfstandigheid.",
+   "en": "In 1987 five independent yacht brokers took the initiative for the Schepenkring Netherlands association, founded on 1 August 1988. Today 7 independent brokers join forces in marketing, knowledge and boats for sale while remaining fully independent.",
+   "de": "1987 ergriffen fünf unabhängige Yachtmakler die Initiative zum Verein Schepenkring Nederland, gegründet am 1. August 1988. Heute bündeln 7 unabhängige Makler ihre Kräfte in Vermarktung, Wissen und Angebot – bei voller Selbstständigkeit.",
+   "fr": "En 1987, cinq courtiers indépendants ont pris l'initiative de l'association Schepenkring Nederland, fondée le 1er août 1988. Aujourd'hui, 7 courtiers indépendants unissent leurs forces en marketing, savoir-faire et offre, tout en restant pleinement indépendants."
+  },
+  "contacts": [],
+  "card": "/sk/site/loc-vereniging-card.webp",
+  "team": null,
+  "sections": [
+   {
+    "id": "history",
+    "title": {
+     "nl": "Vereniging Schepenkring Yachtbrokers",
+     "en": "Schepenkring Yachtbrokers Association",
+     "de": "Verein Schepenkring Yachtbrokers",
+     "fr": "Association Schepenkring Yachtbrokers"
+    },
+    "body": [
+     {
+      "nl": "In 1987 namen vijf zelfstandige ondernemers het initiatief dat zou leiden tot de oprichting van de Vereniging Schepenkring Nederland. Het waren allemaal ondernemers met de bemiddeling bij de verkoop van jachten als hoofdactiviteit. Zij vroegen zich af of het mogelijk was de krachten te bundelen met behoud van volledige zelfstandigheid en zeggenschap over het eigen bedrijf: samen optrekken in promotie, marktbewerking, beursbezoek en uitstraling. Na een aantal fundamentele afspraken was de oprichting van de Vereniging Schepenkring Nederland op 1 augustus 1988 een feit.",
+      "en": "In 1987 five independent entrepreneurs took the initiative that would lead to the founding of the Schepenkring Netherlands association. All of them had yacht brokerage as their core business. They asked themselves whether they could join forces while keeping full independence and control over their own companies – working together on promotion, marketing, boat shows and public image. After a number of fundamental agreements, the Schepenkring Netherlands association was founded on 1 August 1988.",
+      "de": "1987 ergriffen fünf unabhängige Unternehmer die Initiative, die zur Gründung des Vereins Schepenkring Nederland führte. Alle hatten die Vermittlung beim Yachtverkauf als Kerngeschäft. Sie fragten sich, ob sie ihre Kräfte bündeln und dabei volle Selbstständigkeit und Entscheidungsfreiheit im eigenen Betrieb behalten könnten – gemeinsam bei Werbung, Marktbearbeitung, Messen und Außenauftritt. Nach einigen grundlegenden Vereinbarungen wurde der Verein Schepenkring Nederland am 1. August 1988 gegründet.",
+      "fr": "En 1987, cinq entrepreneurs indépendants ont lancé l'initiative qui allait donner naissance à l'association Schepenkring Nederland. Tous avaient le courtage de yachts pour activité principale. Ils se sont demandé s'il était possible d'unir leurs forces tout en conservant leur pleine indépendance et la maîtrise de leur entreprise : ensemble pour la promotion, la prospection, les salons et l'image. Après quelques accords fondamentaux, l'association Schepenkring Nederland voyait le jour le 1er août 1988."
+     },
+     {
+      "nl": "Schepenkring is een samenwerkingsverband van 7 zelfstandige makelaars. In de loop der jaren is een unieke samenwerking ontstaan, waarin kennis en aanbod over heel Nederland worden gedeeld. Wetgeving en regels veranderen; door samen te werken blijft de kennis optimaal en kunnen we tijdig op veranderingen inspelen. Zo is ook één goed doordachte gezamenlijke website mogelijk, met veel aandacht voor vindbaarheid en online marketing.",
+      "en": "Schepenkring is a partnership of 7 independent brokers. Over the years a unique cooperation has developed in which knowledge and boats for sale are shared across the Netherlands. Laws and regulations change; by working together we keep our knowledge sharp and can respond to changes in good time. It also makes a single, well-designed shared website possible, with a strong focus on search visibility and online marketing.",
+      "de": "Schepenkring ist ein Verbund von 7 unabhängigen Maklern. Im Laufe der Jahre ist eine einzigartige Zusammenarbeit entstanden, in der Wissen und Angebot in den ganzen Niederlanden geteilt werden. Gesetze und Regeln ändern sich; durch die Zusammenarbeit bleibt das Wissen auf dem neuesten Stand und wir können rechtzeitig reagieren. Das ermöglicht auch eine gemeinsame, durchdachte Website mit viel Augenmerk auf Auffindbarkeit und Online-Marketing.",
+      "fr": "Schepenkring est un réseau de 7 courtiers indépendants. Au fil des ans s'est développée une coopération unique, où savoir-faire et offre sont partagés dans tout le pays. Les lois et règles évoluent ; en travaillant ensemble, nous restons à la pointe et anticipons les changements. Cela permet aussi un site commun bien conçu, très attentif au référencement et au marketing en ligne."
+     }
+    ]
+   },
+   {
+    "id": "special",
+    "title": {
+     "nl": "Wat maakt ruim 35 jaar Schepenkring zo bijzonder?",
+     "en": "What makes over 35 years of Schepenkring so special?",
+     "de": "Was macht über 35 Jahre Schepenkring so besonders?",
+     "fr": "Qu'est-ce qui rend plus de 35 ans de Schepenkring si particuliers ?"
+    },
+    "body": [],
+    "bullets": [
+     {
+      "nl": "Ruim 35 jaar ervaring en expertise",
+      "en": "Over 35 years of experience and expertise",
+      "de": "Über 35 Jahre Erfahrung und Expertise",
+      "fr": "Plus de 35 ans d'expérience et d'expertise"
+     },
+     {
+      "nl": "Alle 7 vestigingen met eigen verkoopsteiger",
+      "en": "All 7 branches with their own sales pontoon",
+      "de": "Alle 7 Standorte mit eigenem Verkaufssteg",
+      "fr": "Les 7 agences disposent de leur ponton de vente"
+     },
+     {
+      "nl": "Eigen Schepenkring-magazine met het volledige aanbod",
+      "en": "Our own Schepenkring magazine featuring all boats for sale",
+      "de": "Eigenes Schepenkring-Magazin mit dem kompletten Angebot",
+      "fr": "Notre magazine Schepenkring avec toute l'offre"
+     },
+     {
+      "nl": "Alle vestigingen zijn HISWA-lid",
+      "en": "All branches are HISWA members",
+      "de": "Alle Standorte sind HISWA-Mitglied",
+      "fr": "Toutes les agences sont membres de la HISWA"
+     },
+     {
+      "nl": "Bundeling van krachten",
+      "en": "Joining forces",
+      "de": "Gebündelte Kräfte",
+      "fr": "L'union fait la force"
+     },
+     {
+      "nl": "Gevestigd in centrale, drukbezochte havens",
+      "en": "Located in central, busy marinas",
+      "de": "In zentralen, gut besuchten Häfen",
+      "fr": "Implantées dans des ports centraux et fréquentés"
+     },
+     {
+      "nl": "Veilige financiële afhandeling",
+      "en": "Secure financial settlement",
+      "de": "Sichere finanzielle Abwicklung",
+      "fr": "Règlement financier sécurisé"
+     },
+     {
+      "nl": "Uitgebreide informatie en fotoreportage",
+      "en": "Detailed information and photo reports",
+      "de": "Ausführliche Informationen und Fotoreportagen",
+      "fr": "Informations détaillées et reportages photo"
+     },
+     {
+      "nl": "Zeer actief op internet en social media",
+      "en": "Very active online and on social media",
+      "de": "Sehr aktiv im Internet und in sozialen Medien",
+      "fr": "Très actifs sur internet et les réseaux sociaux"
+     },
+     {
+      "nl": "Scherpe courtage",
+      "en": "Competitive commission",
+      "de": "Faire Provision",
+      "fr": "Commission avantageuse"
+     }
+    ]
+   },
+   {
+    "id": "sell",
+    "title": {
+     "nl": "Verkoop uw boot bij Schepenkring Yachtbrokers",
+     "en": "Sell your boat with Schepenkring Yachtbrokers",
+     "de": "Verkaufen Sie Ihr Boot mit Schepenkring Yachtbrokers",
+     "fr": "Vendez votre bateau avec Schepenkring Yachtbrokers"
+    },
+    "body": [
+     {
+      "nl": "Zaken doen met een jachtmakelaar kan u veel geld besparen. Bij de inname van de boot spreken we een eerlijke, marktconforme prijs af, zodat u kunt verwachten dat de boot binnen een redelijke termijn wordt verkocht en extra kosten voor onderhoud, verzekering en ligplaats beperkt blijven. De makelaar neemt u veel werk uit handen: u hoeft niet zelf te adverteren of kopers te ontvangen voor bezichtigingen en proefvaarten – dat doet de makelaar professioneel en zonder emotionele binding. Bovendien kunt u rekenen op goede contracten en een correcte financiële afwikkeling.",
+      "en": "Doing business with a yacht broker can save you a lot of money. When we take your boat on, we agree a fair market price, so you can expect it to sell within a reasonable time and keep extra costs for maintenance, insurance and berthing to a minimum. The broker takes a lot of work off your hands: no need to advertise yourself or receive buyers for viewings and sea trials – the broker does that professionally and without emotional attachment. You can also count on sound contracts and correct financial settlement.",
+      "de": "Mit einem Yachtmakler können Sie viel Geld sparen. Bei der Aufnahme des Bootes vereinbaren wir einen fairen, marktgerechten Preis, sodass Sie mit einem Verkauf in angemessener Zeit rechnen können und zusätzliche Kosten für Wartung, Versicherung und Liegeplatz gering bleiben. Der Makler nimmt Ihnen viel Arbeit ab: Sie müssen weder selbst inserieren noch Käufer zu Besichtigungen und Probefahrten empfangen – das erledigt der Makler professionell und ohne emotionale Bindung. Zudem können Sie sich auf gute Verträge und eine korrekte finanzielle Abwicklung verlassen.",
+      "fr": "Passer par un courtier peut vous faire économiser beaucoup. Dès la prise en charge, nous fixons un prix juste et conforme au marché : votre bateau devrait se vendre dans un délai raisonnable et les frais d'entretien, d'assurance et de port restent limités. Le courtier vous décharge de nombreuses tâches : pas d'annonces à gérer ni d'acheteurs à recevoir pour les visites et essais – il s'en charge avec professionnalisme et sans attachement émotionnel. Vous bénéficiez en outre de contrats solides et d'un règlement financier rigoureux."
+     },
+     {
+      "nl": "De grote meerwaarde van ons concept is de combinatie van expertise, marketing en technische kennis. Door ruim 35 jaar samenwerking en regelmatig overleg delen we die met elkaar – en daar profiteert u van. U loopt minder risico en kunt met vertrouwen uw boot kopen of verkopen via Schepenkring Yachtbrokers.",
+      "en": "The great added value of our concept is the combination of expertise, marketing and technical knowledge. Thanks to more than 35 years of cooperation and regular meetings we share it with each other – and you benefit. You run less risk and can buy or sell your boat with confidence through Schepenkring Yachtbrokers.",
+      "de": "Der große Mehrwert unseres Konzepts ist die Verbindung von Expertise, Marketing und technischem Wissen. Durch über 35 Jahre Zusammenarbeit und regelmäßigen Austausch teilen wir dieses Wissen – davon profitieren Sie. Sie gehen weniger Risiko ein und können Ihr Boot über Schepenkring Yachtbrokers mit Vertrauen kaufen oder verkaufen.",
+      "fr": "La grande valeur ajoutée de notre concept réside dans l'alliance de l'expertise, du marketing et des connaissances techniques. Plus de 35 ans de coopération et des rencontres régulières nous permettent de les partager – et vous en profitez. Vous prenez moins de risques et pouvez acheter ou vendre votre bateau en toute confiance avec Schepenkring Yachtbrokers."
+     }
+    ],
+    "image": "/sk/site/loc-vereniging.webp"
+   },
+   {
+    "id": "buy",
+    "title": {
+     "nl": "Koop uw boot bij Schepenkring Yachtbrokers",
+     "en": "Buy your boat from Schepenkring Yachtbrokers",
+     "de": "Kaufen Sie Ihr Boot bei Schepenkring Yachtbrokers",
+     "fr": "Achetez votre bateau chez Schepenkring Yachtbrokers"
+    },
+    "body": [
+     {
+      "nl": "Met meer dan 400 schepen in de verkoop – zeilboten, motorboten, plat- en rondbodems, traditionele schepen en ex-beroepsvaart – is het aanbod ruim en gevarieerd. Wij streven ernaar alle schepen in onze havens te bezichtigen te hebben. Elke Schepenkring-makelaar heeft een eigen verkoophaven of verkoopsteiger; dat maakt bezichtigen een stuk eenvoudiger en waarborgt de privacy van koper én verkoper.",
+      "en": "With more than 400 boats for sale – sailing boats, motor boats, flat- and round-bottomed boats, traditional vessels and ex-commercial craft – the choice is wide and varied. We aim to have every boat available for viewing in our marinas. Every Schepenkring broker has their own sales marina or pontoon, which makes viewing much easier and protects the privacy of buyer and seller alike.",
+      "de": "Mit über 400 Booten im Verkauf – Segelboote, Motorboote, Platt- und Rundbodenschiffe, traditionelle Schiffe und ehemalige Berufsschiffe – ist das Angebot groß und vielfältig. Wir möchten alle Boote in unseren Häfen besichtigbar haben. Jeder Schepenkring-Makler hat einen eigenen Verkaufshafen oder -steg; das erleichtert Besichtigungen und schützt die Privatsphäre von Käufer und Verkäufer.",
+      "fr": "Avec plus de 400 bateaux à vendre – voiliers, bateaux à moteur, bateaux à fond plat et à fond rond, bateaux traditionnels et anciens bateaux professionnels – le choix est large et varié. Nous veillons à ce que tous les bateaux puissent être visités dans nos ports. Chaque courtier Schepenkring dispose de son port ou ponton de vente, ce qui facilite les visites et préserve la vie privée de l'acheteur comme du vendeur."
+     },
+     {
+      "nl": "Dankzij onze nauwe samenwerking en gezamenlijke website verwijzen we u tijdens een bezoek aan een vestiging gemakkelijk door naar een andere Schepenkring-makelaar als daar uw droomboot ligt. U krijgt gratis advies op maat: zoekt u een comfortabele boot, een snelle boot, een jonge boot, en mét een bed van minimaal 1,85 m? Wij weten vaak al welke boten in aanmerking komen en welke niet. Dat scheelt u veel tijd – en des te sneller geniet u van uw aankoop.",
+      "en": "Thanks to our close cooperation and shared website, during a visit to one branch we can easily refer you to another Schepenkring broker if that's where your dream boat is. You get free, tailored advice: looking for a comfortable boat, a fast boat, a young boat – with a berth of at least 1.85 m? We often already know which boats qualify and which don't. That saves you a lot of time – so you can enjoy your purchase all the sooner.",
+      "de": "Dank enger Zusammenarbeit und gemeinsamer Website verweisen wir Sie bei einem Besuch gern an einen anderen Schepenkring-Makler, wenn dort Ihr Traumboot liegt. Sie erhalten kostenlose, individuelle Beratung: Sie suchen ein komfortables, schnelles, junges Boot – mit einer Koje von mindestens 1,85 m? Oft wissen wir schon, welche Boote infrage kommen und welche nicht. Das spart Ihnen viel Zeit – und umso schneller genießen Sie Ihren Kauf.",
+      "fr": "Grâce à notre étroite coopération et à notre site commun, nous pouvons facilement vous orienter vers un autre courtier Schepenkring si c'est là que se trouve le bateau de vos rêves. Vous bénéficiez de conseils gratuits et sur mesure : vous cherchez un bateau confortable, rapide, récent – avec une couchette d'au moins 1,85 m ? Nous savons souvent déjà quels bateaux conviennent. Vous gagnez beaucoup de temps et profitez plus vite de votre achat."
+     }
+    ]
+   }
+  ],
+  "gallery": []
+ }
+]

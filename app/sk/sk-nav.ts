@@ -1,0 +1,40 @@
+import type { Locale } from "../i18n";
+
+export type L = Record<Locale, string>;
+export const tr = (locale: Locale, text: L | string) => typeof text === "string" ? text : text[locale] ?? text.nl;
+
+export type NavLink = { href: string; label: L; text?: L; icon?: string };
+export type NavGroup = { key: string; label: L; short?: L; href: string; links: NavLink[] };
+
+/** Paths mirror the existing schepenkring.nl URLs (minus the WordPress trailing slash) so search rankings carry over. */
+export const skNav = {
+  buy: { key: "buy", label: { nl: "Boot kopen", en: "Buy a boat", de: "Boot kaufen", fr: "Acheter" }, short: { nl: "Kopen", en: "Buy", de: "Kaufen", fr: "Acheter" }, href: "/boot-kopen", links: [
+    { href: "/yachts", icon: "search", label: { nl: "Actueel aanbod", en: "Boats for sale", de: "Aktuelles Angebot", fr: "Bateaux à vendre" }, text: { nl: "Alle boten in onze verkoophavens", en: "Every boat in our sales harbours", de: "Alle Boote in unseren Verkaufshäfen", fr: "Tous les bateaux de nos ports de vente" } },
+    { href: "/boot-kopen", icon: "anchor", label: { nl: "Boot kopen bij Schepenkring", en: "Buying with Schepenkring", de: "Kaufen bei Schepenkring", fr: "Acheter chez Schepenkring" }, text: { nl: "Zo werkt kopen via een makelaar", en: "How buying through a broker works", de: "So funktioniert der Kauf über einen Makler", fr: "Acheter via un courtier, comment ça marche" } },
+    { href: "/services/jachtexperts", icon: "shield", label: { nl: "Keuring door een expert", en: "Survey by an expert", de: "Gutachten durch Experten", fr: "Expertise par un spécialiste" }, text: { nl: "Zekerheid vóór de koop", en: "Certainty before you buy", de: "Sicherheit vor dem Kauf", fr: "La certitude avant l’achat" } },
+    { href: "/services/hiswa-vereniging", icon: "file", label: { nl: "HISWA-voorwaarden", en: "HISWA terms", de: "HISWA-Bedingungen", fr: "Conditions HISWA" }, text: { nl: "Veilig vastgelegd", en: "Safely recorded", de: "Sicher festgehalten", fr: "Un cadre sûr" } },
+  ] },
+  sell: { key: "sell", label: { nl: "Boot verkopen", en: "Sell a boat", de: "Boot verkaufen", fr: "Vendre" }, short: { nl: "Verkopen", en: "Sell", de: "Verkaufen", fr: "Vendre" }, href: "/boot-verkopen", links: [
+    { href: "/boot-verkopen/verkoop-uw-boot", icon: "handshake", label: { nl: "Verkoop uw boot", en: "Sell your boat", de: "Verkaufen Sie Ihr Boot", fr: "Vendez votre bateau" }, text: { nl: "Zorgeloos verkopen via een makelaar", en: "Carefree selling through a broker", de: "Sorglos über einen Makler verkaufen", fr: "Vendre sereinement via un courtier" } },
+    { href: "/motorboot-verkopen", icon: "ship", label: { nl: "Motorboot verkopen", en: "Sell a motor boat", de: "Motorboot verkaufen", fr: "Vendre un bateau à moteur" }, text: { nl: "Motorjachten en kruisers", en: "Motor yachts and cruisers", de: "Motoryachten und Kreuzer", fr: "Yachts et vedettes à moteur" } },
+    { href: "/zeiljacht-verkopen", icon: "sail", label: { nl: "Zeiljacht verkopen", en: "Sell a sailing yacht", de: "Segelyacht verkaufen", fr: "Vendre un voilier" }, text: { nl: "Van kajuitzeiler tot zeejacht", en: "From cabin sailer to blue-water yacht", de: "Vom Kajütboot bis zur Hochseeyacht", fr: "Du voilier habitable au yacht hauturier" } },
+    { href: "/boot-verkopen/schip-verkopen", icon: "anchor", label: { nl: "Schip verkopen", en: "Sell a ship", de: "Schiff verkaufen", fr: "Vendre un navire" }, text: { nl: "Ex-beroeps, platbodems en woonschepen", en: "Ex-commercial, flat-bottomed and house boats", de: "Ex-Berufsschiffe, Plattbodenschiffe, Hausboote", fr: "Ex-professionnels, fonds plats, péniches" } },
+    { href: "/taxatie", icon: "scale", label: { nl: "Taxatie", en: "Valuation", de: "Wertgutachten", fr: "Estimation" }, text: { nl: "Weet wat uw boot waard is", en: "Know what your boat is worth", de: "Wissen, was Ihr Boot wert ist", fr: "Connaître la valeur de votre bateau" } },
+    { href: "/verkopen/start", icon: "upload", label: { nl: "Direct online aanmelden", en: "Register online now", de: "Jetzt online anmelden", fr: "S’inscrire en ligne" }, text: { nl: "Foto’s en gegevens in 5 minuten", en: "Photos and details in 5 minutes", de: "Fotos und Daten in 5 Minuten", fr: "Photos et données en 5 minutes" } },
+  ] },
+  services: { key: "services", label: { nl: "Services", en: "Services", de: "Services", fr: "Services" }, href: "/services", links: [
+    { href: "/services/jachtexperts", icon: "shield", label: { nl: "Jachtexperts", en: "Yacht surveyors", de: "Yachtgutachter", fr: "Experts maritimes" }, text: { nl: "Onafhankelijke keuring", en: "Independent surveys", de: "Unabhängige Gutachten", fr: "Expertises indépendantes" } },
+    { href: "/services/jachthavens", icon: "anchor", label: { nl: "Jachthavens", en: "Marinas", de: "Yachthäfen", fr: "Ports de plaisance" }, text: { nl: "Ligplaats in de buurt", en: "A berth nearby", de: "Ein Liegeplatz in der Nähe", fr: "Un anneau à proximité" } },
+    { href: "/services/jachttransport", icon: "truck", label: { nl: "Jachttransport", en: "Yacht transport", de: "Yachttransport", fr: "Transport de yachts" }, text: { nl: "Over de weg en het water", en: "By road and by water", de: "Über Straße und Wasser", fr: "Par la route et par l’eau" } },
+    { href: "/taxatie", icon: "scale", label: { nl: "Taxatie", en: "Valuation", de: "Wertgutachten", fr: "Estimation" }, text: { nl: "Voor verzekering en verkoop", en: "For insurance and sale", de: "Für Versicherung und Verkauf", fr: "Pour l’assurance et la vente" } },
+    { href: "/services/vaarberichten", icon: "waves", label: { nl: "Vaarberichten", en: "Boating notices", de: "Schifffahrtsmeldungen", fr: "Avis à la navigation" }, text: { nl: "Bruggen, sluizen en stremmingen", en: "Bridges, locks and closures", de: "Brücken, Schleusen, Sperrungen", fr: "Ponts, écluses et fermetures" } },
+    { href: "/services/hiswa-vereniging", icon: "file", label: { nl: "HISWA Vereniging", en: "HISWA association", de: "HISWA-Verband", fr: "Association HISWA" }, text: { nl: "Erkende voorwaarden", en: "Recognised terms", de: "Anerkannte Bedingungen", fr: "Conditions reconnues" } },
+  ] },
+} satisfies Record<string, NavGroup>;
+
+export const skNavCopy = {
+  nl: { home: "Home", offer: "Aanbod", locations: "Vestigingen", allLocations: "Alle vestigingen op de kaart", action: "Actie", contact: "Contact", news: "Nieuws", hours: "Openingstijden", sell: "Verkoop uw boot", login: "Inloggen", dashboard: "Dashboard", menu: "Menu", close: "Sluiten", skip: "Naar inhoud", actionTitle: "Gratis ligplaats in onze verkoophaven", actionText: "Uw boot ligt gratis in een van onze havens tot hij verkocht is.", top: "Terug naar boven" },
+  en: { home: "Home", offer: "Boats for sale", locations: "Locations", allLocations: "All locations on the map", action: "Offer", contact: "Contact", news: "News", hours: "Opening hours", sell: "Sell your boat", login: "Sign in", dashboard: "Dashboard", menu: "Menu", close: "Close", skip: "Skip to content", actionTitle: "Free berth in our sales harbour", actionText: "Your boat stays in one of our harbours free of charge until it is sold.", top: "Back to top" },
+  de: { home: "Startseite", offer: "Angebot", locations: "Standorte", allLocations: "Alle Standorte auf der Karte", action: "Aktion", contact: "Kontakt", news: "News", hours: "Öffnungszeiten", sell: "Boot verkaufen", login: "Anmelden", dashboard: "Dashboard", menu: "Menü", close: "Schließen", skip: "Zum Inhalt", actionTitle: "Kostenloser Liegeplatz im Verkaufshafen", actionText: "Ihr Boot liegt kostenlos in einem unserer Häfen, bis es verkauft ist.", top: "Nach oben" },
+  fr: { home: "Accueil", offer: "Bateaux à vendre", locations: "Agences", allLocations: "Toutes les agences sur la carte", action: "Offre", contact: "Contact", news: "Actualités", hours: "Horaires", sell: "Vendre mon bateau", login: "Se connecter", dashboard: "Tableau de bord", menu: "Menu", close: "Fermer", skip: "Aller au contenu", actionTitle: "Anneau gratuit dans notre port de vente", actionText: "Votre bateau reste gratuitement dans l’un de nos ports jusqu’à sa vente.", top: "Retour en haut" },
+} as const;

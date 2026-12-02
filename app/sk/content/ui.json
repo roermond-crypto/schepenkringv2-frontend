@@ -1,0 +1,442 @@
+{
+ "sell_box": {
+  "eyebrow": {
+   "nl": "Schepenkring Yachtbrokers",
+   "en": "Schepenkring Yachtbrokers",
+   "de": "Schepenkring Yachtbrokers",
+   "fr": "Schepenkring Yachtbrokers"
+  },
+  "title": {
+   "nl": "Wij verkopen uw boot",
+   "en": "We sell your boat",
+   "de": "Wir verkaufen Ihr Boot",
+   "fr": "Nous vendons votre bateau"
+  },
+  "body": {
+   "nl": "Uw Schepenkring-jachtmakelaar helpt u bij de verkoop van uw boot. Wij nemen u alle zorgen uit handen en gaan voor een topresultaat.",
+   "en": "Your Schepenkring yacht broker will help you sell your boat. We take care of everything and aim for the best possible result.",
+   "de": "Ihr Schepenkring-Yachtmakler unterstützt Sie beim Verkauf Ihres Bootes. Wir nehmen Ihnen alle Sorgen ab und holen das beste Ergebnis für Sie heraus.",
+   "fr": "Votre courtier Schepenkring vous accompagne dans la vente de votre bateau. Nous nous occupons de tout et visons le meilleur résultat."
+  },
+  "bullets": [
+   {
+    "nl": "Jarenlange ervaring en deskundigheid",
+    "en": "Years of experience and expertise",
+    "de": "Langjährige Erfahrung und Fachkompetenz",
+    "fr": "Des années d'expérience et d'expertise"
+   },
+   {
+    "nl": "Verkopen voor een marktconforme prijs",
+    "en": "Sold at a fair market price",
+    "de": "Verkauf zum marktgerechten Preis",
+    "fr": "Une vente au juste prix du marché"
+   },
+   {
+    "nl": "Vestigingen in heel Nederland",
+    "en": "Branches throughout the Netherlands",
+    "de": "Standorte in den ganzen Niederlanden",
+    "fr": "Des agences dans tous les Pays-Bas"
+   }
+  ],
+  "cta": {
+   "label": {
+    "nl": "Lees alle info en voorwaarden",
+    "en": "Read all information and terms",
+    "de": "Alle Infos und Bedingungen",
+    "fr": "Toutes les infos et conditions"
+   },
+   "href": "/boot-verkopen/"
+  },
+  "background_image": "images/home-sell-box-bg.jpg",
+  "short_variant": {
+   "nl": "Uw Schepenkring-jachtmakelaar helpt u bij de verkoop van uw boot. Wij nemen u alle zorgen uit handen. Bekijk hier hoe wij uw boot verkopen.",
+   "en": "Your Schepenkring yacht broker will help you sell your boat and take care of everything. See how we sell your boat.",
+   "de": "Ihr Schepenkring-Yachtmakler unterstützt Sie beim Verkauf und nimmt Ihnen alle Sorgen ab. Erfahren Sie, wie wir Ihr Boot verkaufen.",
+   "fr": "Votre courtier Schepenkring vous accompagne et s'occupe de tout. Découvrez comment nous vendons votre bateau."
+  },
+  "short_variant_note": "Short variant is the sidebar box shown on most subpages (links to /boot-verkopen/)."
+ },
+ "common": {
+  "view_branch": {
+   "nl": "Bekijk deze vestiging",
+   "en": "View this branch",
+   "de": "Diesen Standort ansehen",
+   "fr": "Voir cette agence"
+  },
+  "plan_route": {
+   "nl": "Bereken route",
+   "en": "Get directions",
+   "de": "Route berechnen",
+   "fr": "Itinéraire"
+  },
+  "view_all_boats_of_branch": {
+   "nl": "Bekijk alle boten van {branch}",
+   "en": "View all boats at {branch}",
+   "de": "Alle Boote von {branch} ansehen",
+   "fr": "Voir tous les bateaux de {branch}"
+  },
+  "view_website": {
+   "nl": "Bekijk de website",
+   "en": "Visit website",
+   "de": "Website besuchen",
+   "fr": "Voir le site web"
+  },
+  "more_about_service": {
+   "nl": "Meer over deze service",
+   "en": "More about this service",
+   "de": "Mehr über diesen Service",
+   "fr": "En savoir plus sur ce service"
+  },
+  "read_more": {
+   "nl": "Lees meer",
+   "en": "Read more",
+   "de": "Weiterlesen",
+   "fr": "Lire la suite"
+  },
+  "view": {
+   "nl": "Bekijken",
+   "en": "View",
+   "de": "Ansehen",
+   "fr": "Voir"
+  },
+  "for_sale_for": {
+   "nl": "Te koop voor",
+   "en": "For sale at",
+   "de": "Zu verkaufen für",
+   "fr": "À vendre pour"
+  },
+  "status_under_offer": {
+   "nl": "Onder bod",
+   "en": "Under offer",
+   "de": "Unter Angebot",
+   "fr": "Sous offre"
+  },
+  "status_sold": {
+   "nl": "Verkocht",
+   "en": "Sold",
+   "de": "Verkauft",
+   "fr": "Vendu"
+  },
+  "branch": {
+   "nl": "Vestiging",
+   "en": "Branch",
+   "de": "Standort",
+   "fr": "Agence"
+  },
+  "opening_hours": {
+   "nl": "Openingstijden",
+   "en": "Opening hours",
+   "de": "Öffnungszeiten",
+   "fr": "Horaires d'ouverture"
+  },
+  "address": {
+   "nl": "Adres",
+   "en": "Address",
+   "de": "Adresse",
+   "fr": "Adresse"
+  },
+  "phone": {
+   "nl": "Telefoon",
+   "en": "Phone",
+   "de": "Telefon",
+   "fr": "Téléphone"
+  },
+  "email": {
+   "nl": "E-mail",
+   "en": "Email",
+   "de": "E-Mail",
+   "fr": "E-mail"
+  },
+  "all_opening_hours_link": {
+   "nl": "Bekijk de openingstijden van alle vestigingen",
+   "en": "See the opening hours of all branches",
+   "de": "Öffnungszeiten aller Standorte ansehen",
+   "fr": "Voir les horaires de toutes les agences"
+  },
+  "winter_hours_may_differ": {
+   "nl": "Openingstijden kunnen in de wintermaanden afwijken.",
+   "en": "Opening hours may differ in the winter months.",
+   "de": "In den Wintermonaten können die Öffnungszeiten abweichen.",
+   "fr": "Les horaires peuvent varier pendant les mois d'hiver."
+  }
+ },
+ "forms": {
+  "boat_sale_form": {
+   "description": "Divi contact form 'Bootverkoopformulier' (boat sale request). Used on /boot-verkopen/verkoop-uw-boot/ (#verkoop anchor), /boot-verkopen/, /actie/ and /gratis-ligplaats/ (the latter without the branch preference). On submit it redirects to a thank-you page.",
+   "intro": {
+    "nl": "Vul (geheel vrijblijvend) onderstaand formulier in. Een Schepenkring-vestiging bij u in de buurt neemt contact met u op voor een afspraak of stuurt u, als u dat wenst, meer informatie over de werkwijze en courtages per e-mail of telefoon.",
+    "en": "Fill in the form below, without any obligation. A Schepenkring branch near you will contact you to make an appointment or, if you prefer, send you more information about our approach and commission by email or phone.",
+    "de": "Füllen Sie das folgende Formular unverbindlich aus. Ein Schepenkring-Standort in Ihrer Nähe meldet sich für einen Termin oder sendet Ihnen auf Wunsch weitere Informationen zu Vorgehensweise und Provision per E-Mail oder Telefon.",
+    "fr": "Remplissez le formulaire ci-dessous, sans engagement. Une agence Schepenkring proche de chez vous vous contactera pour fixer un rendez-vous ou, si vous le souhaitez, vous enverra plus d'informations sur notre méthode et nos commissions par e-mail ou par téléphone."
+   },
+   "groups": [
+    {
+     "title": {
+      "nl": "Uw gegevens",
+      "en": "Your details",
+      "de": "Ihre Angaben",
+      "fr": "Vos coordonnées"
+     },
+     "fields": [
+      {
+       "name": "salutation",
+       "type": "select",
+       "required": true,
+       "label": {
+        "nl": "Aanhef",
+        "en": "Title",
+        "de": "Anrede",
+        "fr": "Civilité"
+       },
+       "options": [
+        {
+         "nl": "Dhr.",
+         "en": "Mr",
+         "de": "Herr",
+         "fr": "M."
+        },
+        {
+         "nl": "Mevr.",
+         "en": "Ms",
+         "de": "Frau",
+         "fr": "Mme"
+        },
+        {
+         "nl": "Anders",
+         "en": "Other",
+         "de": "Divers",
+         "fr": "Autre"
+        }
+       ]
+      },
+      {
+       "name": "name",
+       "type": "text",
+       "required": true,
+       "label": {
+        "nl": "Naam",
+        "en": "Name",
+        "de": "Name",
+        "fr": "Nom"
+       }
+      },
+      {
+       "name": "street",
+       "type": "text",
+       "required": false,
+       "label": {
+        "nl": "Straat",
+        "en": "Street",
+        "de": "Straße",
+        "fr": "Rue"
+       }
+      },
+      {
+       "name": "house_number",
+       "type": "text",
+       "required": false,
+       "label": {
+        "nl": "Huisnummer",
+        "en": "House number",
+        "de": "Hausnummer",
+        "fr": "Numéro"
+       }
+      },
+      {
+       "name": "postcode",
+       "type": "text",
+       "required": false,
+       "label": {
+        "nl": "Postcode",
+        "en": "Postcode",
+        "de": "Postleitzahl",
+        "fr": "Code postal"
+       }
+      },
+      {
+       "name": "city",
+       "type": "text",
+       "required": false,
+       "label": {
+        "nl": "Woonplaats",
+        "en": "Town/city",
+        "de": "Wohnort",
+        "fr": "Ville"
+       }
+      },
+      {
+       "name": "phone",
+       "type": "tel",
+       "required": true,
+       "label": {
+        "nl": "Telefoon",
+        "en": "Phone",
+        "de": "Telefon",
+        "fr": "Téléphone"
+       }
+      },
+      {
+       "name": "email",
+       "type": "email",
+       "required": true,
+       "label": {
+        "nl": "E-mail",
+        "en": "Email",
+        "de": "E-Mail",
+        "fr": "E-mail"
+       }
+      }
+     ]
+    },
+    {
+     "title": {
+      "nl": "Info over de boot die u wilt verkopen",
+      "en": "About the boat you want to sell",
+      "de": "Angaben zum Boot, das Sie verkaufen möchten",
+      "fr": "Informations sur le bateau à vendre"
+     },
+     "fields": [
+      {
+       "name": "make",
+       "type": "text",
+       "required": true,
+       "label": {
+        "nl": "Merk",
+        "en": "Make",
+        "de": "Marke",
+        "fr": "Marque"
+       }
+      },
+      {
+       "name": "model",
+       "type": "text",
+       "required": true,
+       "label": {
+        "nl": "Type",
+        "en": "Model",
+        "de": "Typ",
+        "fr": "Modèle"
+       }
+      },
+      {
+       "name": "year_built",
+       "type": "text",
+       "required": false,
+       "label": {
+        "nl": "Bouwjaar",
+        "en": "Year built",
+        "de": "Baujahr",
+        "fr": "Année de construction"
+       }
+      },
+      {
+       "name": "berth",
+       "type": "text",
+       "required": true,
+       "label": {
+        "nl": "Ligplaats",
+        "en": "Current berth",
+        "de": "Liegeplatz",
+        "fr": "Lieu d'amarrage"
+       }
+      },
+      {
+       "name": "preferred_branch",
+       "type": "select",
+       "required": false,
+       "label": {
+        "nl": "Voorkeur vestiging",
+        "en": "Preferred branch",
+        "de": "Bevorzugter Standort",
+        "fr": "Agence préférée"
+       },
+       "options": [
+        {
+         "nl": "Geen voorkeur",
+         "en": "No preference",
+         "de": "Keine Präferenz",
+         "fr": "Pas de préférence"
+        },
+        "Dordrecht",
+        "Gelderland",
+        "Heeg",
+        "Kortgene",
+        "Lelystad",
+        "Randmeren",
+        "Roermond"
+       ],
+       "note": "Not present on /gratis-ligplaats/."
+      },
+      {
+       "name": "price_indication",
+       "type": "text",
+       "required": false,
+       "label": {
+        "nl": "Prijsindicatie (€)",
+        "en": "Price indication (€)",
+        "de": "Preisvorstellung (€)",
+        "fr": "Prix indicatif (€)"
+       }
+      },
+      {
+       "name": "description",
+       "type": "textarea",
+       "required": false,
+       "label": {
+        "nl": "Beschrijving",
+        "en": "Description",
+        "de": "Beschreibung",
+        "fr": "Description"
+       }
+      }
+     ]
+    }
+   ],
+   "notes": "On the live form only fields marked * in the label are effectively required (Aanhef, Naam, Telefoon, E-mail, Merk, Type, Ligplaats); Divi marks all as required in HTML. The sale-form page also has a simple math captcha. A checkbox toggles the boat-info group."
+  },
+  "contact_form": {
+   "description": "Divi contact form on /contact/.",
+   "fields": [
+    {
+     "name": "name",
+     "type": "text",
+     "required": true,
+     "label": {
+      "nl": "Uw naam",
+      "en": "Your name",
+      "de": "Ihr Name",
+      "fr": "Votre nom"
+     }
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "required": true,
+     "label": {
+      "nl": "Uw e-mailadres",
+      "en": "Your email address",
+      "de": "Ihre E-Mail-Adresse",
+      "fr": "Votre adresse e-mail"
+     }
+    },
+    {
+     "name": "message",
+     "type": "textarea",
+     "required": true,
+     "label": {
+      "nl": "Uw bericht",
+      "en": "Your message",
+      "de": "Ihre Nachricht",
+      "fr": "Votre message"
+     }
+    }
+   ],
+   "submit": {
+    "nl": "Verstuur",
+    "en": "Send",
+    "de": "Senden",
+    "fr": "Envoyer"
+   }
+  }
+ }
+}

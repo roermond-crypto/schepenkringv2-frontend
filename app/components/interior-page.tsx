@@ -17,7 +17,7 @@ import "../reference-home.css";
 import { localizedHref } from "../public-navigation";
 
 /** Public interior slugs; the [locale]/[slug] route is limited to these. */
-export const interiorSlugs = ["aankopen", "verkopen", "harbors", "contact", "faq"];
+export const interiorSlugs = ["aankopen", "verkopen", "faq"];
 
 type PageProps = { params: Promise<{ slug: string; locale?: CmsLocale }> };
 

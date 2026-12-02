@@ -6,7 +6,7 @@ import { pwaBrandName } from "./navigation-brand";
 import type { Locale } from "./i18n";
 
 export type L = { nl: string; en: string; de: string; fr: string };
-export const tx = (locale: Locale, text: L) => (text[locale] ?? text.en).replaceAll("NauticSecure", pwaBrandName);
+export const tx = (locale: Locale, text: L) => (text[locale] ?? text.en).replaceAll("Schepenkring", pwaBrandName);
 
 type Step = { title: L; text: L };
 
@@ -25,10 +25,10 @@ export const home = {
   imageAlt: { nl: "Motorjacht op open water, van bovenaf", en: "Motor yacht on open water, seen from above", de: "Motoryacht auf offenem Wasser, von oben", fr: "Yacht à moteur en pleine mer, vu du ciel" },
   bodyTitle: { nl: "Een duidelijk proces voor koper en verkoper.", en: "A clear process for buyers and sellers.", de: "Ein klarer Ablauf für Käufer und Verkäufer.", fr: "Un parcours clair pour l’acheteur et le vendeur." },
   bodyText: {
-    nl: "Een complete bootpresentatie en heldere vervolgstappen helpen beide partijen beslissen. NauticSecure ondersteunt het traject vanaf de eerste interesse.",
-    en: "A complete boat presentation and clear next steps help both parties decide. NauticSecure supports the journey from the very first enquiry.",
-    de: "Eine vollständige Bootspräsentation und klare nächste Schritte helfen beiden Seiten bei der Entscheidung. NauticSecure begleitet Sie ab der ersten Anfrage.",
-    fr: "Une présentation complète du bateau et des étapes claires aident chacun à décider. NauticSecure vous accompagne dès la première demande.",
+    nl: "Een complete bootpresentatie en heldere vervolgstappen helpen beide partijen beslissen. Schepenkring ondersteunt het traject vanaf de eerste interesse.",
+    en: "A complete boat presentation and clear next steps help both parties decide. Schepenkring supports the journey from the very first enquiry.",
+    de: "Eine vollständige Bootspräsentation und klare nächste Schritte helfen beiden Seiten bei der Entscheidung. Schepenkring begleitet Sie ab der ersten Anfrage.",
+    fr: "Une présentation complète du bateau et des étapes claires aident chacun à décider. Schepenkring vous accompagne dès la première demande.",
   },
   search: {
     title: { nl: "Vind je volgende jacht", en: "Find your next yacht", de: "Finden Sie Ihre nächste Yacht", fr: "Trouvez votre prochain yacht" },
@@ -112,15 +112,15 @@ export const home = {
 export const questions: { question: L; answer: L }[] = [
   {
     question: { nl: "Kan ik mijn boot zelf verkopen?", en: "Can I sell my boat myself?", de: "Kann ich mein Boot selbst verkaufen?", fr: "Puis-je vendre mon bateau moi-même ?" },
-    answer: { nl: "Ja. Je houdt zelf de regie over de verkoop. NauticSecure helpt je bij de presentatie, de afspraken, de betaling en de overdracht.", en: "Yes. You stay in charge of the sale. NauticSecure helps with the presentation, the agreements, the payment and the handover.", de: "Ja. Sie behalten die Kontrolle über den Verkauf. NauticSecure hilft bei Präsentation, Vereinbarungen, Zahlung und Übergabe.", fr: "Oui. Vous gardez la main sur la vente. NauticSecure vous aide pour la présentation, les accords, le paiement et la remise." },
+    answer: { nl: "Ja. Je houdt zelf de regie over de verkoop. Schepenkring helpt je bij de presentatie, de afspraken, de betaling en de overdracht.", en: "Yes. You stay in charge of the sale. Schepenkring helps with the presentation, the agreements, the payment and the handover.", de: "Ja. Sie behalten die Kontrolle über den Verkauf. Schepenkring hilft bei Präsentation, Vereinbarungen, Zahlung und Übergabe.", fr: "Oui. Vous gardez la main sur la vente. Schepenkring vous aide pour la présentation, les accords, le paiement et la remise." },
   },
   {
     question: { nl: "Hoe wordt de betaling geregeld?", en: "How is payment handled?", de: "Wie wird die Zahlung abgewickelt?", fr: "Comment le paiement est-il géré ?" },
-    answer: { nl: "De betaling loopt via een onafhankelijke derdenrekening. NauticSecure begeleidt de afhandeling tussen koper en verkoper.", en: "Payment runs through an independent escrow account. NauticSecure guides the settlement between buyer and seller.", de: "Die Zahlung läuft über ein unabhängiges Treuhandkonto. NauticSecure begleitet die Abwicklung zwischen Käufer und Verkäufer.", fr: "Le paiement passe par un compte séquestre indépendant. NauticSecure accompagne le règlement entre acheteur et vendeur." },
+    answer: { nl: "De betaling loopt via een onafhankelijke derdenrekening. Schepenkring begeleidt de afhandeling tussen koper en verkoper.", en: "Payment runs through an independent escrow account. Schepenkring guides the settlement between buyer and seller.", de: "Die Zahlung läuft über ein unabhängiges Treuhandkonto. Schepenkring begleitet die Abwicklung zwischen Käufer und Verkäufer.", fr: "Le paiement passe par un compte séquestre indépendant. Schepenkring accompagne le règlement entre acheteur et vendeur." },
   },
   {
     question: { nl: "Kan ik begeleiding krijgen als koper?", en: "Can I get guidance as a buyer?", de: "Bekomme ich als Käufer Begleitung?", fr: "Puis-je être accompagné en tant qu’acheteur ?" },
-    answer: { nl: "Ja. NauticSecure biedt kopers begeleiding door NBMS-makelaars, onder andere bij de koopovereenkomst, betaling en overdracht.", en: "Yes. NauticSecure offers buyers guidance from NBMS brokers, including the purchase agreement, payment and handover.", de: "Ja. NauticSecure bietet Käufern Begleitung durch NBMS-Makler, unter anderem bei Kaufvertrag, Zahlung und Übergabe.", fr: "Oui. NauticSecure propose aux acheteurs l’accompagnement de courtiers NBMS, notamment pour le contrat, le paiement et la remise." },
+    answer: { nl: "Ja. Schepenkring biedt kopers begeleiding door NBMS-makelaars, onder andere bij de koopovereenkomst, betaling en overdracht.", en: "Yes. Schepenkring offers buyers guidance from NBMS brokers, including the purchase agreement, payment and handover.", de: "Ja. Schepenkring bietet Käufern Begleitung durch NBMS-Makler, unter anderem bei Kaufvertrag, Zahlung und Übergabe.", fr: "Oui. Schepenkring propose aux acheteurs l’accompagnement de courtiers NBMS, notamment pour le contrat, le paiement et la remise." },
   },
   {
     question: { nl: "Wat kost een brochure of bezichtiging?", en: "What does a brochure or viewing cost?", de: "Was kostet eine Broschüre oder Besichtigung?", fr: "Combien coûte une brochure ou une visite ?" },
@@ -140,7 +140,7 @@ export const servicePages: Record<"aankopen" | "verkopen", ServicePage> = {
     label: { nl: "Koop met zekerheid", en: "Buy with confidence", de: "Sicher kaufen", fr: "Achetez en toute confiance" },
     title: { nl: "Koop je jacht helder, veilig en", en: "Buy your yacht with clarity, safety and", de: "Kaufen Sie Ihre Yacht klar, sicher und", fr: "Achetez votre yacht en toute clarté et" },
     accent: { nl: "begeleid.", en: "guidance.", de: "begleitet.", fr: "sérénité." },
-    description: { nl: "Van bezichtiging tot overdracht helpt NauticSecure je met de vragen en afspraken die bij de aankoop van een boot komen kijken.", en: "From viewing to handover, NauticSecure helps with every question and agreement that comes with buying a boat.", de: "Von der Besichtigung bis zur Übergabe hilft NauticSecure bei allen Fragen und Vereinbarungen rund um den Bootskauf.", fr: "De la visite à la remise, NauticSecure vous aide pour chaque question et chaque accord liés à l’achat d’un bateau." },
+    description: { nl: "Van bezichtiging tot overdracht helpt Schepenkring je met de vragen en afspraken die bij de aankoop van een boot komen kijken.", en: "From viewing to handover, Schepenkring helps with every question and agreement that comes with buying a boat.", de: "Von der Besichtigung bis zur Übergabe hilft Schepenkring bei allen Fragen und Vereinbarungen rund um den Bootskauf.", fr: "De la visite à la remise, Schepenkring vous aide pour chaque question et chaque accord liés à l’achat d’un bateau." },
     image: "/images/hero-harbor.webp",
     imageAlt: { nl: "Jachthaven in de avond", en: "Marina at dusk", de: "Yachthafen am Abend", fr: "Port de plaisance au crépuscule" },
     action: { label: { nl: "Bekijk het aanbod", en: "Browse yachts", de: "Yachten ansehen", fr: "Voir les yachts" }, href: "/nl/yachts" },
@@ -183,7 +183,7 @@ export const servicePages: Record<"aankopen" | "verkopen", ServicePage> = {
     sectionTitle: { nl: "Van aanmelding tot overdracht.", en: "From listing to handover.", de: "Von der Anmeldung bis zur Übergabe.", fr: "De l’inscription à la remise." },
     guidanceImage: "/brand/seller-guidance.png",
     guidanceTitle: { nl: "Houd overzicht tot de verkoop is afgerond.", en: "Stay on top of things until the sale is done.", de: "Behalten Sie den Überblick bis zum Abschluss.", fr: "Gardez une vue d’ensemble jusqu’à la vente." },
-    guidanceText: { nl: "NauticSecure helpt je vragen van geïnteresseerden op te volgen en de afspraken, betaling en overdracht af te stemmen.", en: "NauticSecure helps you follow up enquiries and coordinate the agreements, payment and handover.", de: "NauticSecure hilft Ihnen, Anfragen zu bearbeiten und Vereinbarungen, Zahlung und Übergabe abzustimmen.", fr: "NauticSecure vous aide à suivre les demandes et à coordonner accords, paiement et remise." },
+    guidanceText: { nl: "Schepenkring helpt je vragen van geïnteresseerden op te volgen en de afspraken, betaling en overdracht af te stemmen.", en: "Schepenkring helps you follow up enquiries and coordinate the agreements, payment and handover.", de: "Schepenkring hilft Ihnen, Anfragen zu bearbeiten und Vereinbarungen, Zahlung und Übergabe abzustimmen.", fr: "Schepenkring vous aide à suivre les demandes et à coordonner accords, paiement et remise." },
     steps: [
       { title: { nl: "Meld je boot aan", en: "List your boat", de: "Boot anmelden", fr: "Inscrivez votre bateau" }, text: { nl: "Deel de belangrijkste gegevens en wat je met de verkoop wilt bereiken.", en: "Share the key details and what you want from the sale.", de: "Teilen Sie die wichtigsten Daten und Ihre Ziele für den Verkauf.", fr: "Partagez les informations clés et vos objectifs de vente." } },
       { title: { nl: "Bespreek de vraagprijs", en: "Agree the asking price", de: "Preis besprechen", fr: "Fixez le prix" }, text: { nl: "Breng staat, uitrusting en historie in beeld voor een passende prijs.", en: "Map out condition, equipment and history for a fitting price.", de: "Zustand, Ausstattung und Historie bestimmen den passenden Preis.", fr: "État, équipement et historique déterminent le juste prix." } },

@@ -16,9 +16,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.NEXT_PUBLIC_PLA
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${pwaBrand.name} | Premium jachtmarktplaats en begeleid verkoopplatform`,
+  title: `Boot kopen en verkopen | ${pwaBrand.name} jachtmakelaars`,
   description:
-    "Koop of verkoop je boot met HISWA-contracten, een onafhankelijke derdenrekening en begeleiding door NBMS-makelaars.",
+    "Schepenkring jachtmakelaars: boten kopen en verkopen via acht vestigingen en verkoophavens in Nederland, met HISWA-voorwaarden en NBMS-makelaars.",
   applicationName: pwaBrand.name,
 };
 

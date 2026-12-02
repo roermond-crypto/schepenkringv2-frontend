@@ -3,7 +3,7 @@
    Calm, professional marketplace — refs: NOVA, Yacht-Xchange "LAUREL", Tanzil, Aurelia (Dribbble).
    Tokens from app/ui.css (--ui-*). Namespace: .ym-*
    ============================================================ */
-.ym-page, .ym-advert-preview { --ym-navy: var(--ui-navy-900, #0b1f33); --ym-teal: var(--ui-teal-600, #0b6d96); --ym-ivory: var(--ui-ivory, #f8f5ef); --ym-line: #e6e1d8; --ym-text: #13212f; --ym-text-2: #55616d; --ym-text-3: #8a929b;
+.ym-page, .ym-advert-preview { --ym-navy: var(--ui-navy-900, #0c2a47); --ym-teal: var(--ui-teal-600, #2a77b1); --ym-ivory: var(--ui-ivory, #f8f5ef); --ym-line: #e6e1d8; --ym-text: #13212f; --ym-text-2: #55616d; --ym-text-3: #8a929b;
   background: #fff; color: var(--ym-text); font-family: var(--ui-font); overflow-x: clip; }
 .ym-shell { width: min(100% - 48px, 1240px); margin-inline: auto; }
 .ym-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -81,7 +81,7 @@
 .ym-sort { display: inline-flex; align-items: center; gap: .6rem; font: 500 .85rem/1 var(--ui-font); color: var(--ym-text-2); }
 .ym-sort select { height: 42px; padding: 0 2.2rem 0 .9rem; border: 1px solid #dde2e7; border-radius: 999px; background: #fff; font: 600 .88rem/1 var(--ui-font); color: var(--ym-text); cursor: pointer; }
 .ym-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.ym-chip { display: inline-flex; align-items: center; gap: .4rem; height: 32px; padding: 0 .75rem; border-radius: 999px; background: var(--ui-teal-50, #f0f8fb); border: 1px solid #d4e8f0; color: #0a5677; font: 500 .82rem/1 var(--ui-font); transition: background .2s; }
+.ym-chip { display: inline-flex; align-items: center; gap: .4rem; height: 32px; padding: 0 .75rem; border-radius: 999px; background: var(--ui-teal-50, #f1f7fc); border: 1px solid #d4e8f0; color: #0a5677; font: 500 .82rem/1 var(--ui-font); transition: background .2s; }
 .ym-chip:hover { background: #e2f1f7; }
 .ym-chips-clear { font-size: .82rem; margin-left: .25rem; }
 
@@ -240,7 +240,7 @@
 .ym-video-head .ym-section-kicker { margin: 0; }
 .ym-video-head label { font: 500 .85rem/1 var(--ui-font); color: var(--ym-text-2); }
 .ym-video-head select { margin-left: .4rem; height: 36px; padding: 0 .7rem; border: 1px solid #dde2e7; border-radius: 999px; background: #fff; }
-.ym-video video { width: 100%; max-height: 620px; border-radius: 18px; background: #0b1f33; }
+.ym-video video { width: 100%; max-height: 620px; border-radius: 18px; background: #0c2a47; }
 
 /* Related */
 .ym-related { padding-block: 3.5rem 4.5rem; }

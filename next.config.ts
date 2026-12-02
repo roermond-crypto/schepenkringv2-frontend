@@ -10,7 +10,7 @@ const config: NextConfig = {
     proxyTimeout: 180_000,
     ...(process.env.NAUTICSECURE_NEXT_DIST ? { turbopackFileSystemCacheForDev: false, ...((process.env.NAUTICSECURE_NEXT_DIST.startsWith(".next-foundation-") || [".next-analytics", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST)) ? {cpus: 1} : {}) } : {}),
   },
-  env: { NEXT_PUBLIC_PLATFORM_BRAND: process.env.PLATFORM_BRAND ?? "nauticsecure" },
+  env: { NEXT_PUBLIC_PLATFORM_BRAND: process.env.PLATFORM_BRAND ?? "schepenkring" },
   agentRules: false,
   devIndicators: false,
   turbopack: {},
@@ -39,7 +39,27 @@ const config: NextConfig = {
       ["/:locale(en|nl|de|fr)/dashboard/admin/harbors", "/:locale/dashboard/yachts/harbors"],
       ["/:locale(en|nl|de|fr)/dashboard/chat", "/:locale/dashboard/messages"],
     ].map(([source, destination]) => ({source, destination, permanent:false}));
-    return [...aliases, {
+    // Old schepenkring.nl (WordPress) URLs keep their search ranking: 301 to the same page on the new site.
+    const legacy = [
+      ["/aanbod-boten/:path*", "/nl/yachts"],
+      ["/jachtmakelaardij-heeg", "/nl/vestigingen/jachtmakelaardij-heeg"],
+      ["/gratis-ligplaats", "/nl/actie"],
+      ["/services-hiswa-vereniging", "/nl/services/hiswa-vereniging"],
+      ["/vaarberichten", "/nl/services/vaarberichten"],
+      ["/services/taxatie", "/nl/taxatie"],
+      ["/gebruikte-boot-verkopen", "/nl/boot-verkopen"],
+      ["/blog/:path*", "/nl/nieuws"],
+      ["/nieuws/:slug+", "/nl/nieuws"],
+      ["/:page(boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|services|vestigingen|contact|nieuws|verkochte-boten)/:rest*", "/nl/:page/:rest*"],
+      ["/:locale(en|nl|de|fr)/services/taxatie", "/:locale/taxatie"],
+    ].map(([source, destination]) => ({ source, destination, permanent: true }));
+    // The platform's generic page names map onto the Schepenkring structure.
+    const structure = [
+      ["/:locale(en|nl|de|fr)/aankopen", "/:locale/boot-kopen"],
+      ["/:locale(en|nl|de|fr)/verkopen", "/:locale/boot-verkopen"],
+      ["/:locale(en|nl|de|fr)/harbors", "/:locale/vestigingen"],
+    ].map(([source, destination]) => ({ source, destination, permanent: false }));
+    return [...aliases, ...legacy, ...structure, {
       source: "/admin/listings/:listing/review",
       destination: "/nl/dashboard/admin/yachts?listing=:listing",
       permanent: false,

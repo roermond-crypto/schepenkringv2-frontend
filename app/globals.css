@@ -1,4 +1,10 @@
 @font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/brand/jakarta.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
   font-family: Geist;
   src: url("/brand/geist.woff2") format("woff2");
   font-weight: 100 900;
@@ -22,10 +28,10 @@
 
 :root {
   color-scheme: light;
-  --ink: #08263d;
-  --dark: #003566;
-  --darkest: #001d3d;
-  --gold: #c6a46c;
+  --ink: #0c2a47;
+  --dark: #123a5e;
+  --darkest: #0a2440;
+  --gold: #e0332d;
   --paper: #f2f6f8;
   --muted: #486176;
   --line: #d8e3ea;
@@ -42,7 +48,7 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 img { display: block; max-width: 100%; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #0f6c86; outline-offset: 5px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #2a77b1; outline-offset: 5px; }
 .closing-section :focus-visible, .site-footer :focus-visible { outline-color: var(--gold); }
 .container { width: min(100% - 96px, 1328px); margin-inline: auto; }
 .section { padding-block: 94px; }
@@ -103,11 +109,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .button-primary { color: var(--dark); background: var(--gold); }
 .button-primary:hover { background: #d9bb86; }
 .button-dark { color: white; background: var(--dark); }
-.button-dark:hover { background: #001d3d; }
+.button-dark:hover { background: #0a2440; }
 .button-group { display: flex; flex-wrap: wrap; gap: 10px; }
 .mobile-menu { display: none; }
 
-.eyebrow { display: flex; align-items: center; gap: 8px; color: #0f6c86; font-size: 12px; font-weight: 780; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow { display: flex; align-items: center; gap: 8px; color: #2a77b1; font-size: 12px; font-weight: 780; letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow span { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: currentColor; }
 .section-intro h2, .closing-inner h2 { font-size: clamp(46px, 5.4vw, 80px); font-weight: 760; line-height: .98; letter-spacing: -.077em; }
 .section-intro .eyebrow { margin-bottom: 14px; }
@@ -147,7 +153,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 
 .faq-section { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); gap: clamp(30px, 7vw, 105px); }
 .text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 21px; padding-block: 3px; border-bottom: 1px solid currentColor; font-size: 14px; font-weight: 750; }
-.text-link:hover { color: #0f6c86; }
+.text-link:hover { color: #2a77b1; }
 .faq-list { border-top: 1px solid var(--line); }
 .faq-list details { border-bottom: 1px solid var(--line); }
 .faq-list summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; list-style: none; cursor: pointer; font-size: 17px; font-weight: 720; }
@@ -191,7 +197,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .contact-list { list-style: none; padding: 0; }
 .contact-list li { display: flex; align-items: flex-start; gap: 15px; padding: 20px 0; border-top: 1px solid var(--line); }
 .contact-list li:last-child { border-bottom: 1px solid var(--line); }
-.contact-list svg { flex-shrink: 0; color: #0f6c86; }
+.contact-list svg { flex-shrink: 0; color: #2a77b1; }
 .contact-list a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .contact-list address { color: var(--muted); font-style: normal; }
 .public-hero h1 {
@@ -225,7 +231,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .public-hero-highlights p { margin-top: 5px; color: #bfd2e1; font-size: 13px; }
 .public-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .public-overview article { padding: 26px; border: 1px solid var(--line); border-radius: 24px; background: #fff; }
-.public-overview svg { color: #0f6c86; }
+.public-overview svg { color: #2a77b1; }
 .public-overview h2 { margin-block: 10px 7px; font-size: 23px; }
 .public-overview p { color: var(--muted); }
 .story-cards { display: grid; gap: clamp(16px, 3vw, 36px); padding-bottom: clamp(53px, 7vw, 94px); }
@@ -334,7 +340,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 /* Deployment updates remain visible without interrupting an active form. */
-.pwa-update { position: fixed; z-index: 10000; inset: auto 1rem 1rem auto; width: min(26rem, calc(100% - 2rem)); padding: 1rem; background: #fff; color: #102c3f; border: 2px solid #102c3f; border-radius: .5rem; box-shadow: 0 4px 24px #0003; }
+.pwa-update { position: fixed; z-index: 10000; inset: auto 1rem 1rem auto; width: min(26rem, calc(100% - 2rem)); padding: 1rem; background: #fff; color: #0c2a47; border: 2px solid #0c2a47; border-radius: .5rem; box-shadow: 0 4px 24px #0003; }
 .pwa-update p { margin: 0 0 .75rem; }
-.pwa-update button { padding: .6rem; margin-right: .5rem; background: #102c3f; color: #fff; border: 1px solid #102c3f; border-radius: .25rem; cursor: pointer; }
+.pwa-update button { padding: .6rem; margin-right: .5rem; background: #0c2a47; color: #fff; border: 1px solid #0c2a47; border-radius: .25rem; cursor: pointer; }
 .pwa-update button:focus-visible { outline: 3px solid #2784a7; outline-offset: 3px; }

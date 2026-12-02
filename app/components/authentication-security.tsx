@@ -66,7 +66,7 @@ export function AuthenticationSecurity({ settings = false, passkeys = false, loc
   useEffect(() => {
     if (!enrollment) { setQr(""); return; }
     // Standard authenticator enrolment QR (otpauth://), rendered locally; the secret never leaves the browser.
-    QRCode.toDataURL(enrollment.otpauth_uri, { margin: 1, width: 200, color: { dark: "#0b1f33", light: "#ffffff" } }).then(setQr).catch(() => setQr(""));
+    QRCode.toDataURL(enrollment.otpauth_uri, { margin: 1, width: 200, color: { dark: "#0c2a47", light: "#ffffff" } }).then(setQr).catch(() => setQr(""));
   }, [enrollment]);
 
   async function guarded(work: () => Promise<void>) {

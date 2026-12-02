@@ -1,0 +1,2633 @@
+{
+ "boot-kopen": {
+  "seo": {
+   "title": {
+    "nl": "Zeil- of motorboot kopen | Schepenkring | Uw jachtmakelaar",
+    "en": "Buy a sailing or motor boat | Schepenkring yacht brokers",
+    "de": "Segel- oder Motorboot kaufen | Schepenkring Yachtmakler",
+    "fr": "Acheter un voilier ou un bateau à moteur | Schepenkring"
+   },
+   "description": {
+    "nl": "Wilt u een zeil- of motorboot kopen, maar heeft u zelf niet voldoende kennis in huis? Schepenkring begeleidt u graag in het aankoopproces.",
+    "en": "Want to buy a sailing or motor boat but lack the expertise yourself? Schepenkring will gladly guide you through the buying process.",
+    "de": "Sie möchten ein Segel- oder Motorboot kaufen, haben aber selbst nicht genügend Fachwissen? Schepenkring begleitet Sie gern beim Kauf.",
+    "fr": "Vous souhaitez acheter un voilier ou un bateau à moteur sans en avoir l'expertise ? Schepenkring vous accompagne volontiers tout au long de l'achat."
+   }
+  },
+  "title": {
+   "nl": "Een zeilboot of motorboot kopen",
+   "en": "Buying a sailing boat or motor boat",
+   "de": "Ein Segelboot oder Motorboot kaufen",
+   "fr": "Acheter un voilier ou un bateau à moteur"
+  },
+  "intro": {
+   "nl": "Als u een boot gaat kopen, komt er veel op u af. Misschien heeft u hier al ervaring mee en weet u precies waar u op moet letten. Voor veel mensen is het kopen van een boot echter een unieke belevenis.",
+   "en": "Buying a boat involves a lot. You may already have experience and know exactly what to look out for – but for many people, buying a boat is a once-in-a-lifetime experience.",
+   "de": "Beim Bootskauf gibt es viel zu bedenken. Vielleicht haben Sie bereits Erfahrung und wissen genau, worauf es ankommt. Für viele ist der Kauf eines Bootes jedoch ein einmaliges Erlebnis.",
+   "fr": "L'achat d'un bateau soulève de nombreuses questions. Vous avez peut-être déjà de l'expérience et savez exactement à quoi faire attention. Mais pour beaucoup, acheter un bateau est une expérience unique."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "questions",
+    "title": {
+     "nl": "Veel vragen",
+     "en": "Plenty of questions",
+     "de": "Viele Fragen",
+     "fr": "De nombreuses questions"
+    },
+    "body": [
+     {
+      "nl": "Er zijn veel vragen waar u wellicht niet direct een antwoord op weet. Wat voor boot past bij u? Wilt u een zeiljacht of liever een open motorboot? Hoe ziet u of de boot in goede staat is? Waar let u op bij het vinden van een ligplaats? Bij Schepenkring kunnen we ons goed voorstellen dat u door de bomen het bos niet meer ziet.",
+      "en": "There are many questions you may not be able to answer straight away. What kind of boat suits you? A sailing yacht, or rather an open motor boat? How can you tell whether the boat is in good condition? What should you look for in a berth? At Schepenkring we understand that you may not see the wood for the trees.",
+      "de": "Es gibt viele Fragen, auf die Sie vielleicht nicht sofort eine Antwort haben. Welches Boot passt zu Ihnen? Eine Segelyacht oder lieber ein offenes Motorboot? Woran erkennen Sie, ob das Boot in gutem Zustand ist? Worauf achten Sie bei der Suche nach einem Liegeplatz? Wir verstehen gut, dass man da leicht den Überblick verliert.",
+      "fr": "Vous n'avez peut-être pas tout de suite la réponse à toutes les questions. Quel bateau vous convient ? Un voilier ou plutôt un bateau à moteur ouvert ? Comment savoir si le bateau est en bon état ? Que faut-il regarder pour trouver une place de port ? Chez Schepenkring, nous comprenons qu'on puisse s'y perdre."
+     }
+    ],
+    "image": "/sk/site/page-boot-kopen.webp"
+   },
+   {
+    "id": "guidance",
+    "title": {
+     "nl": "Wij begeleiden uw aankoop",
+     "en": "We guide your purchase",
+     "de": "Wir begleiten Ihren Kauf",
+     "fr": "Nous vous accompagnons dans votre achat"
+    },
+    "body": [
+     {
+      "nl": "Gelukkig hebben wij veel ervaring met zowel het kopen als verkopen van verschillende soorten boten. Wij zijn dan ook de juiste partij om de aankoop van uw nieuwe boot te begeleiden. Samen met u kijken onze makelaars waar u precies naar op zoek bent en welke boot het beste bij uw wensen past. Zij beantwoorden al uw vragen en geven tips en adviezen voor de aankoop.",
+      "en": "Fortunately, we have extensive experience in buying and selling all kinds of boats, which makes us the right partner to guide the purchase of your new boat. Our brokers sit down with you to find out exactly what you are looking for and which boat best fits your wishes. They answer all your questions and give you tips and advice for your purchase.",
+      "de": "Glücklicherweise haben wir viel Erfahrung mit dem Kauf und Verkauf unterschiedlichster Boote – und sind damit der richtige Partner, um den Kauf Ihres neuen Bootes zu begleiten. Gemeinsam mit Ihnen klären unsere Makler, was genau Sie suchen und welches Boot am besten zu Ihren Wünschen passt. Sie beantworten all Ihre Fragen und geben Tipps und Ratschläge für den Kauf.",
+      "fr": "Heureusement, nous avons une grande expérience de l'achat et de la vente de bateaux de tous types. Nous sommes donc le bon partenaire pour accompagner l'achat de votre nouveau bateau. Nos courtiers définissent avec vous ce que vous recherchez exactement et quel bateau correspond le mieux à vos souhaits. Ils répondent à toutes vos questions et vous conseillent pour votre achat."
+     },
+     {
+      "nl": "Of u nu kiest voor dat zeiljacht of toch liever die open motorboot: onze makelaars staan u bij in het hele proces. Ook als u een proefvaart maakt en de boot meteen wilt laten keuren, helpen wij u verder.",
+      "en": "Whether you choose that sailing yacht or prefer the open motor boat, our brokers support you throughout the process. And if you go on a sea trial and want the boat surveyed straight away, we can arrange that too.",
+      "de": "Ob Sie sich für die Segelyacht oder doch für das offene Motorboot entscheiden: Unsere Makler stehen Ihnen während des gesamten Prozesses zur Seite. Auch wenn Sie eine Probefahrt machen und das Boot gleich begutachten lassen möchten, helfen wir Ihnen weiter.",
+      "fr": "Que vous optiez pour ce voilier ou plutôt pour ce bateau à moteur ouvert, nos courtiers vous accompagnent tout au long du processus. Et si vous faites un essai en navigation et souhaitez faire expertiser le bateau dans la foulée, nous vous aidons également."
+     }
+    ]
+   },
+   {
+    "id": "contact",
+    "title": {
+     "nl": "Vrijblijvend advies",
+     "en": "No-obligation advice",
+     "de": "Unverbindliche Beratung",
+     "fr": "Conseil sans engagement"
+    },
+    "body": [
+     {
+      "nl": "Wilt u gebruikmaken van de deskundigheid van Schepenkring? Neem dan vrijblijvend contact op met een van onze makelaars. Zij bespreken met u de mogelijkheden en kijken wat wij voor u kunnen betekenen. Ga naar de contactpagina of stuur direct een e-mail naar info@schepenkring.nl.",
+      "en": "Would you like to benefit from Schepenkring's expertise? Contact one of our brokers, without obligation. They will discuss the options with you and see how we can help. Visit our contact page or email info@schepenkring.nl directly.",
+      "de": "Möchten Sie von der Expertise von Schepenkring profitieren? Nehmen Sie unverbindlich Kontakt mit einem unserer Makler auf. Er bespricht mit Ihnen die Möglichkeiten und was wir für Sie tun können. Besuchen Sie unsere Kontaktseite oder schreiben Sie direkt an info@schepenkring.nl.",
+      "fr": "Vous souhaitez profiter de l'expertise de Schepenkring ? Contactez sans engagement l'un de nos courtiers. Il étudiera avec vous les possibilités et ce que nous pouvons faire pour vous. Rendez-vous sur notre page contact ou écrivez directement à info@schepenkring.nl."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Neem contact op",
+      "en": "Contact us",
+      "de": "Kontakt aufnehmen",
+      "fr": "Nous contacter"
+     },
+     "href": "/contact"
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "nl": "Welke soorten boten verkoopt Schepenkring?",
+     "en": "What types of boats does Schepenkring sell?",
+     "de": "Welche Bootstypen verkauft Schepenkring?",
+     "fr": "Quels types de bateaux Schepenkring vend-il ?"
+    },
+    "a": {
+     "nl": "Schepenkring biedt verschillende soorten gebruikte boten aan, waaronder motorboten, motorjachten, motorkruisers, zeilboten en zeiljachten.",
+     "en": "Schepenkring offers a wide range of pre-owned boats, including motor boats, motor yachts, motor cruisers, sailing boats and sailing yachts.",
+     "de": "Schepenkring bietet verschiedene Gebrauchtboote an, darunter Motorboote, Motoryachten, Motorkreuzer, Segelboote und Segelyachten.",
+     "fr": "Schepenkring propose différents types de bateaux d'occasion : bateaux à moteur, yachts à moteur, croiseurs à moteur, voiliers et yachts à voile."
+    }
+   },
+   {
+    "q": {
+     "nl": "Welke bootmerken zijn bij Schepenkring te koop?",
+     "en": "Which boat brands are for sale at Schepenkring?",
+     "de": "Welche Bootsmarken gibt es bei Schepenkring?",
+     "fr": "Quelles marques de bateaux trouve-t-on chez Schepenkring ?"
+    },
+    "a": {
+     "nl": "Het aanbod wisselt regelmatig. U vindt bij Schepenkring onder andere merken als Princess, Fairline, Bayliner, Bavaria, Linssen, Sealine, Grand Banks en diverse Nederlandse jachtbouwers.",
+     "en": "Our stock changes regularly. Brands you will find at Schepenkring include Princess, Fairline, Bayliner, Bavaria, Linssen, Sealine, Grand Banks and various Dutch yacht builders.",
+     "de": "Das Angebot wechselt regelmäßig. Bei Schepenkring finden Sie unter anderem Marken wie Princess, Fairline, Bayliner, Bavaria, Linssen, Sealine, Grand Banks sowie verschiedene niederländische Werften.",
+     "fr": "L'offre évolue régulièrement. Vous trouverez notamment chez Schepenkring des marques comme Princess, Fairline, Bayliner, Bavaria, Linssen, Sealine, Grand Banks ainsi que divers chantiers néerlandais."
+    }
+   },
+   {
+    "q": {
+     "nl": "Waar kan ik boten van Schepenkring bekijken?",
+     "en": "Where can I view Schepenkring boats?",
+     "de": "Wo kann ich mir Boote von Schepenkring ansehen?",
+     "fr": "Où puis-je voir les bateaux de Schepenkring ?"
+    },
+    "a": {
+     "nl": "Schepenkring heeft zeven vestigingen in Nederland: Lelystad, Gelderland, Dordrecht, Roermond, Kortgene, De Randmeren en Heeg.",
+     "en": "Schepenkring has seven branches in the Netherlands: Lelystad, Gelderland, Dordrecht, Roermond, Kortgene, De Randmeren and Heeg.",
+     "de": "Schepenkring hat sieben Standorte in den Niederlanden: Lelystad, Gelderland, Dordrecht, Roermond, Kortgene, De Randmeren und Heeg.",
+     "fr": "Schepenkring compte sept agences aux Pays-Bas : Lelystad, Gelderland, Dordrecht, Roermond, Kortgene, De Randmeren et Heeg."
+    }
+   },
+   {
+    "q": {
+     "nl": "Kan ik een zoekopdracht bewaren?",
+     "en": "Can I save a search?",
+     "de": "Kann ich eine Suche speichern?",
+     "fr": "Puis-je enregistrer une recherche ?"
+    },
+    "a": {
+     "nl": "Ja. Met de functie 'Bewaar zoekopdracht' slaat u uw zoekcriteria op. U ontvangt dan een e-mail zodra er nieuw aanbod of een prijsverlaging is die aansluit op uw zoekopdracht.",
+     "en": "Yes. With the 'Save search' feature you can store your search criteria. You will then receive an email whenever a new boat or a price reduction matches your search.",
+     "de": "Ja. Mit der Funktion „Suche speichern“ legen Sie Ihre Suchkriterien ab. Sie erhalten dann eine E-Mail, sobald neue Angebote oder Preissenkungen zu Ihrer Suche passen.",
+     "fr": "Oui. Grâce à la fonction « Enregistrer la recherche », vous sauvegardez vos critères. Vous recevez alors un e-mail dès qu'un nouveau bateau ou une baisse de prix correspond à votre recherche."
+    }
+   },
+   {
+    "q": {
+     "nl": "Kan Schepenkring helpen bij het verkopen van mijn boot?",
+     "en": "Can Schepenkring help me sell my boat?",
+     "de": "Kann Schepenkring mir beim Verkauf meines Bootes helfen?",
+     "fr": "Schepenkring peut-il m'aider à vendre mon bateau ?"
+    },
+    "a": {
+     "nl": "Ja. De jachtmakelaars van Schepenkring begeleiden het hele verkoopproces, waaronder de presentatie, marketing, bezichtigingen, proefvaart en overdracht.",
+     "en": "Yes. Schepenkring's yacht brokers guide the entire sales process, including presentation, marketing, viewings, sea trial and handover.",
+     "de": "Ja. Die Yachtmakler von Schepenkring begleiten den gesamten Verkaufsprozess – von Präsentation und Marketing über Besichtigungen und Probefahrt bis zur Übergabe.",
+     "fr": "Oui. Les courtiers de Schepenkring accompagnent l'ensemble du processus de vente : présentation, marketing, visites, essai en navigation et remise du bateau."
+    }
+   }
+  ],
+  "forms": []
+ },
+ "boot-kopen/aanbod-boten-linssen": {
+  "seo": {
+   "title": {
+    "nl": "Linssen boot te koop | Tweedehands Linssen boten | Schepenkring",
+    "en": "Linssen boats for sale | Pre-owned Linssen yachts | Schepenkring",
+    "de": "Linssen Boot kaufen | Gebrauchte Linssen Yachten | Schepenkring",
+    "fr": "Bateaux Linssen à vendre | Linssen d'occasion | Schepenkring"
+   },
+   "description": {
+    "nl": "Linssen boot te koop bij Schepenkring: een groot aanbod tweedehands Linssen motorjachten, ruim 30 jaar ervaring en HISWA-gecertificeerde makelaars.",
+    "en": "Linssen boats for sale at Schepenkring: a wide choice of pre-owned Linssen motor yachts, over 30 years of experience and HISWA-certified brokers.",
+    "de": "Linssen Boote bei Schepenkring: große Auswahl gebrauchter Linssen Motoryachten, über 30 Jahre Erfahrung und HISWA-zertifizierte Makler.",
+    "fr": "Bateaux Linssen à vendre chez Schepenkring : un large choix de yachts à moteur Linssen d'occasion, plus de 30 ans d'expérience et des courtiers certifiés HISWA."
+   }
+  },
+  "title": {
+   "nl": "Linssen boot te koop bij Schepenkring – premium Nederlandse motorjachten",
+   "en": "Linssen boats for sale at Schepenkring – premium Dutch motor yachts",
+   "de": "Linssen Boote bei Schepenkring – erstklassige niederländische Motoryachten",
+   "fr": "Bateaux Linssen chez Schepenkring – yachts à moteur néerlandais haut de gamme"
+  },
+  "intro": {
+   "nl": "Op zoek naar een Linssen te koop? Bij Schepenkring vindt u een groot aanbod tweedehands Linssen-boten. Met ruim 30 jaar ervaring in jachtbemiddeling helpen onze gecertificeerde makelaars u bij het vinden van uw ideale Linssen-motorjacht.",
+   "en": "Looking for a Linssen for sale? Schepenkring offers a wide choice of pre-owned Linssen boats. With over 30 years of yacht brokerage experience, our certified brokers help you find your ideal Linssen motor yacht.",
+   "de": "Sie suchen eine Linssen? Bei Schepenkring finden Sie eine große Auswahl gebrauchter Linssen-Boote. Mit über 30 Jahren Erfahrung in der Yachtvermittlung helfen Ihnen unsere zertifizierten Makler, Ihre ideale Linssen-Motoryacht zu finden.",
+   "fr": "Vous cherchez un Linssen à vendre ? Schepenkring propose un large choix de bateaux Linssen d'occasion. Forts de plus de 30 ans d'expérience, nos courtiers certifiés vous aident à trouver le yacht à moteur Linssen idéal."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "why_linssen",
+    "title": {
+     "nl": "Waarom een Linssen kopen?",
+     "en": "Why buy a Linssen?",
+     "de": "Warum eine Linssen kaufen?",
+     "fr": "Pourquoi acheter un Linssen ?"
+    },
+    "body": [
+     {
+      "nl": "Linssen Yachts uit Maasbracht staat wereldwijd bekend om Nederlandse kwaliteit en tijdloos design. Sinds 1949 bouwt dit familiebedrijf motorjachten die perfect geschikt zijn voor de Nederlandse wateren én voor internationale cruises.",
+      "en": "Linssen Yachts of Maasbracht is known worldwide for Dutch quality and timeless design. Since 1949 this family business has built motor yachts that are perfectly suited to Dutch waters and international cruising alike.",
+      "de": "Linssen Yachts aus Maasbracht ist weltweit für niederländische Qualität und zeitloses Design bekannt. Seit 1949 baut das Familienunternehmen Motoryachten, die sich perfekt für niederländische Gewässer und internationale Törns eignen.",
+      "fr": "Linssen Yachts, basé à Maasbracht, est réputé dans le monde entier pour sa qualité néerlandaise et son design intemporel. Depuis 1949, cette entreprise familiale construit des yachts à moteur parfaitement adaptés aux eaux néerlandaises comme aux croisières internationales."
+     }
+    ],
+    "bullets": [
+     {
+      "nl": "Bewezen kwaliteit: ruim 70 jaar Nederlandse botenbouwtraditie",
+      "en": "Proven quality: over 70 years of Dutch boatbuilding tradition",
+      "de": "Bewährte Qualität: über 70 Jahre niederländische Bootsbautradition",
+      "fr": "Qualité éprouvée : plus de 70 ans de tradition navale néerlandaise"
+     },
+     {
+      "nl": "Comfort en luxe: ruime salons en doordachte indelingen",
+      "en": "Comfort and luxury: spacious saloons and well-thought-out layouts",
+      "de": "Komfort und Luxus: großzügige Salons und durchdachte Grundrisse",
+      "fr": "Confort et luxe : carrés spacieux et aménagements bien pensés"
+     },
+     {
+      "nl": "Stabiel waardebehoud: Linssen-boten behouden uitstekend hun waarde",
+      "en": "Strong value retention: Linssen boats hold their value very well",
+      "de": "Stabiler Werterhalt: Linssen-Boote behalten ihren Wert hervorragend",
+      "fr": "Excellente tenue de la valeur : les Linssen conservent très bien leur valeur"
+     },
+     {
+      "nl": "Betrouwbare motoren: standaard uitgerust met kwaliteitsmotoren",
+      "en": "Reliable engines: fitted with quality engines as standard",
+      "de": "Zuverlässige Motoren: serienmäßig mit Qualitätsmotoren ausgestattet",
+      "fr": "Motorisation fiable : moteurs de qualité en série"
+     },
+     {
+      "nl": "Onderhoudsarm: degelijke constructie en hoogwaardige materialen",
+      "en": "Low maintenance: solid construction and high-grade materials",
+      "de": "Wartungsarm: solide Bauweise und hochwertige Materialien",
+      "fr": "Entretien réduit : construction robuste et matériaux haut de gamme"
+     }
+    ],
+    "image": "/sk/site/page-linssen-1.webp"
+   },
+   {
+    "id": "models",
+    "title": {
+     "nl": "Populaire Linssen-modellen te koop",
+     "en": "Popular Linssen models for sale",
+     "de": "Beliebte Linssen-Modelle im Angebot",
+     "fr": "Modèles Linssen populaires à vendre"
+    },
+    "body": [
+     {
+      "nl": "De Grand Sturdy-serie vormt het hart van het Linssen-programma. Deze klassieke motorjachten zijn verkrijgbaar in verschillende lengtes. Daarnaast is er de Grand Sturdy 500 Variotop met een open, klapbaar dak – ideaal waar brughoogtes een probleem vormen.",
+      "en": "The Grand Sturdy series is the heart of the Linssen range. These classic motor yachts come in several lengths. There is also the Grand Sturdy 500 Variotop with an opening, folding roof – ideal where bridge clearances are an issue.",
+      "de": "Die Grand-Sturdy-Serie ist das Herzstück des Linssen-Programms. Diese klassischen Motoryachten gibt es in verschiedenen Längen. Dazu kommt die Grand Sturdy 500 Variotop mit klappbarem, offenem Dach – ideal, wo Brückenhöhen ein Problem sind.",
+      "fr": "La série Grand Sturdy est le cœur de la gamme Linssen. Ces yachts à moteur classiques existent en plusieurs longueurs. S'y ajoute le Grand Sturdy 500 Variotop à toit ouvrant rabattable – idéal lorsque la hauteur des ponts pose problème."
+     }
+    ],
+    "bullets": [
+     {
+      "nl": "Grand Sturdy 25.9 AC: ideaal instapmodel voor beginnende motorbootvaarders",
+      "en": "Grand Sturdy 25.9 AC: ideal entry model for new motor boaters",
+      "de": "Grand Sturdy 25.9 AC: ideales Einstiegsmodell für Motorboot-Neulinge",
+      "fr": "Grand Sturdy 25.9 AC : modèle d'entrée idéal pour débuter"
+     },
+     {
+      "nl": "Grand Sturdy 30.0 AC: ideaal voor weekendtochten en korte vakanties",
+      "en": "Grand Sturdy 30.0 AC: ideal for weekend trips and short holidays",
+      "de": "Grand Sturdy 30.0 AC: ideal für Wochenendtörns und Kurzurlaube",
+      "fr": "Grand Sturdy 30.0 AC : idéal pour les week-ends et courtes vacances"
+     },
+     {
+      "nl": "Grand Sturdy 35.0 AC: veel ruimte voor langere tochten met het hele gezin",
+      "en": "Grand Sturdy 35.0 AC: plenty of space for longer trips with the whole family",
+      "de": "Grand Sturdy 35.0 AC: viel Platz für längere Törns mit der ganzen Familie",
+      "fr": "Grand Sturdy 35.0 AC : beaucoup d'espace pour de longues croisières en famille"
+     },
+     {
+      "nl": "Grand Sturdy 40.0 AC: luxueus comfort voor veeleisende eigenaren",
+      "en": "Grand Sturdy 40.0 AC: luxurious comfort for discerning owners",
+      "de": "Grand Sturdy 40.0 AC: luxuriöser Komfort für anspruchsvolle Eigner",
+      "fr": "Grand Sturdy 40.0 AC : un confort luxueux pour les propriétaires exigeants"
+     },
+     {
+      "nl": "Grand Sturdy 45.0 AC: top-of-the-line met alle denkbare voorzieningen",
+      "en": "Grand Sturdy 45.0 AC: top of the range with every conceivable feature",
+      "de": "Grand Sturdy 45.0 AC: Spitzenmodell mit allen erdenklichen Annehmlichkeiten",
+      "fr": "Grand Sturdy 45.0 AC : le haut de gamme avec tous les équipements imaginables"
+     }
+    ]
+   },
+   {
+    "id": "price",
+    "title": {
+     "nl": "Wat bepaalt de prijs?",
+     "en": "What determines the price?",
+     "de": "Was bestimmt den Preis?",
+     "fr": "Qu'est-ce qui détermine le prix ?"
+    },
+    "body": [
+     {
+      "nl": "De prijs van een Linssen hangt af van bouwjaar en lengte, maar ook van de onderhoudsstaat en de uitrusting. Extra voorzieningen zoals een boegschroef, generator en airconditioning verhogen de prijs, maar maken het varen aangenamer. Goed onderhouden boten behouden hun waarde beter en brengen minder onverwachte kosten met zich mee.",
+      "en": "The price of a Linssen depends on year and length, but also on its state of maintenance and equipment. Extras such as a bow thruster, generator and air conditioning raise the price but make cruising more comfortable. Well-maintained boats hold their value better and bring fewer unexpected costs.",
+      "de": "Der Preis einer Linssen hängt von Baujahr und Länge, aber auch vom Pflegezustand und der Ausstattung ab. Extras wie Bugstrahlruder, Generator und Klimaanlage erhöhen den Preis, machen das Fahren aber angenehmer. Gut gepflegte Boote behalten ihren Wert besser und verursachen weniger unerwartete Kosten.",
+      "fr": "Le prix d'un Linssen dépend de l'année et de la longueur, mais aussi de l'état d'entretien et de l'équipement. Des options comme un propulseur d'étrave, un groupe électrogène ou la climatisation augmentent le prix mais rendent la navigation plus agréable. Un bateau bien entretenu conserve mieux sa valeur et réserve moins de mauvaises surprises."
+     }
+    ],
+    "bullets": [
+     {
+      "nl": "Prijsindicatie 25-30 voet: € 75.000 – € 180.000",
+      "en": "Price guide 25-30 ft: €75,000 – €180,000",
+      "de": "Preisspanne 25-30 Fuß: 75.000 € – 180.000 €",
+      "fr": "Indication de prix 25-30 pieds : 75 000 € – 180 000 €"
+     },
+     {
+      "nl": "30-35 voet: € 150.000 – € 280.000",
+      "en": "30-35 ft: €150,000 – €280,000",
+      "de": "30-35 Fuß: 150.000 € – 280.000 €",
+      "fr": "30-35 pieds : 150 000 € – 280 000 €"
+     },
+     {
+      "nl": "35-40 voet: € 250.000 – € 450.000",
+      "en": "35-40 ft: €250,000 – €450,000",
+      "de": "35-40 Fuß: 250.000 € – 450.000 €",
+      "fr": "35-40 pieds : 250 000 € – 450 000 €"
+     },
+     {
+      "nl": "40+ voet: € 400.000 – € 800.000+",
+      "en": "40+ ft: €400,000 – €800,000+",
+      "de": "40+ Fuß: 400.000 € – 800.000 €+",
+      "fr": "40 pieds et plus : 400 000 € – 800 000 €+"
+     }
+    ]
+   },
+   {
+    "id": "why_schepenkring",
+    "title": {
+     "nl": "Waarom uw Linssen kopen bij Schepenkring?",
+     "en": "Why buy your Linssen from Schepenkring?",
+     "de": "Warum Ihre Linssen bei Schepenkring kaufen?",
+     "fr": "Pourquoi acheter votre Linssen chez Schepenkring ?"
+    },
+    "body": [
+     {
+      "nl": "Onze gecertificeerde jachtmakelaars kennen het merk Linssen door en door. Wij begeleiden u bij de technische inspectie van boot en motoren, de bepaling van de juiste marktprijs, de onderhandelingen met de verkoper, het papierwerk en de officiële overdracht, en met nazorg en advies na aankoop.",
+      "en": "Our certified yacht brokers know the Linssen brand inside out. We support you with the technical inspection of boat and engines, establishing the right market price, negotiating with the seller, paperwork and official handover, and with aftercare and advice after the purchase.",
+      "de": "Unsere zertifizierten Yachtmakler kennen die Marke Linssen in- und auswendig. Wir begleiten Sie bei der technischen Inspektion von Boot und Motoren, der Ermittlung des richtigen Marktpreises, den Verhandlungen mit dem Verkäufer, den Formalitäten und der offiziellen Übergabe sowie mit Nachbetreuung und Beratung nach dem Kauf.",
+      "fr": "Nos courtiers certifiés connaissent parfaitement la marque Linssen. Nous vous accompagnons pour l'inspection technique du bateau et des moteurs, l'estimation du juste prix, la négociation avec le vendeur, les formalités et la remise officielle, ainsi que pour le suivi et les conseils après l'achat."
+     }
+    ],
+    "bullets": [
+     {
+      "nl": "HISWA- en NBMS-gecertificeerde makelaars",
+      "en": "HISWA and NBMS certified brokers",
+      "de": "HISWA- und NBMS-zertifizierte Makler",
+      "fr": "Courtiers certifiés HISWA et NBMS"
+     },
+     {
+      "nl": "Geen kosten vooraf – no cure, no pay",
+      "en": "No upfront costs – no sale, no fee",
+      "de": "Keine Vorabkosten – no cure, no pay",
+      "fr": "Aucun frais à l'avance – pas de vente, pas de frais"
+     },
+     {
+      "nl": "7 vestigingen door heel Nederland",
+      "en": "7 branches throughout the Netherlands",
+      "de": "7 Standorte in den ganzen Niederlanden",
+      "fr": "7 agences dans tous les Pays-Bas"
+     },
+     {
+      "nl": "Gratis waardebepaling van uw huidige boot",
+      "en": "Free valuation of your current boat",
+      "de": "Kostenlose Bewertung Ihres jetzigen Bootes",
+      "fr": "Estimation gratuite de votre bateau actuel"
+     },
+     {
+      "nl": "Uitgebreide nazorg en service",
+      "en": "Extensive aftercare and service",
+      "de": "Umfassende Nachbetreuung und Service",
+      "fr": "Suivi et service complets"
+     }
+    ],
+    "image": "/sk/site/page-linssen-2.webp"
+   },
+   {
+    "id": "buying_guide",
+    "title": {
+     "nl": "Stappenplan voor het kopen van een Linssen",
+     "en": "Step-by-step guide to buying a Linssen",
+     "de": "Schritt für Schritt zur eigenen Linssen",
+     "fr": "Acheter un Linssen étape par étape"
+    },
+    "body": [
+     {
+      "nl": "Stap 1 – Bepaal uw wensen: budget (inclusief aankoop- en jaarlijkse kosten), gebruik (weekendtochten of lange vakanties), vaargebied (binnenwateren of ook zee) en het aantal opvarenden.",
+      "en": "Step 1 – Define your wishes: budget (including purchase and annual costs), use (weekend trips or long holidays), cruising area (inland waters or also at sea) and number of people on board.",
+      "de": "Schritt 1 – Wünsche festlegen: Budget (inklusive Kauf- und laufender Kosten), Nutzung (Wochenendtörns oder lange Urlaube), Fahrtgebiet (Binnengewässer oder auch See) und Anzahl der Personen an Bord.",
+      "fr": "Étape 1 – Définir vos souhaits : budget (achat et frais annuels compris), usage (week-ends ou longues vacances), zone de navigation (eaux intérieures ou aussi mer) et nombre de personnes à bord."
+     },
+     {
+      "nl": "Stap 2 – Kies het juiste model: de traditionele Grand Sturdy voor klassieke elegantie, Variotop-modellen voor flexibiliteit of Sedan-modellen voor maximale binnenruimte.",
+      "en": "Step 2 – Choose the right model: the traditional Grand Sturdy for classic elegance, Variotop models for flexibility, or Sedan models for maximum interior space.",
+      "de": "Schritt 2 – Das passende Modell wählen: die traditionelle Grand Sturdy für klassische Eleganz, Variotop-Modelle für Flexibilität oder Sedan-Modelle für maximalen Innenraum.",
+      "fr": "Étape 2 – Choisir le bon modèle : le Grand Sturdy traditionnel pour l'élégance classique, les Variotop pour la flexibilité ou les Sedan pour un maximum d'espace intérieur."
+     },
+     {
+      "nl": "Stap 3 – Technische keuring: wij adviseren een motorkeuring door een erkend specialist, een rompinspectie boven en onder water, controle van de elektrische installatie en een proefvaart onder verschillende omstandigheden.",
+      "en": "Step 3 – Technical survey: we recommend an engine inspection by a recognised specialist, a hull inspection above and below the waterline, a check of the electrical system and a sea trial in different conditions.",
+      "de": "Schritt 3 – Technische Begutachtung: Wir empfehlen eine Motorprüfung durch einen anerkannten Fachbetrieb, eine Rumpfinspektion über und unter Wasser, die Prüfung der Elektrik und eine Probefahrt unter verschiedenen Bedingungen.",
+      "fr": "Étape 3 – Expertise technique : nous recommandons un contrôle des moteurs par un spécialiste agréé, une inspection de la coque au-dessus et en dessous de la ligne de flottaison, une vérification de l'installation électrique et un essai dans différentes conditions."
+     }
+    ]
+   },
+   {
+    "id": "finance_insurance",
+    "title": {
+     "nl": "Financiering en verzekering",
+     "en": "Financing and insurance",
+     "de": "Finanzierung und Versicherung",
+     "fr": "Financement et assurance"
+    },
+    "body": [
+     {
+      "nl": "Met een bootlening kunt u tot 80% van de aankoopwaarde financieren. Voor zakelijke gebruikers kan private lease interessant zijn. Vaak is de aankoop met eigen vermogen het voordeligst: u betaalt geen rente, bent volledig eigenaar en kunt de boot later makkelijker weer verkopen.",
+      "en": "A boat loan lets you finance up to 80% of the purchase price. For business users, leasing can be an interesting option. Buying with your own funds is often the most economical: you pay no interest, own the boat outright and can sell it more easily later.",
+      "de": "Mit einem Bootskredit können Sie bis zu 80 % des Kaufpreises finanzieren. Für gewerbliche Nutzer kann Leasing interessant sein. Oft ist der Kauf mit Eigenkapital am günstigsten: keine Zinsen, volles Eigentum und ein einfacherer Wiederverkauf.",
+      "fr": "Un prêt bateau permet de financer jusqu'à 80 % du prix d'achat. Pour les professionnels, la location longue durée peut être intéressante. L'achat sur fonds propres reste souvent le plus avantageux : pas d'intérêts, pleine propriété et revente plus facile."
+     },
+     {
+      "nl": "Een WA-verzekering (aansprakelijkheid) is verplicht. Een cascoverzekering beschermt uw investering tegen schade aan de boot zelf en is vooral bij duurdere modellen aan te raden. Vaart u in het buitenland, controleer dan of uw dekking ook daar geldt.",
+      "en": "Third-party liability insurance is required. Hull (comprehensive) insurance protects your investment against damage to the boat itself and is especially advisable for more expensive models. If you cruise abroad, check that your cover also applies there.",
+      "de": "Eine Haftpflichtversicherung ist Pflicht. Eine Kaskoversicherung schützt Ihre Investition gegen Schäden am Boot selbst und ist vor allem bei teureren Modellen zu empfehlen. Wenn Sie im Ausland fahren, prüfen Sie, ob Ihr Versicherungsschutz auch dort gilt.",
+      "fr": "Une assurance responsabilité civile est obligatoire. Une assurance tous risques (casco) protège votre investissement contre les dommages au bateau lui-même et est recommandée pour les modèles plus coûteux. Si vous naviguez à l'étranger, vérifiez que votre couverture s'y applique."
+     }
+    ]
+   },
+   {
+    "id": "maintenance",
+    "title": {
+     "nl": "Onderhoud van een Linssen",
+     "en": "Maintaining a Linssen",
+     "de": "Wartung einer Linssen",
+     "fr": "Entretien d'un Linssen"
+    },
+    "body": [
+     {
+      "nl": "Een goed onderhouden Linssen behoudt optimaal zijn waarde en voorkomt dure reparaties. Motorservice volgens fabrieksschema, jaarlijkse antifouling en winterstalling zijn essentieel. Laat onderhoud bij voorkeur uitvoeren door Linssen-dealers of HISWA-erkende werven, houd een compleet onderhoudslogboek bij en plan groot onderhoud buiten het vaarseizoen.",
+      "en": "A well-maintained Linssen retains its value and avoids costly repairs. Engine servicing to the factory schedule, annual antifouling and winter storage are essential. Preferably have work done by Linssen dealers or HISWA-approved yards, keep a complete maintenance log and plan major work outside the season.",
+      "de": "Eine gut gewartete Linssen behält ihren Wert und vermeidet teure Reparaturen. Motorservice nach Herstellervorgabe, jährliches Antifouling und Winterlager sind unerlässlich. Lassen Sie Arbeiten möglichst von Linssen-Händlern oder HISWA-anerkannten Werften durchführen, führen Sie ein lückenloses Wartungsbuch und planen Sie größere Arbeiten außerhalb der Saison.",
+      "fr": "Un Linssen bien entretenu conserve sa valeur et évite des réparations coûteuses. L'entretien moteur selon le plan du constructeur, l'antifouling annuel et l'hivernage sont essentiels. Confiez de préférence l'entretien à un concessionnaire Linssen ou à un chantier agréé HISWA, tenez un carnet d'entretien complet et planifiez les gros travaux hors saison."
+     }
+    ]
+   },
+   {
+    "id": "contact",
+    "title": {
+     "nl": "Contact met onze Linssen-specialisten",
+     "en": "Contact our Linssen specialists",
+     "de": "Kontakt zu unseren Linssen-Spezialisten",
+     "fr": "Contactez nos spécialistes Linssen"
+    },
+    "body": [
+     {
+      "nl": "Heeft u vragen over Linssen-boten of wilt u advies bij uw aankoop? Neem contact op met een van onze vestigingen of bel +31 (0)320 711340 voor een gratis, vrijblijvend adviesgesprek.",
+      "en": "Questions about Linssen boats or would you like advice on your purchase? Contact one of our branches or call +31 (0)320 711340 for a free, no-obligation consultation.",
+      "de": "Fragen zu Linssen-Booten oder Beratungsbedarf beim Kauf? Kontaktieren Sie einen unserer Standorte oder rufen Sie +31 (0)320 711340 an – für ein kostenloses, unverbindliches Beratungsgespräch.",
+      "fr": "Des questions sur les Linssen ou besoin de conseils pour votre achat ? Contactez l'une de nos agences ou appelez le +31 (0)320 711340 pour un entretien-conseil gratuit et sans engagement."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Neem contact op",
+      "en": "Contact us",
+      "de": "Kontakt aufnehmen",
+      "fr": "Nous contacter"
+     },
+     "href": "/contact"
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "nl": "Zijn Linssen-boten geschikt voor beginners?",
+     "en": "Are Linssen boats suitable for beginners?",
+     "de": "Sind Linssen-Boote für Einsteiger geeignet?",
+     "fr": "Les Linssen conviennent-ils aux débutants ?"
+    },
+    "a": {
+     "nl": "Ja, vooral de kleinere Grand Sturdy-modellen zijn uitstekend geschikt voor beginnende motorbootvaarders. Ze liggen stabiel in het water en zijn makkelijk te besturen.",
+     "en": "Yes, the smaller Grand Sturdy models in particular are ideal for new motor boaters. They are stable in the water and easy to handle.",
+     "de": "Ja, vor allem die kleineren Grand-Sturdy-Modelle eignen sich hervorragend für Einsteiger. Sie liegen stabil im Wasser und sind leicht zu manövrieren.",
+     "fr": "Oui, en particulier les petits Grand Sturdy, parfaits pour débuter. Ils sont stables et faciles à manœuvrer."
+    }
+   },
+   {
+    "q": {
+     "nl": "Wat is het verschil tussen AC- en Sedan-modellen?",
+     "en": "What is the difference between AC and Sedan models?",
+     "de": "Was ist der Unterschied zwischen AC- und Sedan-Modellen?",
+     "fr": "Quelle différence entre les modèles AC et Sedan ?"
+    },
+    "a": {
+     "nl": "AC staat voor Aft Cabin (achterkajuit). Sedan-modellen hebben geen achterkajuit, maar een grotere salon en open kuip.",
+     "en": "AC stands for Aft Cabin. Sedan models have no aft cabin but a larger saloon and open cockpit.",
+     "de": "AC steht für Aft Cabin (Achterkajüte). Sedan-Modelle haben keine Achterkajüte, dafür einen größeren Salon und ein offenes Cockpit.",
+     "fr": "AC signifie Aft Cabin (cabine arrière). Les Sedan n'ont pas de cabine arrière mais un carré plus grand et un cockpit ouvert."
+    }
+   },
+   {
+    "q": {
+     "nl": "Kunnen Linssen-boten de zee op?",
+     "en": "Can Linssen boats go to sea?",
+     "de": "Können Linssen-Boote aufs Meer?",
+     "fr": "Les Linssen peuvent-ils prendre la mer ?"
+    },
+    "a": {
+     "nl": "Ja, diverse Linssen-modellen zijn CE-categorie B gecertificeerd en geschikt voor kustwateren en beschutte zeegebieden.",
+     "en": "Yes, several Linssen models are CE category B certified and suitable for coastal waters and sheltered sea areas.",
+     "de": "Ja, mehrere Linssen-Modelle sind nach CE-Kategorie B zertifiziert und für Küstengewässer und geschützte Seegebiete geeignet.",
+     "fr": "Oui, plusieurs modèles Linssen sont certifiés CE catégorie B et adaptés aux eaux côtières et zones maritimes abritées."
+    }
+   },
+   {
+    "q": {
+     "nl": "Wat is de garantie op een tweedehands Linssen?",
+     "en": "What warranty comes with a pre-owned Linssen?",
+     "de": "Welche Garantie gibt es auf eine gebrauchte Linssen?",
+     "fr": "Quelle garantie pour un Linssen d'occasion ?"
+    },
+    "a": {
+     "nl": "Dat verschilt per boot en verkoper. Onze makelaars informeren u over eventuele garanties.",
+     "en": "That varies per boat and seller. Our brokers will inform you of any warranties.",
+     "de": "Das ist je nach Boot und Verkäufer unterschiedlich. Unsere Makler informieren Sie über eventuelle Garantien.",
+     "fr": "Cela dépend du bateau et du vendeur. Nos courtiers vous informent des éventuelles garanties."
+    }
+   }
+  ],
+  "forms": []
+ },
+ "boot-verkopen": {
+  "seo": {
+   "title": {
+    "nl": "Boot verkopen? Schepenkring-makelaars nemen al uw zorgen uit handen",
+    "en": "Selling your boat? Schepenkring brokers take care of everything",
+    "de": "Boot verkaufen? Die Schepenkring-Makler nehmen Ihnen alle Sorgen ab",
+    "fr": "Vendre votre bateau ? Les courtiers Schepenkring s'occupent de tout"
+   },
+   "description": {
+    "nl": "Uw boot verkopen? De Schepenkring-jachtmakelaars nemen u de zorgen uit handen, zodat uw boot zo snel mogelijk tegen de beste opbrengst verkocht wordt.",
+    "en": "Selling your boat? Schepenkring's yacht brokers take care of everything so your boat sells as quickly as possible at the best price.",
+    "de": "Ihr Boot verkaufen? Die Yachtmakler von Schepenkring nehmen Ihnen alle Sorgen ab, damit Ihr Boot schnell und zum besten Preis verkauft wird.",
+    "fr": "Vous vendez votre bateau ? Les courtiers de Schepenkring s'occupent de tout pour que votre bateau se vende vite et au meilleur prix."
+   }
+  },
+  "title": {
+   "nl": "Snel uw boot verkopen via Schepenkring",
+   "en": "Sell your boat quickly through Schepenkring",
+   "de": "Ihr Boot schnell über Schepenkring verkaufen",
+   "fr": "Vendez rapidement votre bateau avec Schepenkring"
+  },
+  "intro": {
+   "nl": "Heeft u een boot die u wilt verkopen? Bij Schepenkring maken we dit proces eenvoudig, professioneel en effectief. Wij zijn dé makelaar voor particulieren die hun zeilboot of motorboot snel en zonder gedoe willen verkopen.",
+   "en": "Have a boat you'd like to sell? At Schepenkring we make the process simple, professional and effective. We are the broker for private owners who want to sell their sailing or motor boat quickly and without hassle.",
+   "de": "Sie möchten Ihr Boot verkaufen? Bei Schepenkring gestalten wir diesen Prozess einfach, professionell und effektiv. Wir sind der Makler für Privateigner, die ihr Segel- oder Motorboot schnell und unkompliziert verkaufen möchten.",
+   "fr": "Vous avez un bateau à vendre ? Chez Schepenkring, nous rendons la vente simple, professionnelle et efficace. Nous sommes le courtier des particuliers qui veulent vendre leur voilier ou bateau à moteur rapidement et sans tracas."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "start",
+    "title": {
+     "nl": "Uw bootverkoop begint hier",
+     "en": "Your boat sale starts here",
+     "de": "Ihr Bootsverkauf beginnt hier",
+     "fr": "Votre vente commence ici"
+    },
+    "body": [
+     {
+      "nl": "Het verkopen van uw boot is een belangrijke beslissing. Met onze deskundige begeleiding zorgen we ervoor dat de verkoop soepel en met maximale opbrengst verloopt. Of u nu een oudere boot aanbiedt of een recent model wilt verkopen: wij staan aan uw zijde.",
+      "en": "Selling your boat is an important decision. With our expert guidance we make sure the sale runs smoothly and achieves the best possible price. Whether you're offering an older boat or a recent model, we're on your side.",
+      "de": "Der Verkauf Ihres Bootes ist eine wichtige Entscheidung. Mit unserer fachkundigen Begleitung sorgen wir dafür, dass er reibungslos und mit maximalem Erlös verläuft. Ob älteres Boot oder neueres Modell – wir stehen Ihnen zur Seite.",
+      "fr": "Vendre son bateau est une décision importante. Grâce à notre accompagnement expert, la vente se déroule sans accroc et au meilleur prix. Qu'il s'agisse d'un bateau ancien ou d'un modèle récent, nous sommes à vos côtés."
+     }
+    ]
+   },
+   {
+    "id": "why",
+    "title": {
+     "nl": "Waarom kiezen voor Schepenkring?",
+     "en": "Why choose Schepenkring?",
+     "de": "Warum Schepenkring?",
+     "fr": "Pourquoi choisir Schepenkring ?"
+    },
+    "body": [],
+    "bullets": [
+     {
+      "nl": "Professionele makelaars – u krijgt begeleiding van ervaren experts die de botenmarkt door en door kennen.",
+      "en": "Professional brokers – you are guided by experienced experts who know the boat market inside out.",
+      "de": "Professionelle Makler – Sie werden von erfahrenen Experten begleitet, die den Bootsmarkt bestens kennen.",
+      "fr": "Des courtiers professionnels – vous êtes accompagné par des experts qui connaissent parfaitement le marché."
+     },
+     {
+      "nl": "Groot bereik – uw advertentie komt onder de aandacht van duizenden serieuze kopers.",
+      "en": "Wide reach – your listing is seen by thousands of serious buyers.",
+      "de": "Große Reichweite – Ihre Anzeige erreicht Tausende ernsthafte Käufer.",
+      "fr": "Une large audience – votre annonce est vue par des milliers d'acheteurs sérieux."
+     },
+     {
+      "nl": "Gratis plaatsing – u biedt uw boot kosteloos aan via ons platform, zonder verborgen kosten.",
+      "en": "Free listing – you offer your boat on our platform free of charge, with no hidden costs.",
+      "de": "Kostenlose Inserierung – Sie bieten Ihr Boot ohne versteckte Kosten auf unserer Plattform an.",
+      "fr": "Annonce gratuite – vous proposez votre bateau sur notre plateforme sans frais cachés."
+     },
+     {
+      "nl": "Snelle verkoop – dankzij slimme marketing en een actief netwerk vindt u sneller een koper.",
+      "en": "Fast sale – smart marketing and an active network help you find a buyer sooner.",
+      "de": "Schneller Verkauf – dank cleverem Marketing und aktivem Netzwerk finden Sie schneller einen Käufer.",
+      "fr": "Vente rapide – un marketing efficace et un réseau actif vous font trouver un acheteur plus vite."
+     }
+    ],
+    "image": "/sk/site/page-boot-verkopen-full-service.webp"
+   },
+   {
+    "id": "contact",
+    "title": {
+     "nl": "Neem contact met ons op",
+     "en": "Get in touch",
+     "de": "Kontakt aufnehmen",
+     "fr": "Contactez-nous"
+    },
+    "body": [
+     {
+      "nl": "Klaar om uw boot te verkopen? Neem vandaag nog contact met ons op en ontdek hoe wij u kunnen helpen. Wij begeleiden u bij elke stap van het verkoopproces.",
+      "en": "Ready to sell your boat? Get in touch today and find out how we can help. We guide you through every step of the sales process.",
+      "de": "Bereit, Ihr Boot zu verkaufen? Kontaktieren Sie uns noch heute und erfahren Sie, wie wir helfen können. Wir begleiten Sie bei jedem Schritt des Verkaufs.",
+      "fr": "Prêt à vendre votre bateau ? Contactez-nous dès aujourd'hui pour découvrir comment nous pouvons vous aider. Nous vous accompagnons à chaque étape de la vente."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Meld uw boot aan",
+      "en": "Register your boat",
+      "de": "Boot anmelden",
+      "fr": "Inscrire votre bateau"
+     },
+     "href": "/boot-verkopen/verkoop-uw-boot"
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "nl": "Kan ik mijn boot gratis verkopen?",
+     "en": "Can I sell my boat for free?",
+     "de": "Kann ich mein Boot kostenlos verkaufen?",
+     "fr": "Puis-je vendre mon bateau gratuitement ?"
+    },
+    "a": {
+     "nl": "Ja. Via Schepenkring plaatst u uw advertentie kosteloos. U betaalt pas bij een succesvolle verkoop.",
+     "en": "Yes. Listing your boat with Schepenkring is free of charge. You only pay once the sale has been completed.",
+     "de": "Ja. Über Schepenkring inserieren Sie kostenlos. Sie zahlen erst bei erfolgreichem Verkauf.",
+     "fr": "Oui. La mise en ligne de votre annonce via Schepenkring est gratuite. Vous ne payez qu'en cas de vente réussie."
+    }
+   },
+   {
+    "q": {
+     "nl": "Wat als ik mijn boot snel wil verkopen?",
+     "en": "What if I want to sell my boat quickly?",
+     "de": "Was, wenn ich mein Boot schnell verkaufen möchte?",
+     "fr": "Et si je veux vendre mon bateau rapidement ?"
+    },
+    "a": {
+     "nl": "Wij hebben ervaring met spoedverkopen. Met gerichte campagnes vergroten we direct de zichtbaarheid van uw boot.",
+     "en": "We have experience with urgent sales. Targeted campaigns immediately increase your boat's visibility.",
+     "de": "Wir haben Erfahrung mit Eilverkäufen. Mit gezielten Kampagnen erhöhen wir sofort die Sichtbarkeit Ihres Bootes.",
+     "fr": "Nous avons l'habitude des ventes urgentes. Des campagnes ciblées augmentent immédiatement la visibilité de votre bateau."
+    }
+   },
+   {
+    "q": {
+     "nl": "Wat zijn de kosten voor verkoop via een makelaar?",
+     "en": "What does selling through a broker cost?",
+     "de": "Was kostet der Verkauf über einen Makler?",
+     "fr": "Combien coûte une vente par l'intermédiaire d'un courtier ?"
+    },
+    "a": {
+     "nl": "We werken op basis van no cure, no pay. U betaalt pas na verkoop een transparant en marktconform percentage.",
+     "en": "We work on a no-sale, no-fee basis. Only after the sale do you pay a transparent commission in line with the market.",
+     "de": "Wir arbeiten nach dem Prinzip „no cure, no pay“. Erst nach dem Verkauf zahlen Sie eine transparente, marktübliche Provision.",
+     "fr": "Nous travaillons sur le principe « pas de vente, pas de frais ». Vous ne payez qu'après la vente une commission transparente et conforme au marché."
+    }
+   }
+  ],
+  "forms": [
+   "forms.boat_sale_form"
+  ]
+ },
+ "boot-verkopen/schip-verkopen": {
+  "seo": {
+   "title": {
+    "nl": "Uw schip verkopen met een Schepenkring-makelaar",
+    "en": "Sell your boat with a Schepenkring broker",
+    "de": "Ihr Schiff mit einem Schepenkring-Makler verkaufen",
+    "fr": "Vendre votre bateau avec un courtier Schepenkring"
+   },
+   "description": {
+    "nl": "Uw schip succesvol verkopen: een Schepenkring-makelaar vindt de juiste koper, verzorgt de bezichtigingen en regelt de proefvaart.",
+    "en": "Sell your boat successfully: a Schepenkring broker finds the right buyer, handles viewings and arranges the sea trial.",
+    "de": "Ihr Schiff erfolgreich verkaufen: Ein Schepenkring-Makler findet den passenden Käufer, übernimmt Besichtigungen und organisiert die Probefahrt.",
+    "fr": "Vendez votre bateau avec succès : un courtier Schepenkring trouve le bon acheteur, gère les visites et organise l'essai en navigation."
+   }
+  },
+  "title": {
+   "nl": "Waarom uw schip verkopen via Schepenkring",
+   "en": "Why sell your boat through Schepenkring",
+   "de": "Warum Ihr Schiff über Schepenkring verkaufen",
+   "fr": "Pourquoi vendre votre bateau avec Schepenkring"
+  },
+  "intro": {
+   "nl": "Uw boot verkopen kan een lastige en emotionele aangelegenheid zijn: de geschikte koper vinden, bezichtigingen houden, (technische) vragen beantwoorden en zaken als registraties en transport regelen. Voor de verkoop van uw schip bent u bij Schepenkring aan het juiste adres.",
+   "en": "Selling your boat can be a difficult and emotional affair: finding the right buyer, holding viewings, answering (technical) questions and dealing with registration and transport. Schepenkring is the right place to sell your boat.",
+   "de": "Der Verkauf eines Bootes kann eine schwierige und emotionale Angelegenheit sein: den passenden Käufer finden, Besichtigungen durchführen, (technische) Fragen beantworten und Registrierung sowie Transport regeln. Für den Verkauf Ihres Schiffes sind Sie bei Schepenkring genau richtig.",
+   "fr": "Vendre son bateau peut être une affaire délicate et chargée d'émotion : trouver le bon acheteur, organiser les visites, répondre aux questions (techniques), gérer l'immatriculation et le transport. Pour vendre votre bateau, Schepenkring est l'adresse qu'il vous faut."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "nbms",
+    "title": {
+     "nl": "Lid van de NBMS en HISWA",
+     "en": "Members of the NBMS and HISWA",
+     "de": "Mitglied der NBMS und der HISWA",
+     "fr": "Membres de la NBMS et de la HISWA"
+    },
+    "body": [
+     {
+      "nl": "Alle Schepenkring-makelaars zijn lid van de NBMS (Nederlandse Bond van Makelaars in Schepen) en van HISWA. Om lid te worden van de bond moet aan een reeks eisen worden voldaan, van opleiding en ervaring tot gedragsregels. Om lid te blijven volgen wij doorlopend scholing. Zo weet u zeker dat onze kennis up-to-date is en dat we op de hoogte zijn van actuele ontwikkelingen en regels.",
+      "en": "All Schepenkring brokers are members of the NBMS (Dutch Association of Ship Brokers) and of HISWA. Membership requires meeting a range of standards, from training and experience to codes of conduct, and staying a member means continuous professional development. So you can be sure our knowledge is up to date and that we are aware of current developments and regulations.",
+      "de": "Alle Schepenkring-Makler sind Mitglied der NBMS (Niederländischer Verband der Schiffsmakler) und der HISWA. Für die Mitgliedschaft müssen zahlreiche Anforderungen erfüllt werden – von Ausbildung und Erfahrung bis zu Verhaltensregeln –, und um Mitglied zu bleiben, bilden wir uns laufend weiter. So können Sie sicher sein, dass unser Wissen aktuell ist und wir die neuesten Entwicklungen und Vorschriften kennen.",
+      "fr": "Tous les courtiers Schepenkring sont membres de la NBMS (Association néerlandaise des courtiers maritimes) et de la HISWA. L'adhésion impose de nombreuses exigences – formation, expérience, règles de conduite – et le maintien de l'adhésion exige une formation continue. Vous avez ainsi la garantie que nos connaissances sont à jour et que nous suivons l'actualité et la réglementation."
+     }
+    ],
+    "image": "/sk/site/logo-nbms.webp"
+   },
+   {
+    "id": "process",
+    "title": {
+     "nl": "Hoe gaat de verkoop in zijn werk?",
+     "en": "How does the sale work?",
+     "de": "Wie läuft der Verkauf ab?",
+     "fr": "Comment se déroule la vente ?"
+    },
+    "body": [
+     {
+      "nl": "We maken eerst graag een afspraak met u op een van onze vestigingen of, indien mogelijk, aan boord van uw schip. Zo krijgt de makelaar een goed beeld van uw schip en bespreken we rustig de strategie, verkoopprijs, werkwijze en courtage.",
+      "en": "We start by meeting you at one of our branches or, where possible, on board your boat. This gives the broker a clear picture of your boat and lets us calmly discuss strategy, asking price, approach and commission.",
+      "de": "Zunächst vereinbaren wir gern einen Termin in einem unserer Standorte oder, wenn möglich, an Bord Ihres Schiffes. So bekommt der Makler einen guten Eindruck von Ihrem Boot, und wir besprechen in Ruhe Strategie, Verkaufspreis, Vorgehen und Provision.",
+      "fr": "Nous commençons par un rendez-vous dans l'une de nos agences ou, si possible, à bord de votre bateau. Le courtier se fait ainsi une idée précise du bateau et nous discutons sereinement de la stratégie, du prix, de la méthode et de la commission."
+     }
+    ]
+   },
+   {
+    "id": "berth",
+    "title": {
+     "nl": "Ligplaats",
+     "en": "Berth",
+     "de": "Liegeplatz",
+     "fr": "Place de port"
+    },
+    "body": [
+     {
+      "nl": "Veel vestigingen hebben een eigen verkoophaven, zowel in het water als op de wal. Wij hebben uw schip het liefst dicht bij ons kantoor, zodat potentiële kopers het snel en gemakkelijk kunnen bekijken en met andere schepen kunnen vergelijken. Dat waarborgt uw privacy, en de koper kan uw schip onder onze begeleiding bekijken wanneer het hem uitkomt.",
+      "en": "Many of our branches have their own sales marina, both afloat and ashore. We prefer to have your boat close to our office so that prospective buyers can view it quickly and easily and compare it with other boats. This protects your privacy, and buyers can view your boat under our supervision whenever it suits them.",
+      "de": "Viele Standorte verfügen über einen eigenen Verkaufshafen, im Wasser und an Land. Am liebsten haben wir Ihr Schiff in der Nähe unseres Büros, damit Interessenten es schnell und bequem besichtigen und mit anderen Booten vergleichen können. Das schützt Ihre Privatsphäre, und Käufer können Ihr Boot unter unserer Begleitung besichtigen, wann es ihnen passt.",
+      "fr": "Beaucoup de nos agences disposent de leur propre port de vente, à flot comme à terre. Nous préférons avoir votre bateau près de notre bureau, afin que les acheteurs puissent le voir facilement et le comparer à d'autres. Votre vie privée est préservée et l'acheteur peut visiter votre bateau avec nous quand cela lui convient."
+     }
+    ]
+   },
+   {
+    "id": "presentation",
+    "title": {
+     "nl": "Presentatie",
+     "en": "Presentation",
+     "de": "Präsentation",
+     "fr": "Présentation"
+    },
+    "body": [
+     {
+      "nl": "Bij de verkoop staat de presentatie van het schip centraal. De makelaar maakt aantrekkelijke foto's en geeft u tips om het schip zo goed mogelijk in te richten. Samen met de makelaar stelt u de inventarislijst op, waarna uw schip online wordt gepresenteerd.",
+      "en": "Presentation is central to the sale. The broker takes attractive photos and gives you tips on how best to present the boat. You draw up the inventory together with the broker, after which your boat is presented online.",
+      "de": "Beim Verkauf steht die Präsentation des Schiffes im Mittelpunkt. Der Makler macht ansprechende Fotos und gibt Ihnen Tipps, wie Sie das Schiff am besten herrichten. Gemeinsam erstellen Sie die Inventarliste, danach wird Ihr Schiff online präsentiert.",
+      "fr": "La présentation du bateau est au cœur de la vente. Le courtier réalise de belles photos et vous conseille pour mettre le bateau en valeur. Vous établissez l'inventaire ensemble, puis votre bateau est présenté en ligne."
+     }
+    ]
+   },
+   {
+    "id": "advertising",
+    "title": {
+     "nl": "Adverteren",
+     "en": "Advertising",
+     "de": "Werbung",
+     "fr": "Publicité"
+    },
+    "body": [
+     {
+      "nl": "Dankzij de samenwerking tussen de Schepenkring-makelaars en een gezamenlijke website zetten we uw schip zo breed mogelijk in de markt. We adverteren op veel websites en in magazines, waardoor uw schip ook internationaal onder de aandacht komt. Een uitgebreide Google- en social-mediacampagne stuurt zoveel mogelijk bezoekers naar uw boot. Met de eenvoudige zoekfunctie vinden kopers snel de schepen die hen interesseren, en met de meertalige website bereiken we ook buitenlandse kopers. In onze verkooppresentaties maken we bovendien gebruik van QR-codes.",
+      "en": "Thanks to the cooperation between the Schepenkring brokers and a shared website, we market your boat as widely as possible. We advertise on many websites and in magazines, giving your boat international exposure. An extensive Google and social media campaign drives as many visitors to your boat as possible. The simple search function lets buyers quickly find the boats they're interested in, and our multilingual website reaches buyers abroad. Our sales presentations also make use of QR codes.",
+      "de": "Durch die Zusammenarbeit der Schepenkring-Makler und eine gemeinsame Website vermarkten wir Ihr Schiff so breit wie möglich. Wir inserieren auf vielen Websites und in Magazinen, sodass Ihr Schiff auch international Beachtung findet. Eine umfangreiche Google- und Social-Media-Kampagne bringt möglichst viele Besucher zu Ihrem Boot. Mit der einfachen Suchfunktion finden Käufer schnell die passenden Schiffe, und mit der mehrsprachigen Website erreichen wir auch ausländische Käufer. In unseren Verkaufspräsentationen nutzen wir außerdem QR-Codes.",
+      "fr": "Grâce à la coopération entre les courtiers Schepenkring et à un site web commun, nous diffusons votre bateau le plus largement possible. Nous publions des annonces sur de nombreux sites et dans des magazines, offrant à votre bateau une visibilité internationale. Une vaste campagne Google et réseaux sociaux attire un maximum de visiteurs vers votre bateau. La recherche simple permet aux acheteurs de trouver rapidement les bateaux qui les intéressent, et notre site multilingue touche aussi les acheteurs étrangers. Nos présentations de vente utilisent en outre des QR codes."
+     }
+    ],
+    "image": "/sk/site/page-schip-verkopen-adverteren.webp"
+   },
+   {
+    "id": "viewings",
+    "title": {
+     "nl": "Bezichtigingen en proefvaart",
+     "en": "Viewings and sea trial",
+     "de": "Besichtigungen und Probefahrt",
+     "fr": "Visites et essai en navigation"
+    },
+    "body": [
+     {
+      "nl": "Uw makelaar beantwoordt vooraf per e-mail en telefoon de vragen van potentiële kopers. Is een kijker geïnteresseerd, dan maakt hij een afspraak voor een bezichtiging. De makelaar neemt daarbij uitgebreid de tijd om uw schip te laten zien en vragen te beantwoorden.",
+      "en": "Your broker answers prospective buyers' questions by email and phone in advance. Interested buyers then book a viewing, during which the broker takes plenty of time to show your boat and answer questions.",
+      "de": "Ihr Makler beantwortet vorab per E-Mail und Telefon die Fragen von Interessenten. Wer interessiert ist, vereinbart einen Besichtigungstermin. Der Makler nimmt sich dabei viel Zeit, um Ihr Schiff zu zeigen und Fragen zu beantworten.",
+      "fr": "Votre courtier répond en amont, par e-mail et téléphone, aux questions des acheteurs potentiels. Si un visiteur est intéressé, il prend rendez-vous pour une visite. Le courtier prend alors tout le temps nécessaire pour présenter votre bateau et répondre aux questions."
+     },
+     {
+      "nl": "Is de koper geïnteresseerd, dan bemiddelt de makelaar bij de biedingen tussen beide partijen. Zodra er overeenstemming is, worden de contracten opgesteld en worden de proefvaart en eventuele keuring gepland. De makelaar maakt het schip klaar voor de proefvaart en voert die voor u uit. U hoeft als verkoper niet aanwezig te zijn, al wordt dat door kopers vaak wel als prettig ervaren.",
+      "en": "If the buyer is interested, the broker mediates the offers between both parties. Once agreement is reached, the contracts are drawn up and the sea trial and any survey are scheduled. The broker prepares the boat for the sea trial and conducts it on your behalf. As the seller you don't need to be present, although buyers often appreciate it.",
+      "de": "Ist der Käufer interessiert, vermittelt der Makler bei den Angeboten zwischen beiden Parteien. Sobald Einigkeit besteht, werden die Verträge aufgesetzt und Probefahrt sowie eventuelle Begutachtung geplant. Der Makler bereitet das Schiff für die Probefahrt vor und führt sie für Sie durch. Als Verkäufer müssen Sie nicht anwesend sein, auch wenn Käufer das oft schätzen.",
+      "fr": "Si l'acheteur est intéressé, le courtier négocie les offres entre les deux parties. Une fois l'accord trouvé, les contrats sont rédigés et l'essai ainsi que l'éventuelle expertise sont planifiés. Le courtier prépare le bateau et réalise l'essai pour vous. Votre présence n'est pas nécessaire, même si les acheteurs l'apprécient souvent."
+     }
+    ]
+   },
+   {
+    "id": "settlement",
+    "title": {
+     "nl": "Financiële afhandeling",
+     "en": "Financial settlement",
+     "de": "Finanzielle Abwicklung",
+     "fr": "Règlement financier"
+    },
+    "body": [
+     {
+      "nl": "Is de proefvaart goed verlopen, dan zorgt de makelaar voor de financiële afhandeling en helpt hij de kopers verder op weg met hun nieuwe schip.",
+      "en": "Once the sea trial has gone well, the broker handles the financial settlement and helps the buyers on their way with their new boat.",
+      "de": "Ist die Probefahrt gut verlaufen, kümmert sich der Makler um die finanzielle Abwicklung und hilft den Käufern mit ihrem neuen Schiff weiter.",
+      "fr": "Si l'essai s'est bien passé, le courtier se charge du règlement financier et aide les acheteurs à prendre en main leur nouveau bateau."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Meld hier uw boot aan",
+      "en": "Register your boat here",
+      "de": "Boot hier anmelden",
+      "fr": "Inscrivez votre bateau ici"
+     },
+     "href": "/boot-verkopen/verkoop-uw-boot"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "boot-verkopen/verkoop-uw-boot": {
+  "seo": {
+   "title": {
+    "nl": "Boot verkopen met een jachtmakelaar | Schepenkring",
+    "en": "Sell your boat with a yacht broker | Schepenkring",
+    "de": "Boot mit einem Yachtmakler verkaufen | Schepenkring",
+    "fr": "Vendre son bateau avec un courtier | Schepenkring"
+   },
+   "description": {
+    "nl": "Wilt u uw boot verkopen met een jachtmakelaar? Schepenkring is de actiefste jachtmakelaar van Nederland en neemt u al het werk uit handen.",
+    "en": "Want to sell your boat through a yacht broker? Schepenkring is the most active yacht broker in the Netherlands and takes all the work off your hands.",
+    "de": "Sie möchten Ihr Boot über einen Yachtmakler verkaufen? Schepenkring ist der aktivste Yachtmakler der Niederlande und nimmt Ihnen alle Arbeit ab.",
+    "fr": "Vous souhaitez vendre votre bateau via un courtier ? Schepenkring est le courtier en yachts le plus actif des Pays-Bas et s'occupe de tout pour vous."
+   }
+  },
+  "title": {
+   "nl": "Boot verkopen met een jachtmakelaar",
+   "en": "Sell your boat with a yacht broker",
+   "de": "Boot mit einem Yachtmakler verkaufen",
+   "fr": "Vendre votre bateau avec un courtier"
+  },
+  "intro": {
+   "nl": "Uw boot verkopen met een jachtmakelaar? Zet dan direct koers naar Schepenkring, de actiefste jachtmakelaar van Nederland.",
+   "en": "Selling your boat through a yacht broker? Then set course for Schepenkring, the most active yacht broker in the Netherlands.",
+   "de": "Ihr Boot über einen Yachtmakler verkaufen? Dann nehmen Sie direkt Kurs auf Schepenkring, den aktivsten Yachtmakler der Niederlande.",
+   "fr": "Vendre votre bateau via un courtier ? Mettez le cap sur Schepenkring, le courtier en yachts le plus actif des Pays-Bas."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "form",
+    "title": {
+     "nl": "Bootverkoopformulier",
+     "en": "Boat sale form",
+     "de": "Formular Bootsverkauf",
+     "fr": "Formulaire de vente"
+    },
+    "body": [],
+    "image": "/sk/site/page-verkoop-uw-boot.webp"
+   },
+   {
+    "id": "success",
+    "title": {
+     "nl": "Schepenkring Yachtbrokers verkoopt uw boot met succes",
+     "en": "Schepenkring Yachtbrokers sells your boat successfully",
+     "de": "Schepenkring Yachtbrokers verkauft Ihr Boot erfolgreich",
+     "fr": "Schepenkring Yachtbrokers vend votre bateau avec succès"
+    },
+    "body": [
+     {
+      "nl": "Wij presenteren en adverteren uw jacht op een aantrekkelijke manier en nemen u alle beslommeringen uit handen. Zo regelen we de bezichtigingen en eventuele proefvaarten zonder dat u daarbij aanwezig hoeft te zijn. Zoekt u een serieuze koper voor uw schip? Op 7 locaties in Nederland staan onze gecertificeerde jachtmakelaars voor u klaar.",
+      "en": "We present and advertise your yacht attractively and take all the hassle off your hands. We arrange viewings and any sea trials without you having to be there. Looking for a serious buyer for your boat? Our certified yacht brokers are ready to help at 7 locations in the Netherlands.",
+      "de": "Wir präsentieren und bewerben Ihre Yacht ansprechend und nehmen Ihnen allen Aufwand ab. Besichtigungen und eventuelle Probefahrten organisieren wir, ohne dass Sie anwesend sein müssen. Sie suchen einen ernsthaften Käufer für Ihr Schiff? An 7 Standorten in den Niederlanden stehen unsere zertifizierten Yachtmakler für Sie bereit.",
+      "fr": "Nous présentons et promouvons votre yacht de manière attractive et vous déchargeons de toutes les contraintes. Nous organisons les visites et les éventuels essais sans que vous ayez à être présent. Vous cherchez un acheteur sérieux ? Nos courtiers certifiés vous attendent sur 7 sites aux Pays-Bas."
+     }
+    ]
+   },
+   {
+    "id": "experience",
+    "title": {
+     "nl": "Profiteer van onze ervaring en deskundigheid",
+     "en": "Benefit from our experience and expertise",
+     "de": "Profitieren Sie von unserer Erfahrung und Kompetenz",
+     "fr": "Profitez de notre expérience et de notre expertise"
+    },
+    "body": [
+     {
+      "nl": "Als wij uw boot verkopen, plaatsen we uitgebreide advertenties in magazines als Boten te Koop, Segeln, Yachtfocus en Skipper. Daarnaast wordt uw jacht wereldwijd aangeboden op ruim 30 websites in binnen- en buitenland. Wij doen er alles aan om binnen zo kort mogelijke tijd een nieuwe eigenaar voor uw jacht te vinden. Marketing, technische kennis en expertise vormen de ingrediënten van ons succesvolle concept. En na de verkoop van uw huidige boot bent u bij ons ook aan het juiste adres voor uw nieuwe droomschip.",
+      "en": "When we sell your boat, we place detailed advertisements in magazines such as Boten te Koop, Segeln, Yachtfocus and Skipper. Your yacht is also offered worldwide on more than 30 websites in the Netherlands and abroad. We do everything we can to find a new owner for your yacht as quickly as possible. Marketing, technical knowledge and expertise are the ingredients of our successful concept. And once your current boat is sold, we can help you find your next dream boat too.",
+      "de": "Wenn wir Ihr Boot verkaufen, schalten wir ausführliche Anzeigen in Magazinen wie Boten te Koop, Segeln, Yachtfocus und Skipper. Zudem wird Ihre Yacht weltweit auf über 30 Websites im In- und Ausland angeboten. Wir tun alles, um in kürzester Zeit einen neuen Eigner für Ihre Yacht zu finden. Marketing, technisches Wissen und Fachkompetenz sind die Zutaten unseres erfolgreichen Konzepts. Und nach dem Verkauf helfen wir Ihnen gern, Ihr neues Traumschiff zu finden.",
+      "fr": "Lorsque nous vendons votre bateau, nous publions des annonces détaillées dans des magazines tels que Boten te Koop, Segeln, Yachtfocus et Skipper. Votre yacht est également proposé dans le monde entier sur plus de 30 sites, aux Pays-Bas et à l'étranger. Nous faisons tout pour trouver un nouveau propriétaire le plus rapidement possible. Marketing, connaissances techniques et expertise sont les ingrédients de notre concept. Et une fois votre bateau vendu, nous vous aidons volontiers à trouver le bateau de vos rêves."
+     }
+    ]
+   },
+   {
+    "id": "market_price",
+    "title": {
+     "nl": "Uw boot verkopen voor een marktconforme prijs",
+     "en": "Sell your boat at a fair market price",
+     "de": "Ihr Boot zum marktgerechten Preis verkaufen",
+     "fr": "Vendre votre bateau au juste prix du marché"
+    },
+    "body": [
+     {
+      "nl": "Omdat kopers vooral online naar een schip zoeken, is onze website meertalig en voorzien van een eenvoudige, efficiënte zoekfunctie. Hebben we een koper voor uw jacht gevonden, dan verzorgen wij de complete afhandeling. Dankzij onze jarenlange ervaring hebben we ook veel kennis van het transporteren van schepen: of uw boot nu in Nederland blijft of naar het buitenland gaat, u heeft er geen omkijken naar. Wilt u vrijblijvend meer informatie? Vul dan het formulier in; u ontvangt zo snel mogelijk een reactie.",
+      "en": "Because buyers mostly search online, our website is multilingual with a simple, efficient search function. Once we've found a buyer for your yacht, we take care of the complete settlement. Our many years of experience also mean we know a great deal about transporting boats: whether your boat stays in the Netherlands or goes abroad, you won't have to worry about it. Would you like more information without obligation? Fill in the form and we'll respond as soon as possible.",
+      "de": "Da Käufer vor allem online suchen, ist unsere Website mehrsprachig und mit einer einfachen, effizienten Suchfunktion ausgestattet. Haben wir einen Käufer für Ihre Yacht gefunden, übernehmen wir die komplette Abwicklung. Dank langjähriger Erfahrung kennen wir uns auch mit dem Transport von Schiffen bestens aus: Ob Ihr Boot in den Niederlanden bleibt oder ins Ausland geht – Sie müssen sich um nichts kümmern. Möchten Sie unverbindlich mehr erfahren? Füllen Sie das Formular aus, wir melden uns schnellstmöglich.",
+      "fr": "Comme les acheteurs cherchent surtout en ligne, notre site est multilingue et doté d'une recherche simple et efficace. Une fois l'acheteur trouvé, nous gérons l'ensemble de la transaction. Notre longue expérience nous a aussi appris le transport de bateaux : que votre bateau reste aux Pays-Bas ou parte à l'étranger, vous n'avez à vous soucier de rien. Vous souhaitez plus d'informations sans engagement ? Remplissez le formulaire, nous vous répondrons au plus vite."
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": [
+   "forms.boat_sale_form"
+  ]
+ },
+ "boot-verkopen/verkoop-uw-boot/motorjacht-verkopen": {
+  "seo": {
+   "title": {
+    "nl": "Motorjacht verkopen | Schepenkring jachtmakelaars",
+    "en": "Sell your motor yacht | Schepenkring yacht brokers",
+    "de": "Motoryacht verkaufen | Schepenkring Yachtmakler",
+    "fr": "Vendre votre yacht à moteur | Schepenkring"
+   },
+   "description": {
+    "nl": "Verkoop uw motorjacht snel en succesvol tegen een mooie prijs met een van de Schepenkring-jachtmakelaars in Nederland.",
+    "en": "Sell your motor yacht quickly and successfully at a good price with one of Schepenkring's yacht brokers in the Netherlands.",
+    "de": "Verkaufen Sie Ihre Motoryacht schnell, erfolgreich und zu einem guten Preis mit einem der Schepenkring-Yachtmakler in den Niederlanden.",
+    "fr": "Vendez votre yacht à moteur rapidement et au bon prix avec l'un des courtiers Schepenkring aux Pays-Bas."
+   }
+  },
+  "title": {
+   "nl": "Uw motorboot of motorjacht verkopen",
+   "en": "Selling your motor boat or motor yacht",
+   "de": "Ihr Motorboot oder Ihre Motoryacht verkaufen",
+   "fr": "Vendre votre bateau ou yacht à moteur"
+  },
+  "intro": {
+   "nl": "Wilt u uw motorboot of motorjacht verkopen? Schepenkring heeft veel ervaring met de verkoop van boten in allerlei segmenten en neemt u graag de zorgen uit handen. Wilt u meer weten over onze werkwijze, of mogen wij uw boot verkopen? Neem dan contact op met een van onze vestigingen.",
+   "en": "Want to sell your motor boat or motor yacht? Schepenkring has extensive experience selling boats in every segment and is happy to take care of everything. Want to know more about how we work, or shall we sell your boat? Contact one of our branches.",
+   "de": "Sie möchten Ihr Motorboot oder Ihre Motoryacht verkaufen? Schepenkring hat viel Erfahrung mit dem Verkauf von Booten aller Segmente und nimmt Ihnen gern die Sorgen ab. Möchten Sie mehr über unsere Arbeitsweise erfahren oder dürfen wir Ihr Boot verkaufen? Kontaktieren Sie einen unserer Standorte.",
+   "fr": "Vous souhaitez vendre votre bateau ou yacht à moteur ? Schepenkring a une grande expérience de la vente de bateaux de tous segments et s'occupe volontiers de tout. Envie d'en savoir plus sur notre méthode, ou de nous confier votre bateau ? Contactez l'une de nos agences."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "sale",
+    "title": {
+     "nl": "De verkoop van uw motorboot",
+     "en": "Selling your motor boat",
+     "de": "Der Verkauf Ihres Motorboots",
+     "fr": "La vente de votre bateau à moteur"
+    },
+    "body": [
+     {
+      "nl": "Een motorjacht of motorboot verkopen kan veel tijd kosten. Schakelt u een ervaren jachtmakelaar in, dan hoeft u zich daar geen zorgen over te maken. Wij bieden een complete service: van het ophalen van uw boot uit de haven of stalling tot het overhandigen van de sleutel aan de nieuwe eigenaar.",
+      "en": "Selling a motor yacht or motor boat can take a lot of time. With an experienced yacht broker you don't have to worry about it. We offer a complete service, from collecting your boat from its marina or storage to handing the keys to the new owner.",
+      "de": "Der Verkauf einer Motoryacht oder eines Motorboots kann viel Zeit kosten. Mit einem erfahrenen Yachtmakler müssen Sie sich darum keine Sorgen machen. Wir bieten einen Komplettservice: vom Abholen Ihres Bootes aus Hafen oder Winterlager bis zur Schlüsselübergabe an den neuen Eigner.",
+      "fr": "Vendre un yacht ou un bateau à moteur peut prendre beaucoup de temps. Avec un courtier expérimenté, vous n'avez pas à vous en soucier. Nous offrons un service complet : de la récupération de votre bateau au port ou en hivernage jusqu'à la remise des clés au nouveau propriétaire."
+     },
+     {
+      "nl": "Mogen wij uw motorjacht verkopen, dan halen wij de boot uit de haven of stalling en geven we hem een plek in een van onze verkoophavens. We verzorgen een inventarislijst, een schoonmaakbeurt en een professionele fotoshoot, zodat de boot optimaal wordt gepresenteerd. Vervolgens bieden we de boot aan op onze eigen website en op andere nationale en internationale websites en in magazines.",
+      "en": "Once you entrust us with your motor yacht, we collect it from its marina or storage and give it a place in one of our sales marinas. We take care of the inventory, a thorough clean and a professional photo shoot so the boat is presented at its best. We then offer it on our own website as well as on other national and international websites and in magazines.",
+      "de": "Dürfen wir Ihre Motoryacht verkaufen, holen wir das Boot aus Hafen oder Lager und geben ihm einen Platz in einem unserer Verkaufshäfen. Wir erstellen eine Inventarliste, sorgen für eine Reinigung und ein professionelles Fotoshooting, damit das Boot optimal präsentiert wird. Anschließend bieten wir es auf unserer eigenen Website sowie auf weiteren nationalen und internationalen Portalen und in Magazinen an.",
+      "fr": "Si vous nous confiez votre yacht, nous le récupérons au port ou en hivernage et lui donnons une place dans l'un de nos ports de vente. Nous établissons l'inventaire, effectuons un nettoyage et une séance photo professionnelle pour présenter le bateau sous son meilleur jour. Nous le proposons ensuite sur notre site, sur d'autres sites nationaux et internationaux et dans des magazines."
+     },
+     {
+      "nl": "Zijn er geïnteresseerden, dan regelen wij de bezichtigingen en de proefvaart, zonder dat u daarbij aanwezig hoeft te zijn. En verkopen wij uw motorboot, dan nemen we ook het opstellen van de overeenkomsten en de oplevering voor onze rekening.",
+      "en": "When buyers show interest, we arrange viewings and the sea trial without you needing to be present. And when we sell your motor boat, we also take care of drawing up the agreements and the handover.",
+      "de": "Gibt es Interessenten, organisieren wir Besichtigungen und Probefahrt, ohne dass Sie dabei sein müssen. Und verkaufen wir Ihr Motorboot, übernehmen wir auch die Vertragserstellung und die Übergabe.",
+      "fr": "En cas d'intérêt, nous organisons les visites et l'essai sans que vous ayez à être présent. Et lorsque nous vendons votre bateau, nous nous chargeons aussi de la rédaction des contrats et de la remise."
+     }
+    ]
+   },
+   {
+    "id": "contact",
+    "title": {
+     "nl": "Neem contact op met Schepenkring",
+     "en": "Contact Schepenkring",
+     "de": "Kontakt mit Schepenkring",
+     "fr": "Contactez Schepenkring"
+    },
+    "body": [
+     {
+      "nl": "Met verkoop via Schepenkring kiest u voor een optimale verkoop van uw motorjacht of motorboot. U kunt uw boot online bij ons aanmelden of telefonisch of per e-mail contact opnemen met een vestiging bij u in de buurt. Wij helpen u graag!",
+      "en": "Selling through Schepenkring means the best possible sale of your motor yacht or motor boat. Register your boat online, or contact a branch near you by phone or email. We're happy to help!",
+      "de": "Mit Schepenkring entscheiden Sie sich für den optimalen Verkauf Ihrer Motoryacht oder Ihres Motorboots. Melden Sie Ihr Boot online an oder kontaktieren Sie telefonisch oder per E-Mail einen Standort in Ihrer Nähe. Wir helfen Ihnen gern!",
+      "fr": "Vendre avec Schepenkring, c'est choisir la meilleure vente pour votre yacht ou bateau à moteur. Inscrivez votre bateau en ligne ou contactez une agence proche par téléphone ou e-mail. Nous serons ravis de vous aider !"
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Meld uw boot aan",
+      "en": "Register your boat",
+      "de": "Boot anmelden",
+      "fr": "Inscrire votre bateau"
+     },
+     "href": "/boot-verkopen/verkoop-uw-boot"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "motorboot-verkopen": {
+  "seo": {
+   "title": {
+    "nl": "Motorboot verkopen | Schepenkring Yachtbrokers",
+    "en": "Sell your motor boat | Schepenkring Yachtbrokers",
+    "de": "Motorboot verkaufen | Schepenkring Yachtbrokers",
+    "fr": "Vendre votre bateau à moteur | Schepenkring Yachtbrokers"
+   },
+   "description": {
+    "nl": "Uw motorboot verkopen? Een Schepenkring-makelaar regelt het complete verkoopproces, van presentatie en advertenties tot proefvaart en overdracht.",
+    "en": "Selling your motor boat? A Schepenkring broker handles the entire sales process, from presentation and advertising to sea trial and handover.",
+    "de": "Ihr Motorboot verkaufen? Ein Schepenkring-Makler übernimmt den gesamten Verkauf – von Präsentation und Werbung bis Probefahrt und Übergabe.",
+    "fr": "Vous vendez votre bateau à moteur ? Un courtier Schepenkring gère toute la vente, de la présentation et des annonces jusqu'à l'essai et la remise."
+   }
+  },
+  "title": {
+   "nl": "Uw motorboot verkopen via een Schepenkring-makelaar",
+   "en": "Sell your motor boat through a Schepenkring broker",
+   "de": "Ihr Motorboot über einen Schepenkring-Makler verkaufen",
+   "fr": "Vendez votre bateau à moteur avec un courtier Schepenkring"
+  },
+  "intro": {
+   "nl": "Een Schepenkring-makelaar staat tijdens het hele verkoopproces voor u klaar en kan alles voor u regelen.",
+   "en": "A Schepenkring broker is there for you throughout the sale and can arrange everything for you.",
+   "de": "Ein Schepenkring-Makler steht Ihnen während des gesamten Verkaufs zur Seite und kann alles für Sie regeln.",
+   "fr": "Un courtier Schepenkring est à vos côtés tout au long de la vente et peut tout organiser pour vous."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "presentation",
+    "title": {
+     "nl": "Een goede presentatie",
+     "en": "Good presentation",
+     "de": "Eine gute Präsentation",
+     "fr": "Une bonne présentation"
+    },
+    "body": [
+     {
+      "nl": "Bij de verkoop van een schip komt veel op u af. Zeker nu kopers de meeste informatie online zoeken, is een goede presentatie heel belangrijk.",
+      "en": "Selling a boat involves a lot. Especially now that buyers look for most information online, good presentation is essential.",
+      "de": "Beim Verkauf eines Schiffes kommt viel auf Sie zu. Gerade weil Käufer heute die meisten Informationen online suchen, ist eine gute Präsentation sehr wichtig.",
+      "fr": "La vente d'un bateau implique beaucoup de démarches. Les acheteurs cherchant aujourd'hui l'essentiel de l'information en ligne, une bonne présentation est primordiale."
+     },
+     {
+      "nl": "Komt er een bod, dan bespreekt de makelaar dat met u en adviseert hij u over de vervolgstappen. Daarna stelt de makelaar de contracten op en wordt een datum voor de proefvaart afgesproken. Voor de proefvaart organiseert uw Schepenkring-makelaar alles: het boeken van een kraan en het doorlopen en klaarmaken van de boot. Na een geslaagde proefvaart ziet de makelaar erop toe dat de betalingen worden nagekomen en draagt hij de boot over aan de koper.",
+      "en": "When an offer comes in, the broker discusses it with you and advises you on the next steps. The broker then draws up the contracts and a date is set for the sea trial. Your Schepenkring broker organises everything for the trial: booking a crane and checking and preparing the boat. After a successful sea trial, the broker makes sure payments are made and hands the boat over to the buyer.",
+      "de": "Geht ein Angebot ein, bespricht der Makler es mit Ihnen und berät Sie zu den nächsten Schritten. Danach setzt er die Verträge auf und ein Termin für die Probefahrt wird vereinbart. Für die Probefahrt organisiert Ihr Schepenkring-Makler alles: Kran buchen, Boot durchgehen und vorbereiten. Nach erfolgreicher Probefahrt achtet der Makler darauf, dass die Zahlungen erfolgen, und übergibt das Boot an den Käufer.",
+      "fr": "Lorsqu'une offre arrive, le courtier en discute avec vous et vous conseille sur la suite. Il rédige ensuite les contrats et une date d'essai est fixée. Votre courtier organise tout pour l'essai : réservation d'une grue, vérification et préparation du bateau. Après un essai concluant, il veille au paiement et remet le bateau à l'acheteur."
+     }
+    ]
+   },
+   {
+    "id": "method",
+    "title": {
+     "nl": "Onze werkwijze",
+     "en": "How we work",
+     "de": "Unsere Arbeitsweise",
+     "fr": "Notre méthode"
+    },
+    "body": [
+     {
+      "nl": "De Schepenkring-makelaars werken volgens een vast principe: we verzamelen alle informatie, maken een uitgebreide fotoreportage en controleren of alle documenten in orde zijn, zoals CE-papieren, btw-bewijs en eventuele inschrijvingen in het Kadaster. Vervolgens adverteren we uw schip op alle bekende websites en in ons eigen magazine.",
+      "en": "Schepenkring brokers follow a set approach: we gather all the information, produce an extensive photo report and check that all documents are in order, such as CE documentation, proof of VAT paid and any registration in the Dutch Land Registry (Kadaster). We then advertise your boat on all the well-known websites and in our own magazine.",
+      "de": "Die Schepenkring-Makler arbeiten nach einem festen Prinzip: Wir sammeln alle Informationen, erstellen eine ausführliche Fotoreportage und prüfen, ob alle Unterlagen in Ordnung sind, etwa CE-Papiere, Mehrwertsteuernachweis und eventuelle Eintragungen im niederländischen Kataster. Anschließend inserieren wir Ihr Schiff auf allen bekannten Portalen und in unserem eigenen Magazin.",
+      "fr": "Les courtiers Schepenkring suivent une méthode éprouvée : nous rassemblons toutes les informations, réalisons un reportage photo complet et vérifions que tous les documents sont en ordre (certificat CE, preuve de TVA, éventuelle immatriculation au Kadaster néerlandais). Nous publions ensuite votre bateau sur tous les sites connus et dans notre propre magazine."
+     },
+     {
+      "nl": "Geïnteresseerden komen via deze advertenties bij uw makelaar terecht. Hij staat hen te woord, beantwoordt vragen en nodigt hen uit voor een bezichtiging waarbij alles wordt besproken en bekeken. De makelaar informeert hen ook over bijvoorbeeld ligplaatsen, onderhoud en tips rond het varen.",
+      "en": "Interested parties reach your broker through these listings. He talks to them, answers questions and invites them to a viewing where everything is discussed and inspected. The broker also informs them about berths, maintenance and boating tips.",
+      "de": "Interessenten kommen über diese Anzeigen zu Ihrem Makler. Er spricht mit ihnen, beantwortet Fragen und lädt sie zu einer Besichtigung ein, bei der alles besprochen und angesehen wird. Dabei informiert er auch über Liegeplätze, Wartung und Tipps rund ums Bootfahren.",
+      "fr": "Les personnes intéressées contactent votre courtier via ces annonces. Il répond à leurs questions et les invite à une visite où tout est examiné et discuté. Il les renseigne aussi sur les places de port, l'entretien et la navigation."
+     }
+    ],
+    "image": "/sk/site/page-motorboot-verkopen.webp"
+   },
+   {
+    "id": "everything",
+    "title": {
+     "nl": "Aan alles wordt gedacht",
+     "en": "Every detail taken care of",
+     "de": "An alles ist gedacht",
+     "fr": "Rien n'est laissé au hasard"
+    },
+    "body": [
+     {
+      "nl": "Uw Schepenkring-makelaar adviseert u ook over het opzeggen van eventuele registraties en van de verzekering. Kortom: met een Schepenkring-makelaar verkoopt u uw schip zonder zorgen.",
+      "en": "Your Schepenkring broker also advises you on cancelling any registrations and your insurance. In short: with a Schepenkring broker you sell your boat without worries.",
+      "de": "Ihr Schepenkring-Makler berät Sie auch bei der Kündigung von Registrierungen und Versicherung. Kurz: Mit einem Schepenkring-Makler verkaufen Sie Ihr Schiff sorgenfrei.",
+      "fr": "Votre courtier Schepenkring vous conseille aussi pour la résiliation des immatriculations et de l'assurance. Bref, avec Schepenkring, vous vendez votre bateau l'esprit tranquille."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Meld hier uw schip aan",
+      "en": "Register your boat here",
+      "de": "Schiff hier anmelden",
+      "fr": "Inscrivez votre bateau ici"
+     },
+     "href": "/boot-verkopen/verkoop-uw-boot"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "zeiljacht-verkopen": {
+  "seo": {
+   "title": {
+    "nl": "Zeiljacht verkopen | Schepenkring | Wij verkopen uw schip",
+    "en": "Sell your sailing yacht | Schepenkring | We sell your boat",
+    "de": "Segelyacht verkaufen | Schepenkring | Wir verkaufen Ihr Schiff",
+    "fr": "Vendre votre voilier | Schepenkring | Nous vendons votre bateau"
+   },
+   "description": {
+    "nl": "Uw zeiljacht verkopen? Een Schepenkring-makelaar verzorgt presentatie, bezichtigingen, onderhandeling en afhandeling volgens HISWA-voorwaarden.",
+    "en": "Selling your sailing yacht? A Schepenkring broker handles presentation, viewings, negotiation and settlement under HISWA terms.",
+    "de": "Ihre Segelyacht verkaufen? Ein Schepenkring-Makler übernimmt Präsentation, Besichtigungen, Verhandlung und Abwicklung nach HISWA-Bedingungen.",
+    "fr": "Vous vendez votre voilier ? Un courtier Schepenkring gère présentation, visites, négociation et transaction selon les conditions HISWA."
+   }
+  },
+  "title": {
+   "nl": "Wilt u uw zeiljacht verkopen?",
+   "en": "Want to sell your sailing yacht?",
+   "de": "Möchten Sie Ihre Segelyacht verkaufen?",
+   "fr": "Vous souhaitez vendre votre voilier ?"
+  },
+  "intro": {
+   "nl": "Een boot verkopen doet een booteigenaar niet dagelijks. U heeft uw zeilboot destijds met veel plezier uitgezocht en de beslissing om hem te verkopen is niet altijd makkelijk. Vaak is de vraag: waar begin ik? Het antwoord vindt u bij Schepenkring. Een van onze scheepsmakelaars helpt u graag bij de verkoop van uw zeiljacht.",
+   "en": "Selling a boat isn't something owners do every day. You chose your sailing boat with great pleasure, and deciding to sell isn't always easy. The question is often: where do I start? The answer is Schepenkring. One of our brokers will gladly help you sell your sailing yacht.",
+   "de": "Ein Boot verkauft man nicht alle Tage. Sie haben Ihr Segelboot damals mit viel Freude ausgesucht, und die Entscheidung zum Verkauf fällt nicht immer leicht. Oft lautet die Frage: Wo fange ich an? Die Antwort finden Sie bei Schepenkring. Einer unserer Schiffsmakler hilft Ihnen gern beim Verkauf Ihrer Segelyacht.",
+   "fr": "Vendre un bateau n'est pas chose courante. Vous avez choisi votre voilier avec plaisir et la décision de vous en séparer n'est pas toujours facile. La question est souvent : par où commencer ? La réponse : Schepenkring. L'un de nos courtiers vous aidera volontiers à vendre votre voilier."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "why_broker",
+    "title": {
+     "nl": "Waarom een makelaar?",
+     "en": "Why use a broker?",
+     "de": "Warum ein Makler?",
+     "fr": "Pourquoi passer par un courtier ?"
+    },
+    "body": [
+     {
+      "nl": "Om zoveel mogelijk potentiële kopers te bereiken, is het verstandig uw schip niet zelf te koop te zetten, maar daarvoor een professionele makelaar in te schakelen. Een Schepenkring-makelaar is altijd lid van HISWA en verkoopt uw schip tegen een goede prijs.",
+      "en": "To reach as many potential buyers as possible, it's wise not to sell your boat yourself but to use a professional broker. A Schepenkring broker is always a HISWA member and will sell your boat at a good price.",
+      "de": "Um möglichst viele Interessenten zu erreichen, ist es ratsam, Ihr Schiff nicht selbst anzubieten, sondern einen professionellen Makler einzuschalten. Ein Schepenkring-Makler ist immer HISWA-Mitglied und verkauft Ihr Schiff zu einem guten Preis.",
+      "fr": "Pour toucher un maximum d'acheteurs, mieux vaut ne pas vendre votre bateau vous-même mais faire appel à un courtier professionnel. Un courtier Schepenkring est toujours membre de la HISWA et vend votre bateau au bon prix."
+     }
+    ],
+    "image": "/sk/site/page-zeiljacht-verkopen.webp"
+   },
+   {
+    "id": "presentation",
+    "title": {
+     "nl": "Presentatie, bezichtigingen en afhandeling",
+     "en": "Presentation, viewings and settlement",
+     "de": "Präsentation, Besichtigungen und Abwicklung",
+     "fr": "Présentation, visites et transaction"
+    },
+    "body": [
+     {
+      "nl": "De presentatie staat bij de verkoop centraal: met de juiste presentatie is de kans op een goed bod een stuk groter. Onze makelaars weten waar ze op moeten letten en adviseren u daarover. Uw schip wordt geïnventariseerd en gefotografeerd voor de website en diverse magazines. Dankzij onze meertalige website is het bereik groot.",
+      "en": "Presentation is key: the right presentation greatly increases the chance of a good offer. Our brokers know what matters and will advise you. Your boat is inventoried and photographed for the website and various magazines. Thanks to our multilingual website, the reach is wide.",
+      "de": "Die Präsentation steht im Mittelpunkt: Mit der richtigen Präsentation steigt die Chance auf ein gutes Angebot deutlich. Unsere Makler wissen, worauf es ankommt, und beraten Sie. Ihr Schiff wird inventarisiert und für Website und Magazine fotografiert. Dank unserer mehrsprachigen Website ist die Reichweite groß.",
+      "fr": "La présentation est essentielle : bien présenté, votre bateau a bien plus de chances de recevoir une bonne offre. Nos courtiers savent ce qui compte et vous conseillent. Votre bateau est inventorié et photographié pour le site et divers magazines. Notre site multilingue garantit une large audience."
+     },
+     {
+      "nl": "De makelaar speelt ook een actieve rol bij bezichtigingen. Omdat vrijwel iedere makelaar ligplaatsen of stallingsplaatsen dicht bij kantoor heeft, kunnen kopers zonder afspraak onder begeleiding komen kijken, zonder dat u daar zelf moeite voor hoeft te doen.",
+      "en": "The broker also plays an active role in viewings. Because almost every broker has berths or storage close to the office, buyers can view boats without an appointment, accompanied by the broker, with no effort on your part.",
+      "de": "Auch bei Besichtigungen spielt der Makler eine aktive Rolle. Da fast jeder Makler Liegeplätze oder Lagerplätze in der Nähe seines Büros hat, können Käufer ohne Termin unter Begleitung vorbeikommen – ohne Aufwand für Sie.",
+      "fr": "Le courtier joue aussi un rôle actif lors des visites. Presque tous nos courtiers disposant de places à flot ou à terre près de leur bureau, les acheteurs peuvent venir voir le bateau sans rendez-vous, accompagnés, sans aucun effort de votre part."
+     },
+     {
+      "nl": "De makelaar staat u tijdens het hele proces bij met advies, voert de onderhandelingen met de koper en regelt het papierwerk. Alle Schepenkring-jachtmakelaars werken met HISWA-voorwaarden en -contracten, zodat de afhandeling voor koper en verkoper altijd duidelijk en goed geregeld is. Heeft u na de overdracht nog vragen, dan staat de makelaar voor u klaar.",
+      "en": "The broker supports and advises you throughout, negotiates with the buyer and handles the paperwork. All Schepenkring brokers work with HISWA terms and contracts, so the transaction is always clear and well organised for buyer and seller. Any questions after the handover? Your broker is always there for you.",
+      "de": "Der Makler begleitet und berät Sie während des gesamten Prozesses, führt die Verhandlungen mit dem Käufer und erledigt die Formalitäten. Alle Schepenkring-Makler arbeiten mit HISWA-Bedingungen und -Verträgen, sodass die Abwicklung für Käufer und Verkäufer stets klar und gut geregelt ist. Haben Sie nach der Übergabe noch Fragen, ist der Makler für Sie da.",
+      "fr": "Le courtier vous accompagne et vous conseille tout au long du processus, négocie avec l'acheteur et gère les formalités. Tous les courtiers Schepenkring travaillent avec les conditions et contrats HISWA : la transaction est toujours claire et bien organisée pour l'acheteur comme pour le vendeur. Une question après la remise ? Votre courtier reste à votre disposition."
+     }
+    ]
+   },
+   {
+    "id": "contact",
+    "title": {
+     "nl": "Contact",
+     "en": "Contact",
+     "de": "Kontakt",
+     "fr": "Contact"
+    },
+    "body": [
+     {
+      "nl": "Wilt u uw zeiljacht verkopen via Schepenkring? Neem eenvoudig contact met ons op. We maken dan een afspraak om het schip te beoordelen en de voorwaarden te bespreken, zoals verkoopprijs, strategie en courtage.",
+      "en": "Would you like to sell your sailing yacht through Schepenkring? Simply get in touch. We'll arrange an appointment to assess the boat and discuss the terms, such as asking price, strategy and commission.",
+      "de": "Möchten Sie Ihre Segelyacht über Schepenkring verkaufen? Nehmen Sie einfach Kontakt auf. Wir vereinbaren einen Termin, um das Schiff zu beurteilen und die Bedingungen wie Verkaufspreis, Strategie und Provision zu besprechen.",
+      "fr": "Vous souhaitez vendre votre voilier avec Schepenkring ? Contactez-nous simplement. Nous fixerons un rendez-vous pour évaluer le bateau et discuter des conditions : prix, stratégie et commission."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Vraag meer informatie aan",
+      "en": "Request more information",
+      "de": "Weitere Informationen anfordern",
+      "fr": "Demander plus d'informations"
+     },
+     "href": "/boot-verkopen/verkoop-uw-boot"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "taxatie": {
+  "seo": {
+   "title": {
+    "nl": "Scheepstaxatie bij een Schepenkring-jachtmakelaar",
+    "en": "Boat valuation by a Schepenkring yacht broker",
+    "de": "Bootsbewertung durch einen Schepenkring-Yachtmakler",
+    "fr": "Estimation de bateau par un courtier Schepenkring"
+   },
+   "description": {
+    "nl": "Schepenkring-jachtmakelaars zijn beëdigde makelaars en taxateurs. Neem contact op met een makelaar bij u in de buurt voor een scheepstaxatie.",
+    "en": "Schepenkring yacht brokers are sworn brokers and valuers. Contact a broker near you for a boat valuation.",
+    "de": "Die Schepenkring-Yachtmakler sind vereidigte Makler und Gutachter. Wenden Sie sich für eine Bootsbewertung an einen Makler in Ihrer Nähe.",
+    "fr": "Les courtiers Schepenkring sont des courtiers et experts assermentés. Contactez un courtier près de chez vous pour une estimation."
+   }
+  },
+  "title": {
+   "nl": "Taxatie voor de verkoop",
+   "en": "Valuation before you sell",
+   "de": "Bewertung vor dem Verkauf",
+   "fr": "Estimation avant la vente"
+  },
+  "intro": {
+   "nl": "Wilt u weten wat een realistische verkoopprijs voor uw schip is? Maak dan vrijblijvend een afspraak met een van onze makelaars bij u in de buurt. Op basis van foto's en informatie geeft een makelaar u een goede schatting van de waarde. Spreekt u liever af bij uw schip? Ook dat kan, vrijblijvend en zonder kosten.",
+   "en": "Would you like to know a realistic asking price for your boat? Make a no-obligation appointment with one of our brokers near you. Based on photos and information, a broker can give you a good estimate of its value. Prefer to meet at your boat? That's possible too, without obligation and free of charge.",
+   "de": "Sie möchten wissen, welcher Verkaufspreis für Ihr Schiff realistisch ist? Vereinbaren Sie unverbindlich einen Termin mit einem unserer Makler in Ihrer Nähe. Anhand von Fotos und Informationen gibt er Ihnen eine gute Wertschätzung. Lieber ein Treffen am Boot? Auch das ist möglich – unverbindlich und kostenlos.",
+   "fr": "Vous voulez connaître un prix de vente réaliste pour votre bateau ? Prenez rendez-vous sans engagement avec l'un de nos courtiers près de chez vous. À partir de photos et d'informations, il vous donnera une bonne estimation. Vous préférez un rendez-vous à bord ? C'est possible aussi, sans engagement et gratuitement."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "what",
+    "title": {
+     "nl": "Wat is een scheepstaxatie?",
+     "en": "What is a boat valuation?",
+     "de": "Was ist eine Bootsbewertung?",
+     "fr": "Qu'est-ce qu'une estimation de bateau ?"
+    },
+    "body": [
+     {
+      "nl": "Schepenkring heeft meerdere beëdigde en gecertificeerde jachtmakelaars en taxateurs, gespecialiseerd in taxaties van pleziervaartuigen. Wij voeren taxaties uit in opdracht van onder meer jachtbezitters, banken, verzekeraars en de Belastingdienst. Een taxatie is geen keuring: het is een waardebepaling van het schip op basis van de marktpositie op dat moment. Tijdens de taxatie kunnen we ook de executiewaarde bepalen: de verwachte opbrengst bij een gedwongen verkoop op korte termijn.",
+      "en": "Schepenkring has several sworn and certified yacht brokers and valuers specialising in valuations of pleasure craft. We carry out valuations for boat owners, banks, insurers and the Dutch Tax Administration, among others. A valuation is not a survey: it determines the value of the boat based on its market position at that moment. We can also establish the forced-sale value – the expected proceeds of a quick, forced sale.",
+      "de": "Schepenkring verfügt über mehrere vereidigte und zertifizierte Yachtmakler und Gutachter, spezialisiert auf die Bewertung von Sportbooten. Wir erstellen Bewertungen unter anderem im Auftrag von Eignern, Banken, Versicherern und dem niederländischen Finanzamt. Eine Bewertung ist kein technisches Gutachten, sondern eine Wertermittlung auf Basis der aktuellen Marktlage. Auf Wunsch ermitteln wir auch den Zwangsverkaufswert – den zu erwartenden Erlös bei einem kurzfristigen Zwangsverkauf.",
+      "fr": "Schepenkring compte plusieurs courtiers et experts assermentés et certifiés, spécialisés dans l'estimation de bateaux de plaisance. Nous réalisons des estimations pour des propriétaires, des banques, des assureurs et l'administration fiscale néerlandaise, entre autres. Une estimation n'est pas une expertise technique : c'est une évaluation de la valeur du bateau selon le marché du moment. Nous pouvons aussi déterminer la valeur de réalisation forcée, c'est-à-dire le produit attendu d'une vente rapide et contrainte."
+     }
+    ],
+    "image": "/sk/site/page-taxatie.webp"
+   },
+   {
+    "id": "criteria",
+    "title": {
+     "nl": "Wat wordt er bekeken?",
+     "en": "What is assessed?",
+     "de": "Was wird bewertet?",
+     "fr": "Qu'est-ce qui est évalué ?"
+    },
+    "body": [
+     {
+      "nl": "Tijdens de taxatie worden de volgende punten bekeken:",
+      "en": "The following aspects are assessed during the valuation:",
+      "de": "Bei der Bewertung werden folgende Punkte geprüft:",
+      "fr": "Les éléments suivants sont examinés lors de l'estimation :"
+     }
+    ],
+    "bullets": [
+     {
+      "nl": "Werf",
+      "en": "Builder / yard",
+      "de": "Werft",
+      "fr": "Chantier"
+     },
+     {
+      "nl": "Type schip",
+      "en": "Type of boat",
+      "de": "Bootstyp",
+      "fr": "Type de bateau"
+     },
+     {
+      "nl": "Leeftijd",
+      "en": "Age",
+      "de": "Alter",
+      "fr": "Âge"
+     },
+     {
+      "nl": "Aanwezige (vereiste) documenten",
+      "en": "Available (required) documents",
+      "de": "Vorhandene (erforderliche) Unterlagen",
+      "fr": "Documents disponibles (requis)"
+     },
+     {
+      "nl": "Uitrusting van het schip",
+      "en": "Equipment",
+      "de": "Ausrüstung",
+      "fr": "Équipement"
+     },
+     {
+      "nl": "Vergelijkbare schepen op de markt",
+      "en": "Comparable boats on the market",
+      "de": "Vergleichbare Boote auf dem Markt",
+      "fr": "Bateaux comparables sur le marché"
+     },
+     {
+      "nl": "Technische staat van onderhoud",
+      "en": "Technical condition",
+      "de": "Technischer Zustand",
+      "fr": "État technique"
+     },
+     {
+      "nl": "Algehele staat van onderhoud",
+      "en": "Overall condition",
+      "de": "Allgemeiner Pflegezustand",
+      "fr": "État général"
+     }
+    ]
+   },
+   {
+    "id": "costs",
+    "title": {
+     "nl": "Wat kost een taxatie?",
+     "en": "What does a valuation cost?",
+     "de": "Was kostet eine Bewertung?",
+     "fr": "Combien coûte une estimation ?"
+    },
+    "body": [
+     {
+      "nl": "We geven u altijd vooraf een vrijblijvende prijsopgave. Stuur ons daarvoor een e-mail of bel de dichtstbijzijnde vestiging. Vermeld in uw e-mail uw gegevens, de gegevens van het schip (soort en type) en waar het schip ligt. Besluit u met ons in zee te gaan, dan plannen we de taxatie in onderling overleg.",
+      "en": "We always give you a no-obligation quote in advance. Just email us or call your nearest branch. In your email, please include your details, the boat's details (kind and model) and where it is located. If you decide to go ahead, we schedule the valuation together.",
+      "de": "Wir erstellen Ihnen immer vorab ein unverbindliches Angebot. Schicken Sie uns dazu eine E-Mail oder rufen Sie den nächstgelegenen Standort an. Nennen Sie in Ihrer E-Mail Ihre Kontaktdaten, die Angaben zum Schiff (Art und Typ) und den Liegeort. Entscheiden Sie sich für uns, vereinbaren wir den Termin gemeinsam.",
+      "fr": "Nous vous remettons toujours au préalable un devis sans engagement. Envoyez-nous un e-mail ou appelez l'agence la plus proche, en indiquant vos coordonnées, les caractéristiques du bateau (genre et modèle) et son lieu d'amarrage. Si vous donnez suite, nous fixons ensemble la date de l'estimation."
+     }
+    ]
+   },
+   {
+    "id": "schedule",
+    "title": {
+     "nl": "Taxatie inplannen",
+     "en": "Booking a valuation",
+     "de": "Bewertung vereinbaren",
+     "fr": "Planifier une estimation"
+    },
+    "body": [
+     {
+      "nl": "Wilt u een taxatie laten uitvoeren door een Schepenkring-taxateur? Neem contact op met de dichtstbijzijnde vestiging of met ons secretariaat in Lelystad. We plannen dan zo snel mogelijk een afspraak. Wilt u bij aan- of verkoop een uitgebreide technische keuring? Bekijk dan onze lijst met jachtexperts.",
+      "en": "Would you like a valuation by a Schepenkring valuer? Contact your nearest branch or our head office in Lelystad and we'll schedule an appointment as soon as possible. Need a full technical survey for a purchase or sale? See our list of yacht surveyors.",
+      "de": "Möchten Sie eine Bewertung durch einen Schepenkring-Gutachter? Kontaktieren Sie den nächstgelegenen Standort oder unser Sekretariat in Lelystad – wir vereinbaren schnellstmöglich einen Termin. Sie benötigen beim Kauf oder Verkauf ein ausführliches technisches Gutachten? Dann sehen Sie sich unsere Liste mit Yachtgutachtern an.",
+      "fr": "Vous souhaitez une estimation par un expert Schepenkring ? Contactez l'agence la plus proche ou notre secrétariat à Lelystad ; nous fixerons un rendez-vous au plus vite. Besoin d'une expertise technique complète pour un achat ou une vente ? Consultez notre liste d'experts maritimes."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Bekijk de jachtexperts",
+      "en": "View yacht surveyors",
+      "de": "Yachtgutachter ansehen",
+      "fr": "Voir les experts maritimes"
+     },
+     "href": "/services/jachtexperts"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "actie": {
+  "seo": {
+   "title": {
+    "nl": "Actie: gratis winterligplaats | Schepenkring jachtmakelaars",
+    "en": "Offer: free winter berth | Schepenkring yacht brokers",
+    "de": "Aktion: kostenloser Winterliegeplatz | Schepenkring Yachtmakler",
+    "fr": "Offre : place d'hiver gratuite | Schepenkring"
+   },
+   "description": {
+    "nl": "Meld u nu aan voor een gratis ligplaats aan onze steiger in een van de verkoophavens van de Schepenkring-jachtmakelaars.",
+    "en": "Sign up now for a free berth on our pontoon in one of the Schepenkring sales marinas.",
+    "de": "Sichern Sie sich jetzt einen kostenlosen Liegeplatz an unserem Steg in einem der Schepenkring-Verkaufshäfen.",
+    "fr": "Inscrivez-vous dès maintenant pour une place gratuite à notre ponton dans l'un des ports de vente Schepenkring."
+   }
+  },
+  "title": {
+   "nl": "Geniet de hele winter kosteloos van een ligplaats in onze verkoophaven!",
+   "en": "Enjoy a free berth in our sales marina all winter long!",
+   "de": "Den ganzen Winter kostenlos in unserem Verkaufshafen liegen!",
+   "fr": "Profitez gratuitement d'une place dans notre port de vente tout l'hiver !"
+  },
+  "intro": {
+   "nl": "Wegens succes gezocht: motor- en zeilboten. Speciaal deze winter is er actie bij Schepenkring: leg uw boot in onze verkoophaven en betaal de hele winter geen ligplaatskosten!",
+   "en": "Due to high demand we're looking for motor and sailing boats. This winter only: berth your boat in our sales marina and pay no mooring fees all winter!",
+   "de": "Wegen großer Nachfrage gesucht: Motor- und Segelboote. Nur diesen Winter: Legen Sie Ihr Boot in unseren Verkaufshafen und zahlen Sie den ganzen Winter keine Liegeplatzgebühren!",
+   "fr": "Forte demande : nous recherchons des bateaux à moteur et des voiliers. Cet hiver seulement : amarrez votre bateau dans notre port de vente et ne payez aucuns frais de port de tout l'hiver !"
+  },
+  "image": "/sk/site/actie-hero-winter.webp",
+  "sections": [
+   {
+    "id": "why_no1",
+    "title": {
+     "nl": "Waarom de #1 jachtmakelaar van Nederland?",
+     "en": "Why the No. 1 yacht broker in the Netherlands?",
+     "de": "Warum der Yachtmakler Nr. 1 der Niederlande?",
+     "fr": "Pourquoi le courtier n°1 des Pays-Bas ?"
+    },
+    "body": [
+     {
+      "nl": "Schepenkring is een samenwerkingsverband van 7 zelfstandige jachtmakelaars. Onze kennis en ons aanbod worden gedeeld door heel Nederland en daarbuiten.",
+      "en": "Schepenkring is a partnership of 7 independent yacht brokers. Our knowledge and boats for sale are shared across the Netherlands and beyond.",
+      "de": "Schepenkring ist ein Verbund von 7 unabhängigen Yachtmaklern. Unser Wissen und unser Angebot werden in den ganzen Niederlanden und darüber hinaus geteilt.",
+      "fr": "Schepenkring est un réseau de 7 courtiers en yachts indépendants. Nos connaissances et nos bateaux sont partagés dans tous les Pays-Bas et au-delà."
+     }
+    ]
+   },
+   {
+    "id": "visibility",
+    "title": {
+     "nl": "Uw boot maximaal in de picture",
+     "en": "Maximum exposure for your boat",
+     "de": "Maximale Sichtbarkeit für Ihr Boot",
+     "fr": "Une visibilité maximale pour votre bateau"
+    },
+    "body": [],
+    "bullets": [
+     {
+      "nl": "Zichtbaar op onze eigen website Schepenkring.nl met meer dan 550.000 pageviews per maand",
+      "en": "Featured on our own website Schepenkring.nl with over 550,000 page views a month",
+      "de": "Präsent auf unserer Website Schepenkring.nl mit über 550.000 Seitenaufrufen pro Monat",
+      "fr": "Visible sur notre site Schepenkring.nl, plus de 550 000 pages vues par mois"
+     },
+     {
+      "nl": "Zichtbaar in een van onze drukbezochte verkoophavens op A1-locaties",
+      "en": "On display in one of our busy sales marinas at prime locations",
+      "de": "Ausgestellt in einem unserer gut besuchten Verkaufshäfen in Top-Lage",
+      "fr": "Exposé dans l'un de nos ports de vente très fréquentés, idéalement situés"
+     },
+     {
+      "nl": "Zichtbaar op meer dan 30 verschillende verkoopwebsites",
+      "en": "Listed on more than 30 different sales websites",
+      "de": "Präsent auf über 30 Verkaufsportalen",
+      "fr": "Visible sur plus de 30 sites de vente"
+     }
+    ],
+    "highlight": {
+     "nl": "35 jaar ervaring – gecertificeerde jachtmakelaars – nationaal en internationaal bereik – zeven A1-locaties door heel Nederland",
+     "en": "35 years of experience – certified yacht brokers – national and international reach – seven prime locations across the Netherlands",
+     "de": "35 Jahre Erfahrung – zertifizierte Yachtmakler – nationale und internationale Reichweite – sieben Top-Standorte in den Niederlanden",
+     "fr": "35 ans d'expérience – courtiers certifiés – rayonnement national et international – sept emplacements de choix aux Pays-Bas"
+    }
+   },
+   {
+    "id": "did_you_know",
+    "title": {
+     "nl": "Wist u dat?",
+     "en": "Did you know?",
+     "de": "Wussten Sie schon?",
+     "fr": "Le saviez-vous ?"
+    },
+    "body": [
+     {
+      "nl": "Schepenkring is een begrip in Europa en staat al jarenlang garant voor professionele en betrouwbare jachtbemiddeling. Met ruim 35 jaar ervaring en vestigingen verspreid over Nederland is Schepenkring een van de meest ervaren jachtmakelaars van Nederland. De eerste vestiging werd in 1988 geopend in Lelystad. Inmiddels heeft Schepenkring wereldwijd al meer dan 12.000 jachten verkocht.",
+      "en": "Schepenkring is a household name in Europe and has stood for professional, reliable yacht brokerage for many years. With over 35 years of experience and branches across the Netherlands, Schepenkring is one of the most experienced yacht brokers in the country. The first branch opened in Lelystad in 1988. Since then, Schepenkring has sold more than 12,000 yachts worldwide.",
+      "de": "Schepenkring ist in Europa ein Begriff und steht seit vielen Jahren für professionelle und zuverlässige Yachtvermittlung. Mit über 35 Jahren Erfahrung und Standorten in den ganzen Niederlanden ist Schepenkring einer der erfahrensten Yachtmakler des Landes. Der erste Standort wurde 1988 in Lelystad eröffnet. Inzwischen hat Schepenkring weltweit über 12.000 Yachten verkauft.",
+      "fr": "Schepenkring est une référence en Europe et garantit depuis de nombreuses années un courtage de yachts professionnel et fiable. Avec plus de 35 ans d'expérience et des agences dans tous les Pays-Bas, Schepenkring est l'un des courtiers les plus expérimentés du pays. La première agence a ouvert à Lelystad en 1988. Depuis, Schepenkring a vendu plus de 12 000 yachts dans le monde."
+     }
+    ],
+    "image": "/sk/site/actie-marina-stock.webp"
+   },
+   {
+    "id": "how_it_works",
+    "title": {
+     "nl": "Hoe werkt het?",
+     "en": "How does it work?",
+     "de": "Wie funktioniert es?",
+     "fr": "Comment ça marche ?"
+    },
+    "body": [
+     {
+      "nl": "Al onze 7 vestigingen beschikken over een verkoophaven. Daarmee is Schepenkring sterk vertegenwoordigd in heel Nederland en is ons verkoopbereik groot. Uiteraard verkopen wij uw schip op zeer professionele wijze.",
+      "en": "All 7 of our branches have their own sales marina, giving Schepenkring a strong presence throughout the Netherlands and a wide sales reach. And of course we sell your boat in a highly professional way.",
+      "de": "Alle 7 Standorte verfügen über einen Verkaufshafen. Damit ist Schepenkring in den ganzen Niederlanden stark vertreten und unsere Verkaufsreichweite groß. Selbstverständlich verkaufen wir Ihr Schiff hochprofessionell.",
+      "fr": "Nos 7 agences disposent toutes d'un port de vente. Schepenkring est ainsi bien implanté dans tout le pays et notre portée commerciale est large. Et bien sûr, nous vendons votre bateau de manière très professionnelle."
+     },
+     {
+      "nl": "Meld u aan voor een plek aan onze steiger en verzeker u van een vlotte verkoop van uw boot. * Elke vestiging is anders gesitueerd; vraag daarom bij de vestiging naar de voorwaarden.",
+      "en": "Sign up for a spot on our pontoon and secure a swift sale of your boat. * Every branch is different, so please ask your branch about the conditions.",
+      "de": "Sichern Sie sich einen Platz an unserem Steg und einen zügigen Verkauf Ihres Bootes. * Jeder Standort ist anders gelegen – bitte erkundigen Sie sich vor Ort nach den Bedingungen.",
+      "fr": "Réservez une place à notre ponton et assurez-vous une vente rapide de votre bateau. * Chaque agence est différente : renseignez-vous auprès d'elle sur les conditions."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Ontdek hoe wij succesvol uw boot verkopen",
+      "en": "Discover how we successfully sell your boat",
+      "de": "So verkaufen wir Ihr Boot erfolgreich",
+      "fr": "Découvrez comment nous vendons votre bateau"
+     },
+     "href": "/boot-verkopen"
+    }
+   },
+   {
+    "id": "ten_x",
+    "title": {
+     "nl": "10x – wat doet Schepenkring voor u?",
+     "en": "10 things Schepenkring does for you",
+     "de": "10 Gründe – was Schepenkring für Sie tut",
+     "fr": "10 atouts – ce que Schepenkring fait pour vous"
+    },
+    "body": [],
+    "bullets": [
+     {
+      "nl": "Scherpe commissie, geen kosten vooraf",
+      "en": "Competitive commission, no upfront costs",
+      "de": "Faire Provision, keine Vorabkosten",
+      "fr": "Commission avantageuse, aucun frais à l'avance"
+     },
+     {
+      "nl": "No cure, no pay",
+      "en": "No sale, no fee",
+      "de": "No cure, no pay – keine Provision ohne Verkauf",
+      "fr": "Pas de vente, pas de frais"
+     },
+     {
+      "nl": "Uitgebreide promotie van uw boot met professionele foto's en film",
+      "en": "Extensive promotion of your boat with professional photos and video",
+      "de": "Umfangreiche Vermarktung Ihres Bootes mit professionellen Fotos und Videos",
+      "fr": "Promotion complète de votre bateau avec photos et vidéo professionnelles"
+     },
+     {
+      "nl": "Actieve zichtbaarheid online en offline",
+      "en": "Active visibility online and offline",
+      "de": "Aktive Sichtbarkeit online und offline",
+      "fr": "Visibilité active en ligne et hors ligne"
+     },
+     {
+      "nl": "Veilige financiële afhandeling",
+      "en": "Secure financial settlement",
+      "de": "Sichere finanzielle Abwicklung",
+      "fr": "Règlement financier sécurisé"
+     },
+     {
+      "nl": "Full service-ondersteuning in het verkoopproces",
+      "en": "Full-service support throughout the sale",
+      "de": "Full-Service-Unterstützung im gesamten Verkaufsprozess",
+      "fr": "Accompagnement complet tout au long de la vente"
+     },
+     {
+      "nl": "Technische ondersteuning en service",
+      "en": "Technical support and service",
+      "de": "Technische Unterstützung und Service",
+      "fr": "Assistance technique et service"
+     },
+     {
+      "nl": "Eigen verkoopsteiger in een van onze verkoophavens",
+      "en": "Your own spot on the sales pontoon in one of our sales marinas",
+      "de": "Eigener Platz am Verkaufssteg in einem unserer Verkaufshäfen",
+      "fr": "Une place au ponton de vente dans l'un de nos ports"
+     },
+     {
+      "nl": "Ruim 35 jaar kennis en ervaring in de jachtmakelaardij",
+      "en": "Over 35 years of knowledge and experience in yacht brokerage",
+      "de": "Über 35 Jahre Wissen und Erfahrung in der Yachtvermittlung",
+      "fr": "Plus de 35 ans de savoir-faire dans le courtage de yachts"
+     },
+     {
+      "nl": "Alle vestigingen voeren het keurmerk HISWA Certified Yachtbrokers",
+      "en": "All branches carry the HISWA Certified Yachtbrokers quality mark",
+      "de": "Alle Standorte tragen das Gütesiegel HISWA Certified Yachtbrokers",
+      "fr": "Toutes les agences portent le label HISWA Certified Yachtbrokers"
+     }
+    ],
+    "ordered": true
+   },
+   {
+    "id": "form",
+    "title": {
+     "nl": "Contact met Schepenkring",
+     "en": "Contact Schepenkring",
+     "de": "Kontakt mit Schepenkring",
+     "fr": "Contactez Schepenkring"
+    },
+    "body": []
+   },
+   {
+    "id": "branches",
+    "title": {
+     "nl": "Direct contact met een vestiging",
+     "en": "Contact a branch directly",
+     "de": "Direkter Kontakt zu einem Standort",
+     "fr": "Contactez directement une agence"
+    },
+    "body": [
+     {
+      "nl": "Kies een vestiging om de contactgegevens te bekijken.",
+      "en": "Choose a branch to see its contact details.",
+      "de": "Wählen Sie einen Standort, um die Kontaktdaten zu sehen.",
+      "fr": "Choisissez une agence pour voir ses coordonnées."
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": [
+   "forms.boat_sale_form"
+  ]
+ },
+ "services": {
+  "seo": {
+   "title": {
+    "nl": "Services – bij Schepenkring-jachtmakelaars staat service voorop",
+    "en": "Services – at Schepenkring yacht brokers, service comes first",
+    "de": "Services – bei den Schepenkring-Yachtmaklern steht Service an erster Stelle",
+    "fr": "Services – chez Schepenkring, le service passe avant tout"
+   },
+   "description": {
+    "nl": "Bij de aan- en verkoop van uw boot komt veel kijken. Daarom helpt uw Schepenkring-makelaar u als service bij een aantal essentiële zaken.",
+    "en": "Buying or selling a boat involves a lot. That's why your Schepenkring broker helps you with a number of essential matters.",
+    "de": "Beim Kauf und Verkauf Ihres Bootes gibt es viel zu beachten. Deshalb unterstützt Sie Ihr Schepenkring-Makler bei einigen wesentlichen Punkten.",
+    "fr": "L'achat ou la vente d'un bateau implique de nombreuses démarches. Votre courtier Schepenkring vous accompagne donc sur plusieurs points essentiels."
+   }
+  },
+  "title": {
+   "nl": "De services van Schepenkring",
+   "en": "Schepenkring services",
+   "de": "Die Services von Schepenkring",
+   "fr": "Les services de Schepenkring"
+  },
+  "intro": {
+   "nl": "Bij de aan- en verkoop van uw boot komt veel kijken. Daarom helpt uw Schepenkring-makelaar u bij een aantal belangrijke zaken. Wilt u de boot tijdens de proefvaart laten keuren? En welke haven wordt uw nieuwe thuishaven? Hieronder vindt u informatie over een aantal onderwerpen. Heeft u specifieke vragen over een schip of over de aan- of verkoop, neem dan contact op met een van onze makelaars.",
+   "en": "Buying or selling a boat involves a lot, so your Schepenkring broker helps you with several important matters. Would you like the boat surveyed during the sea trial? Which marina will be your new home port? Below you'll find information on a range of topics. For specific questions about a boat or the purchase or sale, contact one of our brokers.",
+   "de": "Beim Kauf und Verkauf eines Bootes gibt es viel zu beachten, daher unterstützt Sie Ihr Schepenkring-Makler bei einigen wichtigen Punkten. Möchten Sie das Boot bei der Probefahrt begutachten lassen? Welcher Hafen wird Ihr neuer Heimathafen? Nachfolgend finden Sie Informationen zu verschiedenen Themen. Bei konkreten Fragen zu einem Schiff oder zu Kauf und Verkauf wenden Sie sich an einen unserer Makler.",
+   "fr": "L'achat ou la vente d'un bateau implique de nombreuses démarches ; votre courtier Schepenkring vous aide donc sur plusieurs points importants. Souhaitez-vous faire expertiser le bateau pendant l'essai ? Quel port deviendra votre port d'attache ? Vous trouverez ci-dessous des informations sur différents sujets. Pour toute question précise sur un bateau, l'achat ou la vente, contactez l'un de nos courtiers."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "cards",
+    "title": null,
+    "body": [],
+    "cta": {
+     "label": {
+      "nl": "Meer over deze service",
+      "en": "More about this service",
+      "de": "Mehr über diesen Service",
+      "fr": "En savoir plus"
+     },
+     "href": null
+    },
+    "cards": [
+     {
+      "title": {
+       "nl": "Jachtexperts",
+       "en": "Yacht surveyors",
+       "de": "Yachtgutachter",
+       "fr": "Experts maritimes"
+      },
+      "body": {
+       "nl": "Er zijn veel situaties waarin inspectie door een expert in pleziervaartuigen gewenst is. Vertrouw dan op een deskundige.",
+       "en": "There are many situations in which an inspection by a pleasure-craft expert is advisable. In those cases, rely on a specialist.",
+       "de": "Es gibt viele Situationen, in denen eine Begutachtung durch einen Sportboot-Experten ratsam ist. Verlassen Sie sich dann auf einen Fachmann.",
+       "fr": "Dans bien des cas, l'inspection par un expert en bateaux de plaisance est souhaitable. Faites alors confiance à un spécialiste."
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachthavens",
+       "en": "Marinas",
+       "de": "Yachthäfen",
+       "fr": "Ports de plaisance"
+      },
+      "body": {
+       "nl": "Wilt u een ligplaats huren? Schepenkring helpt u graag bij het vinden van een geschikte thuishaven.",
+       "en": "Looking to rent a berth? Schepenkring is happy to help you find a suitable home port.",
+       "de": "Sie möchten einen Liegeplatz mieten? Schepenkring hilft Ihnen gern, einen passenden Heimathafen zu finden.",
+       "fr": "Vous cherchez une place de port ? Schepenkring vous aide volontiers à trouver un port d'attache adapté."
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachttransport",
+       "en": "Yacht transport",
+       "de": "Yachttransport",
+       "fr": "Transport de yachts"
+      },
+      "body": {
+       "nl": "Door jarenlange ervaring met de verkoop van jachten naar het buitenland heeft Schepenkring veel kennis van transporten.",
+       "en": "Years of selling yachts abroad have given Schepenkring extensive knowledge of yacht transport.",
+       "de": "Durch langjährige Erfahrung mit dem Verkauf von Yachten ins Ausland verfügt Schepenkring über viel Know-how beim Transport.",
+       "fr": "Des années de ventes de yachts à l'étranger ont donné à Schepenkring une solide expérience du transport."
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Scheepstaxatie",
+       "en": "Boat valuation",
+       "de": "Bootsbewertung",
+       "fr": "Estimation de bateau"
+      },
+      "body": {
+       "nl": "Een taxatie voor uw boot? Dat kan bij Schepenkring. Neem contact op en vraag naar een jachtmakelaar.",
+       "en": "Need your boat valued? Schepenkring can help. Get in touch and ask for a yacht broker.",
+       "de": "Eine Bewertung für Ihr Boot? Das geht bei Schepenkring. Kontaktieren Sie uns und fragen Sie nach einem Yachtmakler.",
+       "fr": "Besoin d'une estimation ? Schepenkring s'en charge. Contactez-nous et demandez un courtier."
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Vaarberichten",
+       "en": "Boating information",
+       "de": "Fahrtinformationen",
+       "fr": "Infos navigation"
+      },
+      "body": {
+       "nl": "Handige websites voor de heen- en terugvaart naar uw makelaar.",
+       "en": "Useful websites for the trip to and from your broker.",
+       "de": "Nützliche Websites für die An- und Abfahrt zu Ihrem Makler.",
+       "fr": "Des sites utiles pour naviguer vers et depuis votre courtier."
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "HISWA-vereniging",
+       "en": "HISWA association",
+       "de": "HISWA-Verband",
+       "fr": "Association HISWA"
+      },
+      "body": {
+       "nl": "Iedere Schepenkring-makelaar is aangesloten bij de HISWA-RECRON vereniging. Zo koopt of verkoopt u uw schip met een gerust hart.",
+       "en": "Every Schepenkring broker is a member of the HISWA-RECRON association, so you can buy or sell your boat with peace of mind.",
+       "de": "Jeder Schepenkring-Makler ist Mitglied im Verband HISWA-RECRON. So kaufen oder verkaufen Sie Ihr Schiff mit gutem Gefühl.",
+       "fr": "Chaque courtier Schepenkring est membre de l'association HISWA-RECRON : achetez ou vendez votre bateau en toute confiance."
+      },
+      "url": null,
+      "href": null
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "services/jachtexperts": {
+  "seo": {
+   "title": {
+    "nl": "Jachtexperts | Schepenkring jachtmakelaars – daar vaart u wel bij",
+    "en": "Yacht surveyors | Schepenkring yacht brokers",
+    "de": "Yachtgutachter | Schepenkring Yachtmakler",
+    "fr": "Experts maritimes | Courtiers Schepenkring"
+   },
+   "description": {
+    "nl": "Onafhankelijke jachtexperts geven een objectieve, deskundige beoordeling van uw (aanstaande) boot. Schepenkring zet een aantal experts voor u op een rij.",
+    "en": "Independent yacht surveyors provide an objective, expert assessment of your (future) boat. Schepenkring lists a number of surveyors for you.",
+    "de": "Unabhängige Yachtgutachter liefern eine objektive, fachkundige Beurteilung Ihres (künftigen) Bootes. Schepenkring stellt Ihnen einige Gutachter vor.",
+    "fr": "Des experts maritimes indépendants fournissent une évaluation objective et compétente de votre (futur) bateau. Schepenkring vous en présente quelques-uns."
+   }
+  },
+  "title": {
+   "nl": "Jachtexperts via Schepenkring",
+   "en": "Yacht surveyors via Schepenkring",
+   "de": "Yachtgutachter über Schepenkring",
+   "fr": "Experts maritimes via Schepenkring"
+  },
+  "intro": {
+   "nl": "Als jachtmakelaar raden wij u aan een keuring te laten uitvoeren door een onafhankelijke deskundige. Zo weet u tijdens het aankoopproces waar u aan toe bent. Een onafhankelijke jachtexpert geeft een objectieve beoordeling en staat garant voor deskundigheid, ervaring, kwaliteit en integriteit. Tijdens de proefvaart kunt u altijd een expert naar keuze meenemen.",
+   "en": "As yacht brokers we recommend having the boat surveyed by an independent expert, so you know exactly where you stand during the purchase. An independent yacht surveyor gives an objective assessment and guarantees expertise, experience, quality and integrity. You are always welcome to bring a surveyor of your choice to the sea trial.",
+   "de": "Als Yachtmakler empfehlen wir Ihnen eine Begutachtung durch einen unabhängigen Sachverständigen. So wissen Sie beim Kauf genau, woran Sie sind. Ein unabhängiger Yachtgutachter liefert eine objektive Beurteilung und steht für Fachkompetenz, Erfahrung, Qualität und Integrität. Zur Probefahrt können Sie jederzeit einen Gutachter Ihrer Wahl mitbringen.",
+   "fr": "En tant que courtiers, nous vous recommandons de faire expertiser le bateau par un expert indépendant. Vous savez ainsi exactement à quoi vous en tenir lors de l'achat. Un expert indépendant fournit une évaluation objective et garantit compétence, expérience, qualité et intégrité. Vous pouvez toujours amener l'expert de votre choix lors de l'essai."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "experts",
+    "title": {
+     "nl": "Jachtexperts",
+     "en": "Yacht surveyors",
+     "de": "Yachtgutachter",
+     "fr": "Experts maritimes"
+    },
+    "body": [
+     {
+      "nl": "Hieronder vindt u een aantal jachtexperts:",
+      "en": "Below is a list of yacht surveyors:",
+      "de": "Nachfolgend einige Yachtgutachter:",
+      "fr": "Voici quelques experts maritimes :"
+     }
+    ],
+    "cards": [
+     {
+      "title": {
+       "nl": "Heijsman Scheepsexpertise",
+       "en": "Heijsman Scheepsexpertise",
+       "de": "Heijsman Scheepsexpertise",
+       "fr": "Heijsman Scheepsexpertise"
+      },
+      "body": {
+       "nl": "Heijsman Scheepsexpertise is een EMCI-gecertificeerd bureau voor het keuren en taxeren van alle soorten vaartuigen.",
+       "en": "Heijsman Scheepsexpertise is an EMCI-certified bureau for surveying and valuing all types of vessels.",
+       "de": "Heijsman Scheepsexpertise ist ein EMCI-zertifiziertes Büro für die Begutachtung und Bewertung aller Arten von Wasserfahrzeugen.",
+       "fr": "Heijsman Scheepsexpertise est un cabinet certifié EMCI pour l'expertise et l'estimation de tous types de bateaux."
+      },
+      "url": "https://www.heijsmanscheepsexpertise.nl/",
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Blue Loeks Marine",
+       "en": "Blue Loeks Marine",
+       "de": "Blue Loeks Marine",
+       "fr": "Blue Loeks Marine"
+      },
+      "body": {
+       "nl": "Blue Loeks Marine is een EMCI Registered Marine & Yacht Surveyor met 40 jaar ervaring in zee-, binnen- en pleziervaart.",
+       "en": "Blue Loeks Marine is an EMCI Registered Marine & Yacht Surveyor with 40 years of experience in seagoing, inland and recreational shipping.",
+       "de": "Blue Loeks Marine ist ein EMCI Registered Marine & Yacht Surveyor mit 40 Jahren Erfahrung in See-, Binnen- und Sportschifffahrt.",
+       "fr": "Blue Loeks Marine est un EMCI Registered Marine & Yacht Surveyor fort de 40 ans d'expérience en navigation maritime, fluviale et de plaisance."
+      },
+      "url": "https://www.blueloeksmarine.nl/",
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Expertisebureau Van den Heuvel",
+       "en": "Expertisebureau Van den Heuvel",
+       "de": "Expertisebureau Van den Heuvel",
+       "fr": "Expertisebureau Van den Heuvel"
+      },
+      "body": {
+       "nl": "Expertisebureau Van den Heuvel is een onafhankelijke EMCI-jacht- en scheepsexpert.",
+       "en": "Expertisebureau Van den Heuvel is an independent EMCI yacht and ship surveyor.",
+       "de": "Expertisebureau Van den Heuvel ist ein unabhängiger EMCI-Yacht- und Schiffsgutachter.",
+       "fr": "Expertisebureau Van den Heuvel est un expert maritime indépendant certifié EMCI."
+      },
+      "url": "https://www.heuvel-scheepskeuring.nl/",
+      "href": null
+     }
+    ]
+   },
+   {
+    "id": "how",
+    "title": {
+     "nl": "Hoe werkt een expert?",
+     "en": "How does a surveyor work?",
+     "de": "Wie arbeitet ein Gutachter?",
+     "fr": "Comment travaille un expert ?"
+    },
+    "body": [
+     {
+      "nl": "Een expert is bij de proefvaart aanwezig en controleert de boot voor u. De proefvaart kent drie fases. Eerst loopt de expert samen met u, de makelaar en eventueel de verkoper de hele boot door en test hij alles wat aan boord aanwezig is. Daarna volgt de vaart zelf, waarbij wordt gekeken of schip en motor naar behoren functioneren. Tot slot wordt het schip uit het water gehaald, zodat de romp goed bekeken kan worden: de expert controleert op zichtbare gebreken aan romp en schroef, op vocht (polyester) of op plaatdikte (staal). De volgorde van de fases kan verschillen.",
+      "en": "A surveyor attends the sea trial and inspects the boat for you. The trial has three phases. First the surveyor goes through the whole boat with you, the broker and possibly the seller, testing everything on board. Then comes the trial itself, checking that the boat and engine perform properly. Finally the boat is lifted out so the hull can be inspected: the surveyor checks for visible defects on hull and propeller, for moisture (GRP) or plate thickness (steel). The order of the phases may vary.",
+      "de": "Ein Gutachter ist bei der Probefahrt dabei und prüft das Boot für Sie. Die Probefahrt hat drei Phasen. Zuerst geht der Gutachter mit Ihnen, dem Makler und gegebenenfalls dem Verkäufer das gesamte Boot durch und testet alles an Bord. Danach folgt die eigentliche Fahrt, bei der geprüft wird, ob Schiff und Motor einwandfrei funktionieren. Zum Schluss wird das Schiff aus dem Wasser gehoben, damit der Rumpf begutachtet werden kann: auf sichtbare Mängel an Rumpf und Propeller, auf Feuchtigkeit (GFK) oder Blechstärke (Stahl). Die Reihenfolge kann variieren.",
+      "fr": "Un expert assiste à l'essai et inspecte le bateau pour vous. L'essai comporte trois phases. D'abord, l'expert parcourt tout le bateau avec vous, le courtier et éventuellement le vendeur, en testant tout ce qui se trouve à bord. Vient ensuite la navigation, pour vérifier le bon fonctionnement du bateau et du moteur. Enfin, le bateau est sorti de l'eau afin d'examiner la coque : défauts visibles sur la coque et l'hélice, humidité (polyester) ou épaisseur des tôles (acier). L'ordre des phases peut varier."
+     },
+     {
+      "nl": "Na de proefvaart maakt de expert een uitgebreid rapport voor u, zodat u met een gerust hart op weg kunt met uw nieuwe schip.",
+      "en": "After the sea trial the surveyor prepares a detailed report, so you can set off with your new boat with peace of mind.",
+      "de": "Nach der Probefahrt erstellt der Gutachter einen ausführlichen Bericht, damit Sie mit gutem Gefühl mit Ihrem neuen Schiff losfahren können.",
+      "fr": "Après l'essai, l'expert rédige un rapport détaillé pour que vous puissiez partir sereinement avec votre nouveau bateau."
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "services/jachthavens": {
+  "seo": {
+   "title": {
+    "nl": "Jachthavens | Schepenkring-makelaars voor aan- en verkoop",
+    "en": "Marinas | Schepenkring brokers for buying and selling",
+    "de": "Yachthäfen | Schepenkring-Makler für Kauf und Verkauf",
+    "fr": "Ports de plaisance | Courtiers Schepenkring"
+   },
+   "description": {
+    "nl": "Op zoek naar een geschikte jachthaven voor de verkoop van uw schip of een nieuwe thuishaven? Bekijk de Schepenkring-havens bij u in de buurt.",
+    "en": "Looking for a suitable marina to sell your boat, or a new home port? Discover the Schepenkring marinas near you.",
+    "de": "Sie suchen einen geeigneten Hafen für den Verkauf Ihres Schiffes oder einen neuen Heimathafen? Entdecken Sie die Schepenkring-Häfen in Ihrer Nähe.",
+    "fr": "Vous cherchez un port pour vendre votre bateau ou un nouveau port d'attache ? Découvrez les ports Schepenkring près de chez vous."
+   }
+  },
+  "title": {
+   "nl": "Jachthavens tijdens de verkoop",
+   "en": "Marinas during the sale",
+   "de": "Yachthäfen während des Verkaufs",
+   "fr": "Les ports pendant la vente"
+  },
+  "intro": {
+   "nl": "Wilt u uw schip verkopen, dan werkt het het beste als het in een van onze verkoophavens ligt. Deze zijn makkelijk bereikbaar voor potentiële kopers, die er vaak zonder afspraak schepen kunnen bekijken. Bovendien kunnen kopers er meerdere schepen tegelijk bekijken, waardoor ze bereid zijn verder te reizen.",
+   "en": "If you want to sell your boat, it works best when it's moored in one of our sales marinas. They are easy to reach for prospective buyers, who can often view boats without an appointment. Buyers can also see several boats in one visit, which makes them willing to travel further.",
+   "de": "Wenn Sie Ihr Schiff verkaufen möchten, liegt es am besten in einem unserer Verkaufshäfen. Diese sind für Interessenten gut erreichbar, und oft können Boote ohne Termin besichtigt werden. Zudem können Käufer mehrere Schiffe auf einmal ansehen – und sind deshalb bereit, weiter anzureisen.",
+   "fr": "Pour vendre votre bateau, l'idéal est qu'il soit amarré dans l'un de nos ports de vente. Facilement accessibles, ils permettent souvent de visiter sans rendez-vous. Les acheteurs peuvent y voir plusieurs bateaux à la fois et acceptent donc de venir de plus loin."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "home_port",
+    "title": {
+     "nl": "Een jachthaven als nieuwe thuishaven",
+     "en": "A marina as your new home port",
+     "de": "Ein Yachthafen als neuer Heimathafen",
+     "fr": "Un port de plaisance comme port d'attache"
+    },
+    "body": [
+     {
+      "nl": "Heeft u een nieuw schip gekocht of zoekt u een nieuwe thuishaven? Neem dan een kijkje bij onze jachthavens. Heeft u een schip op het oog maar nog geen ligplaats, vraag dan vrijblijvend meer informatie bij een van onze makelaars. Nog geen schip op het oog? Bekijk dan ons aanbod.",
+      "en": "Bought a new boat or looking for a new home port? Take a look at our marinas. If you have a boat in mind but no berth yet, ask one of our brokers for more information without obligation. No boat in mind yet? Browse our boats for sale.",
+      "de": "Sie haben ein neues Schiff gekauft oder suchen einen neuen Heimathafen? Schauen Sie sich unsere Yachthäfen an. Sie haben ein Schiff im Blick, aber noch keinen Liegeplatz? Fragen Sie unverbindlich bei einem unserer Makler nach. Noch kein Schiff gefunden? Stöbern Sie in unserem Angebot.",
+      "fr": "Vous avez acheté un bateau ou cherchez un nouveau port d'attache ? Découvrez nos ports. Vous avez un bateau en vue mais pas encore de place ? Renseignez-vous sans engagement auprès de l'un de nos courtiers. Pas encore de bateau en vue ? Parcourez nos annonces."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Bekijk ons aanbod",
+      "en": "View our boats",
+      "de": "Unser Angebot ansehen",
+      "fr": "Voir nos bateaux"
+     },
+     "href": "/yachts"
+    }
+   },
+   {
+    "id": "marinas",
+    "title": {
+     "nl": "Onze jachthavens",
+     "en": "Our marinas",
+     "de": "Unsere Yachthäfen",
+     "fr": "Nos ports"
+    },
+    "body": [],
+    "cards": [
+     {
+      "title": {
+       "nl": "Jachthaven Delta Marina, Kortgene",
+       "en": "Jachthaven Delta Marina, Kortgene",
+       "de": "Jachthaven Delta Marina, Kortgene",
+       "fr": "Jachthaven Delta Marina, Kortgene"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachthaven IJsseldelta Marina, Hattem",
+       "en": "Jachthaven IJsseldelta Marina, Hattem",
+       "de": "Jachthaven IJsseldelta Marina, Hattem",
+       "fr": "Jachthaven IJsseldelta Marina, Hattem"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachthaven 't Eiland, Lathum",
+       "en": "Jachthaven 't Eiland, Lathum",
+       "de": "Jachthaven 't Eiland, Lathum",
+       "fr": "Jachthaven 't Eiland, Lathum"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachthaven Flevostrand, Biddinghuizen",
+       "en": "Jachthaven Flevostrand, Biddinghuizen",
+       "de": "Jachthaven Flevostrand, Biddinghuizen",
+       "fr": "Jachthaven Flevostrand, Biddinghuizen"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachthaven DEKO Marina, Lelystad",
+       "en": "Jachthaven DEKO Marina, Lelystad",
+       "de": "Jachthaven DEKO Marina, Lelystad",
+       "fr": "Jachthaven DEKO Marina, Lelystad"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Krekelberg Nautic, Herten (Roermond)",
+       "en": "Krekelberg Nautic, Herten (Roermond)",
+       "de": "Krekelberg Nautic, Herten (Roermond)",
+       "fr": "Krekelberg Nautic, Herten (Roermond)"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     },
+     {
+      "title": {
+       "nl": "Jachthaven Heeg (Ottenhome)",
+       "en": "Jachthaven Heeg (Ottenhome)",
+       "de": "Jachthaven Heeg (Ottenhome)",
+       "fr": "Jachthaven Heeg (Ottenhome)"
+      },
+      "body": {
+       "nl": "",
+       "en": "",
+       "de": "",
+       "fr": ""
+      },
+      "url": null,
+      "href": null
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "services/jachttransport": {
+  "seo": {
+   "title": {
+    "nl": "Jachttransport | Schepenkring jachtmakelaars – daar vaart u wel bij",
+    "en": "Yacht transport | Schepenkring yacht brokers",
+    "de": "Yachttransport | Schepenkring Yachtmakler",
+    "fr": "Transport de yachts | Courtiers Schepenkring"
+   },
+   "description": {
+    "nl": "Heeft u uw droomschip gevonden, maar ligt het niet in de buurt van uw thuishaven? Onze makelaars helpen u het juiste jachttransport te vinden.",
+    "en": "Found your dream boat but it's not near your home port? Our brokers help you find the right yacht transport.",
+    "de": "Sie haben Ihr Traumschiff gefunden, aber es liegt nicht in der Nähe Ihres Heimathafens? Unsere Makler helfen Ihnen, den passenden Yachttransport zu finden.",
+    "fr": "Vous avez trouvé le bateau de vos rêves mais il est loin de votre port d'attache ? Nos courtiers vous aident à trouver le bon transport."
+   }
+  },
+  "title": {
+   "nl": "Jachttransport via Schepenkring",
+   "en": "Yacht transport via Schepenkring",
+   "de": "Yachttransport über Schepenkring",
+   "fr": "Transport de yachts via Schepenkring"
+  },
+  "intro": {
+   "nl": "Heeft u uw droomschip gevonden, maar ligt het niet in de buurt van uw thuishaven? Dan helpen onze makelaars u het juiste jachttransport te vinden.",
+   "en": "Found your dream boat, but it's not near your home port? Our brokers will help you find the right yacht transport.",
+   "de": "Sie haben Ihr Traumschiff gefunden, aber es liegt nicht in der Nähe Ihres Heimathafens? Dann helfen Ihnen unsere Makler, den richtigen Transport zu finden.",
+   "fr": "Vous avez trouvé le bateau de vos rêves, mais il n'est pas près de votre port d'attache ? Nos courtiers vous aident à trouver le transport adapté."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "road",
+    "title": {
+     "nl": "Jachttransport over de weg",
+     "en": "Transport by road",
+     "de": "Transport auf der Straße",
+     "fr": "Transport par la route"
+    },
+    "body": [
+     {
+      "nl": "Na aankoop zijn er verschillende mogelijkheden om uw boot naar de thuishaven te brengen. Een daarvan is transport over de weg. Is het schip qua gewicht en afmetingen geschikt, dan kan uw Schepenkring-makelaar ervoor zorgen dat de boot op een trailer komt. Er zijn diverse bedrijven die boottrailers verhuren of verkopen; uw makelaar kan de juiste trailer voor u vinden of u adressen geven van gespecialiseerde bedrijven in de buurt van de verkoophaven.",
+      "en": "After the purchase there are several ways to get your boat to its home port. One is transport by road. If the boat's weight and dimensions allow it, your Schepenkring broker can arrange for it to be put on a trailer. Various companies rent or sell boat trailers; your broker can find the right trailer or give you the addresses of specialists near the sales marina.",
+      "de": "Nach dem Kauf gibt es verschiedene Möglichkeiten, Ihr Boot in den Heimathafen zu bringen. Eine davon ist der Straßentransport. Eignet sich das Schiff nach Gewicht und Abmessungen, kann Ihr Schepenkring-Makler dafür sorgen, dass das Boot auf einen Trailer kommt. Verschiedene Firmen vermieten oder verkaufen Bootstrailer; Ihr Makler findet den passenden Trailer oder nennt Ihnen spezialisierte Betriebe in der Nähe des Verkaufshafens.",
+      "fr": "Après l'achat, plusieurs solutions existent pour amener votre bateau à son port d'attache, dont le transport routier. Si le poids et les dimensions le permettent, votre courtier Schepenkring peut faire placer le bateau sur une remorque. Plusieurs entreprises louent ou vendent des remorques ; votre courtier peut trouver la bonne remorque ou vous indiquer des spécialistes proches du port de vente."
+     },
+     {
+      "nl": "Is de boot te zwaar of te breed, dan kan uw makelaar een vrijblijvende offerte aanvragen bij een gespecialiseerde boottransporteur. Heeft u het juiste transport gevonden, dan reserveert de makelaar een kraan (vaak in de eigen haven) om de boot op de vrachtwagen of trailer te zetten.",
+      "en": "If the boat is too heavy or too wide, your broker can request a no-obligation quote from a specialist boat haulier. Once you've found the right transport, the broker books a crane (often in our own marina) to lift the boat onto the truck or trailer.",
+      "de": "Ist das Boot zu schwer oder zu breit, holt Ihr Makler ein unverbindliches Angebot bei einem spezialisierten Bootstransporteur ein. Steht der Transport, reserviert der Makler einen Kran (oft im eigenen Hafen), um das Boot auf Lkw oder Trailer zu setzen.",
+      "fr": "Si le bateau est trop lourd ou trop large, votre courtier peut demander un devis sans engagement à un transporteur spécialisé. Une fois le transport choisi, il réserve une grue (souvent dans notre propre port) pour charger le bateau sur le camion ou la remorque."
+     }
+    ],
+    "image": "/sk/site/svc-jachttransport.webp"
+   },
+   {
+    "id": "water",
+    "title": {
+     "nl": "Transport over het water",
+     "en": "Transport by water",
+     "de": "Transport auf dem Wasser",
+     "fr": "Transport par voie d'eau"
+    },
+    "body": [
+     {
+      "nl": "Onze verkoophavens liggen altijd aan of vlak bij groot vaarwater, zoals de Maas, de IJssel, de Randmeren, het Veerse Meer en het Prinses Margrietkanaal. U kunt de boot dus makkelijk zelf naar uw thuishaven varen. Heeft u geen tijd of wilt u hulp, dan zijn er in de buurt van de verkoophaven altijd schippers te vinden die zorgen voor een veilige overtocht. U kunt het schip volledig laten overvaren of zelf meevaren, zodat u uw nieuwe schip onderweg tot in de puntjes leert kennen.",
+      "en": "Our sales marinas are always on or near major waterways such as the Maas, IJssel, Randmeren, Veerse Meer and Prinses Margriet Canal, so you can easily sail the boat to your home port yourself. If you lack the time or want help, there are always skippers near the sales marina who can ensure a safe passage. You can have the skipper deliver the boat or sail along to get to know your new boat inside out.",
+      "de": "Unsere Verkaufshäfen liegen immer an oder nahe großen Wasserstraßen wie Maas, IJssel, Randmeren, Veerse Meer und Prinses-Margriet-Kanal. So können Sie das Boot leicht selbst in Ihren Heimathafen fahren. Fehlt Ihnen die Zeit oder möchten Sie Unterstützung, finden sich in der Nähe des Verkaufshafens immer Skipper für eine sichere Überführung. Sie können das Schiff komplett überführen lassen oder mitfahren und Ihr neues Boot unterwegs genau kennenlernen.",
+      "fr": "Nos ports de vente sont toujours situés sur ou près de grandes voies navigables comme la Meuse, l'IJssel, les Randmeren, le Veerse Meer et le canal Princesse-Margriet. Vous pouvez donc facilement rejoindre votre port d'attache par l'eau. Si vous manquez de temps ou souhaitez de l'aide, des skippers sont toujours disponibles près du port de vente pour un convoyage sûr. Vous pouvez leur confier le bateau ou naviguer avec eux pour découvrir votre nouveau bateau dans les moindres détails."
+     },
+     {
+      "nl": "Waar u uw droomjacht ook vindt: onze makelaars helpen u het naar uw thuishaven te krijgen.",
+      "en": "Wherever you find your dream yacht, our brokers will help you get it home.",
+      "de": "Wo auch immer Sie Ihre Traumyacht finden: Unsere Makler helfen Ihnen, sie in Ihren Heimathafen zu bringen.",
+      "fr": "Où que vous trouviez le yacht de vos rêves, nos courtiers vous aident à le ramener à bon port."
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "services/vaarberichten": {
+  "seo": {
+   "title": {
+    "nl": "Vaarberichten en praktische informatie | Schepenkring jachtmakelaars",
+    "en": "Boating information and practical tips | Schepenkring yacht brokers",
+    "de": "Fahrtinformationen und praktische Hinweise | Schepenkring Yachtmakler",
+    "fr": "Infos navigation et conseils pratiques | Courtiers Schepenkring"
+   },
+   "description": {
+    "nl": "Op het water is het belangrijk om goed geïnformeerd op pad te gaan. Op deze pagina vindt u vaarberichten en praktische informatie.",
+    "en": "On the water it pays to be well informed before you set off. On this page you'll find boating information and practical tips.",
+    "de": "Auf dem Wasser sollte man gut informiert losfahren. Auf dieser Seite finden Sie Fahrtinformationen und praktische Hinweise.",
+    "fr": "Sur l'eau, mieux vaut partir bien informé. Vous trouverez sur cette page des infos navigation et des conseils pratiques."
+   }
+  },
+  "title": {
+   "nl": "Vaarberichten",
+   "en": "Boating information",
+   "de": "Fahrtinformationen",
+   "fr": "Infos navigation"
+  },
+  "intro": {
+   "nl": "Op het water is het belangrijk om goed geïnformeerd op pad te gaan. Verschillende factoren kunnen uw vaartocht beïnvloeden, zoals bedieningstijden van bruggen en sluizen, het weer en de getijden. Hier vindt u vaarberichten en praktische informatie over pleziervaart.",
+   "en": "On the water it's important to set off well informed. Various factors can affect your trip, such as bridge and lock operating hours, the weather and the tides. Here you'll find boating information and practical tips on recreational boating.",
+   "de": "Auf dem Wasser ist es wichtig, gut informiert loszufahren. Verschiedene Faktoren können Ihre Fahrt beeinflussen, etwa Bedienzeiten von Brücken und Schleusen, Wetter und Gezeiten. Hier finden Sie Fahrtinformationen und praktische Hinweise zur Sportschifffahrt.",
+   "fr": "Sur l'eau, il est important de partir bien informé. Plusieurs facteurs peuvent influencer votre navigation : horaires des ponts et écluses, météo, marées. Vous trouverez ici des infos navigation et des conseils pratiques pour la plaisance."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "to_marina",
+    "title": {
+     "nl": "Uw schip naar de verkoophaven varen",
+     "en": "Sailing your boat to the sales marina",
+     "de": "Ihr Schiff in den Verkaufshafen bringen",
+     "fr": "Amener votre bateau au port de vente"
+    },
+    "body": [
+     {
+      "nl": "Om uw schip te verkopen, hebben wij het graag in of bij een van onze drukbezochte verkoophavens. Deze liggen altijd aan groot vaarwater en zijn dus voor de meeste schepen goed bereikbaar. Heeft u hulp nodig om uw schip naar de verkoophaven te varen? Neem dan contact op met de dichtstbijzijnde makelaar; die vaart met u mee of verwijst u naar iemand die u kan helpen.",
+      "en": "To sell your boat, we like to have it in or near one of our busy sales marinas. They are always on major waterways, so most boats can reach them easily. Need help getting your boat to the sales marina? Contact your nearest broker, who will sail with you or refer you to someone who can help.",
+      "de": "Für den Verkauf haben wir Ihr Schiff am liebsten in oder bei einem unserer gut besuchten Verkaufshäfen. Diese liegen immer an großen Wasserstraßen und sind für die meisten Schiffe gut erreichbar. Brauchen Sie Hilfe bei der Überführung? Wenden Sie sich an den nächstgelegenen Makler – er fährt mit oder vermittelt Ihnen jemanden.",
+      "fr": "Pour vendre votre bateau, nous préférons l'avoir dans ou près de l'un de nos ports de vente très fréquentés. Situés sur de grandes voies navigables, ils sont accessibles à la plupart des bateaux. Besoin d'aide pour y amener votre bateau ? Contactez le courtier le plus proche : il naviguera avec vous ou vous orientera vers quelqu'un qui peut vous aider."
+     }
+    ]
+   },
+   {
+    "id": "first_trip",
+    "title": {
+     "nl": "Op pad met uw nieuwe schip",
+     "en": "Out on the water with your new boat",
+     "de": "Unterwegs mit Ihrem neuen Schiff",
+     "fr": "En route avec votre nouveau bateau"
+    },
+    "body": [
+     {
+      "nl": "De eerste tocht met uw nieuwe schip is altijd spannend, dus gaat u graag goed voorbereid op pad. Waar kunt u aanleggen, en wat komt u tegen bij bruggen en sluizen? Daarom hebben we een aantal handige websites voor u verzameld:",
+      "en": "The first trip with your new boat is always exciting, so you'll want to be well prepared. Where can you moor, and what will you encounter at bridges and locks? That's why we've collected some useful websites for you:",
+      "de": "Die erste Fahrt mit dem neuen Schiff ist immer aufregend – da möchte man gut vorbereitet sein. Wo kann man anlegen, was erwartet einen an Brücken und Schleusen? Deshalb haben wir einige nützliche Websites für Sie zusammengestellt:",
+      "fr": "La première sortie avec votre nouveau bateau est toujours émouvante : mieux vaut partir bien préparé. Où s'amarrer, que trouverez-vous aux ponts et écluses ? Nous avons rassemblé pour vous quelques sites utiles :"
+     }
+    ],
+    "links": [
+     {
+      "label": {
+       "nl": "Bedieningstijden bruggen en sluizen",
+       "en": "Bridge and lock operating hours",
+       "de": "Bedienzeiten von Brücken und Schleusen",
+       "fr": "Horaires des ponts et écluses"
+      },
+      "href": "http://vaarweginformatie.nl/"
+     },
+     {
+      "label": {
+       "nl": "Watersportweerbericht",
+       "en": "Watersports weather forecast",
+       "de": "Wassersport-Wetterbericht",
+       "fr": "Météo nautique"
+      },
+      "href": "https://www.windguru.cz/"
+     },
+     {
+      "label": {
+       "nl": "Getijdentabel",
+       "en": "Tide tables",
+       "de": "Gezeitentabelle",
+       "fr": "Tables des marées"
+      },
+      "href": "http://www.watersportalmanak.nl/"
+     },
+     {
+      "label": {
+       "nl": "Actuele waterstanden",
+       "en": "Current water levels",
+       "de": "Aktuelle Wasserstände",
+       "fr": "Niveaux d'eau actuels"
+      },
+      "href": "https://www.waterpeilen.nl/"
+     }
+    ]
+   },
+   {
+    "id": "regulations",
+    "title": {
+     "nl": "Regelgeving rond pleziervaart",
+     "en": "Recreational boating regulations",
+     "de": "Vorschriften für die Sportschifffahrt",
+     "fr": "Réglementation de la plaisance"
+    },
+    "body": [
+     {
+      "nl": "Na aankoop van een schip moet u een aantal zaken regelen. Een goede verzekering is verstandig: vanaf het moment van overdracht is het schip voor uw risico. Uw makelaar kan u vrijblijvend een offerte laten toekomen. Daarnaast moeten sommige schepen geregistreerd worden; of uw schip onder de registratieplicht valt, leest u bij de Rijksoverheid.",
+      "en": "After buying a boat there are a few things to arrange. Good insurance is wise: from the moment of handover the boat is at your risk, and your broker can get you a no-obligation quote. Some boats also need to be registered; you can check whether yours does on the Dutch government website.",
+      "de": "Nach dem Kauf eines Schiffes gibt es einiges zu regeln. Eine gute Versicherung ist ratsam, denn ab der Übergabe trägt das Schiff Ihr Risiko – Ihr Makler kann Ihnen ein unverbindliches Angebot vermitteln. Außerdem müssen manche Schiffe registriert werden; ob Ihres darunter fällt, erfahren Sie auf der Website der niederländischen Regierung.",
+      "fr": "Après l'achat d'un bateau, quelques démarches s'imposent. Une bonne assurance est recommandée : dès la remise, le bateau est à vos risques ; votre courtier peut vous obtenir un devis sans engagement. Certains bateaux doivent aussi être immatriculés ; vérifiez si c'est votre cas sur le site du gouvernement néerlandais."
+     }
+    ],
+    "links": [
+     {
+      "label": {
+       "nl": "Schip registreren (Rijksoverheid)",
+       "en": "Registering a boat (Dutch government)",
+       "de": "Schiffsregistrierung (niederländische Regierung)",
+       "fr": "Immatriculer un bateau (gouvernement néerlandais)"
+      },
+      "href": "https://www.rijksoverheid.nl/onderwerpen/binnenvaart/vraag-en-antwoord/moet-ik-mijn-snelle-motorboot-registreren"
+     }
+    ]
+   },
+   {
+    "id": "licences",
+    "title": {
+     "nl": "Vaarbewijs en marifooncertificaat",
+     "en": "Boating licence and VHF certificate",
+     "de": "Bootsführerschein und Funkzeugnis",
+     "fr": "Permis bateau et certificat VHF"
+    },
+    "body": [
+     {
+      "nl": "Heeft u een marifoon aan boord, dan heeft u een marifooncertificaat nodig. Is uw nieuwe schip een snelle motorboot korter dan 20 meter die harder kan dan 20 km/u, of een pleziervaartuig van 15 tot 25 meter lang, dan moet u een vaarbewijs hebben.",
+      "en": "If you have a VHF radio on board, you need a VHF operator's certificate. If your new boat is a fast motor boat under 20 metres that can exceed 20 km/h, or a pleasure craft between 15 and 25 metres long, you need a Dutch boating licence (vaarbewijs).",
+      "de": "Haben Sie ein UKW-Funkgerät an Bord, benötigen Sie ein Funkzeugnis. Ist Ihr neues Schiff ein schnelles Motorboot unter 20 Metern, das schneller als 20 km/h fahren kann, oder ein Sportboot von 15 bis 25 Metern Länge, brauchen Sie einen niederländischen Bootsführerschein (Vaarbewijs).",
+      "fr": "Si vous avez une VHF à bord, il vous faut un certificat d'opérateur radio. Si votre nouveau bateau est un bateau à moteur rapide de moins de 20 mètres pouvant dépasser 20 km/h, ou un bateau de plaisance de 15 à 25 mètres, vous devez détenir un permis bateau néerlandais (vaarbewijs)."
+     }
+    ],
+    "image": "/sk/site/svc-vaarberichten.webp",
+    "cta": {
+     "label": {
+      "nl": "Bekijk ons aanbod",
+      "en": "View our boats",
+      "de": "Unser Angebot ansehen",
+      "fr": "Voir nos bateaux"
+     },
+     "href": "/yachts"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "services/hiswa-vereniging": {
+  "seo": {
+   "title": {
+    "nl": "HISWA | Schepenkring Yachtbrokers, de jachtmakelaar van Nederland",
+    "en": "HISWA | Schepenkring Yachtbrokers",
+    "de": "HISWA | Schepenkring Yachtbrokers",
+    "fr": "HISWA | Schepenkring Yachtbrokers"
+   },
+   "description": {
+    "nl": "Alle Schepenkring-makelaars zijn lid van de HISWA-vereniging. Zo weet u dat u met een gerust hart zaken doet met een Schepenkring-makelaar.",
+    "en": "All Schepenkring brokers are members of the HISWA association, so you can do business with a Schepenkring broker with complete peace of mind.",
+    "de": "Alle Schepenkring-Makler sind Mitglied im HISWA-Verband. So wissen Sie, dass Sie bei einem Schepenkring-Makler in guten Händen sind.",
+    "fr": "Tous les courtiers Schepenkring sont membres de l'association HISWA : vous traitez avec eux en toute confiance."
+   }
+  },
+  "title": {
+   "nl": "Schepenkring is lid van de HISWA-vereniging",
+   "en": "Schepenkring is a member of the HISWA association",
+   "de": "Schepenkring ist Mitglied im HISWA-Verband",
+   "fr": "Schepenkring est membre de l'association HISWA"
+  },
+  "intro": {
+   "nl": "Alle Schepenkring-makelaars zijn lid van HISWA-RECRON, de ondernemersorganisatie voor watersport en recreatie. Zo doet u met een gerust hart zaken met een Schepenkring-makelaar.",
+   "en": "All Schepenkring brokers are members of HISWA-RECRON, the Dutch trade association for watersports and recreation. So you can do business with a Schepenkring broker with complete confidence.",
+   "de": "Alle Schepenkring-Makler sind Mitglied bei HISWA-RECRON, dem niederländischen Unternehmerverband für Wassersport und Freizeit. So machen Sie mit einem Schepenkring-Makler mit gutem Gefühl Geschäfte.",
+   "fr": "Tous les courtiers Schepenkring sont membres de HISWA-RECRON, l'organisation professionnelle néerlandaise du nautisme et des loisirs. Vous pouvez donc traiter en toute confiance avec un courtier Schepenkring."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "consumer",
+    "title": {
+     "nl": "Voordeel van het lidmaatschap voor de consument",
+     "en": "Benefits of membership for consumers",
+     "de": "Vorteile der Mitgliedschaft für Verbraucher",
+     "fr": "Les avantages de l'adhésion pour le consommateur"
+    },
+    "body": [
+     {
+      "nl": "Als leden van de vereniging zijn de Schepenkring-makelaars verplicht de HISWA-voorwaarden te gebruiken. Deze algemene voorwaarden zijn opgesteld in overleg met de ANWB en de Consumentenbond, zodat de belangen van consumenten goed zijn geborgd. HISWA is bovendien de enige brancheorganisatie in de watersport met een onafhankelijke geschillencommissie waarin ook consumentenorganisaties zitting hebben.",
+      "en": "As members of the association, Schepenkring brokers are required to use the HISWA terms and conditions. These were drawn up in consultation with the ANWB (Dutch motoring and touring club) and the Consumentenbond (Dutch consumer association), so consumer interests are well protected. HISWA is also the only watersports trade body with an independent disputes committee on which consumer organisations are represented.",
+      "de": "Als Mitglieder sind die Schepenkring-Makler verpflichtet, die HISWA-Bedingungen anzuwenden. Diese Allgemeinen Geschäftsbedingungen wurden mit dem ANWB (niederländischer Automobilclub) und dem Consumentenbond (niederländischer Verbraucherverband) abgestimmt, sodass die Interessen der Verbraucher gut gewahrt sind. HISWA ist zudem der einzige Wassersport-Branchenverband mit einer unabhängigen Schlichtungsstelle, in der auch Verbraucherorganisationen vertreten sind.",
+      "fr": "En tant que membres, les courtiers Schepenkring sont tenus d'appliquer les conditions HISWA. Ces conditions générales ont été établies en concertation avec l'ANWB (club automobile et touristique néerlandais) et la Consumentenbond (association néerlandaise de consommateurs), garantissant ainsi les intérêts des consommateurs. La HISWA est en outre la seule organisation du nautisme dotée d'une commission indépendante des litiges où siègent aussi des associations de consommateurs."
+     }
+    ],
+    "image": "/sk/site/svc-hiswa.webp"
+   },
+   {
+    "id": "boaters",
+    "title": {
+     "nl": "Voordeel van HISWA voor de watersporter",
+     "en": "Benefits of HISWA for boaters",
+     "de": "Vorteile der HISWA für Wassersportler",
+     "fr": "Les avantages de la HISWA pour les plaisanciers"
+    },
+    "body": [
+     {
+      "nl": "De vereniging zet zich in voor een voortdurend betere watersportinfrastructuur, zoals de aanleg van aquaducten en nieuwe vaarroutes. Ook knelpunten als woekerende waterplanten of wisselende waterpeilen worden opgepakt en besproken met de verantwoordelijke overheden. Watersportondernemers en watersporters hebben immers allebei belang bij goed vaarwater.",
+      "en": "The association works continuously to improve watersports infrastructure, such as building aqueducts and new waterways. Issues like rampant water plants or changing water levels are also taken up with the responsible authorities. After all, both businesses and boaters benefit from good waterways.",
+      "de": "Der Verband setzt sich für eine stetig bessere Wassersport-Infrastruktur ein, etwa den Bau von Aquädukten und neuen Wasserwegen. Auch Probleme wie wuchernde Wasserpflanzen oder schwankende Wasserstände werden mit den zuständigen Behörden besprochen. Schließlich profitieren Wassersportbetriebe und Wassersportler gleichermaßen von gutem Fahrwasser.",
+      "fr": "L'association œuvre sans relâche à améliorer les infrastructures nautiques, comme la construction d'aqueducs et de nouvelles voies navigables. Les problèmes tels que la prolifération des plantes aquatiques ou les variations du niveau de l'eau sont aussi discutés avec les autorités compétentes. Professionnels et plaisanciers ont tous intérêt à des eaux de qualité."
+     }
+    ]
+   },
+   {
+    "id": "shows",
+    "title": {
+     "nl": "Beurzen",
+     "en": "Boat shows",
+     "de": "Messen",
+     "fr": "Salons"
+    },
+    "body": [
+     {
+      "nl": "De naam HISWA is ook bekend van de watersportbeurzen HISWA te Water en de Amsterdam Boat Show. Wilt u uw boot verkopen onder deze voorwaarden of een nieuw schip kopen? Neem dan contact met ons op.",
+      "en": "The HISWA name is also known from the HISWA te Water in-water boat show and the Amsterdam Boat Show. Would you like to sell your boat under these terms or buy a new one? Get in touch.",
+      "de": "Der Name HISWA ist auch durch die Bootsmessen HISWA te Water und Amsterdam Boat Show bekannt. Möchten Sie Ihr Boot zu diesen Bedingungen verkaufen oder ein neues Schiff kaufen? Kontaktieren Sie uns.",
+      "fr": "Le nom HISWA est aussi connu grâce aux salons nautiques HISWA te Water et Amsterdam Boat Show. Vous souhaitez vendre votre bateau selon ces conditions ou en acheter un nouveau ? Contactez-nous."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Neem contact op",
+      "en": "Contact us",
+      "de": "Kontakt aufnehmen",
+      "fr": "Nous contacter"
+     },
+     "href": "/contact"
+    }
+   }
+  ],
+  "faq": [],
+  "forms": []
+ },
+ "contact": {
+  "seo": {
+   "title": {
+    "nl": "Contact | Schepenkring Yachtbrokers, de jachtmakelaar van Nederland",
+    "en": "Contact | Schepenkring Yachtbrokers",
+    "de": "Kontakt | Schepenkring Yachtbrokers",
+    "fr": "Contact | Schepenkring Yachtbrokers"
+   },
+   "description": {
+    "nl": "Vragen of opmerkingen? Mail naar info@schepenkring.nl of neem direct contact op met een van de Schepenkring-vestigingen. Wij reageren zo snel mogelijk.",
+    "en": "Questions or comments? Email info@schepenkring.nl or contact one of the Schepenkring branches directly. We'll respond as quickly as possible.",
+    "de": "Fragen oder Anmerkungen? Schreiben Sie an info@schepenkring.nl oder wenden Sie sich direkt an einen Schepenkring-Standort. Wir antworten so schnell wie möglich.",
+    "fr": "Des questions ou remarques ? Écrivez à info@schepenkring.nl ou contactez directement une agence Schepenkring. Nous vous répondrons au plus vite."
+   }
+  },
+  "title": {
+   "nl": "Contact met Schepenkring",
+   "en": "Contact Schepenkring",
+   "de": "Kontakt mit Schepenkring",
+   "fr": "Contactez Schepenkring"
+  },
+  "intro": {
+   "nl": "Voor vragen of opmerkingen kunt u via dit formulier contact opnemen met de Schepenkring-jachtmakelaars. U kunt ook altijd een e-mail sturen naar info@schepenkring.nl of direct een van onze vestigingen bellen. Wij reageren zo snel mogelijk.",
+   "en": "For questions or comments, contact the Schepenkring yacht brokers using this form. You can also email info@schepenkring.nl or call one of our branches directly. We'll respond as quickly as possible.",
+   "de": "Für Fragen oder Anmerkungen erreichen Sie die Schepenkring-Yachtmakler über dieses Formular. Sie können auch jederzeit an info@schepenkring.nl schreiben oder direkt einen unserer Standorte anrufen. Wir antworten so schnell wie möglich.",
+   "fr": "Pour toute question ou remarque, contactez les courtiers Schepenkring via ce formulaire. Vous pouvez aussi écrire à info@schepenkring.nl ou appeler directement l'une de nos agences. Nous vous répondrons au plus vite."
+  },
+  "image": null,
+  "sections": [
+   {
+    "id": "branches",
+    "title": {
+     "nl": "Direct contact met een vestiging",
+     "en": "Contact a branch directly",
+     "de": "Direkter Kontakt zu einem Standort",
+     "fr": "Contactez directement une agence"
+    },
+    "body": [
+     {
+      "nl": "Kies een vestiging om de contactgegevens te bekijken.",
+      "en": "Choose a branch to see its contact details.",
+      "de": "Wählen Sie einen Standort, um die Kontaktdaten zu sehen.",
+      "fr": "Choisissez une agence pour voir ses coordonnées."
+     }
+    ]
+   }
+  ],
+  "faq": [],
+  "forms": [
+   "forms.contact_form"
+  ]
+ },
+ "contact/openingstijden": {
+  "seo": {
+   "title": {
+    "nl": "Openingstijden verkoophavens | Schepenkring jachtmakelaars",
+    "en": "Sales marina opening hours | Schepenkring yacht brokers",
+    "de": "Öffnungszeiten der Verkaufshäfen | Schepenkring Yachtmakler",
+    "fr": "Horaires des ports de vente | Courtiers Schepenkring"
+   },
+   "description": {
+    "nl": "Bekijk de openingstijden van de Schepenkring-verkoophavens. Hier vindt u uw nieuwe schip, vaak zonder afspraak!",
+    "en": "See the opening hours of the Schepenkring sales marinas – where you'll find your next boat, often without an appointment!",
+    "de": "Die Öffnungszeiten der Schepenkring-Verkaufshäfen – hier finden Sie Ihr neues Schiff, oft ohne Termin!",
+    "fr": "Consultez les horaires des ports de vente Schepenkring – où vous trouverez votre prochain bateau, souvent sans rendez-vous !"
+   }
+  },
+  "title": {
+   "nl": "Openingstijden verkoophavens",
+   "en": "Sales marina opening hours",
+   "de": "Öffnungszeiten der Verkaufshäfen",
+   "fr": "Horaires des ports de vente"
+  },
+  "intro": {
+   "nl": "Bekijk hier de openingstijden van onze verkoophavens in heel Nederland. Neem contact op voor vragen. Openingstijden kunnen in de wintermaanden afwijken.",
+   "en": "Here are the opening hours of our sales marinas throughout the Netherlands. Contact us with any questions. Opening hours may differ in the winter months.",
+   "de": "Hier finden Sie die Öffnungszeiten unserer Verkaufshäfen in den ganzen Niederlanden. Bei Fragen kontaktieren Sie uns. In den Wintermonaten können die Zeiten abweichen.",
+   "fr": "Voici les horaires de nos ports de vente dans tous les Pays-Bas. Contactez-nous pour toute question. Les horaires peuvent varier en hiver."
+  },
+  "image": null,
+  "sections": [],
+  "faq": [],
+  "forms": []
+ },
+ "verkochte-boten": {
+  "seo": {
+   "title": {
+    "nl": "Verkochte boten | Schepenkring, de jachtmakelaar van Nederland",
+    "en": "Sold boats | Schepenkring yacht brokers",
+    "de": "Verkaufte Boote | Schepenkring Yachtmakler",
+    "fr": "Bateaux vendus | Courtiers Schepenkring"
+   },
+   "description": {
+    "nl": "Bekijk de boten die de Schepenkring-jachtmakelaars hebben verkocht. Verkoop ook uw schip bij de actiefste jachtmakelaar van Nederland.",
+    "en": "See the boats sold by Schepenkring's yacht brokers – and sell yours with the most active yacht broker in the Netherlands.",
+    "de": "Sehen Sie sich die von den Schepenkring-Yachtmaklern verkauften Boote an – und verkaufen Sie auch Ihr Schiff beim aktivsten Yachtmakler der Niederlande.",
+    "fr": "Découvrez les bateaux vendus par les courtiers Schepenkring – et vendez le vôtre avec le courtier le plus actif des Pays-Bas."
+   }
+  },
+  "title": {
+   "nl": "Verkochte boten",
+   "en": "Sold boats",
+   "de": "Verkaufte Boote",
+   "fr": "Bateaux vendus"
+  },
+  "intro": null,
+  "image": null,
+  "sections": [],
+  "faq": [],
+  "forms": []
+ },
+ "nieuws": {
+  "seo": {
+   "title": {
+    "nl": "Nieuws en blog | Schepenkring",
+    "en": "News and blog | Schepenkring",
+    "de": "Neuigkeiten und Blog | Schepenkring",
+    "fr": "Actualités et blog | Schepenkring"
+   },
+   "description": {
+    "nl": "Benieuwd wat er allemaal speelt bij Schepenkring? Blijf op de hoogte via ons nieuws en neem ook een kijkje op onze Facebook-pagina.",
+    "en": "Curious what's happening at Schepenkring? Stay up to date with our news and check out our Facebook page.",
+    "de": "Was gibt es Neues bei Schepenkring? Bleiben Sie mit unseren Neuigkeiten auf dem Laufenden und besuchen Sie auch unsere Facebook-Seite.",
+    "fr": "Que se passe-t-il chez Schepenkring ? Suivez nos actualités et retrouvez-nous aussi sur Facebook."
+   }
+  },
+  "title": {
+   "nl": "Nieuwsberichten van Schepenkring",
+   "en": "News from Schepenkring",
+   "de": "Neuigkeiten von Schepenkring",
+   "fr": "Actualités de Schepenkring"
+  },
+  "intro": {
+   "nl": "Blijf op de hoogte van alle ontwikkelingen rond Schepenkring. Lees ook onze Facebook-berichten.",
+   "en": "Stay up to date with all the latest from Schepenkring. Also read our Facebook posts.",
+   "de": "Bleiben Sie über alle Entwicklungen bei Schepenkring informiert. Lesen Sie auch unsere Facebook-Beiträge.",
+   "fr": "Suivez toute l'actualité de Schepenkring. Lisez aussi nos publications Facebook."
+  },
+  "image": null,
+  "sections": [],
+  "faq": [],
+  "forms": []
+ },
+ "vestigingen": {
+  "seo": {
+   "title": {
+    "nl": "Schepenkring-vestigingen | De actiefste jachtmakelaar van Nederland",
+    "en": "Schepenkring branches | The most active yacht broker in the Netherlands",
+    "de": "Schepenkring-Standorte | Der aktivste Yachtmakler der Niederlande",
+    "fr": "Agences Schepenkring | Le courtier le plus actif des Pays-Bas"
+   },
+   "description": {
+    "nl": "Alle informatie over de Schepenkring-vestigingen. Wij verkopen zorgeloos uw schip tegen de beste prijs!",
+    "en": "All the information about Schepenkring's branches. We sell your boat hassle-free at the best price!",
+    "de": "Alle Informationen zu den Schepenkring-Standorten. Wir verkaufen Ihr Schiff sorgenfrei zum besten Preis!",
+    "fr": "Toutes les informations sur les agences Schepenkring. Nous vendons votre bateau sans souci et au meilleur prix !"
+   }
+  },
+  "title": {
+   "nl": "Schepenkring Yachtbrokers vestigingen",
+   "en": "Schepenkring Yachtbrokers branches",
+   "de": "Standorte von Schepenkring Yachtbrokers",
+   "fr": "Les agences Schepenkring Yachtbrokers"
+  },
+  "intro": {
+   "nl": "Hieronder vindt u alle 7 vestigingen van Schepenkring in Nederland, met per vestiging meer informatie en contactgegevens.",
+   "en": "Below you'll find all 7 Schepenkring branches in the Netherlands, each with more information and contact details.",
+   "de": "Hier finden Sie alle 7 Schepenkring-Standorte in den Niederlanden mit weiteren Informationen und Kontaktdaten.",
+   "fr": "Retrouvez ci-dessous les 7 agences Schepenkring aux Pays-Bas, avec pour chacune plus d'informations et ses coordonnées."
+  },
+  "image": null,
+  "sections": [],
+  "faq": [],
+  "forms": []
+ }
+}

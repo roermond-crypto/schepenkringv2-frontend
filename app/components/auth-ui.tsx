@@ -142,7 +142,7 @@ export function CheckEmail({ locale, email, children, onBack }: { locale: Locale
       {email ? <>{t({ nl: "We hebben een bericht gestuurd naar", en: "We sent a message to", de: "Wir haben eine Nachricht gesendet an", fr: "Nous avons envoyé un message à" })} <strong>{email}</strong>.</> : t({ nl: "We hebben je een bericht gestuurd.", en: "We sent you a message.", de: "Wir haben Ihnen eine Nachricht gesendet.", fr: "Nous vous avons envoyé un message." })}
     </AuthHeading>
     <ol className="auth-steps">
-      <li>{t({ nl: "Open de e-mail van NauticSecure (kijk ook in je spam).", en: "Open the email from NauticSecure (check your spam too).", de: "Öffnen Sie die E-Mail von NauticSecure (auch im Spam-Ordner).", fr: "Ouvrez l’e-mail de NauticSecure (vérifiez aussi vos spams)." })}</li>
+      <li>{t({ nl: "Open de e-mail van Schepenkring (kijk ook in je spam).", en: "Open the email from Schepenkring (check your spam too).", de: "Öffnen Sie die E-Mail von Schepenkring (auch im Spam-Ordner).", fr: "Ouvrez l’e-mail de Schepenkring (vérifiez aussi vos spams)." })}</li>
       <li>{t({ nl: "Vul de code hieronder in of klik op de link.", en: "Enter the code below or click the link.", de: "Geben Sie den Code unten ein oder klicken Sie auf den Link.", fr: "Saisissez le code ci-dessous ou cliquez sur le lien." })}</li>
       <li>{t({ nl: "De code is kort geldig en werkt maar één keer.", en: "The code is valid for a short time and works only once.", de: "Der Code ist kurz gültig und funktioniert nur einmal.", fr: "Le code est valable peu de temps et ne fonctionne qu’une fois." })}</li>
     </ol>
