@@ -267,6 +267,8 @@ export function fieldValue(field: SpecFieldInput, locale: Locale): string | null
   if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return null;
   if (typeof value === "boolean") return pick(yesNo[String(value) as "true" | "false"], locale);
   if (field.type === "country" && typeof value === "string") return countryName(value, locale);
+  // Years are never grouped ("1993", not "1.993").
+  if (typeof value === "number" && /year|jaar/i.test(field.field_key)) return String(value);
   if (typeof value === "number") return withUnit(value, unitFor(field), locale);
   if (field.type === "single_select" && typeof value === "string") {
     const label = field.value_label_i18n && !Array.isArray(field.value_label_i18n) ? field.value_label_i18n : null;

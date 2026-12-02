@@ -12,6 +12,7 @@ import { contentLocale, locales, translate, type Locale } from "../i18n";
 import { ListingPresentation } from "./listing-presentation";
 import { YachtAnalytics } from "./yacht-analytics";
 import { PublicBuyerActions } from "./public-buyer-actions";
+import { BrochureCard } from "./brochure-card";
 import { BackToCatalogue } from "./catalogue-client";
 import { pwaBrandName } from "../navigation-brand";
 import "../yacht-market.css";
@@ -98,7 +99,7 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
   }
   relatedCards = relatedCards.slice(0, 3);
   const sold = data.status === "sold";
-  const brochure = `/api/v1/public/listings/${encodeURIComponent(data.slug)}/brochure?locale=${locale}`;
+  const brochure = `/api/v1/public/listings/${encodeURIComponent(data.slug)}/brochure?locale=${locale}&source=mobile_bar`;
   const broker = data.sales_contact?.broker?.name;
   const office = data.sales_contact?.office;
   const canOffer = !sold && data.inquiry?.enabled !== false;
@@ -112,11 +113,11 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
       {sold ? <p className="ym-sold-note">{t("Dit jacht is verkocht. Bekijk hieronder vergelijkbare jachten die nog te koop zijn.", "This yacht has been sold. See similar yachts that are still for sale below.", "Diese Yacht ist verkauft. Ähnliche Yachten, die noch zum Verkauf stehen, finden Sie unten.", "Ce yacht a été vendu. Découvrez ci-dessous des yachts similaires encore à vendre.")}</p> : <div className="ym-quick-actions">
         <a className="ym-action" href="#ask"><MessageCircle size={18} aria-hidden="true" /><span>{t("Vraag stellen", "Ask a question", "Frage stellen", "Poser une question")}</span></a>
         <a className="ym-action" href="#viewing"><CalendarCheck size={18} aria-hidden="true" /><span>{t("Bezichtiging aanvragen", "Request a viewing", "Besichtigung anfragen", "Demander une visite")}</span></a>
-        {brochureAvailable && <a className="ym-action" href={brochure} data-analytics-brochure={data.id}><FileDown size={18} aria-hidden="true" /><span>{t("Brochure downloaden (PDF)", "Download brochure (PDF)", "Broschüre herunterladen (PDF)", "Télécharger la brochure (PDF)")}</span></a>}
         {canOffer && <a className="ym-action" href="#offer"><HandCoins size={18} aria-hidden="true" /><span>{t("Bod doen", "Make an offer", "Angebot abgeben", "Faire une offre")}</span></a>}
       </div>}
-      <p className="ym-contact-safe"><ShieldCheck size={15} aria-hidden="true" />{t("Geen account nodig. Brochure gratis, zonder registratie.", "No account needed. Brochure free, without registration.", "Kein Konto nötig. Broschüre kostenlos, ohne Registrierung.", "Aucun compte requis. Brochure gratuite, sans inscription.")}</p>
+      <p className="ym-contact-safe"><ShieldCheck size={15} aria-hidden="true" />{t("Geen account nodig. De makelaar neemt persoonlijk contact op.", "No account needed. The broker contacts you personally.", "Kein Konto nötig. Der Makler meldet sich persönlich.", "Aucun compte requis. Le courtier vous contacte personnellement.")}</p>
     </div>
+    {brochureAvailable && !sold && <BrochureCard slug={data.slug} title={data.yacht.name || [data.yacht.make, data.yacht.model].filter(Boolean).join(" ") || data.title} locale={locale} />}
     {!sold && <PublicBuyerActions slug={slug} currency={data.currency} locale={locale} offersEnabled={canOffer} asDialog />}
     <SaveMarketplace listingId={data.id} locale={locale} />
   </>;

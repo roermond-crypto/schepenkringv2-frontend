@@ -357,3 +357,32 @@
 .market-draft-banner { background: #fff4dc; color: #6c4d13; border: 1px solid #e7d5af; border-radius: .65rem; padding: 1rem 1.25rem; line-height: 1.7; }
 .market-draft-selected { border: 2px solid #477c82; }
 html.ym-sheet-open .analytics-consent, html.ym-sheet-open .live-assistant { display: none; }
+
+/* Brochure card: free anonymous download first, optional e-mail second. */
+.ym-brochure { display: grid; gap: 1rem; padding: 1.4rem 1.5rem 1.25rem; border-radius: 20px; background: linear-gradient(160deg, #0f2a47 0%, #13385c 100%); color: #fff; box-shadow: 0 12px 32px rgba(15,29,44,.16); }
+.ym-brochure-head { display: flex; gap: 1rem; align-items: flex-start; }
+.ym-brochure-doc { position: relative; display: grid; place-items: center; flex: none; width: 52px; height: 64px; border-radius: 6px 14px 6px 6px; background: #fff; color: #0f2a47; box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.ym-brochure-doc b { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); font: 700 .6rem/1 var(--ui-font); letter-spacing: .08em; color: #b0894f; }
+.ym-brochure-doc svg { margin-top: -10px; }
+.ym-brochure-kicker { margin: 0; font: 600 .7rem/1.2 var(--ui-font); letter-spacing: .16em; text-transform: uppercase; color: #d8b98a; }
+.ym-brochure h2 { margin: .2rem 0 .25rem; font: 400 1.3rem/1.2 var(--ui-font-display); color: #fff; }
+.ym-brochure-meta { margin: 0; font-size: .82rem; line-height: 1.45; color: #c3d1e0; }
+.ym-brochure-langs { display: inline-flex; gap: .25rem; padding: .25rem; border-radius: 999px; background: rgba(255,255,255,.08); width: max-content; }
+.ym-brochure-langs button { min-width: 2.6rem; padding: .35rem .6rem; border: 0; border-radius: 999px; background: transparent; color: #c3d1e0; font: 600 .78rem/1 var(--ui-font); letter-spacing: .06em; cursor: pointer; }
+.ym-brochure-langs button[aria-checked="true"] { background: #fff; color: #0f2a47; }
+.ym-brochure-download { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 52px; border-radius: 14px; background: #b0894f; color: #fff; font: 600 1rem/1 var(--ui-font); text-decoration: none; transition: background .2s, transform .2s; }
+.ym-brochure-download:hover { background: #c39a5c; transform: translateY(-1px); }
+.ym-brochure-email { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; border: 1px solid rgba(255,255,255,.28); border-radius: 12px; background: transparent; color: #fff; font: 600 .9rem/1 var(--ui-font); cursor: pointer; }
+.ym-brochure-email:hover { background: rgba(255,255,255,.08); }
+.ym-brochure-form { display: grid; gap: .6rem; }
+.ym-brochure-form label { display: grid; gap: .3rem; font-size: .78rem; color: #c3d1e0; }
+.ym-brochure-form input { min-height: 44px; padding: 0 .8rem; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; background: rgba(255,255,255,.96); color: #13212f; font: 400 .95rem var(--ui-font); }
+.ym-brochure-form button { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; border: 0; border-radius: 12px; background: #fff; color: #0f2a47; font: 600 .92rem/1 var(--ui-font); cursor: pointer; }
+.ym-brochure-form button:disabled { opacity: .7; cursor: progress; }
+.ym-brochure-error { margin: 0; color: #ffd3cf; font-size: .82rem; }
+.ym-brochure-sent { display: flex; gap: .55rem; margin: 0; padding: .8rem .9rem; border-radius: 12px; background: rgba(22,160,108,.16); color: #e6f6ef; font-size: .86rem; line-height: 1.45; }
+.ym-brochure-sent svg { flex: none; color: #5fd3a2; margin-top: 1px; }
+.ym-brochure-note { display: flex; gap: .45rem; align-items: center; margin: 0; color: #9fb2c6; font-size: .76rem; line-height: 1.4; }
+.ym-brochure-note svg { flex: none; color: #5fd3a2; }
+.ym-receipt-ref { font-size: .95rem; }
+.ym-receipt-ref strong { letter-spacing: .04em; }

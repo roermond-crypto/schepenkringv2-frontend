@@ -1,4 +1,4 @@
-// Generated foundation DTOs from OpenAPI 0.32.2. Run npm run api:sync.
+// Generated foundation DTOs from OpenAPI 0.33.0. Run npm run api:sync.
 
 export type Meta = { "request_id": string };
 

@@ -4,7 +4,7 @@ import { Select } from "./ui-select";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, Banknote, Briefcase, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, FileSignature, Inbox, KanbanSquare, LayoutList, MessageSquare, Plus, Search, Sparkles, Target, TrendingUp, Users } from "lucide-react";
+import { ArrowUpRight, Banknote, Briefcase, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, FileSignature, Inbox, KanbanSquare, LayoutList, Mail, MessageSquare, Plus, Search, Sparkles, Target, TrendingUp, Users } from "lucide-react";
 import { useSectionRouter as useRouter } from "./parent-section";
 import { api, ApiError, errorMessage } from "../api-client";
 import { ApiState, useApi } from "./api-state";
@@ -17,18 +17,18 @@ import { translate, type Locale } from "../i18n";
 import "../deals.css";
 import "../sales.css";
 
-export type Deal = { id: string; listing_id: string; buyer_name?: string | null; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
+export type Deal = { id: string; reference?: string | null; listing_id: string; buyer_name?: string | null; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
 export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null; proposer_role?: string | null; case_id?: string };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };
 type Note = { id: string; body: string; author_id?: string | number | null; created_at?: string | null; due_at?: string | null };
-type Activity = { id?: string; action?: string; type?: string; event?: string; summary?: string | null; actor_id?: string | number | null; occurred_at?: string | null; created_at?: string | null; status?: string | null; starts_at_utc?: string | null; amount_minor?: number | null; currency?: string | null };
+type Activity = { id?: string; action?: string; type?: string; event?: string; summary?: string | null; actor_id?: string | number | null; occurred_at?: string | null; created_at?: string | null; status?: string | null; starts_at_utc?: string | null; amount_minor?: number | null; currency?: string | null; channel?: string | null; locale?: string | null; revision_no?: number | null };
 type Task = { id: string; type: string; assignee_id: number | null; due_at_utc: string | null; priority: string; status: string; note: string | null };
 
 /** Stages in which a dossier can carry an offer; other stages skip the extra request. */
 export const offerStages = ["offer_pending", "negotiating", "agreed", "contract_pending", "completed"];
 const openOffer = (offer: Offer) => ["proposed", "submitted", "countered"].includes(offer.status) && (!offer.expires_at || Date.parse(offer.expires_at) > Date.now());
 const useT = (locale: Locale) => (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
-const shortId = (id: string) => "#" + id.slice(-8);
+const shortId = (id: string, reference?: string | null) => reference || "#" + id.slice(-8);
 
 export function cents(value: FormDataEntryValue | null) {
   const text = String(value ?? "").trim().replace(",", ".");
@@ -92,7 +92,7 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
   if (!can("cases.view")) return <EmptyState icon={<Briefcase size={22} />} title={t("Geen toegang tot verkoopdossiers", "No access to sales dossiers", "Kein Zugriff auf Verkaufsdossiers", "Pas d’accès aux dossiers de vente")}>{t("Vraag je beheerder om toegang in deze context.", "Ask your administrator for access in this context.", "Bitten Sie Ihren Administrator um Zugriff in diesem Kontext.", "Demandez l’accès à votre administrateur dans ce contexte.")}</EmptyState>;
 
   const query = search.trim().toLowerCase();
-  const rows = deals.filter(deal => (!yachtFilter || deal.yacht_id === yachtFilter) && (!priority || deal.priority === priority) && (!query || [yachtTitle(card(deal)), card(deal)?.listing?.title, deal.id, card(deal)?.yacht?.reference].join(" ").toLowerCase().includes(query)));
+  const rows = deals.filter(deal => (!yachtFilter || deal.yacht_id === yachtFilter) && (!priority || deal.priority === priority) && (!query || [yachtTitle(card(deal)), card(deal)?.listing?.title, deal.id, deal.reference, deal.buyer_name, card(deal)?.yacht?.reference].join(" ").toLowerCase().includes(query)));
   const open = (deal: Deal) => router.push(`/${locale}/dashboard/sales/dossiers/${deal.id}`);
   const dealValue = (deal: Deal) => offers[deal.id]?.amount_minor ?? card(deal)?.listing?.asking_price_minor ?? 0;
   const pipeline = rows.filter(deal => !["completed", "closed_lost"].includes(deal.stage)).reduce((sum, deal) => sum + (card(deal)?.listing?.asking_price_minor ?? 0), 0);
@@ -156,7 +156,7 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
               {[t("Jacht", "Yacht", "Yacht", "Yacht"), t("Fase", "Stage", "Phase", "Étape"), t("Vraagprijs · bod", "Asking · offer", "Preis · Angebot", "Prix · offre"), t("Makelaar", "Broker", "Makler", "Courtier"), t("Volgende stap", "Next action", "Nächster Schritt", "Prochaine étape"), t("Activiteit", "Activity", "Aktivität", "Activité")].map(label => <span role="columnheader" key={label}>{label}</span>)}
             </div>
             {rows.map(deal => { const info = card(deal), offer = offers[deal.id]; return <button type="button" role="row" className="sales-row" key={deal.id} onClick={() => open(deal)}>
-              <span role="cell" className="sales-yacht"><YachtThumb src={info?.photo} size={40} /><span><strong>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}{info?.yacht?.reference ? " · " + info.yacht.reference : ""}</small></span></span>
+              <span role="cell" className="sales-yacht"><YachtThumb src={info?.photo} size={40} /><span><strong>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id, deal.reference)}{info?.yacht?.reference ? " · " + info.yacht.reference : ""}</small></span></span>
               <span role="cell"><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge></span>
               <span role="cell" className="sales-money"><strong>{money(info?.listing?.asking_price_minor, info?.listing?.currency ?? "EUR", locale)}</strong>{offer && <small>{t("Bod", "Offer", "Angebot", "Offre")} {money(offer.amount_minor, offer.currency, locale)}</small>}</span>
               <span role="cell" className="sales-person"><Avatar name={person(deal.broker_id) ?? t("Makelaar", "Broker", "Makler", "Courtier")} size={26} /><span>{person(deal.broker_id) ?? (deal.broker_id ? t("Makelaar", "Broker", "Makler", "Courtier") + " " + deal.broker_id : t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué"))}</span></span>
@@ -258,7 +258,7 @@ export function CaseDetail({ caseId, locale }: { caseId: string; locale: Locale 
     <header className="sales-hero ui-card">
       <div className="sales-hero-photo">{info?.photo ? <img src={info.photo} alt="" /> : <YachtThumb size={120} />}</div>
       <div className="sales-hero-body">
-        <p className="sales-eyebrow">{t("Verkoopdossier", "Sales dossier", "Verkaufsdossier", "Dossier de vente")} <span className="sales-id">{shortId(deal.id)}</span>{info?.yacht?.reference && <span className="sales-id"> · {info.yacht.reference}</span>}</p>
+        <p className="sales-eyebrow">{t("Verkoopdossier", "Sales dossier", "Verkaufsdossier", "Dossier de vente")} <span className="sales-id">{shortId(deal.id, deal.reference)}</span>{info?.yacht?.reference && <span className="sales-id"> · {info.yacht.reference}</span>}</p>
         <h2>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</h2>
         <div className="sales-hero-badges"><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge><StatusBadge tone={deal.priority === "high" ? "danger" : "neutral"} dot={false}>{t("Prioriteit", "Priority", "Priorität", "Priorité")}: {term(locale, "priority", deal.priority)}</StatusBadge>{deal.source && <StatusBadge tone="accent" dot={false}>{deal.source === "site" ? t("Via website", "Via website", "Über Website", "Via le site") : deal.source}</StatusBadge>}</div>
         <dl className="sales-hero-facts">
@@ -268,7 +268,8 @@ export function CaseDetail({ caseId, locale }: { caseId: string; locale: Locale 
           {info?.listing?.location_public && <div><dt>{t("Ligplaats", "Location", "Liegeplatz", "Emplacement")}</dt><dd>{info.listing.location_public}</dd></div>}
         </dl>
         <div className="sales-hero-actions">
-          <Link className="ns-button ns-primary" href={`${base}/messages?case_id=${encodeURIComponent(deal.id)}`}><MessageSquare size={16} aria-hidden="true" />{t("Berichten", "Messages", "Nachrichten", "Messages")}</Link>
+          {can("conversations.read") && deal.buyer_name && <ContactCustomer caseId={deal.id} locale={locale} />}
+          <Link className={"ns-button" + (deal.buyer_name && can("conversations.read") ? "" : " ns-primary")} href={`${base}/messages?case_id=${encodeURIComponent(deal.id)}`}><MessageSquare size={16} aria-hidden="true" />{t("Berichten", "Messages", "Nachrichten", "Messages")}</Link>
           {can("offers.view") && <Link className="ns-button" href={`${base}/sales/bids?case=${encodeURIComponent(deal.id)}`}><Banknote size={16} aria-hidden="true" />{t("Biedingen", "Offers", "Angebote", "Offres")}</Link>}
           {can("appointments.view") && <Link className="ns-button" href={`${base}/planning?case=${encodeURIComponent(deal.id)}`}><CalendarClock size={16} aria-hidden="true" />{t("Planning", "Planning", "Planung", "Planning")}</Link>}
           {can("contracts.view") && <Link className="ns-button" href={`${base}/admin/contracts?case=${encodeURIComponent(deal.id)}`}><FileSignature size={16} aria-hidden="true" />Contract Studio</Link>}
@@ -422,6 +423,9 @@ function activityText(item: Activity, locale: Locale) {
   if (item.summary) return item.summary;
   const kind = (item.type ?? item.action ?? item.event ?? "").toLowerCase();
   const when = item.starts_at_utc ? new Date(item.starts_at_utc).toLocaleString(locale, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  if (kind === "brochure") return `${t("Brochure", "Brochure", "Broschüre", "Brochure")} ${item.channel === "email" ? t("per e-mail aangevraagd", "requested by email", "per E-Mail angefordert", "demandée par e-mail") : t("gedownload", "downloaded", "heruntergeladen", "téléchargée")} (${String(item.locale ?? "").toUpperCase()}${item.revision_no ? ", v" + item.revision_no : ""})`;
+  if (kind === "email_sent") return t("E-mail aan klant verzonden", "Email sent to customer", "E-Mail an Kunden gesendet", "E-mail envoyé au client") + (item.status && item.status !== "sent" ? " · " + term(locale, "status", item.status).toLowerCase() : "");
+  if (kind === "email_received") return t("E-mail van klant ontvangen", "Email received from customer", "E-Mail vom Kunden erhalten", "E-mail reçu du client");
   if (kind.includes("appointment")) return `${t("Afspraak", "Appointment", "Termin", "Rendez-vous")} ${when}${item.status ? " · " + term(locale, "status", item.status).toLowerCase() : ""}`;
   if (kind.includes("offer")) return `${t("Bod", "Offer", "Angebot", "Offre")}${item.amount_minor ? " " + money(item.amount_minor, item.currency ?? "EUR", locale) : ""}${item.status ? " · " + term(locale, "status", item.status).toLowerCase() : ""}`;
   if (kind.includes("stage") || kind.includes("transition")) return t("Fase gewijzigd", "Stage changed", "Phase geändert", "Étape modifiée") + (item.status ? ": " + term(locale, "caseStage", item.status) : "");
@@ -471,4 +475,23 @@ function CaseTasks({ deal, locale }: { deal: Deal; locale: Locale }) {
   else if (!tasks.result.data.length) body = <p className="sales-muted">{t("Geen open taken voor dit dossier.", "No open tasks for this dossier.", "Keine offenen Aufgaben für dieses Dossier.", "Aucune tâche ouverte pour ce dossier.")}</p>;
   else body = <ul className="sales-tasks">{tasks.result.data.map(task => { const overdue = task.status !== "done" && task.due_at_utc && Date.parse(task.due_at_utc) < Date.now(); return <li key={task.id}><Avatar name={person(task.assignee_id) ?? "?"} size={26} /><span><strong>{task.type.replaceAll("_", " ")}</strong><small data-overdue={overdue || undefined}>{task.due_at_utc ? new Date(task.due_at_utc).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : t("Geen deadline", "No deadline", "Keine Frist", "Sans échéance")}</small></span><StatusBadge tone={statusTone(task.status)}>{term(locale, "taskStatus", task.status)}</StatusBadge></li>; })}</ul>;
   return <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><ClipboardList size={17} /></span><div className="ui-card-titles"><h2>{t("Taken", "Tasks", "Aufgaben", "Tâches")}</h2></div>{allowed && <div className="ui-card-action"><Link href={`/${locale}/dashboard/planning/tasks`}>{t("Alle taken", "All tasks", "Alle Aufgaben", "Toutes les tâches")}<ArrowUpRight size={14} aria-hidden="true" /></Link></div>}</header><div className="ui-card-body">{body}</div></section>;
+}
+
+/** "Contact customer": opens the customer's conversation for this case with a prepared, personal e-mail draft. */
+function ContactCustomer({ caseId, locale }: { caseId: string; locale: Locale }) {
+  const t = useT(locale);
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [fault, setFault] = useState("");
+  async function open() {
+    setBusy(true); setFault("");
+    try {
+      const { data } = await api<{ conversation_id: string }>("/cases/" + encodeURIComponent(caseId) + "/contact-customer", { method: "POST", body: { language: locale }, idempotencyKey: crypto.randomUUID() });
+      router.push(`/${locale}/dashboard/messages?conversation=${encodeURIComponent(data.conversation_id)}`);
+    } catch (error) { setFault(errorMessage(error)); setBusy(false); }
+  }
+  return <>
+    <button type="button" className="ns-button ns-primary" disabled={busy} onClick={() => void open()}><Mail size={16} aria-hidden="true" />{busy ? t("E-mail voorbereiden…", "Preparing email…", "E-Mail wird vorbereitet…", "Préparation de l’e-mail…") : t("Contact klant", "Contact customer", "Kunden kontaktieren", "Contacter le client")}</button>
+    {fault && <span className="sales-inline-error" role="alert">{fault}</span>}
+  </>;
 }

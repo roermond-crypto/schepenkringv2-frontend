@@ -4,8 +4,12 @@ const config: NextConfig = {
   typescript: {tsconfigPath: process.env.NAUTICSECURE_TSCONFIG ?? "tsconfig.json"},
   ...(process.env.NAUTICSECURE_NEXT_DIST ? {
     distDir: process.env.NAUTICSECURE_NEXT_DIST,
-    experimental: { turbopackFileSystemCacheForDev: false, ...((process.env.NAUTICSECURE_NEXT_DIST?.startsWith(".next-foundation-") || [".next-analytics", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST ?? "")) ? {cpus: 1} : {}) },
   } : {}),
+  experimental: {
+    // AI drafting and first-time brochure rendering can take longer than the 30 s proxy default.
+    proxyTimeout: 180_000,
+    ...(process.env.NAUTICSECURE_NEXT_DIST ? { turbopackFileSystemCacheForDev: false, ...((process.env.NAUTICSECURE_NEXT_DIST.startsWith(".next-foundation-") || [".next-analytics", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST)) ? {cpus: 1} : {}) } : {}),
+  },
   env: { NEXT_PUBLIC_PLATFORM_BRAND: process.env.PLATFORM_BRAND ?? "nauticsecure" },
   agentRules: false,
   devIndicators: false,

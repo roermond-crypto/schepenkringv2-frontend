@@ -14,7 +14,7 @@ import { intlLocale, translator, type Locale, type Translation } from "../i18n";
 import { statusLabel, term } from "../i18n-terms";
 import { ApiState, useApi } from "./api-state";
 import { InboxScopeFilters } from "./inbox-scope-filters";
-import { createReplyDraft, ReplyDrafts } from "./inbox-replies";
+import { BrandedEmail, createReplyDraft, ReplyDrafts } from "./inbox-replies";
 import { AttachmentList, SafeEmail, type EvidenceMessage, MessageEvidence } from "./mail-evidence";
 import { MailReview, MailboxHealth } from "./mail-review";
 import { useSession } from "./session-workspace";
@@ -26,7 +26,7 @@ type Conversation = { id: string; subject: string | null; channel: string; statu
   /* Optional fields the API may add later (rendered when present). */
   customer_name?: string | null; last_message_preview?: string | null };
 type Message = EvidenceMessage;
-type Thread = Conversation & { messages: Message[] };
+type Thread = Conversation & { messages: Message[]; email_reply?: boolean };
 type CaseRow = { id: string; yacht_id: string | null; listing_id: string | null; status: string; stage: string; priority?: string; broker_id: string | number | null; buyer_id?: string | number | null; seller_id?: string | number | null; last_activity_at?: string | null; source?: string };
 type ListingRow = { id: string; yacht_id: string; title: string; status: string; slug?: string | null; asking_price_minor: number | null; currency: string; location_public?: string | null };
 type PublicRow = { id: string; slug: string; make?: string | null; model?: string | null; build_year?: number | null; hero_image?: { url?: string | null; variants?: { profile?: string; format?: string; url?: string | null }[] } | null };
@@ -400,7 +400,9 @@ function ConversationView({ id, locale, directory, summary, detailsOpen, toggleD
     catch { setNoEarlier(true); } finally { setLoadingEarlier(false); }
   }
 
-  const name = thread?.customer_name || summary?.customer || (thread?.channel === "site_chat" ? t(copy.visitor) : t(copy.customer));
+  // A conversation opened by link may not be on the loaded list page: read the customer from its own messages.
+  const own = useMemo(() => thread ? summarize(thread.messages) : undefined, [thread]);
+  const name = thread?.customer_name || summary?.customer || own?.customer || (thread?.channel === "site_chat" ? t(copy.visitor) : t(copy.customer));
   const listing = caseRow?.listing_id ? directory.listings.get(caseRow.listing_id) : undefined;
   const me = String(account.id);
   const messages = [...earlier, ...(thread?.messages ?? [])].filter(message => thread?.review_status !== "needs_review" || message.id !== reviewSource?.id);
@@ -425,7 +427,7 @@ function ConversationView({ id, locale, directory, summary, detailsOpen, toggleD
         <Avatar name={name} size={40} />
         <div className="inbox-thread-titles">
           <h2>{thread ? thread.subject || t(copy.untitled) : <span className="inbox-shimmer inbox-shimmer-wide" />}</h2>
-          <p><strong>{name}</strong>{summary?.email && <span> · {summary.email}</span>}{listing && <> · <Link href={`/${locale}/dashboard/yachts/${caseRow?.yacht_id}`} className="inbox-inline-yacht"><Ship size={13} aria-hidden="true" />{listing.title}</Link></>}</p>
+          <p><strong>{name}</strong>{(summary ?? own)?.email && <span> · {(summary ?? own)?.email}</span>}{listing && <> · <Link href={`/${locale}/dashboard/yachts/${caseRow?.yacht_id}`} className="inbox-inline-yacht"><Ship size={13} aria-hidden="true" />{listing.title}</Link></>}</p>
         </div>
         <div className="inbox-thread-badges">
           {thread && <StatusBadge tone={statusTone(thread.status)}>{term(locale, "conversationStatus", thread.status)}</StatusBadge>}
@@ -466,11 +468,11 @@ function ConversationView({ id, locale, directory, summary, detailsOpen, toggleD
       </div>
 
       {thread && <footer className="inbox-composer-wrap">
-        {thread.channel === "email" && thread.case_id && thread.review_status === "matched" && <ReplyDrafts id={id} locale={locale} revision={draftRevision} onSent={() => { reload(); onChanged(); }} />}
+        {(thread.email_reply || (thread.channel === "email" && thread.case_id && thread.review_status === "matched")) && <ReplyDrafts id={id} locale={locale} revision={draftRevision} onSent={() => { reload(); onChanged(); }} />}
         <Composer thread={thread} locale={locale} canNote={!!thread.case_id && !!notes.result} onSent={() => { reload(); onChanged(); }} onDraft={() => setDraftRevision(value => value + 1)} onNote={() => notes.refresh()} />
       </footer>}
     </section>
-    <DetailsPane thread={thread} caseRow={caseRow} directory={directory} summary={summary} name={name} locale={locale} onClose={toggleDetails} />
+    <DetailsPane thread={thread} caseRow={caseRow} directory={directory} summary={summary ?? own} name={name} locale={locale} onClose={toggleDetails} />
   </>;
 }
 
@@ -488,7 +490,7 @@ function MessageBubble({ message, author, automatic, time, locale }: { message: 
       <time dateTime={message.created_at ?? undefined}>{time}</time>
     </span>
     {message.subject && message.channel === "email" && <span className="inbox-bubble-subject">{message.subject}</span>}
-    {original && message.html ? <SafeEmail html={message.html} locale={locale} /> : <p className={`inbox-plain${long && !expanded ? " inbox-clamp" : ""}`}>{text || t({ nl: "Geen berichttekst. Bekijk de bijlagen.", en: "No message text. See the attachments.", de: "Kein Nachrichtentext. Siehe Anhänge.", fr: "Pas de texte. Voir les pièces jointes." })}</p>}
+    {original && message.html ? (message.direction === "outbound" ? <BrandedEmail html={message.html} title={message.subject ?? ""} /> : <SafeEmail html={message.html} locale={locale} />) : <p className={`inbox-plain${long && !expanded ? " inbox-clamp" : ""}`}>{text || t({ nl: "Geen berichttekst. Bekijk de bijlagen.", en: "No message text. See the attachments.", de: "Kein Nachrichtentext. Siehe Anhänge.", fr: "Pas de texte. Voir les pièces jointes." })}</p>}
     <AttachmentList messageId={message.id} attachments={message.attachments} locale={locale} />
     <span className="inbox-bubble-foot">
       {long && !original && <button type="button" className="inbox-link-button" onClick={() => setExpanded(value => !value)}>{expanded ? t({ nl: "Minder tonen", en: "Show less", de: "Weniger anzeigen", fr: "Afficher moins" }) : t({ nl: "Volledig bericht", en: "Full message", de: "Ganze Nachricht", fr: "Message complet" })}</button>}
@@ -502,12 +504,13 @@ function MessageBubble({ message, author, automatic, time, locale }: { message: 
 function Composer({ thread, locale, canNote, onSent, onDraft, onNote }: { thread: Thread; locale: Locale; canNote: boolean; onSent: () => void; onDraft: () => void; onNote: () => void }) {
   const t = translator(locale);
   const { account } = useSession();
-  const chat = thread.channel === "site_chat" && account.capabilities.includes("messages.send");
-  const email = thread.channel === "email" && !!thread.case_id && thread.review_status === "matched";
+  // A case conversation whose customer has an e-mail address is answered by (branded, threaded) e-mail.
+  const email = !!thread.email_reply || (thread.channel === "email" && !!thread.case_id && thread.review_status === "matched");
+  const chat = !email && thread.channel === "site_chat" && account.capabilities.includes("messages.send");
   const canReply = chat || email;
   const [mode, setMode] = useState<"reply" | "note">(canReply ? "reply" : "note");
   const [body, setBody] = useState("");
-  const [language, setLanguage] = useState(locale === "fr" ? "en" : locale);
+  const [language, setLanguage] = useState<string>(locale);
   const [busy, setBusy] = useState<"" | "send" | "suggest">("");
   const [fault, setFault] = useState<unknown>();
   const [done, setDone] = useState("");
@@ -524,7 +527,7 @@ function Composer({ thread, locale, canNote, onSent, onDraft, onNote }: { thread
       } else if (email) {
         await createReplyDraft(thread.id, { language, body: suggest ? undefined : body });
         if (!suggest) setBody("");
-        onDraft(); setDone(t({ nl: "Concept klaar — controleer en keur goed om te verzenden", en: "Draft ready — review and approve to send", de: "Entwurf bereit — prüfen und freigeben zum Senden", fr: "Brouillon prêt — vérifiez et approuvez pour envoyer" }));
+        onDraft(); setDone(t({ nl: "E-mail voorbereid: controleer hem hierboven en verzend", en: "Email prepared: review it above and send", de: "E-Mail vorbereitet: oben prüfen und senden", fr: "E-mail préparé : vérifiez-le ci-dessus et envoyez" }));
       } else {
         if (pending.current?.body !== body) pending.current = { body, key: crypto.randomUUID() };
         await api("/conversations/" + encodeURIComponent(thread.id) + "/messages", { method: "POST", body: { body }, idempotencyKey: pending.current.key });
@@ -542,12 +545,12 @@ function Composer({ thread, locale, canNote, onSent, onDraft, onNote }: { thread
       {canReply && <button type="button" role="tab" aria-selected={mode === "reply"} onClick={() => setMode("reply")}>{email ? <Mail size={14} aria-hidden="true" /> : <MessageCircle size={14} aria-hidden="true" />}{t(copy.reply)}</button>}
       {canNote && <button type="button" role="tab" aria-selected={mode === "note"} onClick={() => setMode("note")}><StickyNote size={14} aria-hidden="true" />{t(copy.note)}</button>}
       {mode === "reply" && email && <label className="inbox-composer-language"><span className="sr-only">{t({ nl: "Taal van het antwoord", en: "Reply language", de: "Sprache der Antwort", fr: "Langue de la réponse" })}</span>
-        <Select value={language} onChange={event => setLanguage(event.target.value as typeof language)}><option value="nl">NL</option><option value="en">EN</option><option value="de">DE</option></Select></label>}
+        <Select value={language} onChange={event => setLanguage(event.target.value as typeof language)}><option value="nl">NL</option><option value="en">EN</option><option value="de">DE</option><option value="fr">FR</option></Select></label>}
     </div>
     <textarea value={body} onChange={event => { setBody(event.target.value); setDone(""); }} onKeyDown={onKey} rows={3} maxLength={mode === "reply" && email ? 20000 : 5000} placeholder={placeholder} aria-label={placeholder} />
     <div className="inbox-composer-bar">
       <span className="inbox-composer-status" role="status">{done && <><CheckCheck size={14} aria-hidden="true" />{done}</>}{!done && <kbd>⌘ ↵</kbd>}</span>
-      {mode === "reply" && email && <button type="button" className="inbox-btn" disabled={!!busy} onClick={() => void submit(true)} title={t({ nl: "Standaardantwoord op basis van het dossier", en: "Standard reply based on the case", de: "Standardantwort auf Basis des Vorgangs", fr: "Réponse standard basée sur le dossier" })}>{busy === "suggest" ? <Loader2 size={14} className="inbox-spin" aria-hidden="true" /> : <FileSignature size={14} aria-hidden="true" />}{t({ nl: "Voorstel maken", en: "Suggest reply", de: "Antwort vorschlagen", fr: "Proposer une réponse" })}</button>}
+      {mode === "reply" && email && <button type="button" className="inbox-btn" disabled={!!busy} onClick={() => void submit(true)} title={t({ nl: "Standaardantwoord op basis van het dossier", en: "Standard reply based on the case", de: "Standardantwort auf Basis des Vorgangs", fr: "Réponse standard basée sur le dossier" })}>{busy === "suggest" ? <Loader2 size={14} className="inbox-spin" aria-hidden="true" /> : <FileSignature size={14} aria-hidden="true" />}{t({ nl: "Standaardantwoord", en: "Standard reply", de: "Standardantwort", fr: "Réponse standard" })}</button>}
       <button className="inbox-btn inbox-btn-primary" disabled={!!busy || !body.trim()}>{busy === "send" ? <Loader2 size={14} className="inbox-spin" aria-hidden="true" /> : mode === "note" ? <StickyNote size={14} aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
         {mode === "note" ? t({ nl: "Notitie opslaan", en: "Save note", de: "Notiz speichern", fr: "Enregistrer la note" }) : email ? t({ nl: "Antwoord voorbereiden", en: "Prepare reply", de: "Antwort vorbereiten", fr: "Préparer la réponse" }) : t({ nl: "Verzenden", en: "Send", de: "Senden", fr: "Envoyer" })}</button>
     </div>
@@ -609,7 +612,7 @@ function DetailsPane({ thread, caseRow: indexed, directory, summary, name, local
             <div><dt>{t({ nl: "Fase", en: "Stage", de: "Phase", fr: "Étape" })}</dt><dd>{caseRow ? <StatusBadge tone={statusTone(caseRow.stage)}>{statusLabel(locale, caseRow.stage)}</StatusBadge> : "—"}</dd></div>
             <div><dt>{t({ nl: "Makelaar", en: "Broker", de: "Makler", fr: "Courtier" })}</dt><dd>{caseRow ? <span className="inbox-person-inline"><Avatar name={String(caseRow.broker_id) === me ? account.display_name : broker} size={22} />{broker}</span> : "—"}</dd></div>
             <div><dt>{t({ nl: "Laatste activiteit", en: "Last activity", de: "Letzte Aktivität", fr: "Dernière activité" })}</dt><dd>{date(caseRow?.last_activity_at)}</dd></div>
-            <div><dt>{t({ nl: "Referentie", en: "Reference", de: "Referenz", fr: "Référence" })}</dt><dd className="inbox-ref">#{caseId.slice(-8).toLowerCase()}</dd></div>
+            <div><dt>{t({ nl: "Referentie", en: "Reference", de: "Referenz", fr: "Référence" })}</dt><dd className="inbox-ref">{(caseRow as { reference?: string | null } | undefined)?.reference ?? "#" + caseId.slice(-8).toLowerCase()}</dd></div>
           </dl>
           <div className="inbox-card-actions"><Link className="inbox-btn inbox-btn-primary" href={`/${locale}/dashboard/sales/dossiers/${caseId}`}>{t({ nl: "Open dossier", en: "Open case", de: "Vorgang öffnen", fr: "Ouvrir le dossier" })}</Link>
             {account.capabilities.includes("contracts.view") && <Link className="inbox-btn" href={`/${locale}/dashboard/admin/contracts?case_id=${encodeURIComponent(caseId)}`}><FileSignature size={14} aria-hidden="true" />{t({ nl: "Contracten", en: "Contracts", de: "Verträge", fr: "Contrats" })}</Link>}</div>

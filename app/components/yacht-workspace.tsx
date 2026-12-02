@@ -17,6 +17,7 @@ import { YachtAssignments } from "./yacht-assignments";
 import { DossierMedia, DossierRecords } from "./yacht-files";
 import { ListingWorkspace } from "./yacht-listings";
 import { YachtFeeds } from "./yacht-feeds";
+import { BrochureActivity } from "./brochure-activity";
 import { intlLocale, translator } from "../i18n";
 import { term } from "../i18n-terms";
 import { materialLabel, vesselTypeLabel } from "../yacht-specs";
@@ -183,7 +184,7 @@ export function Dossier({id, locale, editable, reviewer, publisher, onUpdated, i
   const tabs = [["core", t({nl: "Basisadvertentie", en: "Basic details", de: "Basisangaben", fr: "Informations de base"})],
     ["additional", t({nl: "Aanvullende gegevens", en: "Additional details", de: "Weitere Angaben", fr: "Informations complémentaires"})], ["pricing", t({nl: "Prijzen", en: "Pricing", de: "Preise", fr: "Prix"})],
     ["descriptions", t({nl: "Beschrijvingen", en: "Descriptions", de: "Beschreibungen", fr: "Descriptions"})], ["specs", t({nl: "Specificaties", en: "Specifications", de: "Spezifikationen", fr: "Spécifications"})],
-    ["media", t({nl: "Media", en: "Media", de: "Medien", fr: "Médias"})], ["languages", t({nl: "Talen", en: "Languages", de: "Sprachen", fr: "Langues"})], ["feeds", t({nl: "Publicatie & feeds", en: "Publication & feeds", de: "Veröffentlichung & Feeds", fr: "Publication & flux"})]] as const;
+    ["media", t({nl: "Media", en: "Media", de: "Medien", fr: "Médias"})], ["languages", t({nl: "Talen", en: "Languages", de: "Sprachen", fr: "Langues"})], ["feeds", t({nl: "Publicatie & feeds", en: "Publication & feeds", de: "Veröffentlichung & Feeds", fr: "Publication & flux"})], ["brochure", t({nl: "Brochure", en: "Brochure", de: "Broschüre", fr: "Brochure"})]] as const;
   const score = completeness.result?.data.score_percent;
   const facts: [string, ReactNode][] = item ? [
     [t({nl: "Bouwjaar", en: "Build year", de: "Baujahr", fr: "Année"}), item.build_year ?? "—"],
@@ -236,6 +237,7 @@ export function Dossier({id, locale, editable, reviewer, publisher, onUpdated, i
       {tab === "core" && reviewer && <YachtAssignments path={path + "/assignments"} locale={locale} />}
       {["pricing", "descriptions", "languages", "feeds", "listings"].includes(tab) && <ListingWorkspace key={tab} section={tab === "feeds" ? "publication" : tab === "listings" ? undefined : tab as "pricing" | "descriptions" | "languages"} locale={locale} yachtId={item.id} editable={editable} reviewer={reviewer} publisher={publisher} scopeQuery={scopeQuery} />}
       {tab === "feeds" && editable && <YachtFeeds yachtId={item.id} locale={locale} editing={editable}/>}
+      {tab === "brochure" && (listing ? <BrochureActivity listingId={listing.id} locale={locale} /> : <p className="ns-muted">{t({nl: "Er is nog geen advertentie; de brochure ontstaat automatisch bij publicatie.", en: "There is no listing yet; the brochure is created automatically on publication.", de: "Es gibt noch kein Inserat; die Broschüre entsteht automatisch bei Veröffentlichung.", fr: "Il n’y a pas encore d’annonce ; la brochure est créée automatiquement à la publication."})}</p>)}
       </section><aside className="ns-detail-aside">
         <InsightCard title={t({nl: "Nog nodig", en: "Still needed", de: "Noch erforderlich", fr: "Encore nécessaire"})} description={t({nl: "Voor publicatie van de advertentie", en: "Before the listing can be published", de: "Vor der Veröffentlichung des Inserats", fr: "Avant la publication de l’annonce"})}>
           <ApiState error={completeness.error} retry={completeness.reload}>{completeness.result && (completeness.result.data.missing.length ? <Blockers items={completeness.result.data.missing} /> : <p className="ns-muted">{t({nl: "Alles compleet — klaar voor de volgende stap.", en: "Everything is complete — ready for the next step.", de: "Alles vollständig — bereit für den nächsten Schritt.", fr: "Tout est complet — prêt pour l’étape suivante."})}</p>)}</ApiState>
