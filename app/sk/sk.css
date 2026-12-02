@@ -776,3 +776,6 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 .sk-account-menu > small { margin-top: 6px; font-size: 13px; color: var(--sk-muted); }
 .sk-account-menu .sk-btn { width: 100%; justify-content: space-between; }
 @media (max-width: 1200px) { .sk-account { display: none; } }
+/* White pill bar: the action sits in the pill's rounded end (same inset as above/below it) */
+.sk-header:not(.is-overlay) .sk-header-bar, .sk-header.is-overlay.is-scrolled .sk-header-bar { padding-right: calc((var(--sk-header-h) - 46px) / 2); }
+.sk-header-cta { height: 46px; }
