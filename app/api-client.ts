@@ -6,15 +6,15 @@ export type Role = Account["roles"][number];
 export type ScopeType = Role["scope_type"];
 export type PublicBootstrap = Bootstrap["data"];
 
-type Copy = { nl: string; en: string; de: string };
+type Copy = { nl: string; en: string; de: string; fr: string };
 /** Interface language for messages built outside React (from the URL; Dutch by default). */
 function uiLocale(): keyof Copy {
   if (typeof window === "undefined") return "nl";
   const segment = window.location.pathname.split("/")[1];
-  return segment === "en" || segment === "de" ? segment : "nl";
+  return segment === "en" || segment === "de" || segment === "fr" ? segment : "nl";
 }
 const say = (copy: Copy) => copy[uiLocale()];
-const unavailable: Copy = { nl: "De server is tijdelijk niet bereikbaar. Probeer het zo opnieuw.", en: "The API is unavailable. Try again shortly.", de: "Der Server ist vorübergehend nicht erreichbar. Bitte versuchen Sie es gleich erneut." };
+const unavailable: Copy = { nl: "De server is tijdelijk niet bereikbaar. Probeer het zo opnieuw.", en: "The API is unavailable. Try again shortly.", de: "Der Server ist vorübergehend nicht erreichbar. Bitte versuchen Sie es gleich erneut.", fr: "Le serveur est momentanément indisponible. Réessayez dans un instant." };
 
 // Signal-owned reads keep independent cancellation; other foundation reads can share transport.
 const foundationReads = new Map<string, Promise<Response>>();
@@ -56,7 +56,8 @@ const retries = new WeakMap<Options, number>();
 export async function api<T>(path: string, options: Options = {}): Promise<Envelope<T>> {
   const method = options.method ?? "GET";
   if (method !== "GET") foundationReads.clear();
-  const headers = new Headers({ ...options.headers, Accept: "application/json" });
+  // The API answers generic errors and validation messages in the interface language.
+  const headers = new Headers({ "Accept-Language": `${uiLocale()}, en;q=0.8`, ...options.headers, Accept: "application/json" });
   if (method !== "GET") {
     if (!csrfToken()) await api<void>("/auth/csrf", { signal: options.signal });
     headers.set("X-XSRF-TOKEN", csrfToken());
@@ -106,7 +107,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<Envel
     throw new ApiError(
       response.status,
       result?.error?.code ?? "API_UNAVAILABLE",
-      response.status >= 500 || !result ? say(unavailable) : result.error?.message ?? say({ nl: "Het verzoek is mislukt.", en: "The request failed.", de: "Die Anfrage ist fehlgeschlagen." }),
+      response.status >= 500 || !result ? say(unavailable) : result.error?.message ?? say({ nl: "Het verzoek is mislukt.", en: "The request failed.", de: "Die Anfrage ist fehlgeschlagen.", fr: "La requête a échoué." }),
       result?.error?.details,
       result?.meta?.request_id ?? response.headers.get("x-request-id") ?? undefined,
     );
@@ -119,11 +120,11 @@ export function mutation<T>(path: string, method: "POST" | "PATCH" | "PUT" | "DE
 }
 
 export function errorMessage(error: unknown) {
-  if (!(error instanceof ApiError)) return say({ nl: "De server kon niet worden bereikt. Controleer je verbinding en probeer het opnieuw.", en: "The API could not be reached. Check your connection and try again.", de: "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut." });
-  if (error.status === 409) return `${error.message} ${say({ nl: "Laad de nieuwste versie voordat je het opnieuw probeert.", en: "Reload the latest record before retrying.", de: "Laden Sie die neueste Version, bevor Sie es erneut versuchen." })}`;
-  if (error.status === 419) return say({ nl: "Je sessie is vernieuwd. Probeer de actie opnieuw.", en: "Your session token was refreshed. Try the action again.", de: "Ihre Sitzung wurde erneuert. Versuchen Sie die Aktion erneut." });
-  if (error.status === 429) return say({ nl: "Te veel verzoeken. Wacht even en probeer het opnieuw.", en: "Too many requests. Wait a moment and try again.", de: "Zu viele Anfragen. Warten Sie einen Moment und versuchen Sie es erneut." });
-  return error.requestId ? `${error.message} ${say({ nl: "Referentie", en: "Request ID", de: "Referenz" })}: ${error.requestId}` : error.message;
+  if (!(error instanceof ApiError)) return say({ nl: "De server kon niet worden bereikt. Controleer je verbinding en probeer het opnieuw.", en: "The API could not be reached. Check your connection and try again.", de: "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.", fr: "Le serveur est injoignable. Vérifiez votre connexion et réessayez." });
+  if (error.status === 409) return `${error.message} ${say({ nl: "Laad de nieuwste versie voordat je het opnieuw probeert.", en: "Reload the latest record before retrying.", de: "Laden Sie die neueste Version, bevor Sie es erneut versuchen.", fr: "Rechargez la dernière version avant de réessayer." })}`;
+  if (error.status === 419) return say({ nl: "Je sessie is vernieuwd. Probeer de actie opnieuw.", en: "Your session token was refreshed. Try the action again.", de: "Ihre Sitzung wurde erneuert. Versuchen Sie die Aktion erneut.", fr: "Votre session a été renouvelée. Réessayez l’action." });
+  if (error.status === 429) return say({ nl: "Te veel verzoeken. Wacht even en probeer het opnieuw.", en: "Too many requests. Wait a moment and try again.", de: "Zu viele Anfragen. Warten Sie einen Moment und versuchen Sie es erneut.", fr: "Trop de requêtes. Patientez un instant et réessayez." });
+  return error.requestId ? `${error.message} ${say({ nl: "Referentie", en: "Request ID", de: "Referenz", fr: "Référence" })}: ${error.requestId}` : error.message;
 }
 
 export function signedApiPath(url: string, expectedPath: string) {

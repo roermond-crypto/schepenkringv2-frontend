@@ -128,7 +128,7 @@ function RoleKyc({ role, locale }: { role: string; locale: Locale }) {
     setError(undefined);
     try {
       const { data } = await mutation<Submission>("/form-submissions", "POST", {
-        form_id: formId, subject_type: "user", subject_id: account.id, role_key: role, locale: contentLocale(locale),
+        form_id: formId, subject_type: "user", subject_id: account.id, role_key: role, locale,
       });
       setSelected(data.id);
       status.reload();

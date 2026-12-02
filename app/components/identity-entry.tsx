@@ -40,13 +40,19 @@ export function IdentityEntry({ locale, mode, completed }: {
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
-    setEmail(query.get("email") ?? "");
+    // Email links carry their values in the fragment (#token=…&email=…), which never reaches a server.
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const fromLink = fragment.has("token") || fragment.has("email") || fragment.has("invitation");
+    const linkedEmail = fragment.get("email") ?? query.get("email");
+    if (linkedEmail) setEmail(linkedEmail);
     if (mode === "invite" || mode === "reset") {
-      const incoming = query.get("token") ?? query.get("invitation");
+      const incoming = fragment.get("token") ?? fragment.get("invitation") ?? query.get("token") ?? query.get("invitation");
       if (incoming) setToken(incoming);
       // Secrets never stay in the address bar or browser history.
       query.delete("token"); query.delete("invitation");
-      window.history.replaceState(null, "", window.location.pathname + (query.size ? "?" + query : "") + window.location.hash);
+      window.history.replaceState(null, "", window.location.pathname + (query.size ? "?" + query : "") + (fromLink ? "" : window.location.hash));
+    } else if (fromLink) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     setReady(true);
   }, [mode]);

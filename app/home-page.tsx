@@ -61,7 +61,7 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
   const brandCount = facets?.make?.length ?? 0;
 
   return (
-    <InlineCms locale={contentLocale(locale)} nativeFallback={locale !== "nl"} binding={pageBinding} published={published}>
+    <InlineCms locale={published?.locale === "fr" ? "fr" : contentLocale(locale)} nativeFallback={locale !== "nl"} binding={pageBinding} published={published}>
     <main id="inhoud" className="pb-page pb-home" lang={locale}>
       <PublicHero
         size="full"

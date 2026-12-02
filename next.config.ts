@@ -24,6 +24,8 @@ const config: NextConfig = {
       ["/login", "/nl/login"],
       ["/forgot-password", "/nl/forgot-password"],
       ["/reset-password", "/nl/reset-password"],
+      ["/verify-email", "/nl/verify-email"],
+      ["/invitations/accept", "/nl/invitations/accept"],
       ...["content","media","forms","forms/reviews","contracts","finance","roles-permissions","workflows","workflows/reviews","email-templates"].map(section=>["/admin/"+section,"/nl/dashboard/admin?section="+section]),
       ["/:locale(en|nl|de|fr)/dashboard/admin/yachts/:path*", "/:locale/dashboard/yachts/:path*"],
       ["/:locale(en|nl|de|fr)/dashboard/admin/biddings/:path*", "/:locale/dashboard/sales/bids/:path*"],

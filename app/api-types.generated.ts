@@ -1,8 +1,8 @@
-// Generated foundation DTOs from OpenAPI 0.31.4. Run npm run api:sync.
+// Generated foundation DTOs from OpenAPI 0.32.2. Run npm run api:sync.
 
 export type Meta = { "request_id": string };
 
-export type Bootstrap = { "data": { "brand": { "key": "nauticsecure" | "schepenkring"; "name": string; "logo_url": string | null }; "locale": "nl" | "en" | "de"; "available_locales": Array<"nl" | "en" | "de">; "navigation": Array<{ "key": string; "href": string; "label"?: string; "placement"?: "brand" | "header" | "cta" | "account" | "footer" | "legal" }>; "features": Array<"marketplace" | "seller_quick_start" | "login" | "signup" | "contact_form" | "public_assistant">; "version": string }; "meta": Meta };
+export type Bootstrap = { "data": { "brand": { "key": "nauticsecure" | "schepenkring"; "name": string; "logo_url": string | null }; "locale": "nl" | "en" | "de" | "fr"; "available_locales": Array<"nl" | "en" | "de" | "fr">; "navigation": Array<{ "key": string; "href": string; "label"?: string; "placement"?: "brand" | "header" | "cta" | "account" | "footer" | "legal" }>; "features": Array<"marketplace" | "seller_quick_start" | "login" | "signup" | "contact_form" | "public_assistant">; "version": string }; "meta": Meta };
 
 export type ScopeIdentity = { "id": string; "name": string } | null;
 

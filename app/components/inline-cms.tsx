@@ -97,7 +97,7 @@ export function InlineCms({ binding, published, children, locale = "nl", nativeF
     canUseMedia: account?.capabilities.includes("media.view") && account.capabilities.includes("media.edit"), open: openField}}>
     {toolbar}
     {locale !== "nl" && (!nativeFallback || (published && published.locale !== locale)) && <p className="cms-translation-note" role="status" lang={locale}>
-      {locale === "en" ? (published?.locale === locale || activePreview ? "CMS fields are in English. Additional site content may still be in Dutch." : "English translation missing. Showing Dutch fallback content.") : (published?.locale === locale || activePreview ? "CMS-Felder auf Deutsch. Weitere Seiteninhalte können noch auf Niederländisch sein." : "Deutsche Übersetzung fehlt. Niederländische Inhalte werden angezeigt.")}
+      {locale === "fr" ? (published?.locale === locale || activePreview ? "Champs CMS en français. D’autres contenus du site peuvent encore être en anglais." : "Traduction française manquante. Contenu de secours affiché.") : locale === "en" ? (published?.locale === locale || activePreview ? "CMS fields are in English. Additional site content may still be in Dutch." : "English translation missing. Showing Dutch fallback content.") : (published?.locale === locale || activePreview ? "CMS-Felder auf Deutsch. Weitere Seiteninhalte können noch auf Niederländisch sein." : "Deutsche Übersetzung fehlt. Niederländische Inhalte werden angezeigt.")}
     </p>}
     {children}
   </Inline.Provider>;

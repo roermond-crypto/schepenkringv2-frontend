@@ -94,7 +94,7 @@ export default async function InteriorPage({ params }: PageProps) {
       "body.title": t(page.overviewTitle), "body.description": t(page.overview),
     }};
     return (
-      <InlineCms locale={contentLocale(locale)} nativeFallback={locale !== "nl"} binding={binding} published={published}>
+      <InlineCms locale={published?.locale === "fr" ? "fr" : contentLocale(locale)} nativeFallback={locale !== "nl"} binding={binding} published={published}>
       <main id="inhoud" className="pb-page pb-interior" lang={locale}>
         <PublicHero label={t(page.label)} title={t(page.title)} accent={t(page.accent)} description={t(page.description)} action={action} secondary={secondary} image={page.image} imageAlt={t(page.imageAlt)} />
 

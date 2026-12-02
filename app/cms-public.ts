@@ -17,13 +17,20 @@ async function readPublic<T>(path: string): Promise<T | undefined> {
   } catch { /* Keep the checked-in public content available during API outages. */ }
 }
 
-export const publishedPage = cache((path: string, locale: Locale = "nl") => readPublic<Snapshot>("/public/content" + query({ path, locale: contentLocale(locale), fallback: 1 })));
-export const publicBootstrap = cache((locale: Locale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + contentLocale(locale)));
+/** Published CMS page. French uses its own revision when one is published, otherwise the English page (the API's own fallback is Dutch). */
+export const publishedPage = cache(async (path: string, locale: Locale = "nl"): Promise<Snapshot | undefined> => {
+  if (locale === "fr") {
+    const french = await readPublic<Snapshot>("/public/content" + query({ path, locale: "fr" }));
+    if (french) return french;
+  }
+  return readPublic<Snapshot>("/public/content" + query({ path, locale: contentLocale(locale), fallback: 1 }));
+});
+export const publicBootstrap = cache((locale: Locale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + locale));
 export const primaryLogo = cache(async () => mediaPath((await publicBootstrap())?.brand.logo_url));
 
 /** Default canonical + hreflang for a public path such as "/aankopen" ("" is the home page); CMS SEO overrides it. */
 export function localeAlternates(locale: string, path = ""): NonNullable<Metadata["alternates"]> {
-  return { canonical: `/${locale}${path}`, languages: { nl: `/nl${path}`, en: `/en${path}`, de: `/de${path}`, "x-default": `/nl${path}` } };
+  return { canonical: `/${locale}${path}`, languages: { nl: `/nl${path}`, en: `/en${path}`, de: `/de${path}`, fr: `/fr${path}`, "x-default": `/nl${path}` } };
 }
 
 export function publishedMetadata(snapshot?: Snapshot): Metadata {
