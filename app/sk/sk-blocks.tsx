@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Pencil, Phone, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Pencil, Phone, Plus } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { fieldText, internalHref, mediaPath, type Section } from "../cms";
@@ -41,28 +41,28 @@ export type PageHeroProps = { crumbs: Crumb[]; eyebrow: string; title: string; i
 export function SkPageHero({ crumbs, eyebrow, title, intro, image, imageAlt, action, secondary, phone, children }: PageHeroProps) {
   const { snapshot } = useInlineCms();
   const href = action ? internalHref(fieldText(snapshot?.fields, "cta.href"), action.href) : undefined;
-  return <section className="sk-page-hero">
-    <div className="sk-wrap">
+  return <div className="sk-hero-frame"><section className="sk-page-hero" data-sk-hero>
+    <div className="sk-page-hero-media"><SkImage field="hero.image" src={image ?? "/sk/hero-blue.webp"} alt={imageAlt} priority sizes="100vw" /><EditField name="hero.image" label="Hoofdfoto" /></div>
+    <div className="sk-page-hero-content">
       <nav aria-label="Kruimelpad"><ol className="sk-crumbs">{crumbs.map((crumb, i) => <li key={i}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}</li>)}</ol></nav>
       <div className="sk-page-hero-grid">
         <div>
-          <p className="sk-eyebrow">{eyebrow}</p>
+          <p className="sk-hero-tag">{eyebrow} /</p>
           <h1 className="sk-h1"><InlineText name="hero.title" label="Paginakop" fallback={title} /></h1>
         </div>
         <div className="sk-page-hero-aside">
-          <div className="sk-lead"><InlineText name="hero.description" label="Introductie" fallback={intro} /></div>
+          <div className="sk-hero-lead"><InlineText name="hero.description" label="Introductie" fallback={intro} /></div>
           {(action || secondary) && <div className="sk-actions">
-            {action && href && <Link className="sk-btn sk-btn-navy" href={href}>{fieldText(snapshot?.fields, "cta.label", action.label)}<ArrowRight size={17} aria-hidden="true" /></Link>}
+            {action && href && <Link className="sk-btn sk-btn-light" href={href}>{fieldText(snapshot?.fields, "cta.label", action.label)}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
             {action && <EditField name="cta.label" label="Hoofdknop" />}
-            {secondary && <Link className="sk-btn sk-btn-outline" href={secondary.href}>{secondary.label}</Link>}
+            {secondary && <Link className="sk-btn sk-btn-glass" href={secondary.href}>{secondary.label}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>}
-          {phone && <a className="sk-phone-cta" href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><span><Phone size={18} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
+          {phone && <a className="sk-phone-cta" href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><span><Phone size={17} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
           {children}
         </div>
       </div>
-      {image !== undefined && <div className="sk-page-hero-media"><SkImage field="hero.image" src={image} alt={imageAlt} priority sizes="100vw" /><EditField name="hero.image" label="Hoofdfoto" /></div>}
     </div>
-  </section>;
+  </section></div>;
 }
 
 /**

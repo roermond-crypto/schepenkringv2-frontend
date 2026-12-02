@@ -24,6 +24,6 @@ export function SkHomeSearch({ locale, total, types, makes, places }: { locale: 
     <label><span>{c.length}</span><select name="max_metres" defaultValue=""><option value="">{c.any}</option>{[8, 10, 12, 14, 18].map(value => <option key={value} value={value}>{c.upTo} {value} m</option>)}</select></label>
     <label><span>{c.place}</span><select name="location" defaultValue=""><option value="">{c.any}</option>{places.map(item => <option key={item}>{item}</option>)}</select></label>
     <input type="hidden" name="currency" value="EUR" />
-    <button className="sk-btn sk-btn-red" type="submit"><Search size={18} aria-hidden="true" />{total ? c.show.replace("{n}", String(shown)) : c.search}</button>
+    <button className="sk-search-go" type="submit" aria-label={total ? c.show.replace("{n}", String(shown)) : c.search} title={total ? c.show.replace("{n}", String(shown)) : c.search}><Search size={24} aria-hidden="true" /></button>
   </form>;
 }

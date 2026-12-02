@@ -40,11 +40,11 @@ export async function BranchesPage({ locale }: { locale: Locale }) {
   const c = copy[locale];
   const published = await publishedPage(`/${locale}/vestigingen`, locale);
   const association = skBranches.find(item => !item.branch);
-  const { sections, images } = toSections(page, locale, { faqTitle: skCopy[locale].faq, cta: { title: skCopy[locale].ctaTitle, body: skCopy[locale].ctaBody, label: skCopy[locale].contact, href: `/${locale}/contact` } });
+  const { sections, images } = toSections(page, locale, { faqTitle: skCopy[locale].faq });
   const binding = { path: "/vestigingen", key: "sk-vestigingen", fields: { "hero.title": t(locale, page.title), "hero.description": t(locale, page.intro), sections } };
   return <InlineCms locale={published?.locale === "fr" ? "fr" : contentLocale(locale)} nativeFallback={locale !== "nl"} binding={binding} published={published}>
     <main id="inhoud" className="sk" lang={locale}>
-      <SkPageHero crumbs={[{ href: `/${locale}`, label: skCopy[locale].home }, { label: c.title }]} eyebrow={`${locatorItems(locale).length} ${c.title.toLowerCase()}`} title={t(locale, page.title)} intro={t(locale, page.intro)} imageAlt="" />
+      <SkPageHero crumbs={[{ href: `/${locale}`, label: skCopy[locale].home }, { label: c.title }]} eyebrow={`${locatorItems(locale).length} ${c.title.toLowerCase()}`} title={t(locale, page.title)} intro={t(locale, page.intro)} image="/sk/svc-havens.webp" imageAlt="" />
       <section className="sk-section-tight" style={{ paddingTop: 8 }}>
         <div className="sk-wrap"><SkLocator items={locatorItems(locale)} labels={{ map: c.map, route: c.route, details: c.details }} /></div>
       </section>
@@ -76,7 +76,7 @@ export async function BranchPage({ slug, locale }: { slug: string; locale: Local
   // Section photos: never repeat the (small) team portrait shown next to the brokers; use the harbour gallery instead.
   const harbour = branch.gallery.map(item => item.image).filter(src => src !== branch.gallery[0]?.image);
   const branchSections = branch.sections.map((section, i) => section.image && section.image === branch.team ? { ...section, image: harbour[i] ?? null } : section);
-  const { sections, images } = toSections({ sections: branchSections, faq: [] }, locale, { cta: branch.branch ? { title: skCopy[locale].ctaTitle, body: skCopy[locale].ctaBody, label: c.boats, href: `/${locale}/yachts?location=${encodeURIComponent(branch.city ?? branch.short)}` } : undefined });
+  const { sections, images } = toSections({ sections: branchSections, faq: [] }, locale);
   const hero = branch.gallery[0]?.image ?? branch.card ?? "/sk/hero-marina.webp";
   const binding = { path: `/vestigingen/${slug}`, key: `sk-branch-${slug}`, fields: { "hero.title": branch.name, "hero.description": t(locale, branch.description), sections } };
   const phone = branch.phone ?? skBrand.phone;

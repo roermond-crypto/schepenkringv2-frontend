@@ -1,6 +1,6 @@
 "use client";
 
-import { Anchor, ArrowRight, ArrowUp, ChevronDown, Clock, FileText, Handshake, LayoutDashboard, Mail, MapPin, Menu, Phone, Sailboat, Scale, Search, Shield, Ship, Truck, Upload, User, Waves, X } from "lucide-react";
+import { Anchor, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Clock, FileText, Handshake, LayoutDashboard, Mail, MapPin, Menu, Phone, Sailboat, Scale, Search, Shield, Ship, Truck, Upload, User, Waves, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -65,18 +65,22 @@ function LocationsMega({ locale, close }: { locale: Locale; close: () => void })
   </div>;
 }
 
+const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|nieuws|services|vestigingen|contact)(?:\/[a-z-]+)*)?\/?$/;
+
 export function SkHeader() {
   const locale = useLocale();
   const pathname = usePathname() ?? "";
   const { account, loading } = usePublicSession();
   const t = skNavCopy[locale];
   const [scrolled, setScrolled] = useState(false);
+  // Pages that open with a rounded photo hero: the header floats transparently on top of it.
+  const overlay = heroPages.test(pathname);
   const [open, setOpen] = useState<string>();
   const [closed, setClosed] = useState<string>();
   const [drawer, setDrawer] = useState(false);
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 12);
+    const update = () => setScrolled(window.scrollY > 80);
     update(); window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
@@ -101,24 +105,9 @@ export function SkHeader() {
   </div>;
   return <>
     <a className="skip-link" href="#inhoud">{t.skip}</a>
-    <div className="sk sk-topbar">
-      <div className="sk-wrap">
-        <div className="sk-topbar-left">
-          <a href={`tel:${skBrand.phone.replace(/[^+\d]/g, "")}`}><Phone size={14} aria-hidden="true" />{skBrand.phone}</a>
-          <a href={`mailto:${skBrand.email}`}><Mail size={14} aria-hidden="true" />{skBrand.email}</a>
-          <span className="sk-topbar-hours"><Clock size={14} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 6 }} />{tr(locale, skBrand.hours)}</span>
-        </div>
-        <div className="sk-topbar-right">
-          <Link className="sk-topbar-action" href={local("/actie")}>{t.actionTitle}</Link>
-          <Link href={local("/contact/openingstijden")}>{t.hours}</Link>
-          {!loading && <Link href={account ? local("/dashboard") : local("/auth")}>{account ? <LayoutDashboard size={14} aria-hidden="true" /> : <User size={14} aria-hidden="true" />}{account ? t.dashboard : t.login}</Link>}
-          <LanguagePicker />
-        </div>
-      </div>
-    </div>
-    <header className={`sk sk-header${scrolled ? " is-scrolled" : ""}`} id="boven">
-      <div className="sk-wrap sk-header-inner">
-        <Link className="sk-logo" href={`/${locale}`} aria-label={`${skBrand.name}, ${t.home}`}><img src="/sk/logo.png" alt={skBrand.name} width={180} height={112} /></Link>
+    <header className={`sk sk-header${overlay ? " is-overlay" : ""}${scrolled ? " is-scrolled" : ""}`} id="boven">
+      <div className="sk-header-bar">
+        <Link className="sk-logo" href={`/${locale}`} aria-label={`${skBrand.name}, ${t.home}`}><img className="sk-logo-dark" src="/sk/logo@3x.png" alt={skBrand.name} width={233} height={110} /><img className="sk-logo-light" src="/sk/logo-light.png" alt="" aria-hidden="true" width={233} height={110} /></Link>
         <nav className="sk-nav" aria-label="Hoofdmenu" ref={nav}>
           <Link href={local("/yachts")} aria-current={isActive("/yachts") ? "page" : undefined}>{t.offer}</Link>
           {groups.map(item)}
@@ -129,7 +118,8 @@ export function SkHeader() {
           <Link href={local("/contact")} aria-current={isActive("/contact") ? "page" : undefined}>{t.contact}</Link>
         </nav>
         <div className="sk-header-actions">
-          <Link className="sk-btn sk-btn-red sk-btn-sm" href={local("/boot-verkopen/verkoop-uw-boot")}>{t.sell}<ArrowRight size={16} aria-hidden="true" /></Link>
+          <div className="sk-header-lang"><LanguagePicker /></div>
+          <Link className="sk-header-cta" href={local("/boot-verkopen/verkoop-uw-boot")}>{t.sell}</Link>
           <button type="button" className="sk-burger" aria-label={t.menu} aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={22} aria-hidden="true" /></button>
         </div>
       </div>
@@ -157,55 +147,77 @@ export function SkHeader() {
   </>;
 }
 
+const closingCopy = {
+  nl: { title: "Begin vandaag aan de koop of verkoop van uw boot.", text: "Zeven verkoophavens, ervaren makelaars en een platform dat het hele traject veilig vastlegt.", browse: "Bekijk het aanbod", sell: "Verkoop uw boot", call: "Bel ons", mail: "E-mail", hours: "Openingstijden", follow: "Volg ons", company: "Schepenkring", about: "Over de vereniging", news: "Nieuws" },
+  en: { title: "Start buying or selling your boat today.", text: "Seven sales harbours, experienced brokers and a platform that records every step safely.", browse: "View boats for sale", sell: "Sell your boat", call: "Call us", mail: "Email", hours: "Opening hours", follow: "Follow us", company: "Schepenkring", about: "About the association", news: "News" },
+  de: { title: "Beginnen Sie heute mit dem Kauf oder Verkauf Ihres Bootes.", text: "Sieben Verkaufshäfen, erfahrene Makler und eine Plattform, die jeden Schritt sicher festhält.", browse: "Angebot ansehen", sell: "Boot verkaufen", call: "Rufen Sie an", mail: "E-Mail", hours: "Öffnungszeiten", follow: "Folgen Sie uns", company: "Schepenkring", about: "Über den Verbund", news: "News" },
+  fr: { title: "Commencez dès aujourd’hui l’achat ou la vente de votre bateau.", text: "Sept ports de vente, des courtiers expérimentés et une plateforme qui sécurise chaque étape.", browse: "Voir les bateaux", sell: "Vendre mon bateau", call: "Appelez-nous", mail: "E-mail", hours: "Horaires", follow: "Suivez-nous", company: "Schepenkring", about: "À propos de l’association", news: "Actualités" },
+} as const;
+
 export function SkFooter() {
   const locale = useLocale();
   const bootstrap = usePublicBrand();
   const t = skNavCopy[locale];
   const f = skFooterCopy[locale];
+  const c = closingCopy[locale];
   const local = (href: string) => `/${locale}${href}`;
+  const pathname = usePathname() ?? "";
+  const platformPage = /\/(dashboard|auth|login|signup|verkopen\/start)(\/|$)/.test(pathname);
   return <footer className="sk sk-footer">
-    <div className="sk-wrap sk-footer-motto">
-      <p>{tr(locale, skBrand.taglines[2])}.</p>
-      <Link className="sk-btn sk-btn-ghost" href={local("/contact")}>{t.contact}<ArrowRight size={16} aria-hidden="true" /></Link>
-    </div>
-    <div className="sk-wrap sk-footer-top">
-      <div className="sk-footer-about">
-        <Link className="sk-footer-logo" href={`/${locale}`}><img src="/sk/logo.png" alt={skBrand.name} width={150} height={94} /></Link>
-        <p>{f.about}</p>
-        <div className="sk-footer-contact">
-          <a href={`tel:${skBrand.phone.replace(/[^+\d]/g, "")}`}><Phone size={15} aria-hidden="true" />{skBrand.phone}</a>
-          <a href={`mailto:${skBrand.email}`}><Mail size={15} aria-hidden="true" />{skBrand.email}</a>
+    {!platformPage && <section className="sk-closing" aria-labelledby="sk-closing-title">
+      <div className="sk-wrap sk-closing-inner">
+        <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={item.card} alt="" />)}<span>{skLocations.length}</span></div>
+        <h2 id="sk-closing-title" className="sk-h2">{c.title}</h2>
+        <p>{c.text}</p>
+        <div className="sk-actions">
+          <Link className="sk-btn sk-btn-light" href={local("/yachts")}>{c.browse}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link className="sk-btn sk-btn-ghost" href={local("/boot-verkopen/verkoop-uw-boot")}>{c.sell}<ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
-        <div className="sk-memberships" aria-label={f.members}><span>HISWA</span><span>NBMS</span></div>
       </div>
-      <nav aria-label={tr(locale, skNav.buy.label)}>
-        <h2>{tr(locale, skNav.buy.label)}</h2>
-        <Link href={local("/yachts")}>{t.offer}</Link>
-        {skNav.buy.links.slice(1).map(link => <Link key={link.href} href={local(link.href)}>{tr(locale, link.label)}</Link>)}
-        <h2 style={{ marginTop: 18 }}>{tr(locale, skNav.sell.label)}</h2>
-        {skNav.sell.links.map(link => <Link key={link.href} href={local(link.href)}>{tr(locale, link.label)}</Link>)}
-      </nav>
-      <nav aria-label="Services">
-        <h2>Services</h2>
-        {skNav.services.links.map(link => <Link key={link.href} href={local(link.href)}>{tr(locale, link.label)}</Link>)}
-        <Link href={local("/actie")}>{t.action}</Link>
-        <Link href={local("/contact")}>{t.contact}</Link>
-      </nav>
-      <nav aria-label={t.locations}>
-        <h2>{t.locations}</h2>
-        <div className="sk-footer-places">
-          {skLocations.map(item => <Link key={item.slug} href={local(`/vestigingen/${item.slug}`)}><MapPin size={13} aria-hidden="true" style={{ marginRight: 4, verticalAlign: "-1px" }} />{item.short}{item.phone && <small>{item.phone}</small>}</Link>)}
+      <div className="sk-closing-media"><img src="/sk/cta-yacht.webp" alt="" loading="lazy" /></div>
+    </section>}
+    <div className="sk-wrap">
+      <div className="sk-footer-grid">
+        <div className="sk-footer-cell">
+          <h2>{c.call}</h2>
+          <a className="sk-footer-big" href={`tel:${skBrand.phone.replace(/[^+\d]/g, "")}`}>{skBrand.phone}</a>
+          <h2>{c.mail}</h2>
+          <a className="sk-footer-big" href={`mailto:${skBrand.email}`}>{skBrand.email}</a>
+          <Link className="sk-footer-more" href={local("/contact/openingstijden")}>{c.hours}<ArrowUpRight size={14} aria-hidden="true" /></Link>
         </div>
-      </nav>
-    </div>
-    <div className="sk-wrap sk-footer-bottom">
-      <small>© {new Date().getFullYear()} {skBrand.name} · {f.rights}</small>
-      <nav aria-label={f.legal}>
-        <Link href={local("/legal/privacy-policy")}>{f.privacy}</Link>
-        <Link href={local("/legal/terms-of-service")}>{f.terms}</Link>
-        <Link href={local("/legal/cookie-policy")}>{f.cookies}</Link>
-        <a href="#boven">{t.top} <ArrowUp size={14} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a>
-      </nav>
+        <div className="sk-footer-cell sk-footer-brand">
+          <Link className="sk-footer-logo" href={`/${locale}`}><img src="/sk/logo-light.png" alt={skBrand.name} width={233} height={110} /></Link>
+          <p>{f.about}</p>
+          <div className="sk-memberships" aria-label={f.members}><span>HISWA</span><span>NBMS</span></div>
+          {(skBrand.facebook || skBrand.youtube) && <div className="sk-social"><span>{c.follow}</span>{skBrand.facebook && <a href={skBrand.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}{skBrand.youtube && <a href={skBrand.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>}</div>}
+        </div>
+        <div className="sk-footer-cell sk-footer-links">
+          <nav aria-label="Services">
+            <h2>Services</h2>
+            {skNav.services.links.map(link => <Link key={link.href} href={local(link.href)}>{tr(locale, link.label)}</Link>)}
+          </nav>
+          <nav aria-label={c.company}>
+            <h2>{c.company}</h2>
+            <Link href={local("/yachts")}>{t.offer}</Link>
+            <Link href={local("/boot-kopen")}>{tr(locale, skNav.buy.label)}</Link>
+            <Link href={local("/boot-verkopen")}>{tr(locale, skNav.sell.label)}</Link>
+            <Link href={local("/actie")}>{t.action}</Link>
+            <Link href={local("/vestigingen/vereniging-schepenkring")}>{c.about}</Link>
+            <Link href={local("/nieuws")}>{c.news}</Link>
+            <Link href={local("/contact")}>{t.contact}</Link>
+            <Link href={local("/auth")}>{t.login}</Link>
+          </nav>
+        </div>
+        <nav className="sk-footer-cell sk-footer-places" aria-label={t.locations}>
+          <h2>{t.locations}</h2>
+          <div>{skLocations.map(item => <Link key={item.slug} href={local(`/vestigingen/${item.slug}`)}>{item.short}{item.phone && <small>{item.phone}</small>}</Link>)}</div>
+        </nav>
+      </div>
+      <div className="sk-footer-bottom">
+        <nav aria-label={f.legal}><Link href={local("/legal/privacy-policy")}>{f.privacy}</Link><Link href={local("/legal/cookie-policy")}>{f.cookies}</Link></nav>
+        <small>© {new Date().getFullYear()} {skBrand.name} · {f.rights}</small>
+        <nav aria-label={f.legal}><Link href={local("/legal/terms-of-service")}>{f.terms}</Link><a href="#boven">{t.top} <ArrowUp size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a></nav>
+      </div>
     </div>
     {bootstrap?.features.includes("public_assistant") && <PublicAssistant locale={locale === "de" || locale === "fr" ? "en" : locale} />}
   </footer>;

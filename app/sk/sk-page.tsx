@@ -38,7 +38,7 @@ export async function skMetadata(key: string, locale: Locale): Promise<Metadata>
 }
 
 /** Any content page from the Schepenkring site: split hero, CMS sections (editable per language), CTA band. */
-export async function SkContentPage({ pageKey, locale, children, action, afterHero, hideCta = false }: { pageKey: string; locale: Locale; children?: ReactNode; afterHero?: ReactNode; action?: { label: string; href: string }; hideCta?: boolean }) {
+export async function SkContentPage({ pageKey, locale, children, action, afterHero, hideCta = true }: { pageKey: string; locale: Locale; children?: ReactNode; afterHero?: ReactNode; action?: { label: string; href: string }; hideCta?: boolean }) {
   const page = skPages[pageKey];
   if (!page) notFound();
   const c = skCopy[locale];
