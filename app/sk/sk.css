@@ -620,3 +620,12 @@
 @media (max-width: 1024px) { :root { --sk-hero-pad: 22px; } .sk-header.is-overlay { padding-top: 28px; } }
 @media (max-width: 720px) { :root { --sk-hero-pad: 14px; } .sk-hero-frame { padding-top: 6px; } .sk-header, .sk-header.is-overlay.is-scrolled { padding-top: 8px; } .sk-header.is-overlay { padding-top: 20px; } }
 .sk-header .sk-header-bar, .sk-header.is-overlay:not(.is-scrolled) .sk-header-bar { padding: 0 var(--sk-hero-pad); }
+
+/* Hero card fills the screen width; its content (and the menu over it) keeps the site content width. */
+:root { --sk-frame-gap: 12px; }
+.sk-hero-frame { padding: var(--sk-frame-gap) var(--sk-frame-gap) 0; }
+.sk-hero, .sk-page-hero { width: auto; margin-inline: 0; padding-left: calc((100% - min(100% - 2 * var(--sk-gutter), var(--sk-max))) / 2 - var(--sk-frame-gap)); padding-right: calc((100% - min(100% - 2 * var(--sk-gutter), var(--sk-max))) / 2 - var(--sk-frame-gap)); }
+.sk-header.is-overlay:not(.is-scrolled) .sk-header-bar { width: min(100% - 2 * var(--sk-gutter), var(--sk-max)); padding: 0; }
+@media (max-width: 720px) { :root { --sk-frame-gap: 6px; } }
+/* Padding % is relative to the frame's content box (screen minus the frame gap), hence the gap correction. */
+.sk-hero, .sk-page-hero { padding-left: calc((100% - min(100% + 2 * var(--sk-frame-gap) - 2 * var(--sk-gutter), var(--sk-max))) / 2); padding-right: calc((100% - min(100% + 2 * var(--sk-frame-gap) - 2 * var(--sk-gutter), var(--sk-max))) / 2); }
