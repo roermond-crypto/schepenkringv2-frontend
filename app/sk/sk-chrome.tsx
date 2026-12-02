@@ -65,7 +65,7 @@ function LocationsMega({ locale, close }: { locale: Locale; close: () => void })
   </div>;
 }
 
-const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|services|vestigingen|contact)(?:\/[a-z-]+)*)?\/?$/;
+const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|services|vestigingen|contact)(?:\/[a-z-]+)*|\/yachts)?\/?$/;
 
 export function SkHeader() {
   const locale = useLocale();
@@ -122,6 +122,16 @@ export function SkHeader() {
         </nav>
         <div className="sk-header-actions">
           <div className="sk-header-lang"><LanguagePicker /></div>
+          {!loading && <div className={`sk-nav-item sk-account${open === "account" ? " is-open" : ""}${closed === "account" ? " is-closed" : ""}`} onMouseLeave={() => setClosed(undefined)}>
+            <button type="button" className="sk-account-trigger" aria-label={t.account} aria-expanded={open === "account"} onClick={() => { setClosed(undefined); setOpen(open === "account" ? undefined : "account"); }}>{account ? <LayoutDashboard size={18} aria-hidden="true" /> : <User size={18} aria-hidden="true" />}</button>
+            <div className="sk-mega sk-account-menu" role="menu">
+              <strong>{t.account}</strong><span>{t.accountText}</span>
+              {account ? <Link role="menuitem" className="sk-btn sk-btn-navy sk-btn-sm" href={local("/dashboard")} onClick={() => closeMenu("account")}>{t.toDashboard}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+                : <><Link role="menuitem" className="sk-btn sk-btn-navy sk-btn-sm" href={local("/auth")} onClick={() => closeMenu("account")}>{t.login}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+                  <small>{t.newHere}</small>
+                  <Link role="menuitem" className="sk-btn sk-btn-outline sk-btn-sm" href={local("/signup")} onClick={() => closeMenu("account")}>{t.signup}<ArrowUpRight size={15} aria-hidden="true" /></Link></>}
+            </div>
+          </div>}
           <Link className="sk-header-cta" href={local("/boot-verkopen/verkoop-uw-boot")}>{t.sell}</Link>
           <button type="button" className="sk-burger" aria-label={t.menu} aria-expanded={drawer} onClick={() => setDrawer(true)}><Menu size={22} aria-hidden="true" /></button>
         </div>
@@ -142,7 +152,8 @@ export function SkHeader() {
         </details>
         <Link href={local("/actie")}>{t.action}<ArrowRight size={18} aria-hidden="true" /></Link>
         <Link href={local("/contact")}>{t.contact}<ArrowRight size={18} aria-hidden="true" /></Link>
-        <Link href={account ? local("/dashboard") : local("/auth")}>{account ? t.dashboard : t.login}<ArrowRight size={18} aria-hidden="true" /></Link>
+        <Link href={account ? local("/dashboard") : local("/auth")}>{account ? t.toDashboard : t.login}<ArrowRight size={18} aria-hidden="true" /></Link>
+        {!account && <Link href={local("/signup")}>{t.signup}<ArrowRight size={18} aria-hidden="true" /></Link>}
       </nav>
       <Link className="sk-btn sk-btn-red" href={local("/boot-verkopen/verkoop-uw-boot")}>{t.sell}<ArrowRight size={17} aria-hidden="true" /></Link>
       <div style={{ marginTop: 20 }}><LanguagePicker /></div>

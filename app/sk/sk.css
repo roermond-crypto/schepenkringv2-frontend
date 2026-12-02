@@ -704,7 +704,6 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 .yacht-market, .ym-page { font-family: var(--sk-body); }
 .ym-page { background: var(--sk-tint); }
 .ym-hero { border-radius: var(--sk-r-xl); }
-.ym-hero-search { border-radius: 999px !important; padding: 8px !important; }
 .ym-hero-search :is(input, select, .ui-select-trigger) { border-radius: 14px !important; }
 .ym-hero-search button[type="submit"], .ym-btn-primary { border-radius: 999px !important; background: var(--sk-navy) !important; color: #fff !important; border: 0 !important; font-weight: 500 !important; }
 .ym-btn-primary:hover { background: var(--sk-ink) !important; }
@@ -729,3 +728,51 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 /* Sign-up label: a compact pill in the site's label style (not a full-width bar) */
 :is(.seller-modern, .seller-page) .seller-eyebrow { display: inline-flex !important; align-items: center; gap: 8px; width: fit-content !important; max-width: 100%; padding: 7px 14px !important; margin-bottom: 14px; border: 0; border-radius: 999px; background: var(--sk-blue-soft) !important; color: var(--sk-navy) !important; font: 500 13.5px/1.2 var(--sk-body) !important; letter-spacing: 0 !important; text-transform: none !important; }
 :is(.seller-modern, .seller-page) .seller-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sk-red); flex: none; }
+
+/* Catalogue hero = the Schepenkring hero: rounded full-width photo card, menu over it, content on the site edges. */
+.ym-page .ym-hero, .ym-hero { margin: var(--sk-frame-gap) var(--sk-frame-gap) 0; border-radius: var(--sk-r-xl); overflow: hidden; background: var(--sk-navy); padding: 150px calc((100% - min(100% + 2 * var(--sk-frame-gap) - 2 * var(--sk-gutter), var(--sk-max))) / 2) 40px; min-height: min(760px, calc(100vh - 24px)); display: flex; flex-direction: column; justify-content: end; }
+.ym-hero .ym-shell.ym-hero-inner { width: auto; max-width: none; margin: 0; padding: 0; gap: 0; }
+.ym-hero-media::after { background: linear-gradient(180deg, rgba(8, 22, 36, .5) 0%, rgba(8, 22, 36, .12) 22%, rgba(8, 22, 36, 0) 50%, rgba(8, 22, 36, .5) 100%), linear-gradient(90deg, rgba(8, 22, 36, .45) 0%, rgba(8, 22, 36, .1) 50%, rgba(8, 22, 36, 0) 75%), linear-gradient(rgba(30, 72, 115, .22), rgba(30, 72, 115, .22)) !important; }
+.ym-hero .ym-kicker { margin-bottom: 18px; font: 400 15px/1.3 var(--sk-body); letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .85); }
+.ym-hero .ym-kicker svg { display: none; }
+.ym-hero .ym-display { font: 500 clamp(48px, 5.6vw, 88px)/.98 var(--sk-display) !important; letter-spacing: -.045em !important; max-width: 13ch; color: #fff; }
+.ym-hero .ym-display em { color: #fff !important; }
+.ym-hero-lead { margin-top: 22px; font-size: 17px; color: rgba(255, 255, 255, .86); max-width: 50ch; }
+.ym-hero-search { margin-top: 36px; padding: 8px 8px 8px 14px; border-radius: 999px; box-shadow: 0 20px 50px rgba(8, 22, 36, .22); }
+.ym-hero-field { padding: 10px 22px; border-right-color: var(--sk-line); }
+.ym-hero-field span { font: 400 13px/1 var(--sk-body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--sk-muted) !important; }
+.ym-hero-field :is(input, select, .ui-select-trigger) { font: 500 17px/1.3 var(--sk-body) !important; color: var(--sk-text) !important; }
+.ym-hero-field:focus-within { border-radius: 999px; background: var(--sk-tint); }
+.ym-hero-search .ym-btn { min-height: 60px; padding: 0 26px; margin-left: 8px; border-radius: 999px !important; }
+.ym-hero .ym-type-chips { margin-top: 18px; }
+@media (max-width: 1024px) {
+  .ym-hero { padding-top: 130px; min-height: 0; }
+  .ym-hero-search { border-radius: 24px; padding: 10px; }
+  .ym-hero-field:focus-within { border-radius: 14px; }
+  .ym-hero-search .ym-btn { margin: 8px 0 0; }
+}
+@media (max-width: 720px) {
+  .ym-hero { padding-top: 110px; padding-bottom: 20px; border-radius: 24px; }
+  .ym-hero-search { border-radius: 22px; }
+  .ym-hero-field { padding: 10px 14px; }
+}
+/* Mobile: more breathing room inside the hero cards (content 20px inside the card; sections follow the same edge) */
+@media (max-width: 720px) {
+  :root { --sk-gutter: 26px; --sk-frame-gap: 6px; }
+  .sk-hero, .sk-page-hero, .ym-hero { padding-bottom: 24px; }
+  .sk-hero .sk-search form, .ym-hero-search { margin-inline: 0; }
+}
+/* Account menu (login / create account / dashboard) */
+.sk-account { position: relative; }
+.sk-account-trigger { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--sk-line); background: transparent; color: inherit; cursor: pointer; transition: background .25s; }
+.sk-account-trigger:hover, .sk-account.is-open .sk-account-trigger { background: rgba(13, 27, 42, .06); }
+.is-overlay:not(.is-scrolled) .sk-account-trigger { border-color: rgba(255, 255, 255, .45); }
+.is-overlay:not(.is-scrolled) .sk-account-trigger:hover { background: rgba(255, 255, 255, .16); }
+.sk-mega.sk-account-menu { left: auto; right: 0; transform: translateY(8px); min-width: 280px; display: grid; gap: 10px; padding: 22px; }
+.sk-account:hover > .sk-account-menu, .sk-account:focus-within > .sk-account-menu, .sk-account.is-open > .sk-account-menu { transform: none; }
+.sk-account-menu::after { left: auto; right: 22px; }
+.sk-account-menu > strong { font: 500 18px/1.2 var(--sk-display); letter-spacing: -.02em; color: var(--sk-text); }
+.sk-account-menu > span { font-size: 14px; color: var(--sk-muted); margin-bottom: 6px; }
+.sk-account-menu > small { margin-top: 6px; font-size: 13px; color: var(--sk-muted); }
+.sk-account-menu .sk-btn { width: 100%; justify-content: space-between; }
+@media (max-width: 1200px) { .sk-account { display: none; } }
