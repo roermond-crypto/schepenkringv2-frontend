@@ -100,6 +100,17 @@ export function SkSections({ defaults, images = {}, phone }: { defaults: Section
           </div>
         </div></section>;
       }
+      if (section.id.startsWith("members")) return <section key={section.id} className="sk-wrap sk-text-row">
+        <div className="sk-text-head">{head}</div>
+        <div>
+          <div className="sk-prose"><RichText text={section.body} /></div>
+          <ul className="sk-badges" aria-label="HISWA · NBMS">
+            <li><img src="/sk/hiswa.png" alt="HISWA" width={155} height={90} /><span><strong>HISWA</strong>Qualified yacht & ship broker</span></li>
+            <li><img src="/sk/nbms.png" alt="NBMS" width={212} height={65} /><span><strong>NBMS</strong>Nederlandse Bond van Makelaars in Schepen</span></li>
+          </ul>
+          {section.cta && internalHref(section.cta.href, "") && <p style={{ marginTop: 20 }}><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}
+        </div>
+      </section>;
       const image = images[section.id];
       const hasImage = section.type === "image_text" && (image || section.image_id);
       if (hasImage) {

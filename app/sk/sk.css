@@ -779,3 +779,10 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 /* White pill bar: the action sits in the pill's rounded end (same inset as above/below it) */
 .sk-header:not(.is-overlay) .sk-header-bar, .sk-header.is-overlay.is-scrolled .sk-header-bar { padding-right: calc((var(--sk-header-h) - 46px) / 2); }
 .sk-header-cta { height: 46px; }
+/* Membership badges (HISWA / NBMS) */
+.sk-badges { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+.sk-badges li { display: flex; align-items: center; gap: 16px; padding: 14px 22px 14px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--sk-line); box-shadow: var(--sk-shadow); }
+.sk-badges img { height: 48px; width: auto; display: block; }
+.sk-badges span { display: grid; gap: 2px; font-size: 13.5px; color: var(--sk-muted); max-width: 26ch; line-height: 1.35; }
+.sk-badges strong { font: 600 15px/1.2 var(--sk-body); color: var(--sk-text); }
+@media (max-width: 720px) { .sk-badges li { width: 100%; } }

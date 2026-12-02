@@ -88,6 +88,12 @@ export function toSections(page: Pick<SkPageData, "sections" | "faq">, locale: L
       sections.push({ id: `steps-${item.id}`, type: "steps", title, body: item.body.map(b => t(locale, b)).join("\n\n"), items: item.bullets.slice(0, 10).map(b => { const [head, ...rest] = t(locale, b).split(/ [–-] |: /); return { title: head, body: rest.join(" – ") }; }) });
       continue;
     }
+    // Membership sections show the HISWA/NBMS badges instead of a blown-up logo as photo.
+    if (item.image && /logo-nbms|svc-hiswa/.test(item.image)) {
+      const cta = item.cta?.href ? { label: t(locale, item.cta.label), href: localHref(item.cta.href, locale) } : undefined;
+      sections.push({ id: `members-${item.id}`, type: "text", title, body, ...(cta && cta.href.startsWith("/") ? { cta } : {}) });
+      continue;
+    }
     const image = fixImage(item.image);
     const cta = item.cta?.href ? { label: t(locale, item.cta.label), href: localHref(item.cta.href, locale) } : undefined;
     if (image) images[item.id] = image;
