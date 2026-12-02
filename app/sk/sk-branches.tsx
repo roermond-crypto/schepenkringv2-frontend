@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, Mail, MapPin, Navigation, Phone, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -95,8 +95,8 @@ export async function BranchPage({ slug, locale }: { slug: string; locale: Local
             {branch.hours && <><dt><Clock size={16} aria-hidden="true" /> {c.hours}</dt><dd>{t(locale, branch.hours)}</dd></>}
           </dl>
           <div className="sk-actions" style={{ marginTop: 8 }}>
-            <a className="sk-btn sk-btn-outline sk-btn-sm" href={routeUrl(branch)} target="_blank" rel="noopener noreferrer"><Navigation size={15} aria-hidden="true" />{c.plan}</a>
-            {branch.branch && <Link className="sk-btn sk-btn-navy sk-btn-sm" href={`/${locale}/yachts?location=${encodeURIComponent(branch.city ?? branch.short)}`}><Search size={15} aria-hidden="true" />{c.boats}</Link>}
+            <a className="sk-btn sk-btn-outline" href={routeUrl(branch)} target="_blank" rel="noopener noreferrer">{c.plan}<ArrowUpRight size={16} aria-hidden="true" /></a>
+            {branch.branch && <Link className="sk-btn sk-btn-navy" href={`/${locale}/yachts?location=${encodeURIComponent(branch.city ?? branch.short)}`}>{c.boats}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>
         </div>
         {branch.contacts.length > 0 && <div>
