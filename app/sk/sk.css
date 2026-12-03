@@ -786,3 +786,54 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 .sk-badges span { display: grid; gap: 2px; font-size: 13.5px; color: var(--sk-muted); max-width: 26ch; line-height: 1.35; }
 .sk-badges strong { font: 600 15px/1.2 var(--sk-body); color: var(--sk-text); }
 @media (max-width: 720px) { .sk-badges li { width: 100%; } }
+
+/* ── Schepenkring red (official logo red #E0332D): primary buttons, selected items and key accents ───────────
+   White, neutrals and dark blue stay for surfaces and text; the old blue only remains as a quiet secondary. */
+.sk, :root { --sk-primary: #e0332d; --sk-primary-dark: #c22a24; --sk-red-soft: #fde8e7; }
+:is(.sk-btn-navy, .sk-btn-red, .sk-header-cta, .sk-form-foot .sk-btn) { background: var(--sk-primary); border-color: var(--sk-primary); color: #fff; }
+:is(.sk-btn-navy, .sk-btn-red, .sk-header-cta, .sk-form-foot .sk-btn):hover { background: var(--sk-primary-dark); border-color: var(--sk-primary-dark); }
+:is(.sk-btn-navy, .sk-btn-red, .sk-header-cta, .sk-form-foot .sk-btn) > svg:last-child { background: #fff; color: var(--sk-primary); }
+.is-overlay:not(.is-scrolled) .sk-header-cta { background: var(--sk-primary); border-color: var(--sk-primary); color: #fff; }
+.is-overlay:not(.is-scrolled) .sk-header-cta > svg:last-child { background: #fff; color: var(--sk-primary); }
+.sk-btn-light > svg:last-child, .sk-btn-ghost > svg:last-child { background: var(--sk-primary); color: #fff; }
+.sk-search-go { background: var(--sk-primary); }
+.sk-search-go:hover { background: var(--sk-primary-dark); }
+.sk-round:hover, .sk-cat:hover .sk-cat-go { background: var(--sk-primary); color: #fff; }
+.sk-link { color: var(--sk-navy); }
+.sk-link:hover, .sk-prose a:hover, .sk-news h3 a:hover, .sk-info dd a:hover { color: var(--sk-primary); }
+.sk-label::before, .sk-eyebrow::before, .sk-mega-places i { background: var(--sk-primary); box-shadow: 0 0 0 4px var(--sk-red-soft); }
+.sk-checks li > svg, .sk-card-icon, .sk-mega-icon, .ym-fact-icon { color: var(--sk-primary) !important; }
+.sk-card-icon, .sk-mega-icon { background: var(--sk-red-soft); }
+.sk-steps li::before { background: var(--sk-primary); color: #fff; }
+.sk-accordion li.is-open .sk-plus, .sk-faq details[open] summary svg { background: var(--sk-primary); border-color: var(--sk-primary); color: #fff; }
+/* Selected location and map markers. */
+.sk-loc:hover, .sk-loc.is-active { border-color: var(--sk-primary); box-shadow: none; }
+.sk-loc.is-active { background: #fff; box-shadow: inset 4px 0 0 var(--sk-primary); }
+.sk-loc.is-active .sk-loc-no, .sk-loc-links a { color: var(--sk-primary); }
+.sk-pin-dot { background: var(--sk-primary); }
+.sk-pin.is-active .sk-pin-dot, .sk-pin:hover .sk-pin-dot { background: var(--sk-primary-dark); }
+.sk-pin.is-active .sk-pin-label { background: var(--sk-primary); color: #fff; }
+/* Forms, focus and shared marketplace / seller screens. */
+.sk-form :is(input, select, textarea):focus { border-color: var(--sk-primary); box-shadow: 0 0 0 4px var(--sk-red-soft); }
+.sk-btn:focus-visible, .sk a:focus-visible, .sk button:focus-visible, .sk [role="button"]:focus-visible { outline-color: var(--sk-primary); }
+.auth-shell { --auth-accent: var(--sk-primary); }
+.auth-shell .auth-primary { background: var(--sk-primary); border-color: var(--sk-primary); }
+.auth-shell .auth-primary:hover:not(:disabled) { background: var(--sk-primary-dark); }
+.ym-hero-search button[type="submit"], .ym-btn-primary { background: var(--sk-primary) !important; }
+.ym-btn-primary:hover { background: var(--sk-primary-dark) !important; }
+:is(.seller-modern, .seller-page) :is(button[type="submit"], .seller-primary, .button-dark, .button-primary) { background: var(--sk-primary) !important; border-color: var(--sk-primary) !important; }
+:is(.seller-modern, .seller-page) :is(button[type="submit"], .seller-primary, .button-dark, .button-primary):hover:not(:disabled) { background: var(--sk-primary-dark) !important; }
+:is(.seller-modern, .seller-page) .seller-checkbox input { accent-color: var(--sk-primary); }
+/* Calmer surfaces: fewer shadows and borders. */
+.sk { --sk-shadow: 0 1px 2px rgba(8, 22, 36, .04); }
+/* A more prominent logo: the official cut-out logo with red lettering, also over photographs (no plate, no backdrop). */
+.sk-logo { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.sk-logo img { height: 84px; filter: none; }
+.is-overlay:not(.is-scrolled) .sk-logo-dark { display: block; filter: none; }
+.is-overlay:not(.is-scrolled) .sk-logo-light { display: none; }
+@media (max-width: 720px) { .sk-logo img { height: 46px; } }
+/* Text lists: red check, no tinted card behind every line. */
+.sk-prose ul { gap: 0; }
+.sk-prose ul li { padding: 14px 0 14px 32px; border-radius: 0; background: none; border-bottom: 1px solid var(--sk-line); }
+.sk-prose ul li::before { left: 0; background-color: var(--sk-primary); }
+.sk-prose a { color: var(--sk-primary); }

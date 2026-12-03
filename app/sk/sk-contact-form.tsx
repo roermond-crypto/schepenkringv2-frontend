@@ -39,7 +39,7 @@ export function SkContactForm({ locale }: { locale: Locale }) {
     catch (failure) { setError(errorMessage(failure)); }
     finally { setBusy(false); }
   }
-  if (sent) return <div className="sk-card" role="status" style={{ display: "flex", gap: 14, alignItems: "start" }}><CheckCircle2 size={26} color="#2a77b1" aria-hidden="true" /><p>{c.sent}</p></div>;
+  if (sent) return <div className="sk-card" role="status" style={{ display: "flex", gap: 14, alignItems: "start" }}><CheckCircle2 size={26} color="#e0332d" aria-hidden="true" /><p>{c.sent}</p></div>;
   return <form className="sk-form" onSubmit={submit}>
     <h2 className="sk-h3">{c.title}</h2>
     <div className="sk-form-row">
