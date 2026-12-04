@@ -65,7 +65,6 @@ function LocationsMega({ locale, close }: { locale: Locale; close: () => void })
   </div>;
 }
 
-const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|services|vestigingen|contact)(?:\/[a-z-]+)*|\/yachts)?\/?$/;
 
 export function SkHeader() {
   const locale = useLocale();
@@ -74,7 +73,7 @@ export function SkHeader() {
   const t = skNavCopy[locale];
   const [scrolled, setScrolled] = useState(false);
   // Pages that open with a rounded photo hero: the header floats transparently on top of it.
-  const overlay = heroPages.test(pathname);
+  // One header style everywhere: the white bar sits above the hero, never on top of the photo.
   const [open, setOpen] = useState<string>();
   const [closed, setClosed] = useState<string>();
   const [drawer, setDrawer] = useState(false);
@@ -108,7 +107,7 @@ export function SkHeader() {
   </div>;
   return <>
     <a className="skip-link" href="#inhoud">{t.skip}</a>
-    <header className={`sk sk-header${overlay ? " is-overlay" : ""}${scrolled ? " is-scrolled" : ""}`} id="boven">
+    <header className={`sk sk-header${scrolled ? " is-scrolled" : ""}`} id="boven">
       <div className="sk-header-bar">
         <Link className="sk-logo" href={`/${locale}`} aria-label={`${skBrand.name}, ${t.home}`}><img className="sk-logo-dark" src="/sk/logo@3x.png" alt={skBrand.name} width={233} height={110} /><img className="sk-logo-light" src="/sk/logo-light.png" alt="" aria-hidden="true" width={233} height={110} /></Link>
         <nav className="sk-nav" aria-label="Hoofdmenu" ref={nav}>
@@ -227,7 +226,7 @@ export function SkFooter() {
         </nav>
       </div>
       <div className="sk-footer-bottom">
-        <nav aria-label={f.legal}><Link href={local("/legal/privacy-policy")}>{f.privacy}</Link><Link href={local("/legal/cookie-policy")}>{f.cookies}</Link></nav>
+        <nav aria-label={f.legal}><Link href={local("/privacy-cookies")}>{f.privacy}</Link><Link href={local("/cookie-policy-eu")}>{f.cookies}</Link></nav>
         <small>© {new Date().getFullYear()} {skBrand.name} · {f.rights}</small>
         <nav aria-label={f.legal}><Link href={local("/legal/terms-of-service")}>{f.terms}</Link><a href="#boven">{t.top} <ArrowUp size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a></nav>
       </div>

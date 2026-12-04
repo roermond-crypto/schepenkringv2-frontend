@@ -2,16 +2,24 @@ import "server-only";
 import type { Section } from "../cms";
 import type { Locale } from "../i18n";
 import pagesJson from "./content/pages.json";
+import extraPagesJson from "./content/extra-pages.json";
 import locationsJson from "./content/locations.json";
 import homeJson from "./content/home.json";
 import faqJson from "./content/faq.json";
 import type { L } from "./sk-nav";
 
 export type SkSection = { id: string; title: L | null; body: L[]; bullets?: L[]; ordered?: boolean; image?: string | null; cta?: { label: L; href: string | null }; cards?: { title: L | null; body: L; url?: string | null; href?: string | null }[]; links?: { label: L | null; href: string | null }[] };
-export type SkPageData = { seo: { title: L; description: L }; title: L; intro: L; image: string | null; sections: SkSection[]; faq: { q: L; a: L }[]; forms: string[] };
+export type SkPageData = { seo: { title: L; description: L }; title: L; intro: L; image: string | null; sections: SkSection[]; faq: { q: L; a: L }[]; forms: string[]; date?: string };
 export type SkBranch = { slug: string; branch: boolean; name: string; short: string; marina: string | null; street: string | null; postcode: string | null; city: string | null; province: string | null; phone: string | null; email: string | null; since: string | number | null; lat: number | null; lng: number | null; route: string | null; hours: L | null; hoursTable: Record<string, string | null> | null; description: L | null; contacts: { name: string; role: L | null }[]; card: string | null; team: string | null; sections: SkSection[]; gallery: { image: string; caption: L | null }[] };
 
-export const skPages = pagesJson as unknown as Record<string, SkPageData>;
+/** Content pages of the old site, plus the pages and news/blog articles added from its sitemap (Dutch source text; editable per language in the inline CMS). */
+export const skPages = { ...(pagesJson as unknown as Record<string, SkPageData>), ...(extraPagesJson as unknown as Record<string, SkPageData>) };
+
+/** News and blog articles, newest first. */
+export const skArticles = (kind?: "nieuws" | "blog") => Object.entries(skPages)
+  .filter(([key, page]) => page.date && (kind ? key.startsWith(kind + "/") : /^(nieuws|blog)\//.test(key)))
+  .sort((a, b) => (b[1].date ?? "").localeCompare(a[1].date ?? ""))
+  .map(([key, page]) => ({ key, ...page }));
 export const skBranches = locationsJson as unknown as SkBranch[];
 export const skHome = homeJson as unknown as { seo: { title: L; description: L }; intro: { title: L; body: L[] }; usps: L[]; numbers: { value: string; value_en: string; label: L }[]; full_service: SkSection | null; news: SkSection | null };
 export const skFaq = faqJson as unknown as { q: L; a: L; topic: string }[];
@@ -40,6 +48,15 @@ export const pageHero: Record<string, string> = {
   "contact/openingstijden": "/sk/site/loc-gelderland-haven.webp",
   "verkochte-boten": "/sk/hero-marina.webp",
   vestigingen: "/sk/svc-havens.webp",
+  "gratis-ligplaats": "/sk/actie-ligplaats.webp",
+  "gebruikte-boot-verkopen": "/sk/sell-handover.webp",
+  "privacy-cookies": "/sk/contact-office.webp",
+  "cookie-policy-eu": "/sk/contact-office.webp",
+  thankyou_contact: "/sk/hero-marina.webp",
+  thankyou_verkoop: "/sk/hero-marina.webp",
+  thank_you_boatform: "/sk/hero-marina.webp",
+  nieuws: "/sk/hero-marina.webp",
+  blog: "/sk/hero-sailing.webp",
 };
 
 /** Old-site section images that are too small, outdated or carry baked-in Dutch text: replaced or dropped. */

@@ -43,15 +43,14 @@ const config: NextConfig = {
     const legacy = [
       ["/aanbod-boten/:path*", "/nl/yachts"],
       ["/jachtmakelaardij-heeg", "/nl/vestigingen/jachtmakelaardij-heeg"],
-      ["/gratis-ligplaats", "/nl/actie"],
       ["/services-hiswa-vereniging", "/nl/services/hiswa-vereniging"],
       ["/vaarberichten", "/nl/services/vaarberichten"],
       ["/services/taxatie", "/nl/taxatie"],
-      ["/gebruikte-boot-verkopen", "/nl/boot-verkopen"],
-      ["/blog/:path*", "/nl"],
-      ["/nieuws/:path*", "/nl"],
-      ["/:locale(en|nl|de|fr)/nieuws/:path*", "/:locale"],
-      ["/:page(boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|services|vestigingen|contact|verkochte-boten)/:rest*", "/nl/:page/:rest*"],
+      ["/boot-verkopen-deze-vijf-tips-gaan-je-helpen", "/nl/nieuws/boot-verkopen-deze-vijf-tips-gaan-je-helpen"],
+      ["/category/nieuws", "/nl/nieuws"],
+      ["/category/blog", "/nl/blog"],
+      ["/categorie/:category", "/nl/yachts"],
+      ["/:page(boot-kopen|boot-verkopen|gebruikte-boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|gratis-ligplaats|services|vestigingen|contact|verkochte-boten|nieuws|blog|privacy-cookies|cookie-policy-eu|thankyou_contact|thankyou_verkoop|thank_you_boatform)/:rest*", "/nl/:page/:rest*"],
       ["/:locale(en|nl|de|fr)/services/taxatie", "/:locale/taxatie"],
     ].map(([source, destination]) => ({ source, destination, permanent: true }));
     // The platform's generic page names map onto the Schepenkring structure.
