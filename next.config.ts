@@ -49,7 +49,13 @@ const config: NextConfig = {
       ["/boot-verkopen-deze-vijf-tips-gaan-je-helpen", "/nl/nieuws/boot-verkopen-deze-vijf-tips-gaan-je-helpen"],
       ["/category/nieuws", "/nl/nieuws"],
       ["/category/blog", "/nl/blog"],
-      ["/categorie/:category", "/nl/yachts"],
+      // Old boat categories open the overview with the matching boat type selected (the catalogue's vessel_type[] filter).
+      ...Object.entries({
+        "ex-beroepsschepen-motor": "barge", "klassieke-motorboten": "motor_yacht", "motorjachten-en-motorkruisers": "motor_yacht",
+        "motorsailers": "sailing_yacht", "platbodems-zeil": "barge", "sloepen": "sloop", "speedboten-en-sportboten": "rib",
+        "woonboten-en-houseboats": "other", "zeiljachten": "sailing_yacht",
+      }).map(([category, type]) => [`/categorie/${category}/:rest*`, `/nl/yachts?vessel_type%5B%5D=${type}`]),
+      ["/categorie/:category/:rest*", "/nl/yachts"],
       ["/:page(boot-kopen|boot-verkopen|gebruikte-boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|gratis-ligplaats|services|vestigingen|contact|verkochte-boten|nieuws|blog|privacy-cookies|cookie-policy-eu|thankyou_contact|thankyou_verkoop|thank_you_boatform)/:rest*", "/nl/:page/:rest*"],
       ["/:locale(en|nl|de|fr)/services/taxatie", "/:locale/taxatie"],
     ].map(([source, destination]) => ({ source, destination, permanent: true }));
