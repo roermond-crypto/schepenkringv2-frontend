@@ -810,3 +810,75 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 .sk-news-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px}
 .sk-news-card{display:grid;gap:8px;color:inherit;text-decoration:none}.sk-news-photo{display:block;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:#eef1f4}.sk-news-photo img{width:100%;height:100%;object-fit:cover;transition:transform .3s}.sk-news-card:hover .sk-news-photo img{transform:scale(1.03)}
 .sk-news-card time{font-size:.85rem;color:#6b7480}.sk-news-card strong{font-size:1.1rem;line-height:1.35}.sk-news-excerpt{color:#4a5360;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sk-news-more{color:#E0332D;font-weight:600}
+
+/* Branch page: contact card next to its own map; team photo with an explicit caption next to the broker list. */
+.sk-branch-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px; align-items: stretch; }
+.sk-branch-top .sk-info { align-content: start; }
+.sk-branch-map .sk-map { height: 100%; min-height: 380px; }
+.sk-team { display: grid; gap: 18px; }
+.sk-team-row { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.sk-team-photo { margin: 0; display: grid; gap: 10px; }
+.sk-team-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 25%; border-radius: var(--sk-r-lg); display: block; }
+.sk-team-photo figcaption { font-size: 14.5px; color: var(--sk-muted); }
+.sk-team-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--sk-line); }
+.sk-team-list li { display: grid; gap: 2px; padding: 16px 0; border-bottom: 1px solid var(--sk-line); }
+.sk-team-list strong { font: 500 19px/1.3 var(--sk-display); letter-spacing: -.01em; color: var(--sk-text); }
+.sk-team-list span { color: var(--sk-muted); font-size: 15px; }
+.sk-branch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.sk-branch-cards .sk-card { display: grid; gap: 8px; padding: 24px; align-content: start; }
+.sk-branch-cards .sk-card h3 { margin: 0 0 4px; font-size: 21px; }
+.sk-branch-cards .sk-card p { margin: 0; font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
+.sk-branch-cards a:not(.sk-link) { color: var(--sk-text); text-decoration: none; }
+.sk-branch-cards a:not(.sk-link):hover { color: var(--sk-primary); }
+@media (max-width: 900px) {
+  .sk-branch-top, .sk-team-row { grid-template-columns: 1fr; }
+  .sk-branch-map .sk-map { height: 300px; min-height: 0; }
+}
+
+/* Home hero: the yacht search sits right under the heading and buttons, inside the first screen (1280×800 and up);
+   the lead is shown in full (no ellipsis) and the sold-boats proof moves to the bottom of the photo. */
+.sk-hero { min-height: max(640px, calc(100svh - 120px)); padding-top: 96px; padding-bottom: 28px; }
+.sk-hero-grid { flex: none; grid-template-rows: auto; align-items: start; }
+.sk-hero-copy { align-self: start; }
+.sk-hero .sk-display { font-size: clamp(44px, 4.9vw, 76px); line-height: .98; }
+.sk-hero-copy h1 { max-width: 15ch; }
+.sk-hero .sk-hero-copy .sk-hero-lead { display: block; -webkit-line-clamp: unset; overflow: visible; max-width: 62ch; margin-top: 20px; font-size: 16.5px; line-height: 1.6; }
+.sk-hero .sk-actions { margin-top: 24px; }
+.sk-hero-wedo { align-self: start; padding-top: 8px; }
+.sk-hero .sk-search { margin-top: 28px; }
+.sk-hero-proof { margin-top: auto; padding-top: 28px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sk-hero-proof strong { margin-top: 0; font-size: 28px; }
+@media (max-width: 1280px) { .sk-search form { grid-template-columns: repeat(5, minmax(0, 1fr)) auto; } .sk-search-go { grid-column: auto; justify-self: auto; margin: 0 0 0 8px; } .sk-search label:nth-of-type(3) { border-right: 1px solid var(--sk-line); } .sk-search label { border-bottom: 0; padding: 10px 16px; } }
+@media (max-width: 1100px) {
+  .sk-search form { grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 28px; }
+  .sk-search label { border-bottom: 1px solid var(--sk-line); }
+  .sk-search label:nth-of-type(3) { border-right: 0; }
+  .sk-search-go { grid-column: 3; justify-self: end; margin: 8px 6px 0 0; }
+}
+@media (max-width: 720px) {
+  .sk-hero { min-height: 0; padding: 92px 16px 18px; }
+  .sk-hero .sk-display { font-size: clamp(38px, 10.5vw, 48px); }
+  .sk-hero .sk-hero-copy .sk-hero-lead { font-size: 15.5px; margin-top: 14px; }
+  .sk-hero .sk-actions { margin-top: 18px; gap: 10px; }
+  .sk-hero .sk-search { margin-top: 20px; }
+  .sk-search form { grid-template-columns: 1fr 1fr; border-radius: 22px; }
+  .sk-search label:nth-of-type(odd) { border-right: 1px solid var(--sk-line); }
+  .sk-search label:nth-of-type(even), .sk-search label:nth-of-type(3) { border-right: 0; }
+  .sk-search label:nth-of-type(3) { border-right: 1px solid var(--sk-line); }
+  .sk-search label:nth-of-type(5) { grid-column: 1 / -1; border-right: 0; }
+  .sk-search-go { grid-column: 1 / -1; justify-self: stretch; margin: 8px 0 0; }
+  .sk-hero-proof { padding-top: 20px; }
+  .sk-hero-proof strong { font-size: 24px; }
+}
+.sk-search form button[type="submit"].sk-search-go { grid-column: auto; margin-top: 0; }
+@media (max-width: 1100px) { .sk-search form button[type="submit"].sk-search-go { grid-column: 3; margin-top: 8px; } }
+@media (max-width: 720px) { .sk-search form button[type="submit"].sk-search-go { grid-column: 1 / -1; } }
+/* Header fits at 1280 px: slightly tighter menu so the "Verkoop uw boot" button is never cut off. */
+@media (min-width: 1025px) and (max-width: 1360px) {
+  .sk-header-bar { gap: 14px; }
+  .sk-nav > a, .sk-nav-trigger { padding: 0 9px; }
+  .sk-nav > a::after, .sk-nav-trigger::after { left: 9px; right: 9px; }
+}
+/* Page heroes with a light photo (e.g. the HISWA logo): keep the intro text and breadcrumb readable. */
+.sk-page-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(8, 22, 36, .42) 0%, rgba(8, 22, 36, .1) 60%, rgba(8, 22, 36, 0) 100%); pointer-events: none; }
+.sk-page-hero .sk-hero-lead, .sk-page-hero .sk-crumbs, .sk-page-hero .sk-eyebrow { text-shadow: 0 1px 12px rgba(8, 22, 36, .45); }

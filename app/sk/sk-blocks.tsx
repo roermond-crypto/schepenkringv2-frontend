@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, Pencil, Phone, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, MapPin, Pencil, Phone, Plus } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { fieldText, internalHref, mediaPath, type Section } from "../cms";
 import { CmsPicture } from "../components/cms-image";
 import { EditField, InlineText, useInlineCms } from "../components/inline-cms";
+import { skLocations, telHref } from "./sk-data";
 
 /** Plain-text CMS body → paragraphs; lines starting with "- " become a list. */
 export function RichText({ text }: { text?: string }) {
@@ -27,6 +29,29 @@ export function SkImage({ field, src, alt, priority = false, sizes = "(max-width
   return <img src={src} srcSet={/^\/sk\/[^/]+\.webp$/.test(src) ? `${small} 960w, ${src} 2000w` : undefined} sizes={sizes} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />;
 }
 
+/** Section link: internal route, or an external page / phone / e-mail link kept from the old site. */
+const outside = (href?: string) => !!href && /^(https:\/\/|tel:\+?\d|mailto:)/.test(href);
+function SectionLink({ cta }: { cta?: { label: string; href: string } }) {
+  if (!cta?.label) return null;
+  if (outside(cta.href)) return <p><a className="sk-link" href={cta.href} {...(cta.href.startsWith("https:") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{cta.label}<ArrowUpRight size={16} aria-hidden="true" /></a></p>;
+  const href = internalHref(cta.href, "");
+  return href ? <p><Link className="sk-link" href={href}>{cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p> : null;
+}
+
+/** Contact cards for every branch (address, phone, page) where the old site listed them. */
+function BranchCards() {
+  const locale = usePathname()?.split("/")[1] || "nl";
+  const more = ({ nl: "Bekijk deze vestiging", en: "View this location", de: "Standort ansehen", fr: "Voir cette agence" } as Record<string, string>)[locale] ?? "Bekijk deze vestiging";
+  return <ul className="sk-branch-cards">{skLocations.map(item => <li key={item.slug} className="sk-card">
+    <h3 className="sk-h3">{item.name}</h3>
+    <p className="sk-muted"><MapPin size={14} aria-hidden="true" /> {[item.street, [item.postcode, item.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</p>
+    {item.phone && <p><a href={telHref(item.phone)}><Phone size={14} aria-hidden="true" /> {item.phone}</a></p>}
+    <p><Link className="sk-link" href={`/${locale}/vestigingen/${item.slug}`}>{more}<ArrowRight size={16} aria-hidden="true" /></Link></p>
+  </li>)}</ul>;
+}
+
+const badgeText: Record<string, string> = { nl: "Erkend jacht- en scheepsmakelaar", en: "Qualified yacht & ship broker", de: "Anerkannter Yacht- und Schiffsmakler", fr: "Courtier agréé en yachts et navires" };
+
 /** Editors open the section list from any block. */
 function SectionPencil({ label }: { label: string }) {
   const { editing, open } = useInlineCms();
@@ -40,11 +65,12 @@ export type PageHeroProps = { crumbs: Crumb[]; eyebrow: string; title: string; i
 /** Interior split hero: text + CTA + phone on the left, editable photo on the right. */
 export function SkPageHero({ crumbs, eyebrow, title, intro, image, imageAlt, action, secondary, phone, children }: PageHeroProps) {
   const { snapshot } = useInlineCms();
+  const lang = usePathname()?.split("/")[1] ?? "nl";
   const href = action ? internalHref(fieldText(snapshot?.fields, "cta.href"), action.href) : undefined;
   return <div className="sk-hero-frame"><section className="sk-page-hero" data-sk-hero>
     <div className="sk-page-hero-media"><SkImage field="hero.image" src={image ?? "/sk/hero-blue.webp"} alt={imageAlt} priority sizes="100vw" /><EditField name="hero.image" label="Hoofdfoto" /></div>
     <div className="sk-page-hero-content">
-      <nav aria-label="Kruimelpad"><ol className="sk-crumbs">{crumbs.map((crumb, i) => <li key={i}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}</li>)}</ol></nav>
+      <nav aria-label={({ en: "Breadcrumb", de: "Brotkrumen", fr: "Fil d’Ariane" } as Record<string, string>)[lang] ?? "Kruimelpad"}><ol className="sk-crumbs">{crumbs.map((crumb, i) => <li key={i}>{crumb.href ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}</li>)}</ol></nav>
       <div className="sk-page-hero-grid">
         <div>
           <p className="sk-hero-tag">{eyebrow} /</p>
@@ -57,7 +83,7 @@ export function SkPageHero({ crumbs, eyebrow, title, intro, image, imageAlt, act
             {action && <EditField name="cta.label" label="Hoofdknop" />}
             {secondary && <Link className="sk-btn sk-btn-glass" href={secondary.href}>{secondary.label}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>}
-          {phone && <a className="sk-phone-cta" href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><span><Phone size={17} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
+          {phone && <a className="sk-phone-cta" href={telHref(phone.number)}><span><Phone size={17} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
           {children}
         </div>
       </div>
@@ -72,10 +98,12 @@ export function SkPageHero({ crumbs, eyebrow, title, intro, image, imageAlt, act
  */
 export function SkSections({ defaults, images = {}, phone }: { defaults: Section[]; images?: Record<string, string>; phone?: { label: string; number: string } }) {
   const { snapshot } = useInlineCms();
+  const lang = usePathname()?.split("/")[1] ?? "nl";
   const sections = Array.isArray(snapshot?.fields.sections) && snapshot.fields.sections.length ? snapshot.fields.sections : defaults;
   let photo = 0;
   return <div className="sk-blocks">
     {sections.map(section => {
+      if (section.type !== "cta" && !section.body?.trim() && !section.items?.length && !section.cta?.label && !images[section.id] && !section.image_id && !section.id.startsWith("branches") && !section.id.startsWith("members")) return null;
       const head = <><h2 className="sk-h2">{section.title}<SectionPencil label="Secties bewerken" /></h2></>;
       if (section.id.startsWith("faq") ) return <section key={section.id} className="sk-wrap sk-text-row">
         <div className="sk-text-head">{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div>
@@ -84,10 +112,12 @@ export function SkSections({ defaults, images = {}, phone }: { defaults: Section
       if (section.id.startsWith("cards") || (section.type === "steps" && !section.id.startsWith("steps"))) return <section key={section.id} className="sk-wrap">
         <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
         <div className="sk-cards3">{section.items?.map((item, i) => <article key={i} className="sk-card"><span className="sk-card-icon"><Check size={22} aria-hidden="true" /></span><h3 className="sk-h3">{item.title}</h3><div className="sk-prose" style={{ fontSize: 16 }}><RichText text={item.body} /></div></article>)}</div>
+        <SectionLink cta={section.cta} />
       </section>;
       if (section.type === "steps") return <section key={section.id} className="sk-wrap">
         <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
-        <ol className="sk-steps" style={{ ["--n" as string]: Math.min(4, section.items?.length ?? 4) }}>{section.items?.map((item, i) => <li key={i}><h3 className="sk-h3">{item.title}</h3><p>{item.body}</p></li>)}</ol>
+        <ol className="sk-steps" style={{ ["--n" as string]: Math.min(4, section.items?.length ?? 4) }}>{section.items?.map((item, i) => <li key={i}><h3 className="sk-h3">{item.title}</h3>{item.body && <p>{item.body}</p>}</li>)}</ol>
+        <SectionLink cta={section.cta} />
       </section>;
       if (section.type === "cta") {
         const href = section.cta && internalHref(section.cta.href, "");
@@ -96,19 +126,23 @@ export function SkSections({ defaults, images = {}, phone }: { defaults: Section
           <div><h2 className="sk-h2">{section.title}<SectionPencil label="Secties bewerken" /></h2>{section.body && <div className="sk-prose" style={{ color: "#c3d2e4" }}><RichText text={section.body} /></div>}</div>
           <div className="sk-cta-side">
             {href && <Link className="sk-btn sk-btn-red" href={href}>{section.cta?.label}<ArrowRight size={17} aria-hidden="true" /></Link>}
-            {phone && <a className="sk-phone-cta" href={`tel:${phone.number.replace(/[^+\d]/g, "")}`}><span><Phone size={18} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
+            {phone && <a className="sk-phone-cta" href={telHref(phone.number)}><span><Phone size={18} aria-hidden="true" /></span><span><small>{phone.label}</small><strong>{phone.number}</strong></span></a>}
           </div>
         </div></section>;
       }
+      if (section.id.startsWith("branches")) return <section key={section.id} className="sk-wrap">
+        <div className="sk-head"><div>{head}{section.body && <div className="sk-lead"><RichText text={section.body} /></div>}</div></div>
+        <BranchCards />
+      </section>;
       if (section.id.startsWith("members")) return <section key={section.id} className="sk-wrap sk-text-row">
         <div className="sk-text-head">{head}</div>
         <div>
           <div className="sk-prose"><RichText text={section.body} /></div>
           <ul className="sk-badges" aria-label="HISWA · NBMS">
-            <li><img src="/sk/hiswa.png" alt="HISWA" width={155} height={90} /><span><strong>HISWA</strong>Qualified yacht & ship broker</span></li>
+            <li><img src="/sk/hiswa.png" alt="HISWA" width={155} height={90} /><span><strong>HISWA</strong>{badgeText[lang] ?? badgeText.nl}</span></li>
             <li><img src="/sk/nbms.png" alt="NBMS" width={212} height={65} /><span><strong>NBMS</strong>Nederlandse Bond van Makelaars in Schepen</span></li>
           </ul>
-          {section.cta && internalHref(section.cta.href, "") && <p style={{ marginTop: 20 }}><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}
+          <div style={{ marginTop: 20 }}><SectionLink cta={section.cta} /></div>
         </div>
       </section>;
       const image = images[section.id];
@@ -117,12 +151,12 @@ export function SkSections({ defaults, images = {}, phone }: { defaults: Section
         const reversed = photo++ % 2 === 1;
         return <section key={section.id} className={`sk-wrap sk-split${reversed ? " is-reversed" : ""}`}>
           <div className="sk-split-media"><SkImage field={`sections.${section.id}.image`} src={image} alt={section.title} /></div>
-          <div className="sk-prose">{head}<RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
+          <div className="sk-prose">{head}<RichText text={section.body} /><SectionLink cta={section.cta} /></div>
         </section>;
       }
       return <section key={section.id} className="sk-wrap sk-text-row">
         <div className="sk-text-head">{head}</div>
-        <div className="sk-prose"><RichText text={section.body} />{section.cta && internalHref(section.cta.href, "") && <p><Link className="sk-link" href={internalHref(section.cta.href, "/")}>{section.cta.label}<ArrowRight size={16} aria-hidden="true" /></Link></p>}</div>
+        <div className="sk-prose"><RichText text={section.body} /><SectionLink cta={section.cta} /></div>
       </section>;
     })}
   </div>;

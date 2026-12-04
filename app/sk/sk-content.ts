@@ -97,25 +97,25 @@ export function toSections(page: Pick<SkPageData, "sections" | "faq">, locale: L
   for (const item of page.sections) {
     const title = t(locale, item.title);
     const body = paragraphs(item, locale);
+    const link = item.cta?.href ? { label: t(locale, item.cta.label), href: localHref(item.cta.href, locale) } : undefined;
+    const cta = link && (link.href.startsWith("/") || /^(https:|tel:|mailto:)/.test(link.href)) ? { cta: link } : {};
     if (item.cards?.length) {
-      sections.push({ id: `cards-${item.id}`, type: "steps", title, body, items: item.cards.slice(0, 10).map(card => ({ title: t(locale, card.title), body: [t(locale, card.body), card.url ? card.url : ""].filter(Boolean).join("\n\n") })) });
+      sections.push({ id: `cards-${item.id}`, type: "steps", title, body, items: item.cards.slice(0, 10).map(card => ({ title: t(locale, card.title), body: [t(locale, card.body), card.url ? card.url : ""].filter(Boolean).join("\n\n") })), ...cta });
       continue;
     }
     if (item.ordered && item.bullets?.length) {
-      sections.push({ id: `steps-${item.id}`, type: "steps", title, body: item.body.map(b => t(locale, b)).join("\n\n"), items: item.bullets.slice(0, 10).map(b => { const [head, ...rest] = t(locale, b).split(/ [–-] |: /); return { title: head, body: rest.join(" – ") }; }) });
+      sections.push({ id: `steps-${item.id}`, type: "steps", title, body: item.body.map(b => t(locale, b)).join("\n\n"), items: item.bullets.slice(0, 10).map(b => { const [head, ...rest] = t(locale, b).trim().split(/\s*\n\s*| [–—-] |: /); return { title: head, body: rest.join(" – ").trim() }; }), ...cta });
       continue;
     }
     // Membership sections show the HISWA/NBMS badges instead of a blown-up logo as photo.
     if (item.image && /logo-nbms|svc-hiswa/.test(item.image)) {
-      const cta = item.cta?.href ? { label: t(locale, item.cta.label), href: localHref(item.cta.href, locale) } : undefined;
-      sections.push({ id: `members-${item.id}`, type: "text", title, body, ...(cta && cta.href.startsWith("/") ? { cta } : {}) });
+      sections.push({ id: `members-${item.id}`, type: "text", title, body, ...cta });
       continue;
     }
     const image = fixImage(item.image);
-    const cta = item.cta?.href ? { label: t(locale, item.cta.label), href: localHref(item.cta.href, locale) } : undefined;
     if (image) images[item.id] = image;
     if (!title && !body) continue;
-    sections.push({ id: item.id, type: image ? "image_text" : "text", title, body, ...(cta && cta.href.startsWith("/") ? { cta } : {}) });
+    sections.push({ id: item.id, type: image ? "image_text" : "text", title, body, ...cta });
   }
   if (page.faq.length) sections.push({ id: "faq", type: "steps", title: extra.faqTitle ?? "FAQ", items: page.faq.slice(0, 10).map(item => ({ title: t(locale, item.q), body: t(locale, item.a) })) });
   if (extra.cta) sections.push({ id: "cta", type: "cta", title: extra.cta.title, body: extra.cta.body, cta: { label: extra.cta.label, href: extra.cta.href } });

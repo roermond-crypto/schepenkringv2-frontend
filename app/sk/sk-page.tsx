@@ -21,6 +21,7 @@ export const skCopy = {
 
 /** Which menu a page belongs to (eyebrow, crumbs and related links). */
 function groupOf(key: string) {
+  if (/^(nieuws|blog)\//.test(key)) return undefined;
   if (key.startsWith("services")) return skNav.services;
   if (key.startsWith("boot-kopen")) return skNav.buy;
   if (key.includes("verkopen") || key === "taxatie") return skNav.sell;
