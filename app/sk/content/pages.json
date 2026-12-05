@@ -911,8 +911,24 @@
      "de": "Formular Bootsverkauf",
      "fr": "Formulaire de vente"
     },
-    "body": [],
-    "image": "/sk/site/page-verkoop-uw-boot.webp"
+    "body": [
+     {
+      "nl": "Meld uw boot online aan met het bootverkoopformulier: in een paar minuten vult u de gegevens en foto’s van uw boot in. Een makelaar van de vestiging bij u in de buurt neemt daarna contact met u op.",
+      "en": "Register your boat online with the boat sale form: in a few minutes you enter your boat’s details and photos. A broker from the branch near you will then contact you.",
+      "de": "Melden Sie Ihr Boot online mit dem Bootsverkaufsformular an: In wenigen Minuten geben Sie die Daten und Fotos Ihres Bootes ein. Anschließend meldet sich ein Makler des Standorts in Ihrer Nähe bei Ihnen.",
+      "fr": "Inscrivez votre bateau en ligne avec le formulaire de vente : en quelques minutes, vous saisissez les données et les photos de votre bateau. Un courtier de l’agence la plus proche vous contacte ensuite."
+     }
+    ],
+    "image": "/sk/site/page-verkoop-uw-boot.webp",
+    "cta": {
+     "label": {
+      "nl": "Meld uw boot aan",
+      "en": "Register your boat",
+      "de": "Boot anmelden",
+      "fr": "Inscrire mon bateau"
+     },
+     "href": "/verkopen/start"
+    }
    },
    {
     "id": "success",
@@ -1645,7 +1661,23 @@
      "de": "Kontakt mit Schepenkring",
      "fr": "Contactez Schepenkring"
     },
-    "body": []
+    "body": [
+     {
+      "nl": "Vul nu (geheel vrijblijvend) het aanmeldformulier in en een van de Schepenkring-vestigingen bij u in de buurt neemt contact met u op voor een afspraak of, als u dat wenst, voor meer informatie.",
+      "en": "Fill in the registration form now (without obligation) and a Schepenkring branch near you will contact you to make an appointment or, if you prefer, to send you more information.",
+      "de": "Füllen Sie jetzt (ganz unverbindlich) das Anmeldeformular aus – ein Schepenkring-Standort in Ihrer Nähe meldet sich für einen Termin oder, wenn Sie möchten, mit weiteren Informationen.",
+      "fr": "Remplissez dès maintenant (sans engagement) le formulaire d’inscription : une agence Schepenkring proche de chez vous vous contactera pour un rendez-vous ou, si vous le souhaitez, pour plus d’informations."
+     }
+    ],
+    "cta": {
+     "label": {
+      "nl": "Meld uw boot aan",
+      "en": "Register your boat",
+      "de": "Boot anmelden",
+      "fr": "Inscrire mon bateau"
+     },
+     "href": "/verkopen/start"
+    }
    },
    {
     "id": "branches",
@@ -2011,10 +2043,10 @@
        "fr": "Jachthaven Delta Marina, Kortgene"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "Veerdam 3, 4484 NV Kortgene · Tel. +31 (0)113 307178",
+       "en": "Veerdam 3, 4484 NV Kortgene · Tel. +31 (0)113 307178",
+       "de": "Veerdam 3, 4484 NV Kortgene · Tel. +31 (0)113 307178",
+       "fr": "Veerdam 3, 4484 NV Kortgene · Tel. +31 (0)113 307178"
       },
       "url": null,
       "href": null
@@ -2027,10 +2059,10 @@
        "fr": "Jachthaven IJsseldelta Marina, Hattem"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "Geldersedijk 20, 8051 ER Hattem · Tel. +31 (0)6 11395929",
+       "en": "Geldersedijk 20, 8051 ER Hattem · Tel. +31 (0)6 11395929",
+       "de": "Geldersedijk 20, 8051 ER Hattem · Tel. +31 (0)6 11395929",
+       "fr": "Geldersedijk 20, 8051 ER Hattem · Tel. +31 (0)6 11395929"
       },
       "url": null,
       "href": null
@@ -2043,10 +2075,10 @@
        "fr": "Jachthaven 't Eiland, Lathum"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "De Muggenwaard 18, 6988 BX Lathum · Tel. +31 (0)313 631620",
+       "en": "De Muggenwaard 18, 6988 BX Lathum · Tel. +31 (0)313 631620",
+       "de": "De Muggenwaard 18, 6988 BX Lathum · Tel. +31 (0)313 631620",
+       "fr": "De Muggenwaard 18, 6988 BX Lathum · Tel. +31 (0)313 631620"
       },
       "url": null,
       "href": null
@@ -2059,10 +2091,10 @@
        "fr": "Jachthaven Flevostrand, Biddinghuizen"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "Strandweg 1, 8256 RZ Biddinghuizen · Tel. +31 (0)6 53407245",
+       "en": "Strandweg 1, 8256 RZ Biddinghuizen · Tel. +31 (0)6 53407245",
+       "de": "Strandweg 1, 8256 RZ Biddinghuizen · Tel. +31 (0)6 53407245",
+       "fr": "Strandweg 1, 8256 RZ Biddinghuizen · Tel. +31 (0)6 53407245"
       },
       "url": null,
       "href": null
@@ -2075,10 +2107,10 @@
        "fr": "Jachthaven DEKO Marina, Lelystad"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "Parkhaven 3, 8242 PE Lelystad · Tel. +31 (0)320 269000",
+       "en": "Parkhaven 3, 8242 PE Lelystad · Tel. +31 (0)320 269000",
+       "de": "Parkhaven 3, 8242 PE Lelystad · Tel. +31 (0)320 269000",
+       "fr": "Parkhaven 3, 8242 PE Lelystad · Tel. +31 (0)320 269000"
       },
       "url": null,
       "href": null
@@ -2091,10 +2123,10 @@
        "fr": "Krekelberg Nautic, Herten (Roermond)"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "Hertenerweg 2, 6049 AA Herten · Tel. +31 (0)475 315661",
+       "en": "Hertenerweg 2, 6049 AA Herten · Tel. +31 (0)475 315661",
+       "de": "Hertenerweg 2, 6049 AA Herten · Tel. +31 (0)475 315661",
+       "fr": "Hertenerweg 2, 6049 AA Herten · Tel. +31 (0)475 315661"
       },
       "url": null,
       "href": null
@@ -2107,10 +2139,10 @@
        "fr": "Jachthaven Heeg (Ottenhome)"
       },
       "body": {
-       "nl": "",
-       "en": "",
-       "de": "",
-       "fr": ""
+       "nl": "Draei 3, 8621 CZ Heeg · Tel. +31 (0)515 442898",
+       "en": "Draei 3, 8621 CZ Heeg · Tel. +31 (0)515 442898",
+       "de": "Draei 3, 8621 CZ Heeg · Tel. +31 (0)515 442898",
+       "fr": "Draei 3, 8621 CZ Heeg · Tel. +31 (0)515 442898"
       },
       "url": null,
       "href": null
@@ -2483,25 +2515,7 @@
    "fr": "Pour toute question ou remarque, contactez les courtiers Schepenkring via ce formulaire. Vous pouvez aussi écrire à info@schepenkring.nl ou appeler directement l'une de nos agences. Nous vous répondrons au plus vite."
   },
   "image": null,
-  "sections": [
-   {
-    "id": "branches",
-    "title": {
-     "nl": "Direct contact met een vestiging",
-     "en": "Contact a branch directly",
-     "de": "Direkter Kontakt zu einem Standort",
-     "fr": "Contactez directement une agence"
-    },
-    "body": [
-     {
-      "nl": "Kies een vestiging om de contactgegevens te bekijken.",
-      "en": "Choose a branch to see its contact details.",
-      "de": "Wählen Sie einen Standort, um die Kontaktdaten zu sehen.",
-      "fr": "Choisissez une agence pour voir ses coordonnées."
-     }
-    ]
-   }
-  ],
+  "sections": [],
   "faq": [],
   "forms": [
    "forms.contact_form"

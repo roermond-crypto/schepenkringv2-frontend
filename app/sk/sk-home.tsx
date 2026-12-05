@@ -1,6 +1,8 @@
 import { Anchor, ArrowUpRight, MapPin } from "lucide-react";
 import Link from "next/link";
 import { publishedPage } from "../cms-public";
+import type { Snapshot } from "../cms";
+import { home as platformHome, tx } from "../public-content";
 import { contentLocale, intlLocale, type Locale } from "../i18n";
 import { EditField, InlineCms, InlineSections, InlineText } from "../components/inline-cms";
 import { publicYachtData } from "../marketplace-public";
@@ -29,13 +31,28 @@ const serviceImages: Record<string, string> = {
 
 type FacetsWithStats = Facets & { total?: number };
 
+/** Search types when the live facets are unavailable (the catalogue's own vessel types, without counts). */
+const vesselTypes = ["motor_yacht", "sailing_yacht", "sloop", "tender", "rib", "catamaran", "barge"];
+
+/**
+ * The home page path is shared with the NauticSecure platform. Its default hero copy ("Koop en verkoop je boot met" +
+ * a separately styled accent word) reads as a cut-off heading here, so those default texts fall back to Schepenkring's own.
+ */
+const platformDefaults = new Set([...Object.values(platformHome.title), ...Object.values(platformHome.description)].map(text => tx("nl", { nl: text, en: text, de: text, fr: text })));
+function skPublished(snapshot?: Snapshot): Snapshot | undefined {
+  if (!snapshot) return snapshot;
+  const fields = Object.fromEntries(Object.entries(snapshot.fields).filter(([key, value]) => !(key.startsWith("hero.") && typeof value === "string" && platformDefaults.has(value.trim()))));
+  return { ...snapshot, fields };
+}
+
 export async function SkHome({ locale }: { locale: Locale }) {
   const c = copy[locale];
-  const [published, list, facetRead] = await Promise.all([
+  const [platformPage, list, facetRead] = await Promise.all([
     publishedPage("/" + locale, locale),
     publicYachtData<ListingCard[]>("?sort=newest"),
     publicYachtData<FacetsWithStats>("/filters"),
   ]);
+  const published = skPublished(platformPage);
   const listings = (list.payload?.data ?? []).slice(0, 8);
   const facets = facetRead.payload?.data;
   const total = facets?.total ?? listings.length;
@@ -75,15 +92,15 @@ export async function SkHome({ locale }: { locale: Locale }) {
               <Link href={local("/taxatie")}>{tr(locale, { nl: "Taxatie", en: "Valuation", de: "Wertgutachten", fr: "Estimation" })}<i aria-hidden="true" /></Link>
               <Link href={local("/vestigingen")}>{tr(locale, { nl: "Verkoophavens", en: "Sales harbours", de: "Verkaufshäfen", fr: "Ports de vente" })}<i aria-hidden="true" /></Link>
             </nav>
-            <div className="sk-hero-proof">
-              <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={item.card} alt="" />)}</div>
-              <strong>{locale === "en" ? fact("12.000+")?.value_en : fact("12.000+")?.value}</strong>
-              <span>{c.sold}</span>
-            </div>
           </div>
           <div className="sk-search">
-            <SkHomeSearch locale={locale} total={total} types={(facets?.vessel_type ?? []).map(item => ({ value: item.value, label: vesselName(item.value, locale), count: item.count }))}
+            <SkHomeSearch locale={locale} total={total} types={facets?.vessel_type?.length ? facets.vessel_type.map(item => ({ value: item.value, label: vesselName(item.value, locale), count: item.count })) : vesselTypes.map(value => ({ value, label: vesselName(value, locale) }))}
               makes={(facets?.make ?? []).map(item => item.value)} places={(facets?.location ?? []).map(item => item.value)} />
+          </div>
+          <div className="sk-hero-proof">
+            <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={item.card} alt="" />)}</div>
+            <strong>{locale === "en" ? fact("12.000+")?.value_en : fact("12.000+")?.value}</strong>
+            <span>{c.sold}</span>
           </div>
         </section>
       </div>
@@ -139,7 +156,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
       <section className="sk-section sk-white" aria-labelledby="sk-svc">
         <div className="sk-wrap sk-svc-grid">
           <div>
-            <p className="sk-label">Services</p>
+            <p className="sk-label">{tr(locale, skNav.services.label)}</p>
             <h2 id="sk-svc" className="sk-h2">{c.svcTitle}</h2>
             <p className="sk-lead">{c.svcLead}</p>
             <SkAccordion items={services} more={c.view} />

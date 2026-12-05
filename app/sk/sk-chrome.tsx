@@ -9,7 +9,7 @@ import { LanguagePicker } from "../components/language-picker";
 import { usePublicBrand, usePublicSession } from "../components/public-site-chrome";
 import { PublicAssistant } from "../components/public-assistant";
 import { skNav, skNavCopy, tr, type NavGroup } from "./sk-nav";
-import { skBrand, skLocations, skFooterCopy } from "./sk-data";
+import { skBrand, skLocations, skFooterCopy, telHref } from "./sk-data";
 import "./sk.css";
 
 const icons = { search: Search, anchor: Anchor, shield: Shield, file: FileText, handshake: Handshake, ship: Ship, sail: Sailboat, scale: Scale, upload: Upload, truck: Truck, waves: Waves } as const;
@@ -25,7 +25,7 @@ export function MiniNetherlands({ active }: { active?: string }) {
   // Rough bounding box of the Netherlands; coordinates come from the branch data.
   const x = (lng: number) => ((lng - 3.3) / (7.3 - 3.3)) * 200;
   const y = (lat: number) => ((53.6 - lat) / (53.6 - 50.7)) * 230;
-  return <svg className="sk-mini-nl" viewBox="0 0 200 230" role="img" aria-label="Kaart">
+  return <svg className="sk-mini-nl" viewBox="0 0 200 230" role="img" aria-label={skLocations.map(item => item.short).join(", ")}>
     <path d="M60 205l-18-8-14-22 6-18-20-14 4-22 22-6 8-26 16-14 6-24 22-10 8-20 30-8 30 6 22 14-2 22 8 18-12 14 10 18-14 14 4 24-18 6-10 20 6 18-14 16 4 24-16 10-14-8-6-20-20-4z" fill="#e6f0f8" stroke="#bcd3e8" strokeWidth="1.5" />
     {skLocations.filter(item => item.lat && item.lng).map(item => <g key={item.slug}>
       <circle cx={x(item.lng!)} cy={y(item.lat!)} r={item.slug === active ? 7 : 5} fill={item.slug === active ? "#e0332d" : "#0e2240"} stroke="#fff" strokeWidth="2" />
@@ -65,7 +65,6 @@ function LocationsMega({ locale, close }: { locale: Locale; close: () => void })
   </div>;
 }
 
-const heroPages = /^\/(nl|en|de|fr)(?:\/(?:boot-kopen|boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|verkochte-boten|services|vestigingen|contact)(?:\/[a-z-]+)*|\/yachts)?\/?$/;
 
 export function SkHeader() {
   const locale = useLocale();
@@ -74,7 +73,7 @@ export function SkHeader() {
   const t = skNavCopy[locale];
   const [scrolled, setScrolled] = useState(false);
   // Pages that open with a rounded photo hero: the header floats transparently on top of it.
-  const overlay = heroPages.test(pathname);
+  // One header style everywhere: the white bar sits above the hero, never on top of the photo.
   const [open, setOpen] = useState<string>();
   const [closed, setClosed] = useState<string>();
   const [drawer, setDrawer] = useState(false);
@@ -108,10 +107,10 @@ export function SkHeader() {
   </div>;
   return <>
     <a className="skip-link" href="#inhoud">{t.skip}</a>
-    <header className={`sk sk-header${overlay ? " is-overlay" : ""}${scrolled ? " is-scrolled" : ""}`} id="boven">
+    <header className={`sk sk-header${scrolled ? " is-scrolled" : ""}`} id="boven">
       <div className="sk-header-bar">
         <Link className="sk-logo" href={`/${locale}`} aria-label={`${skBrand.name}, ${t.home}`}><img className="sk-logo-dark" src="/sk/logo@3x.png" alt={skBrand.name} width={233} height={110} /><img className="sk-logo-light" src="/sk/logo-light.png" alt="" aria-hidden="true" width={233} height={110} /></Link>
-        <nav className="sk-nav" aria-label="Hoofdmenu" ref={nav}>
+        <nav className="sk-nav" aria-label={tr(locale, { nl: "Hoofdmenu", en: "Main menu", de: "Hauptmenü", fr: "Menu principal" })} ref={nav}>
           <Link href={local("/yachts")} aria-current={isActive("/yachts") ? "page" : undefined}>{t.offer}</Link>
           {groups.map(item)}
           <div className={`sk-nav-item${open === "locations" ? " is-open" : ""}${closed === "locations" ? " is-closed" : ""}${isActive("/vestigingen") ? " is-active" : ""}`} onMouseLeave={() => setClosed(undefined)}>
@@ -194,7 +193,7 @@ export function SkFooter() {
       <div className="sk-footer-grid">
         <div className="sk-footer-cell">
           <h2>{c.call}</h2>
-          <a className="sk-footer-big" href={`tel:${skBrand.phone.replace(/[^+\d]/g, "")}`}>{skBrand.phone}</a>
+          <a className="sk-footer-big" href={telHref(skBrand.phone)}>{skBrand.phone}</a>
           <h2>{c.mail}</h2>
           <a className="sk-footer-big" href={`mailto:${skBrand.email}`}>{skBrand.email}</a>
           <Link className="sk-footer-more" href={local("/contact/openingstijden")}>{c.hours}<ArrowUpRight size={14} aria-hidden="true" /></Link>
@@ -206,8 +205,8 @@ export function SkFooter() {
           {(skBrand.facebook || skBrand.youtube) && <div className="sk-social"><span>{c.follow}</span>{skBrand.facebook && <a href={skBrand.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}{skBrand.youtube && <a href={skBrand.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>}</div>}
         </div>
         <div className="sk-footer-cell sk-footer-links">
-          <nav aria-label="Services">
-            <h2>Services</h2>
+          <nav aria-label={tr(locale, skNav.services.label)}>
+            <h2>{tr(locale, skNav.services.label)}</h2>
             {skNav.services.links.map(link => <Link key={link.href} href={local(link.href)}>{tr(locale, link.label)}</Link>)}
           </nav>
           <nav aria-label={c.company}>
@@ -227,7 +226,7 @@ export function SkFooter() {
         </nav>
       </div>
       <div className="sk-footer-bottom">
-        <nav aria-label={f.legal}><Link href={local("/legal/privacy-policy")}>{f.privacy}</Link><Link href={local("/legal/cookie-policy")}>{f.cookies}</Link></nav>
+        <nav aria-label={f.legal}><Link href={local("/privacy-cookies")}>{f.privacy}</Link><Link href={local("/cookie-policy-eu")}>{f.cookies}</Link></nav>
         <small>© {new Date().getFullYear()} {skBrand.name} · {f.rights}</small>
         <nav aria-label={f.legal}><Link href={local("/legal/terms-of-service")}>{f.terms}</Link><a href="#boven">{t.top} <ArrowUp size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a></nav>
       </div>

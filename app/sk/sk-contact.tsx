@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Locale } from "../i18n";
 import { SkContactForm } from "./sk-contact-form";
 import { skBranches, t } from "./sk-content";
-import { skBrand } from "./sk-data";
+import { skBrand, telHref } from "./sk-data";
 import { SkContentPage } from "./sk-page";
 
 const copy = {
@@ -21,7 +21,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
     <div>
       <div className="sk-info" style={{ marginBottom: 24 }}>
         <strong className="sk-h3">{c.general}</strong>
-        <a className="sk-link" href={`tel:${skBrand.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} aria-hidden="true" />{skBrand.phone}</a>
+        <a className="sk-link" href={telHref(skBrand.phone)}><Phone size={16} aria-hidden="true" />{skBrand.phone}</a>
         <a className="sk-link" href={`mailto:${skBrand.email}`}><Mail size={16} aria-hidden="true" />{skBrand.email}</a>
       </div>
       <h2 className="sk-h3" style={{ marginBottom: 14 }}>{c.branches}</h2>
