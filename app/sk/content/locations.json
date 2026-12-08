@@ -14,7 +14,7 @@
   "since": "1988",
   "lat": 52.5326309,
   "lng": 5.441987,
-  "route": "https://www.google.nl/maps/dir//Parkhaven+3,+8242+PE+Lelystad/",
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Parkhaven%203%2C%208242%20PE%20Lelystad",
   "hours": {
    "nl": "Maandag t/m zaterdag 9.00–17.00 uur. Zondag en woensdag gesloten.",
    "en": "Monday to Saturday 9:00–17:00. Closed on Sunday and Wednesday.",
@@ -170,7 +170,7 @@
   "since": null,
   "lat": 51.9891316,
   "lng": 6.0503508,
-  "route": "https://www.google.nl/maps/dir//Schepenkring,+De+Muggenwaard+16,+6988+BX+Lathum/",
+  "route": "https://www.google.com/maps/dir/?api=1&destination=De%20Muggenwaard%2016%2C%206988%20BX%20Lathum",
   "hours": {
    "nl": "Maandag t/m zaterdag 9.00–17.00 uur. Zondag op afspraak. Woensdag gesloten.",
    "en": "Monday to Saturday 9:00–17:00. Sunday by appointment. Closed on Wednesday.",
@@ -316,7 +316,7 @@
   "since": null,
   "lat": 51.1862018,
   "lng": 5.9706799,
-  "route": "https://www.google.nl/maps/dir//Schepenkring+Krekelberg+Nautic,+Hertenerweg+2,+6049+AA+Herten/",
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Hertenerweg%202%2C%206049%20AA%20Herten",
   "hours": {
    "nl": "Maandag t/m zondag 10.00–17.00 uur. Woensdag gesloten.",
    "en": "Monday to Sunday 10:00–17:00. Closed on Wednesday.",
@@ -483,12 +483,12 @@
   "since": "2010",
   "lat": 51.5528832,
   "lng": 3.8097001,
-  "route": "https://www.google.nl/maps/dir//Jachtmakelaardij+Schepenkring+Delta+Marina+Kortgene,+Veerdam+3,+4484+NV+Kortgene/",
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Veerdam%203%2C%204484%20NV%20Kortgene",
   "hours": {
-   "nl": "Dinsdag t/m zaterdag 9.00–17.00 uur. Zondag en maandag gesloten. Openingstijden kunnen in de wintermaanden afwijken.",
-   "en": "Tuesday to Saturday 9:00–17:00. Closed on Sunday and Monday. Hours may differ in winter.",
-   "de": "Dienstag bis Samstag 9:00–17:00 Uhr. Sonntag und Montag geschlossen. Im Winter können die Zeiten abweichen.",
-   "fr": "Du mardi au samedi de 9 h à 17 h. Fermé le dimanche et le lundi. Horaires différents possibles en hiver."
+   "nl": "Dinsdag t/m zaterdag 9.00–17.00 uur. November t/m februari: zaterdag 10.00–15.00 uur. Zondag en maandag gesloten.",
+   "en": "Tuesday to Saturday 9:00–17:00. November to February: Saturday 10:00–15:00. Closed on Sunday and Monday.",
+   "de": "Dienstag bis Samstag 9:00–17:00 Uhr. November bis Februar: Samstag 10:00–15:00 Uhr. Sonntag und Montag geschlossen.",
+   "fr": "Du mardi au samedi de 9 h à 17 h. De novembre à février : samedi de 10 h à 15 h. Fermé le dimanche et le lundi."
   },
   "hoursTable": {
    "mon": null,
@@ -629,14 +629,27 @@
   "postcode": "8256 RZ",
   "city": "Biddinghuizen",
   "province": "Flevoland",
-  "phone": "+31 (0)320 322199",
+  "phone": "+31 (0)320 322 199",
   "email": "randmeren@schepenkring.nl",
   "since": null,
   "lat": 52.3844569,
   "lng": 5.6278032,
-  "route": "https://www.google.nl/maps/dir//Schepenkring+Jachtmakelaardij+Sier-Randmeren,+Strandweg+1,+8256+RZ+Biddinghuizen/",
-  "hours": null,
-  "hoursTable": null,
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Strandweg%201%2C%208256%20RZ%20Biddinghuizen",
+  "hours": {
+   "nl": "April t/m oktober: dinsdag t/m zondag 9.00–17.00 uur, maandag gesloten (behalve in schoolvakanties). Oktober t/m maart: dinsdag t/m zaterdag 10.00–16.00 uur.",
+   "en": "April to October: Tuesday to Sunday 9:00–17:00, closed on Monday (except during school holidays). October to March: Tuesday to Saturday 10:00–16:00.",
+   "de": "April bis Oktober: Dienstag bis Sonntag 9:00–17:00 Uhr, montags geschlossen (außer in den Schulferien). Oktober bis März: Dienstag bis Samstag 10:00–16:00 Uhr.",
+   "fr": "D’avril à octobre : du mardi au dimanche de 9 h à 17 h, fermé le lundi (sauf vacances scolaires). D’octobre à mars : du mardi au samedi de 10 h à 16 h."
+  },
+  "hoursTable": {
+   "mon": null,
+   "tue": "09:00-17:00",
+   "wed": "09:00-17:00",
+   "thu": "09:00-17:00",
+   "fri": "09:00-17:00",
+   "sat": "09:00-17:00",
+   "sun": "09:00-17:00"
+  },
   "description": {
    "nl": "In de Blauwe Vlag-jachthaven van Molecaten Park Flevostrand bij Harderwijk, aan de Randmeren. Gespecialiseerd in zeilboten tot circa 10 meter en motorboten van sloep tot luxe kruiser – en de koffie staat klaar.",
    "en": "Based in the Blue Flag marina of Molecaten Park Flevostrand near Harderwijk, on the Randmeren lakes. Specialised in sailing boats up to about 10 metres and motor boats from sloops to luxury cruisers – and the coffee's on.",
@@ -768,7 +781,7 @@
   "since": "2020",
   "lat": 51.8142837,
   "lng": 4.7245519,
-  "route": "https://www.google.com/maps/dir//Jachthaven+Westergoot+Dordrecht+-+Biesbosch,+Baanhoekweg+1b,+3313+LA+Dordrecht/",
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Baanhoekweg%201b%2C%203313%20LA%20Dordrecht",
   "hours": {
    "nl": "7 dagen per week geopend van 8.30 tot 17.00 uur.",
    "en": "Open 7 days a week from 8:30 to 17:00.",
@@ -883,7 +896,7 @@
   "since": "2025",
   "lat": 52.9768589,
   "lng": 5.6136901,
-  "route": "https://maps.google.com/maps/dir//Ottenhome+Heeg+It+Butlan+2+8621+DV+Heeg/",
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Draei%203%2C%208621%20CZ%20Heeg",
   "hours": {
    "nl": "Maandag t/m zondag 9.00–17.00 uur, vrijdag tot 21.00 uur.",
    "en": "Monday to Sunday 9:00–17:00, Friday until 21:00.",
@@ -1041,7 +1054,7 @@
   "since": "1988",
   "lat": 52.5326309,
   "lng": 5.441987,
-  "route": null,
+  "route": "https://www.google.com/maps/dir/?api=1&destination=Parkhaven%203%2C%208242%20PE%20Lelystad",
   "hours": null,
   "hoursTable": null,
   "description": {

@@ -93,10 +93,10 @@ export const skAll: SkLocation[] = [
   "lng": 3.8097001,
   "card": "/sk/site/loc-kortgene-card.webp",
   "hours": {
-   "nl": "Dinsdag t/m zaterdag 9.00–17.00 uur. Zondag en maandag gesloten. Openingstijden kunnen in de wintermaanden afwijken.",
-   "en": "Tuesday to Saturday 9:00–17:00. Closed on Sunday and Monday. Hours may differ in winter.",
-   "de": "Dienstag bis Samstag 9:00–17:00 Uhr. Sonntag und Montag geschlossen. Im Winter können die Zeiten abweichen.",
-   "fr": "Du mardi au samedi de 9 h à 17 h. Fermé le dimanche et le lundi. Horaires différents possibles en hiver."
+   "nl": "Dinsdag t/m zaterdag 9.00–17.00 uur. November t/m februari: zaterdag 10.00–15.00 uur. Zondag en maandag gesloten.",
+   "en": "Tuesday to Saturday 9:00–17:00. November to February: Saturday 10:00–15:00. Closed on Sunday and Monday.",
+   "de": "Dienstag bis Samstag 9:00–17:00 Uhr. November bis Februar: Samstag 10:00–15:00 Uhr. Sonntag und Montag geschlossen.",
+   "fr": "Du mardi au samedi de 9 h à 17 h. De novembre à février : samedi de 10 h à 15 h. Fermé le dimanche et le lundi."
   }
  },
  {
@@ -108,12 +108,17 @@ export const skAll: SkLocation[] = [
   "street": "Strandweg 1",
   "postcode": "8256 RZ",
   "city": "Biddinghuizen",
-  "phone": "+31 (0)320 322199",
+  "phone": "+31 (0)320 322 199",
   "email": "randmeren@schepenkring.nl",
   "lat": 52.3844569,
   "lng": 5.6278032,
   "card": "/sk/site/loc-randmeren-card.webp",
-  "hours": null
+  "hours": {
+   "nl": "April t/m oktober: dinsdag t/m zondag 9.00–17.00 uur, maandag gesloten (behalve in schoolvakanties). Oktober t/m maart: dinsdag t/m zaterdag 10.00–16.00 uur.",
+   "en": "April to October: Tuesday to Sunday 9:00–17:00, closed on Monday (except during school holidays). October to March: Tuesday to Saturday 10:00–16:00.",
+   "de": "April bis Oktober: Dienstag bis Sonntag 9:00–17:00 Uhr, montags geschlossen (außer in den Schulferien). Oktober bis März: Dienstag bis Samstag 10:00–16:00 Uhr.",
+   "fr": "D’avril à octobre : du mardi au dimanche de 9 h à 17 h, fermé le lundi (sauf vacances scolaires). D’octobre à mars : du mardi au samedi de 10 h à 16 h."
+  }
  },
  {
   "slug": "jachtmakelaardij-dordrecht",
@@ -175,6 +180,9 @@ export const skAll: SkLocation[] = [
  }
 ];
 export const skLocations = skAll.filter(item => item.branch);
+
+/** Dutch notation "+31 (0)320 711340" -> dialable "tel:+31320711340" (the trunk 0 must go after the country code). */
+export const telHref = (phone: string) => "tel:" + phone.replace(/\(0\)/g, "").replace(/[^+\d]/g, "");
 
 export const skFooterCopy = {
   nl: { about: "Schepenkring is een landelijke vereniging van zelfstandige jachtmakelaars met eigen verkoophavens in heel Nederland.", members: "Lidmaatschappen", rights: "Alle rechten voorbehouden", legal: "Juridisch", privacy: "Privacy", terms: "Voorwaarden", cookies: "Cookies" },

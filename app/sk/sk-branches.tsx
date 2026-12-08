@@ -7,19 +7,26 @@ import { contentLocale, type Locale } from "../i18n";
 import { InlineCms } from "../components/inline-cms";
 import { SkPageHero, SkSections } from "./sk-blocks";
 import { SkLocator, type LocatorItem } from "./sk-locator";
+import { SkMap } from "./sk-map";
 import { skBranches, skPages, t, toSections, type SkBranch } from "./sk-content";
-import { skBrand } from "./sk-data";
+import { skBrand, telHref } from "./sk-data";
 import { skCopy } from "./sk-page";
 import "./sk.css";
 
 const copy = {
-  nl: { title: "Vestigingen", map: "Kaart met alle vestigingen", route: "Route", details: "Bekijk vestiging", address: "Adres", phone: "Telefoon", email: "E-mail", hours: "Openingstijden", team: "Uw makelaars", boats: "Boten in deze haven", gallery: "Impressie", association: "Over de vereniging", call: "Bel de vestiging", plan: "Plan uw route", since: "Sinds", all: "Alle vestigingen" },
-  en: { title: "Locations", map: "Map of all locations", route: "Directions", details: "View location", address: "Address", phone: "Phone", email: "Email", hours: "Opening hours", team: "Your brokers", boats: "Boats in this harbour", gallery: "Impressions", association: "About the association", call: "Call this branch", plan: "Plan your route", since: "Since", all: "All locations" },
-  de: { title: "Standorte", map: "Karte aller Standorte", route: "Route", details: "Standort ansehen", address: "Adresse", phone: "Telefon", email: "E-Mail", hours: "Öffnungszeiten", team: "Ihre Makler", boats: "Boote in diesem Hafen", gallery: "Eindrücke", association: "Über den Verbund", call: "Standort anrufen", plan: "Route planen", since: "Seit", all: "Alle Standorte" },
-  fr: { title: "Agences", map: "Carte de toutes les agences", route: "Itinéraire", details: "Voir l’agence", address: "Adresse", phone: "Téléphone", email: "E-mail", hours: "Horaires", team: "Vos courtiers", boats: "Bateaux dans ce port", gallery: "Impressions", association: "À propos de l’association", call: "Appeler l’agence", plan: "Planifier l’itinéraire", since: "Depuis", all: "Toutes les agences" },
+  nl: { photo: "Op de foto", teamOf: "Het team van", title: "Vestigingen", map: "Kaart met alle vestigingen", route: "Route", details: "Bekijk vestiging", address: "Adres", phone: "Telefoon", email: "E-mail", hours: "Openingstijden", team: "Uw makelaars", boats: "Boten in deze haven", gallery: "Impressie", association: "Over de vereniging", call: "Bel de vestiging", plan: "Plan uw route", since: "Sinds", all: "Alle vestigingen" },
+  en: { photo: "In the photo", teamOf: "The team of", title: "Locations", map: "Map of all locations", route: "Directions", details: "View location", address: "Address", phone: "Phone", email: "Email", hours: "Opening hours", team: "Your brokers", boats: "Boats in this harbour", gallery: "Impressions", association: "About the association", call: "Call this branch", plan: "Plan your route", since: "Since", all: "All locations" },
+  de: { photo: "Auf dem Foto", teamOf: "Das Team von", title: "Standorte", map: "Karte aller Standorte", route: "Route", details: "Standort ansehen", address: "Adresse", phone: "Telefon", email: "E-Mail", hours: "Öffnungszeiten", team: "Ihre Makler", boats: "Boote in diesem Hafen", gallery: "Eindrücke", association: "Über den Verbund", call: "Standort anrufen", plan: "Route planen", since: "Seit", all: "Alle Standorte" },
+  fr: { photo: "Sur la photo", teamOf: "L’équipe de", title: "Agences", map: "Carte de toutes les agences", route: "Itinéraire", details: "Voir l’agence", address: "Adresse", phone: "Téléphone", email: "E-mail", hours: "Horaires", team: "Vos courtiers", boats: "Bateaux dans ce port", gallery: "Impressions", association: "À propos de l’association", call: "Appeler l’agence", plan: "Planifier l’itinéraire", since: "Depuis", all: "Toutes les agences" },
 } as const;
 
 const routeUrl = (branch: SkBranch) => branch.route ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([branch.street, branch.postcode, branch.city].filter(Boolean).join(", "))}`;
+/** Boats of one branch: the overview filtered on the branch's harbour (as the old site's ?kantoor= filter). */
+const boatsHref = (branch: SkBranch, locale: Locale) => `/${locale}/yachts?location=${encodeURIComponent(branch.short)}`;
+/** Team photos that show exactly the listed brokers; other photos are captioned as the branch team, so no face is paired with the wrong name. */
+const fullTeamPhoto = new Set(["jachtmakelaardij-lelystad", "jachtmakelaardij-gelderland", "jachtmakelaardij-randmeren", "jachtmakelaardij-heeg"]);
+const pictured = (branch: SkBranch) => fullTeamPhoto.has(branch.slug) ? branch.contacts.map(item => item.name) : undefined;
+const listNames = (names: string[], locale: Locale) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 const address = (branch: SkBranch) => [branch.marina, branch.street, [branch.postcode, branch.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 
 export function locatorItems(locale: Locale): LocatorItem[] {
@@ -84,27 +91,33 @@ export async function BranchPage({ slug, locale }: { slug: string; locale: Local
     <main id="inhoud" className="sk" lang={locale}>
       <SkPageHero crumbs={[{ href: `/${locale}`, label: skCopy[locale].home }, { href: `/${locale}/vestigingen`, label: c.title }, { label: branch.short }]}
         eyebrow={branch.marina ?? c.title} title={branch.name} intro={t(locale, branch.description)} image={hero} imageAlt={branch.name}
-        action={branch.branch ? { label: c.boats, href: `/${locale}/yachts?location=${encodeURIComponent(branch.city ?? branch.short)}` } : undefined}
+        action={branch.branch ? { label: c.boats, href: boatsHref(branch, locale) } : undefined}
         secondary={{ label: c.plan, href: routeUrl(branch) }} phone={{ label: c.call, number: phone }} />
-      <section className="sk-section-tight"><div className="sk-wrap sk-split" style={{ alignItems: "start", gap: 40 }}>
+      <section className="sk-section-tight"><div className="sk-wrap sk-branch-top">
         <div className="sk-info">
           <dl>
             <dt><MapPin size={16} aria-hidden="true" /> {c.address}</dt><dd>{address(branch)}</dd>
-            {branch.phone && <><dt><Phone size={16} aria-hidden="true" /> {c.phone}</dt><dd><a href={`tel:${branch.phone.replace(/[^+\d]/g, "")}`}>{branch.phone}</a></dd></>}
+            {branch.phone && <><dt><Phone size={16} aria-hidden="true" /> {c.phone}</dt><dd><a href={telHref(branch.phone)}>{branch.phone}</a></dd></>}
             {branch.email && <><dt><Mail size={16} aria-hidden="true" /> {c.email}</dt><dd><a href={`mailto:${branch.email}`}>{branch.email}</a></dd></>}
             {branch.hours && <><dt><Clock size={16} aria-hidden="true" /> {c.hours}</dt><dd>{t(locale, branch.hours)}</dd></>}
           </dl>
-          <div className="sk-actions" style={{ marginTop: 8 }}>
+          <div className="sk-actions">
             <a className="sk-btn sk-btn-outline" href={routeUrl(branch)} target="_blank" rel="noopener noreferrer">{c.plan}<ArrowUpRight size={16} aria-hidden="true" /></a>
-            {branch.branch && <Link className="sk-btn sk-btn-navy" href={`/${locale}/yachts?location=${encodeURIComponent(branch.city ?? branch.short)}`}>{c.boats}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
+            {branch.branch && <Link className="sk-btn sk-btn-navy" href={boatsHref(branch, locale)}>{c.boats}<ArrowUpRight size={16} aria-hidden="true" /></Link>}
           </div>
         </div>
-        {branch.contacts.length > 0 && <div>
-          <h2 className="sk-h3" style={{ marginBottom: 16 }}>{c.team}</h2>
-          {branch.team && <div className="sk-split-media" style={{ aspectRatio: "4 / 3", marginBottom: 16, maxWidth: 420 }}><img src={branch.team} alt={branch.contacts.map(item => item.name).join(", ")} loading="lazy" style={{ objectFit: "cover" }} /></div>}
-          <ul className="sk-checks" style={{ marginTop: 0 }}>{branch.contacts.map(item => <li key={item.name}><span className="sk-card-icon" style={{ width: 28, height: 28, margin: 0, fontSize: 12, fontWeight: 800 }}>{item.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span><div><strong>{item.name}</strong>{item.role && <span>{t(locale, item.role)}</span>}</div></li>)}</ul>
-        </div>}
+        {branch.lat && branch.lng && <div className="sk-branch-map"><SkMap label={`${c.address}: ${address(branch)}`} maxZoom={13} points={[{ slug: branch.slug, name: branch.name, place: branch.short, lat: branch.lat, lng: branch.lng, href: routeUrl(branch) }]} /></div>}
       </div></section>
+      {branch.contacts.length > 0 && <section className="sk-section-tight" style={{ paddingTop: 0 }}><div className="sk-wrap sk-team">
+        <h2 className="sk-h3">{c.team}</h2>
+        <div className="sk-team-row">
+          {branch.team && <figure className="sk-team-photo">
+            <img src={branch.team} alt={pictured(branch) ? pictured(branch)!.join(", ") : `${c.teamOf} ${branch.name}`} loading="lazy" />
+            <figcaption>{pictured(branch) ? `${c.photo}: ${listNames(pictured(branch)!, locale)}` : `${c.teamOf} ${branch.name}`}</figcaption>
+          </figure>}
+          <ul className="sk-team-list">{branch.contacts.map(item => <li key={item.name}><strong>{item.name}</strong>{item.role && <span>{t(locale, item.role)}</span>}</li>)}</ul>
+        </div>
+      </div></section>}
       <div className="sk-section" style={{ paddingTop: 48 }}><SkSections defaults={sections} images={images} phone={{ label: c.call, number: phone }} /></div>
       {branch.gallery.length > 1 && <section className="sk-section-tight sk-sand"><div className="sk-wrap">
         <h2 className="sk-h2" style={{ marginBottom: 24 }}>{c.gallery}</h2>

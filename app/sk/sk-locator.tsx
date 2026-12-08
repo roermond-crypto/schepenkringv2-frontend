@@ -4,6 +4,7 @@ import { ArrowUpRight, Navigation, Phone } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { SkMap } from "./sk-map";
+import { telHref } from "./sk-data";
 
 export type LocatorItem = { slug: string; name: string; short: string; place: string; address: string; phone: string | null; hours: string; image: string | null; lat: number; lng: number; href: string; route: string };
 
@@ -23,7 +24,7 @@ export function SkLocator({ items, labels }: { items: LocatorItem[]; labels: { m
             {item.hours && <small>{item.hours}</small>}
             <span className="sk-loc-links">
               <Link href={item.href}>{labels.details}<ArrowUpRight size={14} aria-hidden="true" /></Link>
-              {item.phone && <a href={`tel:${item.phone.replace(/[^+\d]/g, "")}`}><Phone size={13} aria-hidden="true" />{item.phone}</a>}
+              {item.phone && <a href={telHref(item.phone)}><Phone size={13} aria-hidden="true" />{item.phone}</a>}
               <a href={item.route} target="_blank" rel="noopener noreferrer"><Navigation size={13} aria-hidden="true" />{labels.route}</a>
             </span>
           </span>
