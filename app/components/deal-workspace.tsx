@@ -4,20 +4,24 @@ import { Select } from "./ui-select";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, Banknote, Briefcase, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, FileSignature, Inbox, KanbanSquare, LayoutList, Mail, MessageSquare, Plus, Search, Sparkles, Target, TrendingUp, Users } from "lucide-react";
+import { ArrowUpRight, Banknote, Briefcase, CalendarClock, CheckCircle2, ChevronRight, ClipboardList, Inbox, KanbanSquare, LayoutList, Mail, MessageSquare, Plus, Search, Sparkles, Target, TrendingUp, Users } from "lucide-react";
 import { useSectionRouter as useRouter } from "./parent-section";
 import { api, ApiError, errorMessage } from "../api-client";
 import { ApiState, useApi } from "./api-state";
+import { DealProgress, brokerNext, stageLabel, useDealProgress } from "./deal-progress";
 import { useSession } from "./session-workspace";
 import { Avatar, EmptyState, KpiTile, Skeleton, StatusBadge, YachtThumb, statusTone } from "./ui";
 import { caseStages, money, nextAction, relativeTime, stageTint, useYachtCards, usePeople, yachtTitle, type YachtCard } from "./sales-context";
+import { mediaPath } from "../cms";
 import { CaseAgenda } from "./viewing-flow";
+import { CaseFinanceCard } from "./case-finance";
+import { CaseContracts } from "./case-contracts";
 import { term } from "../i18n-terms";
 import { translate, type Locale } from "../i18n";
 import "../deals.css";
 import "../sales.css";
 
-export type Deal = { id: string; reference?: string | null; listing_id: string; buyer_name?: string | null; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
+export type Deal = { completion?: import("./deal-progress").CaseCompletion; id: string; reference?: string | null; listing_id: string; listing_slug?: string | null; buyer_name?: string | null; seller_name?: string | null; broker_name?: string | null; yacht_id?: string | null; location_id?: string | null; stage: string; status: string; priority: string; source?: string | null; version: number; buyer_id: string | number | null; seller_id: string | number | null; broker_id: string | number | null; participants?: { user_id: string | number; role: string }[]; last_activity_at: string | null; created_at?: string | null };
 export type Offer = { id: string; status: string; amount_minor: number; currency: string; version: number; terms: Record<string, unknown>; expires_at: string | null; created_at?: string | null; proposer_role?: string | null; case_id?: string };
 type Revision = { revision: number; action: string; amount_minor: number; currency: string; occurred_at: string; terms: Record<string, unknown> };
 type Note = { id: string; body: string; author_id?: string | number | null; created_at?: string | null; due_at?: string | null };
@@ -30,12 +34,18 @@ const openOffer = (offer: Offer) => ["proposed", "submitted", "countered"].inclu
 const useT = (locale: Locale) => (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
 const shortId = (id: string, reference?: string | null) => reference || "#" + id.slice(-8);
 
+/** Interface language from the URL, for validation messages raised outside a component. */
+function pageText(copy: { nl: string; en: string; de: string; fr: string }) {
+  const segment = typeof window === "undefined" ? "nl" : window.location.pathname.split("/")[1];
+  return segment === "en" || segment === "de" || segment === "fr" ? copy[segment] : copy.nl;
+}
+
 export function cents(value: FormDataEntryValue | null) {
   const text = String(value ?? "").trim().replace(",", ".");
-  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) throw new Error("Enter an amount with at most two decimal places.");
+  if (!/^\d+(?:\.\d{1,2})?$/.test(text)) throw new Error(pageText({ nl: "Voer een bedrag in met maximaal twee decimalen.", en: "Enter an amount with at most two decimal places.", de: "Geben Sie einen Betrag mit höchstens zwei Dezimalstellen ein.", fr: "Saisissez un montant avec au plus deux décimales." }));
   const [whole, fraction = ""] = text.split(".");
   const result = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  if (!Number.isSafeInteger(result) || result < 100 || result > 99999999999) throw new Error("Enter an amount between €1 and €999,999,999.99.");
+  if (!Number.isSafeInteger(result) || result < 100 || result > 99999999999) throw new Error(pageText({ nl: "Voer een bedrag in tussen € 1 en € 999.999.999,99.", en: "Enter an amount between €1 and €999,999,999.99.", de: "Geben Sie einen Betrag zwischen 1 € und 999.999.999,99 € ein.", fr: "Saisissez un montant entre 1 € et 999 999 999,99 €." }));
   return result;
 }
 
@@ -68,6 +78,8 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
   const { account } = useSession();
   const search_ = useSearchParams();
   const yachtFilter = search_.get("yacht_id") ?? "";
+  // One column holds contracts awaiting signatures and signed contracts awaiting payment; each card shows its own next step.
+  const columnLabel = (value: string) => value === "contract_pending" ? t("Contract (tekenen of getekend)", "Contract (to sign or signed)", "Vertrag (zu unterzeichnen oder unterzeichnet)", "Contrat (à signer ou signé)") : term(locale, "caseStage", value);
   const can = (key: string) => account.capabilities.includes(key);
   const [stage, setStage] = useState(caseStages.includes(search_.get("stage") as typeof caseStages[number]) ? search_.get("stage")! : "");
   const [priority, setPriority] = useState("");
@@ -119,7 +131,7 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
         <label className="sales-search"><Search size={16} aria-hidden="true" /><span className="sr-only">{t("Zoeken", "Search", "Suchen", "Rechercher")}</span>
           <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Zoek op jacht, referentie of dossier…", "Search yacht, reference or dossier…", "Yacht, Referenz oder Dossier suchen…", "Rechercher un yacht, une référence ou un dossier…")} /></label>
         <Select aria-label={t("Fase", "Stage", "Phase", "Étape")} value={stage} onChange={event => { setStage(event.target.value); setCursor(null); }}>
-          <option value="">{t("Alle fasen", "All stages", "Alle Phasen", "Toutes les étapes")}</option>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}
+          <option value="">{t("Alle fasen", "All stages", "Alle Phasen", "Toutes les étapes")}</option>{caseStages.map(value => <option key={value} value={value}>{columnLabel(value)}</option>)}
         </Select>
         <Select aria-label={t("Prioriteit", "Priority", "Priorität", "Priorité")} value={priority} onChange={event => setPriority(event.target.value)}>
           <option value="">{t("Alle prioriteiten", "All priorities", "Alle Prioritäten", "Toutes les priorités")}</option>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}
@@ -140,7 +152,7 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
               const empty = !items.length && value !== "new" && !stage;
               return <section key={value} className={`sales-column sales-tint-${stageTint[value] ?? "neutral"}`} data-empty={empty || undefined}
                 onDragOver={event => { if (dragged && can("cases.advance")) event.preventDefault(); }} onDrop={event => { event.preventDefault(); void moveTo(value); }}>
-                <header title={term(locale, "caseStage", value)}><span className="sales-column-dot" aria-hidden="true" /><h3>{term(locale, "caseStage", value)}</h3><span className="sales-count">{items.length}</span></header>
+                <header title={columnLabel(value)}><span className="sales-column-dot" aria-hidden="true" /><h3>{columnLabel(value)}</h3><span className="sales-count">{items.length}</span></header>
                 {!empty && <p className="sales-column-total">{money(total, "EUR", locale)}</p>}
                 <div className="sales-column-cards">
                   {items.map(deal => <DealCard key={deal.id} deal={deal} card={card(deal)} offer={offers[deal.id]} broker={person(deal.broker_id)} locale={locale} busy={moving === deal.id}
@@ -156,11 +168,11 @@ export function DealWorkspace({ locale = "en" }: { locale?: Locale }) {
               {[t("Jacht", "Yacht", "Yacht", "Yacht"), t("Fase", "Stage", "Phase", "Étape"), t("Vraagprijs · bod", "Asking · offer", "Preis · Angebot", "Prix · offre"), t("Makelaar", "Broker", "Makler", "Courtier"), t("Volgende stap", "Next action", "Nächster Schritt", "Prochaine étape"), t("Activiteit", "Activity", "Aktivität", "Activité")].map(label => <span role="columnheader" key={label}>{label}</span>)}
             </div>
             {rows.map(deal => { const info = card(deal), offer = offers[deal.id]; return <button type="button" role="row" className="sales-row" key={deal.id} onClick={() => open(deal)}>
-              <span role="cell" className="sales-yacht"><YachtThumb src={info?.photo} size={40} /><span><strong>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id, deal.reference)}{info?.yacht?.reference ? " · " + info.yacht.reference : ""}</small></span></span>
-              <span role="cell"><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge></span>
-              <span role="cell" className="sales-money"><strong>{money(info?.listing?.asking_price_minor, info?.listing?.currency ?? "EUR", locale)}</strong>{offer && <small>{t("Bod", "Offer", "Angebot", "Offre")} {money(offer.amount_minor, offer.currency, locale)}</small>}</span>
-              <span role="cell" className="sales-person"><Avatar name={person(deal.broker_id) ?? t("Makelaar", "Broker", "Makler", "Courtier")} size={26} /><span>{person(deal.broker_id) ?? (deal.broker_id ? t("Makelaar", "Broker", "Makler", "Courtier") + " " + deal.broker_id : t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué"))}</span></span>
-              <span role="cell" className="sales-next">{nextAction(deal.stage, locale)}</span>
+              <span role="cell" className="sales-yacht"><YachtThumb src={info?.photo} size={40} /><span><strong>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id, deal.reference)}{info?.yacht?.reference ? " · " + info.yacht.reference : ""}</small><small className="sales-row-buyer">{t("Koper", "Buyer", "Käufer", "Acheteur")}: {deal.buyer_name ?? person(deal.buyer_id) ?? (deal.source === "site" ? t("Websitebezoeker", "Website visitor", "Website-Besucher", "Visiteur du site") : "—")}</small></span></span>
+              <span role="cell"><DealProgress caseId={deal.id} stage={deal.stage}>{progress => <StatusBadge tone={statusTone(deal.stage)}>{stageLabel(deal.stage, progress.signed, locale)}</StatusBadge>}</DealProgress></span>
+              <span role="cell" className="sales-money"><strong>{money(info?.listing?.asking_price_minor, info?.listing?.currency ?? "EUR", locale)}</strong>{offer && <small>{t("Bod", "Offer", "Angebot", "Offre")} {money(offer.amount_minor, offer.currency, locale)} · {term(locale, "status", offer.status).toLowerCase()}</small>}</span>
+              <span role="cell" className="sales-person"><Avatar name={person(deal.broker_id) ?? t("Makelaar", "Broker", "Makler", "Courtier")} size={26} /><span>{person(deal.broker_id) ?? deal.broker_name ?? (deal.broker_id ? t("Makelaar", "Broker", "Makler", "Courtier") + " " + deal.broker_id : t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué"))}</span></span>
+              <span role="cell" className="sales-next"><DealProgress caseId={deal.id} stage={deal.stage}>{progress => brokerNext(deal.stage, progress, locale)}</DealProgress></span>
               <span role="cell" className="sales-when">{relativeTime(deal.last_activity_at, locale)}</span>
             </button>; })}
           </div>}
@@ -175,10 +187,10 @@ function DealCard({ deal, card, offer, broker, locale, busy, draggable, onDragSt
   const steps = caseStages.length - 2, index = Math.max(0, caseStages.indexOf(deal.stage as typeof caseStages[number]));
   const progress = deal.stage === "closed_lost" ? 0 : Math.min(100, Math.round((index / steps) * 100));
   return <button type="button" className="sales-card" draggable={draggable} aria-busy={busy || undefined} onDragStart={event => { event.dataTransfer.setData("text/plain", deal.id); event.dataTransfer.effectAllowed = "move"; onDragStart(); }} onDragEnd={onDragEnd} onClick={onOpen}>
-    <span className="sales-card-top"><YachtThumb src={card?.photo} size={44} /><span className="sales-card-title"><strong>{yachtTitle(card, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}</small></span></span>
+    <span className="sales-card-top"><YachtThumb src={card?.photo} size={44} /><span className="sales-card-title"><strong>{yachtTitle(card, t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}</small>{deal.buyer_name && <small className="sales-row-buyer">{t("Koper", "Buyer", "Käufer", "Acheteur")}: {deal.buyer_name}</small>}</span></span>
     <span className="sales-card-money"><span>{offer ? t("Bod", "Offer", "Angebot", "Offre") : t("Vraagprijs", "Asking", "Preis", "Prix")}</span><strong>{offer ? money(offer.amount_minor, offer.currency, locale) : money(card?.listing?.asking_price_minor, card?.listing?.currency ?? "EUR", locale)}</strong></span>
     <span className="sales-card-tags">{offer && <StatusBadge tone={statusTone(offer.status)}>{term(locale, "status", offer.status)}</StatusBadge>}{deal.priority !== "normal" && <StatusBadge tone={deal.priority === "high" ? "danger" : "neutral"} dot={false}>{term(locale, "priority", deal.priority)}</StatusBadge>}</span>
-    <span className="sales-card-next"><Sparkles size={13} aria-hidden="true" />{nextAction(deal.stage, locale)}</span>
+    <span className="sales-card-next"><Sparkles size={13} aria-hidden="true" /><DealProgress caseId={deal.id} stage={deal.stage}>{progress => brokerNext(deal.stage, progress, locale)}</DealProgress></span>
     <span className="sales-progress" aria-hidden="true"><span style={{ width: progress + "%" }} /></span>
     <span className="sales-card-foot"><Avatar name={broker ?? "?"} size={22} /><span>{broker ?? (deal.broker_id ? t("Makelaar", "Broker", "Makler", "Courtier") : t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué"))}</span><time dateTime={deal.last_activity_at ?? undefined}>{relativeTime(deal.last_activity_at, locale)}</time></span>
   </button>;
@@ -222,7 +234,7 @@ function CaseOffersPanel({ caseId, locale }: { caseId: string; locale: Locale })
   return <section className="sales-mini" aria-label={t("Dossier en biedingen", "Case and offers", "Vorgang und Angebote", "Dossier et offres")}>
     <ApiState error={record.error} retry={record.reload}>{deal ? <>
       <div className="sales-mini-head"><YachtThumb src={card(deal)?.photo} size={44} /><div><strong>{yachtTitle(card(deal), t("Jacht", "Yacht", "Yacht", "Yacht"))}</strong><small className="sales-id">{shortId(deal.id)}</small></div><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge></div>
-      <p className="sales-mini-next"><Sparkles size={13} aria-hidden="true" />{nextAction(deal.stage, locale)}</p>
+      <p className="sales-mini-next"><Sparkles size={13} aria-hidden="true" /><DealProgress caseId={deal.id} stage={deal.stage}>{progress => brokerNext(deal.stage, progress, locale)}</DealProgress></p>
       {account.capabilities.includes("offers.view") && <OffersList deal={deal} locale={locale} reload={record.reload} compact />}
       <Link className="sales-link" href={`/${locale}/dashboard/sales/dossiers/${deal.id}`}>{t("Volledig dossier openen", "Open full dossier", "Vollständiges Dossier öffnen", "Ouvrir le dossier complet")}<ArrowUpRight size={14} aria-hidden="true" /></Link>
     </> : <Skeleton rows={3} />}</ApiState>
@@ -230,6 +242,24 @@ function CaseOffersPanel({ caseId, locale }: { caseId: string; locale: Locale })
 }
 
 const mainStages = caseStages.filter(stage => stage !== "closed_lost");
+
+type PublicListing = { slug: string; title?: string | null; asking_price_minor?: number | null; currency?: string | null; location?: string | null; images?: { url?: string | null }[];
+  yacht?: { make?: string | null; model?: string | null; name?: string | null; build_year?: number | null } | null; sales_contact?: { broker?: { name?: string | null } | null; office?: { name?: string | null } | null } | null };
+
+/** The customer's next step per stage (the broker-facing wording comes from nextAction). */
+function customerNext(stage: string, locale: Locale) {
+  const t = (nl: string, en: string, de: string, fr: string) => translate(locale, { nl, en, de, fr });
+  switch (stage) {
+    case "new": case "qualified": case "viewing_requested": return t("Uw makelaar neemt contact met u op", "Your broker will contact you", "Ihr Makler meldet sich bei Ihnen", "Votre courtier vous contactera");
+    case "viewed": return t("Doe een bod als de boot u bevalt", "Make an offer if you like the boat", "Machen Sie ein Angebot, wenn Ihnen das Boot gefällt", "Faites une offre si le bateau vous plaît");
+    case "offer_pending": return t("Uw bod wordt beoordeeld", "Your offer is being reviewed", "Ihr Angebot wird geprüft", "Votre offre est en cours d’examen");
+    case "negotiating": return t("Reageer op het tegenbod", "Respond to the counteroffer", "Auf das Gegenangebot reagieren", "Répondez à la contre-offre");
+    case "agreed": return t("Uw makelaar stelt het koopcontract op", "Your broker is preparing the purchase contract", "Ihr Makler erstellt den Kaufvertrag", "Votre courtier prépare le contrat d’achat");
+    case "contract_pending": return t("Onderteken het koopcontract", "Sign the purchase contract", "Kaufvertrag unterschreiben", "Signez le contrat d’achat");
+    case "completed": return t("Overdracht afgerond", "Handover completed", "Übergabe abgeschlossen", "Remise terminée");
+    default: return "—";
+  }
+}
 
 /** Full-page sales dossier. */
 export function CaseDetail({ caseId, locale }: { caseId: string; locale: Locale }) {
@@ -239,71 +269,99 @@ export function CaseDetail({ caseId, locale }: { caseId: string; locale: Locale 
   const record = useApi<Deal>("/cases/" + encodeURIComponent(caseId));
   const deal = record.result?.data;
   const card = useYachtCards(deal ? [deal] : []);
-  const info = deal ? card(deal) : undefined;
+  const loaded = deal ? card(deal) : undefined;
   const participants = deal?.participants ?? [];
   const person = usePeople(deal ? [deal.broker_id, deal.buyer_id, deal.seller_id, ...participants.map(p => p.user_id)] : []);
+  // A buyer or seller (not staff) sees their own dossier: the yacht comes from its public page, staff tools stay hidden.
+  const customer = Boolean(deal) && !can("cases.advance") && [deal?.buyer_id, deal?.seller_id].some(id => id !== null && id !== undefined && String(id) === String(account.id));
+  const publicListing = useApi<PublicListing>(customer && deal?.listing_slug ? "/public/listings/" + encodeURIComponent(deal.listing_slug) : null);
+  const pub = publicListing.result?.data;
   const offers = useApi<Offer[]>(can("offers.view") ? "/cases/" + encodeURIComponent(caseId) + "/offers" : null);
   const latest = offers.result?.data.slice().sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0];
+  // The server keeps a case at contract_pending until the sale is completed; once the purchase contract is
+  // provider-verified as signed, the dossier says so and points to payment instead of asking to sign again.
+  const progress = useDealProgress(caseId, record.result?.data.stage ?? "", record.result?.data.completion);
+  // Staff who draft contracts get the parties' names from the contract context, also when the people directory cannot resolve a customer.
+  const context = useApi<{ parties: { party_role: string; display_name: string }[] }>(can("contracts.draft") ? "/cases/" + encodeURIComponent(caseId) + "/contracts/context" : null);
   const base = `/${locale}/dashboard`;
+  // Another customer's dossier (or one that does not exist): the server answers 404/403 without revealing which.
+  if (record.error instanceof ApiError && [403, 404].includes(record.error.status)) return <EmptyState icon={<Briefcase size={22} />} title={t("Dossier niet beschikbaar", "Dossier not available", "Dossier nicht verfügbar", "Dossier indisponible")} action={<Link className="ns-button" href={`/${locale}/dashboard/sales`}>{t("Naar mijn dossiers", "Go to my dossiers", "Zu meinen Dossiers", "Mes dossiers")}</Link>}>{t("Dit dossier bestaat niet of u heeft er geen toegang toe.", "This dossier does not exist or you do not have access to it.", "Dieses Dossier existiert nicht oder Sie haben keinen Zugriff darauf.", "Ce dossier n’existe pas ou vous n’y avez pas accès.")}</EmptyState>;
   if (record.error) return <ApiState error={record.error} retry={record.reload} />;
   if (!deal) return <div className="sales-detail"><Skeleton rows={6} height={20} /></div>;
+  const info: YachtCard | undefined = loaded?.yacht || loaded?.listing || !pub ? loaded : {
+    yacht: pub.yacht ? { id: deal.yacht_id ?? "", make: pub.yacht.make, model: pub.yacht.model, name: pub.yacht.name && pub.yacht.name !== [pub.yacht.make, pub.yacht.model].filter(Boolean).join(" ") ? pub.yacht.name : null, build_year: pub.yacht.build_year } : null,
+    listing: { id: deal.listing_id, title: pub.title, asking_price_minor: pub.asking_price_minor, currency: pub.currency, slug: pub.slug, location_public: pub.location },
+    photo: mediaPath(pub.images?.[0]?.url) ?? undefined };
+  const brokerName = customer ? pub?.sales_contact?.broker?.name ?? undefined : undefined;
   const index = mainStages.indexOf(deal.stage as typeof mainStages[number]);
+  const { signed, paid } = progress;
+  const caseStageLabel = (stage: string) => stageLabel(stage, signed, locale);
+  const next = signed
+    ? customer
+      ? !paid ? t("Betaal de factuur", "Pay the invoice", "Rechnung bezahlen", "Payez la facture")
+        : progress.workflowOpen > 0 ? t("Er staan nog stappen open in uw dossier; uw makelaar laat u weten wat nodig is", "Some steps in your dossier are still open; your broker will tell you what is needed", "In Ihrem Dossier sind noch Schritte offen; Ihr Makler teilt Ihnen mit, was nötig ist", "Certaines étapes de votre dossier sont encore ouvertes ; votre courtier vous indiquera ce qu’il faut")
+        : t("Uw makelaar rondt de verkoop af", "Your broker is completing the sale", "Ihr Makler schließt den Verkauf ab", "Votre courtier finalise la vente")
+      : brokerNext(deal.stage, progress, locale)
+    : customer ? customerNext(deal.stage, locale) : nextAction(deal.stage, locale);
   const people: { role: string; id: string | number | null | undefined; label: string }[] = [
     { role: "buyer", id: deal.buyer_id, label: t("Koper", "Buyer", "Käufer", "Acheteur") },
     { role: "seller", id: deal.seller_id, label: t("Verkoper", "Seller", "Verkäufer", "Vendeur") },
     { role: "broker", id: deal.broker_id, label: t("Makelaar", "Broker", "Makler", "Courtier") },
   ];
-  const fallbackName = (role: string, id: string | number | null | undefined) => role === "buyer" && deal.buyer_name ? deal.buyer_name : id ? `${term(locale, "role", role)} ${id}` : role === "buyer" && deal.source === "site" ? t("Websitebezoeker", "Website visitor", "Website-Besucher", "Visiteur du site") : t("Nog niet gekoppeld", "Not linked yet", "Noch nicht verknüpft", "Pas encore lié");
+  const partyName = (role: string) => context.result?.data.parties?.find(party => party.party_role === role)?.display_name || undefined;
+  const fallbackName = (role: string, id: string | number | null | undefined) => role === "buyer" && deal.buyer_name ? deal.buyer_name : role === "seller" && deal.seller_name ? deal.seller_name : role === "broker" && deal.broker_name ? deal.broker_name : id && partyName(role) ? partyName(role) : id ? `${term(locale, "role", role)} ${id}` : role === "buyer" && deal.source === "site" ? t("Websitebezoeker", "Website visitor", "Website-Besucher", "Visiteur du site") : t("Nog niet gekoppeld", "Not linked yet", "Noch nicht verknüpft", "Pas encore lié");
   return <div className="sales-detail">
     <header className="sales-hero ui-card">
       <div className="sales-hero-photo">{info?.photo ? <img src={info.photo} alt="" /> : <YachtThumb size={120} />}</div>
       <div className="sales-hero-body">
-        <p className="sales-eyebrow">{t("Verkoopdossier", "Sales dossier", "Verkaufsdossier", "Dossier de vente")} <span className="sales-id">{shortId(deal.id, deal.reference)}</span>{info?.yacht?.reference && <span className="sales-id"> · {info.yacht.reference}</span>}</p>
+        <p className="sales-eyebrow">{customer ? String(deal.buyer_id) === String(account.id) ? t("Uw aankoop", "Your purchase", "Ihr Kauf", "Votre achat") : t("Uw verkoop", "Your sale", "Ihr Verkauf", "Votre vente") : t("Verkoopdossier", "Sales dossier", "Verkaufsdossier", "Dossier de vente")} <span className="sales-id">{shortId(deal.id, deal.reference)}</span>{info?.yacht?.reference && <span className="sales-id"> · {info.yacht.reference}</span>}</p>
         <h2>{yachtTitle(info, t("Jacht", "Yacht", "Yacht", "Yacht"))}</h2>
-        <div className="sales-hero-badges"><StatusBadge tone={statusTone(deal.stage)}>{term(locale, "caseStage", deal.stage)}</StatusBadge><StatusBadge tone={deal.priority === "high" ? "danger" : "neutral"} dot={false}>{t("Prioriteit", "Priority", "Priorität", "Priorité")}: {term(locale, "priority", deal.priority)}</StatusBadge>{deal.source && <StatusBadge tone="accent" dot={false}>{deal.source === "site" ? t("Via website", "Via website", "Über Website", "Via le site") : deal.source}</StatusBadge>}</div>
+        <div className="sales-hero-badges"><StatusBadge tone={statusTone(deal.stage)}>{caseStageLabel(deal.stage)}</StatusBadge>{!customer && <StatusBadge tone={deal.priority === "high" ? "danger" : "neutral"} dot={false}>{t("Prioriteit", "Priority", "Priorität", "Priorité")}: {term(locale, "priority", deal.priority)}</StatusBadge>}{!customer && deal.source && <StatusBadge tone="accent" dot={false}>{deal.source === "site" ? t("Via website", "Via website", "Über Website", "Via le site") : deal.source}</StatusBadge>}</div>
         <dl className="sales-hero-facts">
           <div><dt>{t("Vraagprijs", "Asking price", "Preisvorstellung", "Prix demandé")}</dt><dd>{money(info?.listing?.asking_price_minor, info?.listing?.currency ?? "EUR", locale)}</dd></div>
-          <div><dt>{t("Huidig bod", "Current offer", "Aktuelles Angebot", "Offre actuelle")}</dt><dd>{latest ? money(latest.amount_minor, latest.currency, locale) : "—"}</dd></div>
+          <div><dt>{latest?.status === "accepted" ? t("Overeengekomen prijs", "Agreed price", "Vereinbarter Preis", "Prix convenu") : t("Huidig bod", "Current offer", "Aktuelles Angebot", "Offre actuelle")}</dt><dd>{latest ? money(latest.amount_minor, latest.currency, locale) : "—"}</dd></div>
           <div><dt>{t("Laatste activiteit", "Last activity", "Letzte Aktivität", "Dernière activité")}</dt><dd>{relativeTime(deal.last_activity_at, locale)}</dd></div>
           {info?.listing?.location_public && <div><dt>{t("Ligplaats", "Location", "Liegeplatz", "Emplacement")}</dt><dd>{info.listing.location_public}</dd></div>}
         </dl>
         <div className="sales-hero-actions">
-          {can("conversations.read") && deal.buyer_name && <ContactCustomer caseId={deal.id} locale={locale} />}
-          <Link className={"ns-button" + (deal.buyer_name && can("conversations.read") ? "" : " ns-primary")} href={`${base}/messages?case_id=${encodeURIComponent(deal.id)}`}><MessageSquare size={16} aria-hidden="true" />{t("Berichten", "Messages", "Nachrichten", "Messages")}</Link>
+          {!customer && can("conversations.read") && deal.buyer_name && <ContactCustomer caseId={deal.id} locale={locale} />}
+          <Link className={"ns-button" + (!customer && deal.buyer_name && can("conversations.read") ? "" : " ns-primary")} href={`${base}/messages?case_id=${encodeURIComponent(deal.id)}`}><MessageSquare size={16} aria-hidden="true" />{t("Berichten", "Messages", "Nachrichten", "Messages")}</Link>
           {can("offers.view") && <Link className="ns-button" href={`${base}/sales/bids?case=${encodeURIComponent(deal.id)}`}><Banknote size={16} aria-hidden="true" />{t("Biedingen", "Offers", "Angebote", "Offres")}</Link>}
           {can("appointments.view") && <Link className="ns-button" href={`${base}/planning?case=${encodeURIComponent(deal.id)}`}><CalendarClock size={16} aria-hidden="true" />{t("Planning", "Planning", "Planung", "Planning")}</Link>}
-          {can("contracts.view") && <Link className="ns-button" href={`${base}/admin/contracts?case=${encodeURIComponent(deal.id)}`}><FileSignature size={16} aria-hidden="true" />Contract Studio</Link>}
-          {deal.yacht_id && can("yachts.view") && <Link className="ns-button" href={`${base}/yachts/${deal.yacht_id}`}>{t("Jachtdossier", "Yacht dossier", "Yachtdossier", "Dossier du yacht")}<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+          {customer && pub?.slug && <Link className="ns-button" href={`/${locale}/jachten/${pub.slug}`}>{t("Bekijk het jacht", "View the yacht", "Yacht ansehen", "Voir le yacht")}<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+          {!customer && deal.yacht_id && can("yachts.view") && <Link className="ns-button" href={`${base}/yachts/${deal.yacht_id}`}>{t("Jachtdossier", "Yacht dossier", "Yachtdossier", "Dossier du yacht")}<ArrowUpRight size={15} aria-hidden="true" /></Link>}
         </div>
       </div>
     </header>
 
     <ol className="sales-stepper" aria-label={t("Verkoopfasen", "Sales stages", "Verkaufsphasen", "Étapes de vente")}>
       {mainStages.map((value, position) => <li key={value} data-state={deal.stage === "closed_lost" ? "lost" : position < index ? "done" : position === index ? "current" : "todo"} aria-current={position === index ? "step" : undefined}>
-        <span className="sales-step-dot" aria-hidden="true">{position < index ? <CheckCircle2 size={14} /> : position + 1}</span><span>{term(locale, "caseStage", value)}</span>
+        <span className="sales-step-dot" aria-hidden="true">{position < index ? <CheckCircle2 size={14} /> : position + 1}</span><span>{caseStageLabel(value)}</span>
       </li>)}
     </ol>
     {deal.stage === "closed_lost" && <p className="sales-alert" role="status">{t("Dit dossier is gesloten zonder verkoop.", "This dossier was closed without a sale.", "Dieses Dossier wurde ohne Verkauf geschlossen.", "Ce dossier a été clôturé sans vente.")}</p>}
 
     <div className="sales-detail-grid">
       <div className="sales-detail-main">
-        <section className="ui-card sales-next-card"><span className="ui-kpi-icon ui-chip-violet" aria-hidden="true"><Sparkles size={17} /></span><div><p>{t("Volgende stap", "Next action", "Nächster Schritt", "Prochaine étape")}</p><strong>{nextAction(deal.stage, locale)}</strong></div></section>
+        <section className="ui-card sales-next-card"><span className="ui-kpi-icon ui-chip-violet" aria-hidden="true"><Sparkles size={17} /></span><div><p>{t("Volgende stap", "Next action", "Nächster Schritt", "Prochaine étape")}</p><strong>{next}</strong></div></section>
+        {!customer && can("invoices.view") && <CaseFinanceCard caseId={deal.id} locale={locale} />}
         {can("offers.view") && <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Banknote size={17} /></span><div className="ui-card-titles"><h2>{t("Biedingen en onderhandeling", "Offers and negotiation", "Angebote und Verhandlung", "Offres et négociation")}</h2><p>{t("Elk bod en tegenbod blijft bewaard.", "Every offer and counteroffer is kept.", "Jedes Angebot und Gegenangebot bleibt erhalten.", "Chaque offre et contre-offre est conservée.")}</p></div></header>
           <div className="ui-card-body"><OffersList deal={deal} locale={locale} reload={() => { record.reload(); offers.reload(); }} /></div></section>}
-        <NotesCard deal={deal} locale={locale} />
+        {!customer && <NotesCard deal={deal} locale={locale} />}
       </div>
       <aside className="sales-detail-side">
         <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Users size={17} /></span><div className="ui-card-titles"><h2>{t("Betrokkenen", "People", "Beteiligte", "Intervenants")}</h2></div></header>
-          <ul className="sales-people ui-card-body">{people.map(item => <li key={item.role} data-linked={Boolean(item.id || person(item.id)) || undefined}>{item.id || item.role === "buyer" ? <Avatar name={person(item.id) ?? fallbackName(item.role, item.id)} size={34} /> : <span className="sales-avatar-empty" aria-hidden="true"><Users size={15} /></span>}<span><small>{item.label}</small><strong>{person(item.id) ?? fallbackName(item.role, item.id)}</strong></span></li>)}</ul></section>
-        <CaseSettings deal={deal} locale={locale} saved={record.reload} />
+          <ul className="sales-people ui-card-body">{people.filter(item => !customer || item.id || item.role !== "seller").map(item => <li key={item.role} data-linked={Boolean(item.id || person(item.id)) || undefined}>{item.id || item.role === "buyer" ? <Avatar name={(item.role === "seller" ? deal.seller_name : undefined) ?? person(item.id) ?? (item.role === "broker" ? brokerName : undefined) ?? fallbackName(item.role, item.id)} size={34} /> : <span className="sales-avatar-empty" aria-hidden="true"><Users size={15} /></span>}<span><small>{item.label}</small><strong>{(item.role === "seller" ? deal.seller_name : undefined) ?? person(item.id) ?? (item.role === "broker" ? brokerName : undefined) ?? fallbackName(item.role, item.id)}</strong></span></li>)}</ul></section>
+        {!customer && can("contracts.view") && <CaseContracts caseId={deal.id} locale={locale} />}
+        <CaseSettings deal={deal} locale={locale} signed={signed} saved={record.reload} />
         {can("appointments.view") && <section className="ui-card sales-agenda"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><CalendarClock size={17} /></span><div className="ui-card-titles"><h2>{t("Bezichtigingen", "Viewings", "Besichtigungen", "Visites")}</h2></div></header><div className="ui-card-body"><CaseAgenda caseId={deal.id} locale={locale} /></div></section>}
-        <CaseTasks deal={deal} locale={locale} />
+        {!customer && <CaseTasks deal={deal} locale={locale} />}
       </aside>
     </div>
   </div>;
 }
 
-export function OffersList({ deal, locale, reload, compact = false }: { deal: Deal; locale: Locale; reload: () => void; compact?: boolean }) {
+export function OffersList({ deal, locale, reload, compact = false, detailHref }: { deal: Deal; locale: Locale; reload: () => void; compact?: boolean; detailHref?: (offer: Offer) => string }) {
   const t = useT(locale);
   const { account, platformAdmin } = useSession();
   const offers = useApi<Offer[]>("/cases/" + encodeURIComponent(deal.id) + "/offers");
@@ -328,10 +386,10 @@ export function OffersList({ deal, locale, reload, compact = false }: { deal: De
     } catch (error) { setFault(error); }
   }
   const list = offers.result?.data.slice().sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
-  const canSubmit = account.capabilities.includes("offers.submit") && (platformAdmin || String(deal.buyer_id) === String(account.id)) && !list?.some(openOffer);
+  const canSubmit = account.capabilities.includes("offers.submit") && (platformAdmin || String(deal.buyer_id) === String(account.id)) && !list?.some(offer => openOffer(offer) || offer.status === "accepted");
   return <ApiState error={offers.error} retry={offers.reload}>{!list ? <Skeleton rows={2} /> : <>
     {!list.length && <EmptyState icon={<Banknote size={20} />} title={t("Nog geen biedingen", "No offers yet", "Noch keine Angebote", "Pas encore d’offre")}>{t("Biedingen van kopers verschijnen hier met hun voorwaarden.", "Offers from buyers appear here with their conditions.", "Angebote von Käufern erscheinen hier mit ihren Bedingungen.", "Les offres des acheteurs apparaissent ici avec leurs conditions.")}</EmptyState>}
-    <ol className={compact ? "sales-offers sales-offers-compact" : "sales-offers"}>{list.map(offer => <li key={offer.id + ":" + offer.version}><OfferCard offer={offer} locale={locale} busy={busy} invalid={setFault} actions={offerActions(deal, offer, account.id, platformAdmin, account.capabilities)} respond={(action, amount) => void act("/offers/" + offer.id + "/respond", { action, expected_version: offer.version, ...(amount !== undefined ? { amount_minor: amount } : {}) })} /></li>)}</ol>
+    <ol className={compact ? "sales-offers sales-offers-compact" : "sales-offers"}>{list.map(offer => <li key={offer.id + ":" + offer.version}><OfferCard offer={offer} locale={locale} busy={busy} invalid={setFault} href={detailHref?.(offer)} actions={offerActions(deal, offer, account.id, platformAdmin, account.capabilities)} respond={(action, amount) => void act("/offers/" + offer.id + "/respond", { action, expected_version: offer.version, ...(amount !== undefined ? { amount_minor: amount } : {}) })} /></li>)}</ol>
     {canSubmit && !compact && <form className="sales-form" onSubmit={submit}>
       <h3>{t("Bod indienen", "Submit an offer", "Angebot abgeben", "Soumettre une offre")}</h3>
       <div className="sales-form-grid"><label>{t("Bedrag (EUR)", "Amount (EUR)", "Betrag (EUR)", "Montant (EUR)")}<input name="amount" inputMode="decimal" required /></label>
@@ -343,20 +401,23 @@ export function OffersList({ deal, locale, reload, compact = false }: { deal: De
   </>}</ApiState>;
 }
 
+/** Offer history entries are things that happened: past tense instead of the button labels. */
+const historyAction: Record<string, string> = { propose: "created", create: "created", accept: "accepted", reject: "rejected", counter: "countered", withdraw: "withdrawn", confirm: "confirmed", expire: "expired" };
+
 /** Readable offer conditions instead of raw JSON. */
-function Conditions({ terms, locale }: { terms: Record<string, unknown>; locale: Locale }) {
+function Conditions({ terms, locale, status }: { terms: Record<string, unknown>; locale: Locale; status?: string }) {
   const t = useT(locale);
   const items: string[] = [];
   if (typeof terms.conditions === "string" && terms.conditions.trim()) items.push(terms.conditions.trim());
   if (terms.subject_to_survey === true) items.push(t("Onder voorbehoud van keuring", "Subject to survey", "Vorbehaltlich Gutachten", "Sous réserve d’expertise"));
   if (terms.subject_to_financing === true) items.push(t("Onder voorbehoud van financiering", "Subject to financing", "Vorbehaltlich Finanzierung", "Sous réserve de financement"));
-  if (terms.review_required === true) items.push(t("Beoordeling door makelaar vereist", "Broker review required", "Prüfung durch Makler erforderlich", "Examen par le courtier requis"));
+  if (terms.review_required === true && (status === undefined || status === "proposed")) items.push(t("Beoordeling door makelaar vereist", "Broker review required", "Prüfung durch Makler erforderlich", "Examen par le courtier requis"));
   for (const [key, value] of Object.entries(terms)) if (!["conditions", "subject_to_survey", "subject_to_financing", "review_required"].includes(key) && value !== false && value !== null && value !== "") items.push(`${key.replaceAll("_", " ")}${value === true ? "" : ": " + String(value)}`);
   if (!items.length) return null;
   return <ul className="sales-conditions">{items.map(item => <li key={item}>{item}</li>)}</ul>;
 }
 
-export function OfferCard({ offer, actions, locale, busy, respond, invalid }: { offer: Offer; actions: string[]; locale: Locale; busy: boolean; respond: (action: string, amount?: number) => void; invalid: (error: unknown) => void }) {
+export function OfferCard({ offer, actions, locale, busy, respond, invalid, href }: { offer: Offer; actions: string[]; locale: Locale; busy: boolean; respond: (action: string, amount?: number) => void; invalid: (error: unknown) => void; href?: string }) {
   const t = useT(locale);
   const [review, setReview] = useState("");
   const [history, setHistory] = useState(false);
@@ -365,10 +426,11 @@ export function OfferCard({ offer, actions, locale, busy, respond, invalid }: { 
     <div className="sales-offer-head">
       <span className={`ui-kpi-icon ui-chip-${offer.status === "accepted" ? "emerald" : openOffer(offer) ? "rose" : "neutral"}`} aria-hidden="true"><Banknote size={16} /></span>
       <div><strong className="sales-offer-amount">{money(offer.amount_minor, offer.currency, locale)}</strong>
-        <small>{offer.proposer_role ? term(locale, "role", offer.proposer_role) + " · " : ""}{offer.created_at ? new Date(offer.created_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : ""}{offer.expires_at ? ` · ${t("geldig tot", "valid until", "gültig bis", "valable jusqu’au")} ${new Date(offer.expires_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}` : ""}</small></div>
+        <small>{offer.status === "countered" ? t("Tegenbod verkoper", "Seller's counteroffer", "Gegenangebot Verkäufer", "Contre-offre du vendeur") + " · " : offer.status === "accepted" ? t("Overeengekomen prijs", "Agreed price", "Vereinbarter Preis", "Prix convenu") + " · " : offer.proposer_role ? term(locale, "role", offer.proposer_role) + " · " : ""}{offer.created_at ? new Date(offer.created_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : ""}{offer.expires_at ? ` · ${t("geldig tot", "valid until", "gültig bis", "valable jusqu’au")} ${new Date(offer.expires_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}` : ""}</small></div>
       <StatusBadge tone={statusTone(offer.status)}>{term(locale, "status", offer.status)}</StatusBadge>
     </div>
-    <Conditions terms={offer.terms ?? {}} locale={locale} />
+    <Conditions terms={offer.terms ?? {}} locale={locale} status={offer.status} />
+    {href && <Link className="sales-link" href={href}>{t("Bodpagina openen", "Open offer page", "Angebotsseite öffnen", "Ouvrir la page de l’offre")}<ArrowUpRight size={14} aria-hidden="true" /></Link>}
     {actions.length > 0 && <div className="sales-offer-actions">{actions.map(action => <button type="button" key={action} className={action === "accept" || action === "confirm" ? "ns-primary" : undefined} disabled={busy} aria-pressed={review === action} onClick={() => setReview(review === action ? "" : action)}>{term(locale, "offerAction", action)}</button>)}</div>}
     {review && <form className="sales-confirm" onSubmit={event => { event.preventDefault(); try { respond(review, review === "counter" ? cents(new FormData(event.currentTarget).get("amount")) : undefined); setReview(""); } catch (error) { invalid(error); } }}>
       <p><strong>{term(locale, "offerAction", review)}</strong> · {money(offer.amount_minor, offer.currency, locale)}</p>
@@ -377,12 +439,24 @@ export function OfferCard({ offer, actions, locale, busy, respond, invalid }: { 
       <div className="sales-offer-actions"><button className="ns-primary" disabled={busy}>{t("Bevestigen", "Confirm", "Bestätigen", "Confirmer")}</button><button type="button" onClick={() => setReview("")}>{t("Annuleren", "Cancel", "Abbrechen", "Annuler")}</button></div>
     </form>}
     <button type="button" className="sales-link-button" aria-expanded={history} onClick={() => setHistory(!history)}>{history ? t("Historie verbergen", "Hide history", "Verlauf ausblenden", "Masquer l’historique") : t("Onderhandelingshistorie", "Negotiation history", "Verhandlungsverlauf", "Historique de négociation")}<ChevronRight size={14} aria-hidden="true" /></button>
-    {history && <ApiState error={versions.error} retry={versions.reload}>{versions.result && <ol className="sales-timeline">{versions.result.data.slice().sort((a, b) => b.revision - a.revision).map(version => <li key={version.revision}><span className="sales-timeline-dot" aria-hidden="true" /><div><strong>{term(locale, "offerAction", version.action)}</strong> · {money(version.amount_minor, version.currency, locale)}<small>{new Date(version.occurred_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</small><Conditions terms={version.terms ?? {}} locale={locale} /></div></li>)}</ol>}</ApiState>}
+    {history && <ApiState error={versions.error} retry={versions.reload}>{versions.result && <ol className="sales-timeline">{versions.result.data.slice().sort((a, b) => b.revision - a.revision).map(version => <li key={version.revision}><span className="sales-timeline-dot" aria-hidden="true" /><div><strong>{term(locale, "offerAction", historyAction[version.action] ?? version.action)}</strong> · {money(version.amount_minor, version.currency, locale)}<small>{new Date(version.occurred_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" })}</small><Conditions terms={version.terms ?? {}} locale={locale} status={version.action === "propose" ? "proposed" : "history"} /></div></li>)}</ol>}</ApiState>}
   </article>;
 }
 
 /** Authorised dossier fields: priority (PATCH /cases/{id}) and stage (POST /cases/{id}/transition). */
-function CaseSettings({ deal, locale, saved }: { deal: Deal; locale: Locale; saved: () => void }) {
+const taskTypes: Record<string, [string, string, string, string]> = {
+  sea_trial_prep: ["Proefvaart voorbereiden", "Prepare the sea trial", "Probefahrt vorbereiten", "Préparer l’essai en mer"],
+  viewing_prep: ["Bezichtiging voorbereiden", "Prepare the viewing", "Besichtigung vorbereiten", "Préparer la visite"],
+  handover_prep: ["Overdracht voorbereiden", "Prepare the handover", "Übergabe vorbereiten", "Préparer la remise"],
+  follow_up: ["Klant opvolgen", "Follow up the customer", "Kunden nachfassen", "Relancer le client"],
+  call_back: ["Klant terugbellen", "Call the customer back", "Kunden zurückrufen", "Rappeler le client"],
+};
+function taskType(type: string, locale: Locale) {
+  const row = taskTypes[type];
+  return row ? translate(locale, { nl: row[0], en: row[1], de: row[2], fr: row[3] }) : type.replaceAll("_", " ");
+}
+
+function CaseSettings({ deal, locale, signed, saved }: { deal: Deal; locale: Locale; signed: boolean; saved: () => void }) {
   const t = useT(locale);
   const { account } = useSession();
   const canAdvance = account.capabilities.includes("cases.advance");
@@ -408,7 +482,7 @@ function CaseSettings({ deal, locale, saved }: { deal: Deal; locale: Locale; sav
   return <form className="ui-card sales-settings" onSubmit={save}>
     <header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><Briefcase size={17} /></span><div className="ui-card-titles"><h2>{t("Dossier bijwerken", "Update dossier", "Dossier aktualisieren", "Mettre à jour le dossier")}</h2><p>{t("Wijzigingen worden vastgelegd in de historie.", "Changes are recorded in the history.", "Änderungen werden im Verlauf gespeichert.", "Les modifications sont historisées.")}</p></div></header>
     <div className="ui-card-body">
-      <label>{t("Fase", "Stage", "Phase", "Étape")}<Select value={stage} onChange={event => { setStage(event.target.value); setDone(""); }}>{caseStages.map(value => <option key={value} value={value}>{term(locale, "caseStage", value)}</option>)}</Select></label>
+      <label>{t("Fase", "Stage", "Phase", "Étape")}<Select value={stage} onChange={event => { setStage(event.target.value); setDone(""); }}>{caseStages.map(value => <option key={value} value={value}>{stageLabel(value, signed, locale)}</option>)}</Select></label>
       <label>{t("Prioriteit", "Priority", "Priorität", "Priorité")}<Select value={priority} onChange={event => { setPriority(event.target.value); setDone(""); }}>{["low", "normal", "high"].map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}</Select></label>
       {fault != null && <p className="sales-alert" role="alert">{errorMessage(fault)}</p>}
       {done && <p className="sales-success" role="status"><CheckCircle2 size={15} aria-hidden="true" />{done}</p>}
@@ -426,6 +500,13 @@ function activityText(item: Activity, locale: Locale) {
   if (kind === "brochure") return `${t("Brochure", "Brochure", "Broschüre", "Brochure")} ${item.channel === "email" ? t("per e-mail aangevraagd", "requested by email", "per E-Mail angefordert", "demandée par e-mail") : t("gedownload", "downloaded", "heruntergeladen", "téléchargée")} (${String(item.locale ?? "").toUpperCase()}${item.revision_no ? ", v" + item.revision_no : ""})`;
   if (kind === "email_sent") return t("E-mail aan klant verzonden", "Email sent to customer", "E-Mail an Kunden gesendet", "E-mail envoyé au client") + (item.status && item.status !== "sent" ? " · " + term(locale, "status", item.status).toLowerCase() : "");
   if (kind === "email_received") return t("E-mail van klant ontvangen", "Email received from customer", "E-Mail vom Kunden erhalten", "E-mail reçu du client");
+  const extra = item as unknown as { to?: string | null; contract_type?: string | null };
+  if (kind === "viewing_request") return t("Bezichtigingsaanvraag", "Viewing request", "Besichtigungsanfrage", "Demande de visite") + (item.status ? " · " + term(locale, "status", item.status).toLowerCase() : "");
+  if (kind === "contract") {
+    const name = extra.contract_type === "brokerage_agreement" ? t("Verkoopopdracht", "Brokerage agreement", "Maklervertrag", "Mandat de vente") : t("Koopcontract", "Purchase contract", "Kaufvertrag", "Contrat d’achat");
+    return name + " · " + (item.status === "completed" ? t("door alle partijen getekend", "signed by all parties", "von allen Parteien unterzeichnet", "signé par toutes les parties") : term(locale, "status", item.status ?? "").toLowerCase());
+  }
+  if (kind === "stage_changed" && extra.to) return t("Fase gewijzigd", "Stage changed", "Phase geändert", "Étape modifiée") + ": " + term(locale, "caseStage", extra.to);
   if (kind.includes("appointment")) return `${t("Afspraak", "Appointment", "Termin", "Rendez-vous")} ${when}${item.status ? " · " + term(locale, "status", item.status).toLowerCase() : ""}`;
   if (kind.includes("offer")) return `${t("Bod", "Offer", "Angebot", "Offre")}${item.amount_minor ? " " + money(item.amount_minor, item.currency ?? "EUR", locale) : ""}${item.status ? " · " + term(locale, "status", item.status).toLowerCase() : ""}`;
   if (kind.includes("stage") || kind.includes("transition")) return t("Fase gewijzigd", "Stage changed", "Phase geändert", "Étape modifiée") + (item.status ? ": " + term(locale, "caseStage", item.status) : "");
@@ -473,7 +554,7 @@ function CaseTasks({ deal, locale }: { deal: Deal; locale: Locale }) {
   if (!allowed) body = <p className="sales-muted">{t("Je rol heeft geen toegang tot taken.", "Your role has no access to tasks.", "Ihre Rolle hat keinen Zugriff auf Aufgaben.", "Votre rôle n’a pas accès aux tâches.")}</p>;
   else if (!tasks.result) body = <ApiState error={tasks.error} retry={tasks.reload}><Skeleton rows={2} /></ApiState>;
   else if (!tasks.result.data.length) body = <p className="sales-muted">{t("Geen open taken voor dit dossier.", "No open tasks for this dossier.", "Keine offenen Aufgaben für dieses Dossier.", "Aucune tâche ouverte pour ce dossier.")}</p>;
-  else body = <ul className="sales-tasks">{tasks.result.data.map(task => { const overdue = task.status !== "done" && task.due_at_utc && Date.parse(task.due_at_utc) < Date.now(); return <li key={task.id}><Avatar name={person(task.assignee_id) ?? "?"} size={26} /><span><strong>{task.type.replaceAll("_", " ")}</strong><small data-overdue={overdue || undefined}>{task.due_at_utc ? new Date(task.due_at_utc).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : t("Geen deadline", "No deadline", "Keine Frist", "Sans échéance")}</small></span><StatusBadge tone={statusTone(task.status)}>{term(locale, "taskStatus", task.status)}</StatusBadge></li>; })}</ul>;
+  else body = <ul className="sales-tasks">{tasks.result.data.map(task => { const overdue = task.status !== "done" && task.due_at_utc && Date.parse(task.due_at_utc) < Date.now(); return <li key={task.id}><Avatar name={person(task.assignee_id) ?? "?"} size={26} /><span><strong>{taskType(task.type, locale)}</strong><small data-overdue={overdue || undefined}>{task.due_at_utc ? new Date(task.due_at_utc).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : t("Geen deadline", "No deadline", "Keine Frist", "Sans échéance")}</small></span><StatusBadge tone={statusTone(task.status)}>{term(locale, "taskStatus", task.status)}</StatusBadge></li>; })}</ul>;
   return <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><ClipboardList size={17} /></span><div className="ui-card-titles"><h2>{t("Taken", "Tasks", "Aufgaben", "Tâches")}</h2></div>{allowed && <div className="ui-card-action"><Link href={`/${locale}/dashboard/planning/tasks`}>{t("Alle taken", "All tasks", "Alle Aufgaben", "Toutes les tâches")}<ArrowUpRight size={14} aria-hidden="true" /></Link></div>}</header><div className="ui-card-body">{body}</div></section>;
 }
 
@@ -495,3 +576,4 @@ function ContactCustomer({ caseId, locale }: { caseId: string; locale: Locale })
     {fault && <span className="sales-inline-error" role="alert">{fault}</span>}
   </>;
 }
+

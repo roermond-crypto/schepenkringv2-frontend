@@ -163,7 +163,7 @@ export async function HomePage({ locale = "nl" }: {locale?: CmsLocale} = {}) {
           <div className="pb-how-sticky">
             <p className="pb-kicker"><span className="pb-kicker-line" aria-hidden="true" />{t(home.how.kicker)}</p>
             <h2 id="how-title" className="pb-h2"><InlineText name="body.title" label="Sectiekop" fallback={pageBinding.fields["body.title"]} /></h2>
-            <p className="pb-lead"><InlineText name="body.description" label="Sectietekst" fallback={pageBinding.fields["body.description"]} /></p>
+            <InlineText rich className="pb-lead" name="body.description" label="Sectietekst" fallback={pageBinding.fields["body.description"]} />
             <figure className="pb-how-photo"><Image src="/brand/home-interior.png" alt="" fill sizes="(max-width: 900px) 100vw, 40vw" /></figure>
           </div>
           <ol className="pb-steps">

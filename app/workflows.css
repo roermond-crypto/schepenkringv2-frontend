@@ -72,7 +72,7 @@
 .flow-impact { display: flex; gap: 12px; align-items: start; }
 .flow-validation ul { margin-bottom: 0; }
 .flow-email-preview { border: 1px solid #dce5e9; padding: 20px; border-radius: 8px; background: #f4f8fa; }
-.flow-email-preview iframe { border: 0; background: white; width: 100%; min-height: 350px; }
+.flow-email-preview iframe { border: 0; background: white; width: 100%; min-height: 480px; }
 .flow-studio pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 450px; overflow: auto; }
 .flow-studio summary { cursor: pointer; font-weight: 600; margin: 12px 0; }
 .flow-review { padding: 18px 0; border-bottom: 1px solid #dce5e9; }

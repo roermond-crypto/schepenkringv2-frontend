@@ -1,4 +1,5 @@
 import type { Locale, Translation } from "./i18n";
+import { frenchFallback } from "./i18n-fr";
 export type AdminView = {
   label: string;
   title: string;
@@ -28,15 +29,15 @@ export const adminViews = {
   "admin/yachts": { label: "Yachts", title: "Registry Command", description: "Review yacht listings and intake status.", kind: "table", columns: ["Yacht", "Owner", "Price", "Status", "Actions"], options: ["All statuses", "Draft", "Published", "Sold"], search: "Search yachts" },
   chat: { label: "Chat", title: "Messages", description: "Browse conversations and follow-ups.", kind: "chat", options: ["All", "Unread", "Chat", "Email", "System", "Contracts", "Signhost", "Errors", "Resolved", "Assigned to me"] },
   account: { label: "Account Settings", title: "Profile Identity", description: "Review account and profile settings.", kind: "profile" },
-  "admin/social": { label: "Social Automation", title: "Social Automation", description: "Review the leads and sales attributed to social campaigns.", kind: "cards", items: ["30-Day Planner", "Videos"], action: "Create plan" },
+  "admin/social": { label: "Social attribution", title: "Social campaign attribution", description: "Leads and closed sales attributed to social campaigns (first or last touch). This is a report; posts are not planned or published here.", kind: "table" },
   "admin/timeline-settings": { label: "Timeline Settings", title: "Timeline Settings", description: "Filter the audit timeline and preview it with or without request IDs.", kind: "settings", items: ["Event categories", "Icons and colors", "Role visibility"] },
   "admin/observability": { label: "Observability", title: "Observability", description: "Review activity across AI, webhooks, jobs, and connected services.", kind: "table", columns: ["Event", "Source", "Status", "Timestamp"], options: ["AI Conversations", "Retrieval Logs", "Webhooks", "Failed Jobs", "Signhost", "Documents", "API Keys"], search: "Search activity", filterStyle: "tabs" },
   "admin/integrations": { label: "Integrations", title: "Integrations", description: "Review connected tools and platform feeds.", kind: "table", columns: ["Type / label", "Credentials", "Env", "Status", "Location", "Actions"], options: ["Total", "Active", "Live", "Test"], action: "Add integration", filterStyle: "summary" },
   "admin/marketing": { label: "Marketing Pages", title: "Marketing Pages", description: "Review the homepage and the buying and selling pages.", kind: "marketing" },
   "admin/errors": { label: "Errors Center", title: "Errors Control Center", description: "Review failed jobs, requests, and runtime issues.", kind: "table", columns: ["Last seen", "First seen", "Level", "Source", "Environment", "Release", "Issue", "Events", "Affected", "Status", "Category", "Actions"], options: ["All levels", "Error", "Warning", "Info"], search: "Search issues" },
-  "admin/translations": { label: "Translations", title: "Translation Control Center", description: "Review language coverage and content awaiting approval.", kind: "cards", items: ["Locale Overview", "Blog Translations", "Blog review / approval", "Template Translations", "Template review"] },
+  "admin/translations": { label: "Translations", title: "Translations", description: "Choose a language and a page to see its translation status, revisions and editor.", kind: "table" },
   "admin/audit": { label: "Audit Log", title: "Audit timeline", description: "Review activity and changes recorded by the platform.", kind: "timeline", options: ["All activity", "Account", "Content", "System"], search: "Search activity" },
-  "admin/legal-pages": { label: "Legal pages", title: "Legal pages", description: "Review the privacy, cookie, and terms pages for each language.", kind: "settings", items: ["Privacy policy", "Cookie policy", "Terms of service"], options: ["Dutch", "English", "German"], action: "New page" },
+  "admin/legal-pages": { label: "Legal pages", title: "Legal pages", description: "Review the privacy, cookie, and terms pages for each language.", kind: "settings", items: ["Privacy policy", "Cookie policy", "Terms of service"], options: ["Dutch", "English", "German", "French"] },
   "admin/forms": { label: "Forms", title: "Forms", description: "Create form definitions and manage their versions and published schemas.", kind: "table" },
   "admin/workflows": { label: "Workflows", title: "Workflows & onboarding", description: "Build, validate and publish role-specific journeys.", kind: "cards" },
   "admin/workflows/reviews": { label: "Workflow approvals", title: "Workflow approval queue", description: "Record independent workflow decisions.", kind: "table" },
@@ -70,7 +71,7 @@ const dutchLabels: Record<AdminViewKey, string> = {
   "admin/yachts": "Jachten",
   chat: "Berichten",
   account: "Accountinstellingen",
-  "admin/social": "Sociale media",
+  "admin/social": "Social-attributie",
   "admin/timeline-settings": "Tijdlijninstellingen",
   "admin/observability": "Systeemoverzicht",
   "admin/integrations": "Integraties",
@@ -110,7 +111,7 @@ const germanLabels: Record<AdminViewKey, string> = {
   "admin/yachts": "Yachten",
   chat: "Nachrichten",
   account: "Kontoeinstellungen",
-  "admin/social": "Soziale Medien",
+  "admin/social": "Social-Media-Attribution",
   "admin/timeline-settings": "Zeitleisteneinstellungen",
   "admin/observability": "Systemübersicht",
   "admin/integrations": "Integrationen",
@@ -155,13 +156,13 @@ const copy: Record<AdminViewKey, { title: Omit<Translation, "en">; description: 
   "admin/yachts": { title: { nl: "Jachtregister", de: "Yachtregister" }, description: { nl: "Bekijk jachtadvertenties en de status van aanmeldingen.", de: "Yachtinserate und den Status der Anmeldungen ansehen." } },
   chat: { title: { nl: "Berichten", de: "Nachrichten" }, description: { nl: "Bekijk gesprekken en opvolging.", de: "Gespräche und Nachverfolgung ansehen." } },
   account: { title: { nl: "Profiel", de: "Profil" }, description: { nl: "Bekijk account- en profielinstellingen.", de: "Konto- und Profileinstellungen ansehen." } },
-  "admin/social": { title: { nl: "Sociale media", de: "Soziale Medien" }, description: { nl: "Bekijk de leads en verkopen die aan socialemediacampagnes worden toegeschreven.", de: "Leads und Verkäufe ansehen, die Social-Media-Kampagnen zugeordnet sind." } },
+  "admin/social": { title: { nl: "Attributie van socialemediacampagnes", de: "Attribution von Social-Media-Kampagnen" }, description: { nl: "Leads en afgeronde verkopen die aan socialemediacampagnes worden toegeschreven (eerste of laatste contact). Dit is een rapport; berichten worden hier niet gepland of geplaatst.", de: "Leads und abgeschlossene Verkäufe, die Social-Media-Kampagnen zugeordnet sind (erster oder letzter Kontakt). Dies ist ein Bericht; Beiträge werden hier nicht geplant oder veröffentlicht." } },
   "admin/timeline-settings": { title: { nl: "Tijdlijninstellingen", de: "Zeitleisteneinstellungen" }, description: { nl: "Filter de audittijdlijn en bekijk deze met of zonder request-ID’s.", de: "Die Audit-Zeitleiste filtern und mit oder ohne Request-IDs ansehen." } },
   "admin/observability": { title: { nl: "Systeemoverzicht", de: "Systemübersicht" }, description: { nl: "Bekijk activiteit van AI, webhooks, jobs en gekoppelde diensten.", de: "Aktivität von KI, Webhooks, Jobs und verbundenen Diensten ansehen." } },
   "admin/integrations": { title: { nl: "Integraties", de: "Integrationen" }, description: { nl: "Bekijk gekoppelde tools en platformfeeds.", de: "Verbundene Tools und Plattform-Feeds ansehen." } },
   "admin/marketing": { title: { nl: "Marketingpagina’s", de: "Marketingseiten" }, description: { nl: "Bekijk de homepage en de pagina’s voor kopen en verkopen.", de: "Die Startseite sowie die Kauf- und Verkaufsseiten ansehen." } },
   "admin/errors": { title: { nl: "Foutenoverzicht", de: "Fehlerübersicht" }, description: { nl: "Bekijk mislukte jobs, verzoeken en runtimeproblemen.", de: "Fehlgeschlagene Jobs, Anfragen und Laufzeitprobleme ansehen." } },
-  "admin/translations": { title: { nl: "Vertalingen", de: "Übersetzungen" }, description: { nl: "Bekijk de taaldekking en inhoud die op goedkeuring wacht.", de: "Sprachabdeckung und Inhalte, die auf Freigabe warten, ansehen." } },
+  "admin/translations": { title: { nl: "Vertalingen", de: "Übersetzungen" }, description: { nl: "Kies een taal en een pagina om de vertaalstatus, revisies en editor te zien.", de: "Wählen Sie eine Sprache und eine Seite, um Übersetzungsstatus, Revisionen und Editor zu sehen." } },
   "admin/audit": { title: { nl: "Audittijdlijn", de: "Audit-Zeitleiste" }, description: { nl: "Bekijk activiteit en wijzigingen die het platform heeft vastgelegd.", de: "Von der Plattform erfasste Aktivitäten und Änderungen ansehen." } },
   "admin/legal-pages": { title: { nl: "Juridische pagina’s", de: "Rechtliche Seiten" }, description: { nl: "Bekijk de privacy-, cookie- en voorwaardenpagina’s per taal.", de: "Datenschutz-, Cookie- und AGB-Seiten pro Sprache ansehen." } },
   "admin/forms": { title: { nl: "Formulieren", de: "Formulare" }, description: { nl: "Maak formulierdefinities en beheer hun versies en gepubliceerde schema’s.", de: "Formulardefinitionen erstellen und ihre Versionen und veröffentlichten Schemata verwalten." } },
@@ -180,11 +181,11 @@ const copy: Record<AdminViewKey, { title: Omit<Translation, "en">; description: 
 };
 
 export function adminTitle(key: AdminViewKey, locale: Locale) {
-  return locale === "nl" || locale === "de" ? copy[key].title[locale] : adminViews[key].title;
+  return locale === "nl" || locale === "de" ? copy[key].title[locale] : locale === "fr" ? frenchFallback[adminViews[key].title] ?? adminViews[key].title : adminViews[key].title;
 }
 
 export function adminDescription(key: AdminViewKey, locale: Locale) {
-  return locale === "nl" || locale === "de" ? copy[key].description[locale] : adminViews[key].description;
+  return locale === "nl" || locale === "de" ? copy[key].description[locale] : locale === "fr" ? frenchFallback[adminViews[key].description] ?? adminViews[key].description : adminViews[key].description;
 }
 
 export const sidebarViews = [

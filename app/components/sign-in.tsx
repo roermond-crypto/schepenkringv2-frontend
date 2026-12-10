@@ -15,7 +15,8 @@ import { translate, type Locale, type Translation } from "../i18n";
 
 /**
  * Passwordless customer sign-in (email → one-time code or link) is switched on once the API offers
- * POST /auth/login-code/request {email, locale} and POST /auth/login-code/verify {email, code}.
+ * POST /auth/login-code/request {email, locale} and POST /auth/login-code/verify {email, code | login_token}.
+ * The e-mail links to /login#email=…&login_token=… (valid ~10 min); the 8-digit code (5 min) is the fallback.
  */
 const passwordless = process.env.NEXT_PUBLIC_PASSWORDLESS_LOGIN === "1";
 
@@ -32,6 +33,29 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
+  const CODE_LENGTH = 8;
+
+  // Sign-in link from the e-mail: redeem the token from the URL fragment once, then drop it from the address bar.
+  useEffect(() => {
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const token = fragment.get("login_token");
+    const linkEmail = fragment.get("email");
+    if (!token || !linkEmail) return;
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setMethod("code"); setEmail(linkEmail); setSent(true); setPending(true);
+    void (async () => {
+      try {
+        const target = destination();
+        await api<void>("/auth/csrf");
+        await api("/auth/login-code/verify", { method: "POST", body: { email: linkEmail, login_token: token, return_to: target.split("?")[0] } });
+        await finishSignIn(target);
+      } catch (failure) {
+        setError(failure instanceof ApiError ? codeErrorText(locale, failure.code, errorMessage(failure)) : errorMessage(failure));
+        setPending(false);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function destination() {
     const query = new URLSearchParams(window.location.search);
@@ -81,7 +105,7 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
 
   async function verifyCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (code.length !== 6) return;
+    if (code.length !== CODE_LENGTH) return;
     setPending(true); setError("");
     try {
       const target = destination();
@@ -103,9 +127,9 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
 
   if (method === "code" && sent) return <CheckEmail locale={locale} email={email} onBack={() => { setSent(false); setError(""); }}>
     <form className="auth-form" onSubmit={verifyCode} aria-busy={pending}>
-      <CodeInput id="login-code" label={t({ nl: "Zescijferige code", en: "Six-digit code", de: "Sechsstelliger Code", fr: "Code à six chiffres" })} value={code} onChange={setCode} disabled={pending} autoFocus />
+      <CodeInput id="login-code" length={CODE_LENGTH} label={t({ nl: "Achtcijferige code", en: "Eight-digit code", de: "Achtstelliger Code", fr: "Code à huit chiffres" })} value={code} onChange={setCode} disabled={pending} autoFocus />
       {error && <AuthAlert>{error}</AuthAlert>}
-      <button className="auth-primary" type="submit" disabled={pending || code.length !== 6}>{pending ? t({ nl: "Controleren…", en: "Checking…", de: "Wird geprüft…", fr: "Vérification…" }) : t({ nl: "Inloggen", en: "Sign in", de: "Anmelden", fr: "Se connecter" })}</button>
+      <button className="auth-primary" type="submit" disabled={pending || code.length !== CODE_LENGTH}>{pending ? t({ nl: "Controleren…", en: "Checking…", de: "Wird geprüft…", fr: "Vérification…" }) : t({ nl: "Inloggen", en: "Sign in", de: "Anmelden", fr: "Se connecter" })}</button>
       <button type="button" className="auth-link-button" disabled={pending} onClick={() => void requestCode()}>{t({ nl: "Geen e-mail ontvangen? Stuur een nieuwe code", en: "No email? Send a new code", de: "Keine E-Mail? Neuen Code senden", fr: "Pas d’e-mail ? Envoyer un nouveau code" })}</button>
     </form>
   </CheckEmail>;
@@ -122,7 +146,7 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
 
     {method === "code" ? <form className="auth-form" method="post" onSubmit={requestCode} aria-busy={pending}>
       <AuthField id="login-email" label={t({ nl: "E-mailadres", en: "Email address", de: "E-Mail-Adresse", fr: "Adresse e-mail" })} icon={<Mail size={17} />}
-        hint={t({ nl: "We sturen je een eenmalige code. Geen wachtwoord nodig.", en: "We’ll send you a one-time code. No password needed.", de: "Wir senden Ihnen einen Einmalcode. Kein Passwort nötig.", fr: "Nous vous envoyons un code à usage unique. Aucun mot de passe requis." })}>
+        hint={t({ nl: "We sturen je een inloglink en een eenmalige code. Geen wachtwoord nodig.", en: "We’ll send you a sign-in link and a one-time code. No password needed.", de: "Wir senden Ihnen einen Anmeldelink und einen Einmalcode. Kein Passwort nötig.", fr: "Nous vous envoyons un lien de connexion et un code à usage unique. Aucun mot de passe requis." })}>
         <input id="login-email" name="email" type="email" autoComplete="username" maxLength={255} required value={email} onChange={event => setEmail(event.target.value)} aria-describedby="login-email-hint" />
       </AuthField>
       {error && <AuthAlert>{error}</AuthAlert>}

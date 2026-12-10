@@ -14,10 +14,11 @@ import { useSession } from "./session-workspace";
 type ViewingRequest = {
   id: string; case_id: string | null; appointment_id: string | null; yacht_id: string | null;
   appointment_type: string; preferred_slots: string[]; status: string; created_at: string;
+  customer_name?: string | null; customer_message?: string | null;
 };
 
-export function ViewingRequests({ locale, location, organization, requestId }: {
-  locale: ScheduleLocale; location?: string | null; organization?: string | null; requestId?: string;
+export function ViewingRequests({ locale, location, organization, requestId, onChanged }: {
+  locale: ScheduleLocale; location?: string | null; organization?: string | null; requestId?: string; onChanged?: () => void;
 }) {
   const { language, t } = useCalendarCopy(locale);
   const { account, platformAdmin } = useSession();
@@ -32,6 +33,7 @@ export function ViewingRequests({ locale, location, organization, requestId }: {
   const data = state.result?.data;
   const items = data ? Array.isArray(data) ? data : [data] : undefined;
   const date = localFormat(language);
+  const changed = () => { state.reload(); onChanged?.(); };
   return <section className="ui-card pl-requests">
     <div className="pl-requests-head">
       <span className="ui-kpi-icon ui-chip-amber" aria-hidden="true"><Inbox size={17} /></span><h2>{t("Viewing requests", "Bezichtigingsaanvragen")}</h2>
@@ -45,18 +47,25 @@ export function ViewingRequests({ locale, location, organization, requestId }: {
         <ul className="pl-request-list">{items.map((item) => <li key={item.id}>
           <strong>{appointmentLabel(item.appointment_type, language)}</strong>
           <span className="pl-upcoming-state" data-state={item.status === "new" || item.status === "proposed" ? "hold" : item.status === "converted" ? "confirmed" : item.status}>{appointmentLabel(item.status, language)}</span>
-          <time dateTime={item.preferred_slots[0] || item.created_at}>{date.format(new Date(item.preferred_slots[0] || item.created_at))}</time>
+          {item.customer_name && <span className="pl-request-who">{item.customer_name}</span>}
+          {item.preferred_slots[0] ? <time dateTime={item.preferred_slots[0]}>{t("Preferred", "Voorkeur")}: {date.format(new Date(item.preferred_slots[0]))}</time>
+            : <time dateTime={item.created_at}>{t("Received", "Ontvangen")}: {date.format(new Date(item.created_at))}</time>}
           {item.appointment_id ? <Link href={calendarHref(locale) + "?appointment=" + item.appointment_id}>
             {t("Open appointment", "Open afspraak")}
           </Link> : item.case_id && ["new", "proposed"].includes(item.status) && !requestId ? <Link href={calendarHref(locale) + "?request=" + item.id}>
             {t("Open request", "Open aanvraag")}
           </Link> : null}
         </li>)}</ul>
+        {requestId && items[0] && <div className="pl-request-wish">
+          <h3>{t("Customer's request", "Wens van de klant")}{items[0].customer_name ? " · " + items[0].customer_name : ""}</h3>
+          <p><strong>{t("Preferred moment", "Voorkeursmoment")}:</strong> {items[0].preferred_slots[0] ? date.format(new Date(items[0].preferred_slots[0])) : t("no preference given", "geen voorkeur opgegeven")}</p>
+          {items[0].customer_message && <blockquote>{items[0].customer_message}</blockquote>}
+        </div>}
         {requestId && items[0]?.case_id && items[0].appointment_type === "viewing" && ["new", "proposed"].includes(items[0].status) &&
-          <ViewingFlow locale={locale} caseId={items[0].case_id} requestId={requestId} preferred={items[0].preferred_slots[0]} />}
+          <ViewingFlow locale={locale} caseId={items[0].case_id} requestId={requestId} preferred={items[0].preferred_slots[0]} onBooked={changed} />}
         {requestId && items[0] && ["new", "proposed"].includes(items[0].status) &&
           (platformAdmin || account.capabilities.includes("appointments.approve")) &&
-          <DeclineViewing id={requestId} locale={locale} changed={state.reload} />}
+          <DeclineViewing id={requestId} locale={locale} changed={changed} />}
         <div className="workspace-actions">
           {state.result?.meta?.prev_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.prev_cursor ?? "")}>{t("Previous", "Vorige")}</button>}
           {state.result?.meta?.next_cursor && <button type="button" onClick={() => setCursor(state.result?.meta?.next_cursor ?? "")}>{t("Next", "Volgende")}</button>}

@@ -320,7 +320,7 @@
 :root .admin-shell.ns-template .admin-workspace .wc-curve figcaption { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 6px; color: var(--ds-text-3); font-size: 11.5px; text-align: center; }
 :root .admin-shell.ns-template .admin-workspace .wc-curve figcaption span:first-child { text-align: left; } :root .admin-shell.ns-template .admin-workspace .wc-curve figcaption span:last-child { text-align: right; }
 :root .admin-shell.ns-template .admin-workspace .wc-curve figcaption b { margin-left: 4px; color: var(--ds-accent); font-weight: 600; }
-:root .admin-shell.ns-template .admin-workspace .wc-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+:root .admin-shell.ns-template .admin-workspace .wc-kpis { display: grid; grid-template-columns: repeat(var(--kpis, 6), minmax(0, 1fr)); gap: 14px; }
 :root .admin-shell.ns-template .admin-workspace .wc-kpis > div { min-width: 0; display: grid; }
 :root .admin-shell.ns-template .admin-workspace .wc-kpis .ui-kpi-value { font-size: 28px; }
 :root .admin-shell.ns-template .admin-workspace .wc-kpi-loading { display: inline-block; width: 46px; height: 26px; border-radius: 6px; background: linear-gradient(90deg, #eef1f5, #f7f9fb, #eef1f5); background-size: 200% 100%; animation: ui-shimmer 1.3s linear infinite; }
@@ -614,3 +614,12 @@
 .ba-versions li { display: grid; grid-template-columns: 1fr auto auto auto; gap: .8rem; align-items: center; padding: .55rem .8rem; border: 1px solid #eef1f4; border-radius: 10px; font-size: .85rem; }
 .ba-muted { color: #8a929b; font-size: .8rem; }
 @media (max-width: 900px) { .ba-tiles { grid-template-columns: repeat(2, 1fr); } .ba-tile-main { grid-column: 1 / -1; } .ba-grid { grid-template-columns: 1fr; } }
+
+/* Minimum offer (yacht dossier › pricing) */
+.offer-floor{margin-top:20px}
+.offer-floor-current{margin:0 0 16px;font-size:14px}
+.offer-floor-current small{color:var(--ns-muted)}
+.offer-floor-form{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:14px 18px;align-items:end}
+.offer-floor-form .offer-floor-check{flex-direction:row;align-items:center;gap:8px;grid-column:1/-1}
+.offer-floor-form .ns-form-actions,.offer-floor-form [role=alert],.offer-floor-form [role=status]{grid-column:1/-1;margin:0}
+@media (max-width:640px){.offer-floor-form{grid-template-columns:1fr}}

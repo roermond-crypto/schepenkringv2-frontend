@@ -1,0 +1,6 @@
+/* Searchable, paginated API lookup (app/components/lookup-select.tsx). */
+.lookup-select { display: grid; gap: .4rem; min-width: 0; margin: 0; padding: .6rem .75rem; border: 1px solid var(--line, #d9dee5); border-radius: 10px; }
+.lookup-select > legend { padding: 0 .25rem; font-weight: 600; }
+.lookup-select > input[type="search"] { width: 100%; }
+.lookup-select-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .875rem; }
+.lookup-select-pager > span { color: var(--muted, #5b6573); }

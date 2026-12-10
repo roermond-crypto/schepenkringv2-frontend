@@ -882,3 +882,49 @@ main:has(.seller-modern), .seller-modern { background: var(--sk-tint); }
 /* Page heroes with a light photo (e.g. the HISWA logo): keep the intro text and breadcrumb readable. */
 .sk-page-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(8, 22, 36, .42) 0%, rgba(8, 22, 36, .1) 60%, rgba(8, 22, 36, 0) 100%); pointer-events: none; }
 .sk-page-hero .sk-hero-lead, .sk-page-hero .sk-crumbs, .sk-page-hero .sk-eyebrow { text-shadow: 0 1px 12px rgba(8, 22, 36, .45); }
+
+/* Inline CMS on the Schepenkring site: toolbar, pencils and the editor panel in the site's own design. */
+body:has(main.sk) .cms-ui { font-family: var(--sk-body); color: var(--sk-text); }
+body:has(main.sk) .cms-ui button { border: 1px solid var(--sk-line); border-radius: 999px; background: #fff; padding: .5rem 1rem; font-weight: 500; }
+body:has(main.sk) .cms-ui button:hover:not(:disabled) { border-color: var(--sk-blue); }
+body:has(main.sk) .cms-ui button[aria-pressed="true"], body:has(main.sk) .cms-ui .ag-btn-primary { background: var(--sk-navy); border-color: var(--sk-navy); color: #fff; }
+body:has(main.sk) .cms-ui .ag-btn-danger { color: var(--sk-red); }
+body:has(main.sk) .cms-ui :is(input, select, textarea), body:has(main.sk) .cms-rich-body { border: 1px solid var(--sk-line); border-radius: 12px; padding: .6rem .8rem; background: #fff; }
+body:has(main.sk) .cms-ui :is(input, select, textarea):focus, body:has(main.sk) .cms-rich-body:focus { border-color: var(--sk-blue); outline: 3px solid var(--sk-blue-soft); }
+body:has(main.sk) .cms-ui label { font-size: 14px; font-weight: 600; color: var(--sk-navy); }
+/* A floating pill at the bottom of the screen, clear of the sticky pill header. */
+body:has(main.sk) .cms-toolbar { position: fixed; z-index: 88; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); padding: 8px 10px 8px 18px; border: 1px solid var(--sk-line); border-radius: 999px; background: rgb(255 255 255 / 97%); box-shadow: var(--sk-shadow-pop); backdrop-filter: blur(8px); }
+@media (min-width: 1100px) { body.cms-panel-open:has(main.sk) .cms-toolbar { left: calc((100% - 480px) / 2); } }
+@media (max-width: 720px) { body:has(main.sk) .cms-toolbar { left: 12px; right: 12px; bottom: 12px; transform: none; width: auto; border-radius: var(--sk-r); justify-content: center; } }
+body:has(main.sk) .cms-toolbar > strong:first-child { font: 600 15px/1 var(--sk-display); color: var(--sk-navy); margin-inline-end: 6px; }
+body:has(main.sk) .cms-toolbar a { color: var(--sk-blue); font-weight: 500; }
+body:has(main.sk) .cms-pencil { border: 0; border-radius: 999px; min-width: 34px; min-height: 34px; background: var(--sk-red); color: #fff; box-shadow: 0 4px 14px rgb(224 51 45 / 35%); }
+body:has(main.sk) .sk-page-hero-media > .cms-pencil, body:has(main.sk) .sk-hero-media > .cms-pencil { position: absolute; inset: auto 18px 18px auto; z-index: 5; }
+body:has(main.sk) .cms-panel { border-radius: var(--sk-r-lg) 0 0 var(--sk-r-lg); border-color: var(--sk-line); box-shadow: var(--sk-shadow-pop); }
+body:has(main.sk) .cms-panel-head { padding: 18px 22px; }
+body:has(main.sk) .cms-panel-head h2 { font: 600 20px/1.2 var(--sk-display); color: var(--sk-navy); letter-spacing: -.01em; }
+body:has(main.sk) .cms-panel-head h2 span { background: var(--sk-blue-soft); color: var(--sk-blue-dark); }
+body:has(main.sk) .cms-panel-body { padding: 18px 22px 48px; }
+body:has(main.sk) .cms-group-title { color: var(--sk-muted); border-top: 1px solid var(--sk-line); padding-top: 18px; }
+body:has(main.sk) .cms-card { border-color: var(--sk-line); border-radius: var(--sk-r); background: var(--sk-tint); }
+body:has(main.sk) .cms-card summary { font-weight: 600; color: var(--sk-navy); }
+body:has(main.sk) .cms-rich-review { border-color: var(--sk-blue); background: var(--sk-tint); border-radius: var(--sk-r); }
+body:has(main.sk) .cms-translation-note { padding: 10px var(--sk-gutter); background: var(--sk-blue-soft); color: var(--sk-navy); }
+body:has(main.sk) .cms-picker-for, body:has(main.sk) .cms-picker-upload { border-radius: var(--sk-r); border-color: var(--sk-line); background: var(--sk-tint); }
+body:has(main.sk) .cms-toolbar-preview { background: #fff1d6; color: var(--sk-amber); }
+
+/* CMS rich text inside the site's own typography. */
+.sk .cms-rich-text > * + * { margin-top: 18px; }
+.sk .cms-rich-text :is(p, ul, ol) { margin-bottom: 0; }
+.sk .sk-prose .cms-rich-text ul, .sk .sk-lead .cms-rich-text ul { padding: 0; }
+.sk .sk-prose ol, .sk .sk-lead ol { padding-inline-start: 1.4em; display: grid; gap: 8px; }
+.sk .sk-card-text { font-size: 16px; }
+.sk .sk-cta-text { color: #c3d2e4; }
+.sk .sk-cta-text a { color: #fff; }
+.sk .sk-step-text { font-size: 15px; color: var(--sk-muted); }
+.sk .sk-sell-text { margin-top: 18px; }
+.sk .sk-sell-text ol { counter-reset: usp; list-style: none; margin: 32px 0 0; padding: 0; gap: 0; border-top: 1px solid var(--sk-line); }
+.sk .sk-sell-text ol li { counter-increment: usp; display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--sk-line); color: var(--sk-text); font: 500 18px/1.35 var(--sk-display); letter-spacing: -.01em; }
+.sk .sk-sell-text ol li::before { content: counter(usp, decimal-leading-zero); font: 500 14px/1 var(--sk-body); color: var(--sk-soft); }
+.sk .sk-action-text { margin-top: 20px; color: #c8d5e3; max-width: 50ch; }
+.sk .sk-about-text p { margin: 0; }

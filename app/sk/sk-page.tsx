@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { localeAlternates, publishedMetadata, publishedPage } from "../cms-public";
-import { contentLocale, type Locale } from "../i18n";
+import type { Locale } from "../i18n";
 import { InlineCms } from "../components/inline-cms";
 import { SkPageHero, SkSections, type Crumb } from "./sk-blocks";
 import { localHref, pageHero, skPages, t, toSections } from "./sk-content";
@@ -31,7 +31,7 @@ function groupOf(key: string) {
 export async function skMetadata(key: string, locale: Locale): Promise<Metadata> {
   const page = skPages[key];
   if (!page) notFound();
-  const published = publishedMetadata(await publishedPage(`/${locale}/${key}`, locale));
+  const published = publishedMetadata(await publishedPage(`/${locale}/${key}`, locale, true));
   const defaults = localeAlternates(locale, "/" + key);
   return {
     title: t(locale, page.seo.title), description: t(locale, page.seo.description), ...published,
@@ -46,7 +46,7 @@ export async function SkContentPage({ pageKey, locale, children, action, afterHe
   const c = skCopy[locale];
   const group = groupOf(pageKey);
   const selling = group === skNav.sell;
-  const published = await publishedPage(`/${locale}/${pageKey}`, locale);
+  const published = await publishedPage(`/${locale}/${pageKey}`, locale, true);
   const primary = action ?? (selling ? { label: c.sellCta, href: `/${locale}/verkopen/start` } : { label: c.offer, href: `/${locale}/yachts` });
   const { sections, images } = toSections(page, locale, {
     faqTitle: c.faq,
@@ -61,7 +61,7 @@ export async function SkContentPage({ pageKey, locale, children, action, afterHe
     "cta.label": primary.label, "cta.href": primary.href, sections,
   } };
   const phone = { label: c.call, number: skBrand.phone };
-  return <InlineCms locale={published?.locale === "fr" ? "fr" : contentLocale(locale)} nativeFallback={locale !== "nl"} binding={binding} published={published}>
+  return <InlineCms locale={locale} nativeFallback={locale !== "nl"} binding={binding} published={published}>
     <main id="inhoud" className="sk" lang={locale}>
       <SkPageHero crumbs={crumbs} eyebrow={page.date ? `${pageKey.startsWith("blog/") ? "Blog" : c.news} · ${articleDate(locale, page.date)}` : group ? tr(locale, group.label) : "Schepenkring"}
         title={t(locale, page.title)} intro={t(locale, page.intro)} image={pageHero[pageKey] ?? page.image ?? "/sk/hero-marina.webp"} imageAlt={t(locale, page.title)}

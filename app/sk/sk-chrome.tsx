@@ -176,6 +176,10 @@ export function SkFooter() {
   const local = (href: string) => `/${locale}${href}`;
   const pathname = usePathname() ?? "";
   const platformPage = /\/(dashboard|auth|login|signup|verkopen\/start)(\/|$)/.test(pathname);
+  // Head-office phone/e-mail and legal name come from the brand bootstrap when configured; the reviewed values are the fallback.
+  const contact = bootstrap?.brand.contact;
+  const phone = contact?.phone || skBrand.phone, email = contact?.email || skBrand.email;
+  const legalName = bootstrap?.brand.legal_name || skBrand.name;
   return <footer className="sk sk-footer">
     {!platformPage && <section className="sk-closing" aria-labelledby="sk-closing-title">
       <div className="sk-wrap sk-closing-inner">
@@ -193,9 +197,9 @@ export function SkFooter() {
       <div className="sk-footer-grid">
         <div className="sk-footer-cell">
           <h2>{c.call}</h2>
-          <a className="sk-footer-big" href={telHref(skBrand.phone)}>{skBrand.phone}</a>
+          <a className="sk-footer-big" href={telHref(phone)}>{phone}</a>
           <h2>{c.mail}</h2>
-          <a className="sk-footer-big" href={`mailto:${skBrand.email}`}>{skBrand.email}</a>
+          <a className="sk-footer-big" href={`mailto:${email}`}>{email}</a>
           <Link className="sk-footer-more" href={local("/contact/openingstijden")}>{c.hours}<ArrowUpRight size={14} aria-hidden="true" /></Link>
         </div>
         <div className="sk-footer-cell sk-footer-brand">
@@ -227,7 +231,7 @@ export function SkFooter() {
       </div>
       <div className="sk-footer-bottom">
         <nav aria-label={f.legal}><Link href={local("/privacy-cookies")}>{f.privacy}</Link><Link href={local("/cookie-policy-eu")}>{f.cookies}</Link></nav>
-        <small>© {new Date().getFullYear()} {skBrand.name} · {f.rights}</small>
+        <small>© {new Date().getFullYear()} {legalName} · {f.rights}</small>
         <nav aria-label={f.legal}><Link href={local("/legal/terms-of-service")}>{f.terms}</Link><a href="#boven">{t.top} <ArrowUp size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a></nav>
       </div>
     </div>

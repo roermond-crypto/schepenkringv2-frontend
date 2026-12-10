@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { generateMetadata as listingMetadata, renderYachtDetail } from "../../../components/public-yacht-detail";
+import { generateMetadata as listingMetadata } from "../../../components/public-yacht-detail";
+import { renderSkYachtDetail } from "../../../sk/sk-yacht-detail";
 import { approvedListingPath } from "../../../marketplace";
 import { routeLocale } from "../../../locale-route";
 
@@ -18,5 +19,5 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Page({ params }: Props) {
   const { slug, path } = await route(params);
-  return renderYachtDetail(slug, path);
+  return renderSkYachtDetail(slug, path);
 }

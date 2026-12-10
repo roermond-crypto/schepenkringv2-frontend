@@ -17,13 +17,28 @@ async function readPublic<T>(path: string): Promise<T | undefined> {
   } catch { /* Keep the checked-in public content available during API outages. */ }
 }
 
-/** Published CMS page. French uses its own revision when one is published, otherwise the English page (the API's own fallback is Dutch). */
-export const publishedPage = cache(async (path: string, locale: Locale = "nl"): Promise<Snapshot | undefined> => {
+/**
+ * Published CMS page. French uses its own revision when one is published, otherwise the English page (the API's own fallback is Dutch).
+ * `native`: the site carries its own text in every language (Schepenkring pages), so only that language's publication is used;
+ * another language's publication contributes its photo only.
+ */
+export const publishedPage = cache(async (path: string, locale: Locale = "nl", native = false): Promise<Snapshot | undefined> => {
+  if (native) {
+    const page = await readPublic<Snapshot>("/public/content" + query({ path, locale, fallback: 1 }));
+    if (!page || page.locale === locale) return page;
+    return { ...page, fields: Object.fromEntries(Object.entries(page.fields).filter(([key]) => key.startsWith("hero.image"))), media: page.media?.filter(item => item.field_key === "hero.image"), seo: {} };
+  }
   if (locale === "fr") {
     const french = await readPublic<Snapshot>("/public/content" + query({ path, locale: "fr" }));
     if (french) return french;
   }
-  return readPublic<Snapshot>("/public/content" + query({ path, locale: contentLocale(locale), fallback: 1 }));
+  const page = await readPublic<Snapshot>("/public/content" + query({ path, locale: contentLocale(locale), fallback: 1 }));
+  // The API falls back to the Dutch publication. Its photo applies to every language, but its Dutch text and SEO must not
+  // replace this language's own wording; until this language has its own publication the site's translations stay.
+  if (page && page.locale !== contentLocale(locale)) {
+    return { ...page, fields: Object.fromEntries(Object.entries(page.fields).filter(([key]) => key.startsWith("hero.image"))), seo: {} };
+  }
+  return page;
 });
 export const publicBootstrap = cache((locale: Locale = "nl") => readPublic<PublicBootstrap>("/bootstrap?locale=" + locale));
 export const primaryLogo = cache(async () => mediaPath((await publicBootstrap())?.brand.logo_url));

@@ -8,7 +8,7 @@ import {
   AlertTriangle, ArrowLeft, Bot, CalendarClock, CheckCheck, ChevronDown, Clock3, ExternalLink, FileSignature, Filter, Inbox as InboxIcon,
   Loader2, Mail, MessageCircle, MessageSquare, PanelRightClose, PanelRightOpen, Pin, RefreshCw, Search, Send, Ship, StickyNote, UserRound, X,
 } from "lucide-react";
-import { api, ApiError } from "../api-client";
+import { api, ApiError, mutation } from "../api-client";
 import { mediaPath } from "../cms";
 import { intlLocale, translator, type Locale, type Translation } from "../i18n";
 import { statusLabel, term } from "../i18n-terms";
@@ -19,15 +19,19 @@ import { AttachmentList, SafeEmail, type EvidenceMessage, MessageEvidence } from
 import { MailReview, MailboxHealth } from "./mail-review";
 import { useSession } from "./session-workspace";
 import { Avatar, EmptyState, Skeleton, StatusBadge, YachtThumb, formatMoney, statusTone } from "./ui";
+import { useYachtCards } from "./sales-context";
+import { stageLabel, useDealProgress } from "./deal-progress";
 import { UpcomingSchedule } from "./viewing-flow";
 import "../inbox.css";
 
-type Conversation = { id: string; subject: string | null; channel: string; status: string; unread: number; review_status?: string | null; communication_mode?: string; case_id?: string | null; assignee_id?: string | number | null; last_message_at?: string | null; version?: number;
+type Conversation = { id: string; subject: string | null; channel: string; status: string; unread: number; review_status?: string | null; communication_mode?: string; case_id?: string | null; assignee_id?: string | number | null; assignee_name?: string | null; last_message_at?: string | null; version?: number;
   /* Optional fields the API may add later (rendered when present). */
   customer_name?: string | null; last_message_preview?: string | null };
 type Message = EvidenceMessage;
-type Thread = Conversation & { messages: Message[]; email_reply?: boolean };
-type CaseRow = { id: string; yacht_id: string | null; listing_id: string | null; status: string; stage: string; priority?: string; broker_id: string | number | null; buyer_id?: string | number | null; seller_id?: string | number | null; last_activity_at?: string | null; source?: string };
+type VisitorPlace = Record<string, string | number | boolean | null>;
+type Thread = Conversation & { messages: Message[]; email_reply?: boolean; customer_language?: string | null; visitor_location?: { address?: VisitorPlace | null; marina?: VisitorPlace | null } | null };
+const placeText = (place?: VisitorPlace | null) => !place ? "" : String(place.label ?? place.display_label ?? ["street", "house_number", "addition", "postal_code", "city", "country"].map(key => place[key]).filter(Boolean).join(" "));
+type CaseRow = { id: string; yacht_id: string | null; listing_id: string | null; status: string; stage: string; priority?: string; broker_id: string | number | null; broker_name?: string | null; buyer_id?: string | number | null; seller_id?: string | number | null; last_activity_at?: string | null; source?: string };
 type ListingRow = { id: string; yacht_id: string; title: string; status: string; slug?: string | null; asking_price_minor: number | null; currency: string; location_public?: string | null };
 type PublicRow = { id: string; slug: string; make?: string | null; model?: string | null; build_year?: number | null; hero_image?: { url?: string | null; variants?: { profile?: string; format?: string; url?: string | null }[] } | null };
 type Note = { id: string; author_id: string | number | null; body: string; created_at: string };
@@ -227,6 +231,9 @@ function InboxApp({ locale }: { locale: Locale }) {
   const [scope, setScope] = useState("");
   const [cursor, setCursor] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // The API searches every conversation in scope (customer, yacht, subject, broker, latest message), not just this page.
+  const [query, setQuery] = useState("");
+  useEffect(() => { const timer = window.setTimeout(() => { const next = search.trim(); setQuery(current => { if (current !== next) setCursor(null); return next; }); }, 350); return () => window.clearTimeout(timer); }, [search]);
   const [moreOpen, setMoreOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [mobileDetails, setMobileDetails] = useState(false);
@@ -238,7 +245,7 @@ function InboxApp({ locale }: { locale: Locale }) {
     Object.entries(changes).forEach(([key, value]) => value ? next.set(key, value) : next.delete(key));
     router.replace(pathname + (next.size ? "?" + next : ""), { scroll: false });
   }, [pathname, router, searchParams]);
-  const select = (id?: string) => { setMobileDetails(false); navigate({ conversation: id ?? null }); };
+  const select = (id?: string) => { setMobileDetails(false); if (id) sessionStorage.setItem("ns-inbox-last", id); navigate({ conversation: id ?? null }); };
 
   // Scope of the user's active context (location / case), same as before.
   const baseParams = useMemo(() => {
@@ -247,8 +254,9 @@ function InboxApp({ locale }: { locale: Locale }) {
     if (scope_id && scope_type === "location") params.set("location_id", scope_id);
     if (scope_id && scope_type === "case") params.set("case_id", scope_id);
     else if (linkedCase) params.set("case_id", linkedCase);
+    if (query.length >= 2) params.set("search", query.slice(0, 120));
     return params;
-  }, [account.active_context, linkedCase, scope]);
+  }, [account.active_context, linkedCase, scope, query]);
 
   const listParams = new URLSearchParams(baseParams);
   new URLSearchParams(folders.find(item => item.key === folder)?.query ?? "").forEach((value, key) => listParams.set(key, value));
@@ -272,6 +280,14 @@ function InboxApp({ locale }: { locale: Locale }) {
 
   // A case link opens its first conversation.
   const openedCase = useRef(false);
+  // Coming back to the inbox reopens the last conversation, but only when it has nothing unread, so opening it never marks new messages as read (client V5 §2).
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || selected || linkedCase || !rows?.length || matchMedia("(max-width: 900px)").matches) return;
+    restored.current = true;
+    const last = sessionStorage.getItem("ns-inbox-last"), row = rows.find(item => item.id === last);
+    if (row && row.unread === 0) navigate({ conversation: row.id });
+  }); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (linkedCase && !selected && !openedCase.current && rows?.length) { openedCase.current = true; select(rows[0].id); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
   const me = String(account.id);
@@ -282,9 +298,7 @@ function InboxApp({ locale }: { locale: Locale }) {
   }, [all.result, me]);
 
   const yachtOf = (row: Conversation) => { const caseRow = row.case_id ? directory.cases.get(row.case_id) : undefined; const listing = caseRow?.listing_id ? directory.listings.get(caseRow.listing_id) : undefined; return { caseRow, listing, photo: listing ? heroUrl(directory.photos.get(listing.id)) : undefined }; };
-  const needle = search.trim().toLowerCase();
-  const visible = (rows ?? []).filter(row => folder === "open" ? row.status === "open" : folder === "closed" ? ["closed", "resolved"].includes(row.status) : true)
-    .filter(row => !needle || [row.subject, summaries[row.id]?.customer, summaries[row.id]?.preview, yachtOf(row).listing?.title].some(value => value?.toLowerCase().includes(needle)));
+  const visible = (rows ?? []).filter(row => folder === "open" ? row.status === "open" : folder === "closed" ? ["closed", "resolved"].includes(row.status) : true);
   const pinned = visible.filter(row => needsAction(row, yachtOf(row).caseRow));
   const rest = visible.filter(row => !pinned.includes(row));
   const meta = list.result?.meta;
@@ -306,7 +320,8 @@ function InboxApp({ locale }: { locale: Locale }) {
         <span className="inbox-row-avatar"><Avatar name={name || "?"} size={40} /><span className={`inbox-channel inbox-channel-${item.channel}`} title={term(locale, "channel", item.channel)}><ChannelIcon size={10} strokeWidth={2.6} aria-hidden="true" /></span></span>
         <span className="inbox-row-main">
           <span className="inbox-row-top"><strong className="inbox-row-name">{name ?? (summarizing.has(item.id) ? <span className="inbox-shimmer" /> : item.channel === "email" ? t({ nl: "E-mailcontact", en: "Email contact", de: "E-Mail-Kontakt", fr: "Contact e-mail" }) : t(copy.customer))}</strong><time dateTime={item.last_message_at ?? undefined}>{relative(item.last_message_at)}</time></span>
-          <span className="inbox-row-subject">{item.subject || t(copy.untitled)}</span>
+          {/* Do not repeat the yacht name: the subject is shown only when it adds something (client V5 §2). */}
+          {!(listing && item.subject && item.subject.toLowerCase().includes(listing.title.toLowerCase())) && <span className="inbox-row-subject">{item.subject || t(copy.untitled)}</span>}
           <span className="inbox-row-preview">{item.last_message_preview || summary?.preview || " "}</span>
           <span className="inbox-row-foot">
             {listing ? <span className="inbox-row-yacht"><YachtThumb src={photo} size={18} rounded={4} />{listing.title}</span> : <span className="inbox-row-yacht inbox-row-yacht-none">{term(locale, "channel", item.channel)}</span>}
@@ -378,6 +393,13 @@ function ConversationView({ id, locale, directory, summary, detailsOpen, toggleD
   const [reviewSource, setReviewSource] = useState<EvidenceMessage>();
   const [draftRevision, setDraftRevision] = useState(0);
   const markedRead = useRef(false);
+  const [assigning, setAssigning] = useState(false);
+  const assign = async (assignee: number | null) => {
+    if (!thread) return;
+    setAssigning(true);
+    try { await mutation("/conversations/" + encodeURIComponent(id) + "/assignee", "PATCH", { assignee_id: assignee, expected_version: thread.version }); state.reload(); onChanged(); }
+    catch { state.reload(); } finally { setAssigning(false); }
+  };
   const end = useRef<HTMLDivElement>(null);
   const caseRow = thread?.case_id ? directory.cases.get(thread.case_id) : undefined;
   const reload = state.refresh;
@@ -431,7 +453,8 @@ function ConversationView({ id, locale, directory, summary, detailsOpen, toggleD
         </div>
         <div className="inbox-thread-badges">
           {thread && <StatusBadge tone={statusTone(thread.status)}>{term(locale, "conversationStatus", thread.status)}</StatusBadge>}
-          {thread && <span className="inbox-assignee"><UserRound size={13} aria-hidden="true" />{thread.assignee_id == null ? t({ nl: "Niet toegewezen", en: "Unassigned", de: "Nicht zugewiesen", fr: "Non assigné" }) : String(thread.assignee_id) === me ? t({ nl: "Aan jou toegewezen", en: "Assigned to you", de: "Ihnen zugewiesen", fr: "Assigné à vous" }) : t({ nl: "Toegewezen", en: "Assigned", de: "Zugewiesen", fr: "Assigné" })}</span>}
+          {thread && <span className="inbox-assignee"><UserRound size={13} aria-hidden="true" />{thread.assignee_id == null ? t({ nl: "Niet toegewezen", en: "Unassigned", de: "Nicht zugewiesen", fr: "Non assigné" }) : String(thread.assignee_id) === me ? t({ nl: "Aan jou toegewezen", en: "Assigned to you", de: "Ihnen zugewiesen", fr: "Assigné à vous" }) : thread.assignee_name ? t({ nl: "Toegewezen aan", en: "Assigned to", de: "Zugewiesen an", fr: "Assigné à" }) + " " + thread.assignee_name : t({ nl: "Toegewezen", en: "Assigned", de: "Zugewiesen", fr: "Assigné" })}</span>}
+          {thread && thread.version != null && <button type="button" className="inbox-btn inbox-assign" disabled={assigning} onClick={() => void assign(String(thread.assignee_id ?? "") === me ? null : Number(me))}>{String(thread.assignee_id ?? "") === me ? t({ nl: "Vrijgeven", en: "Unassign", de: "Freigeben", fr: "Libérer" }) : t({ nl: "Aan mij toewijzen", en: "Assign to me", de: "Mir zuweisen", fr: "M’assigner" })}</button>}
           <button type="button" className="inbox-icon-button inbox-details-toggle" aria-pressed={detailsOpen} aria-label={t(copy.details)} title={t(copy.details)} onClick={toggleDetails}>{detailsOpen ? <PanelRightClose size={17} /> : <PanelRightOpen size={17} />}</button>
         </div>
       </header>
@@ -461,6 +484,10 @@ function ConversationView({ id, locale, directory, summary, detailsOpen, toggleD
                 </li>];
               })}
             </ol> : <EmptyState icon={<MessageSquare size={22} />} title={t({ nl: "Nog geen berichten", en: "No messages yet", de: "Noch keine Nachrichten", fr: "Pas encore de messages" })} />}
+            {(placeText(thread.visitor_location?.marina) || placeText(thread.visitor_location?.address)) && <dl className="inbox-visitor-location">
+              {placeText(thread.visitor_location?.marina) && <><dt>{t({ nl: "Ligplaats van bezoeker", en: "Visitor's mooring", de: "Liegeplatz des Besuchers", fr: "Emplacement du visiteur" })}</dt><dd>{placeText(thread.visitor_location?.marina)}</dd></>}
+              {placeText(thread.visitor_location?.address) && <><dt>{t({ nl: "Adres van bezoeker", en: "Visitor's address", de: "Adresse des Besuchers", fr: "Adresse du visiteur" })}</dt><dd>{placeText(thread.visitor_location?.address)}</dd></>}
+            </dl>}
             {thread.review_status === "needs_review" && <MailReview id={id} locale={locale} onSource={setReviewSource} resolved={() => { state.reload(); onChanged(); }} />}
             <div ref={end} />
           </>}
@@ -510,7 +537,9 @@ function Composer({ thread, locale, canNote, onSent, onDraft, onNote }: { thread
   const canReply = chat || email;
   const [mode, setMode] = useState<"reply" | "note">(canReply ? "reply" : "note");
   const [body, setBody] = useState("");
-  const [language, setLanguage] = useState<string>(locale);
+  // Answer in the customer's language by default (the language of their latest message), else the staff member's own.
+  const customerLanguage = (thread.customer_language ?? [...thread.messages].reverse().find(message => message.direction === "inbound" && message.language)?.language)?.slice(0, 2).toLowerCase();
+  const [language, setLanguage] = useState<string>(customerLanguage && ["nl", "en", "de", "fr"].includes(customerLanguage) ? customerLanguage : locale);
   const [busy, setBusy] = useState<"" | "send" | "suggest">("");
   const [fault, setFault] = useState<unknown>();
   const [done, setDone] = useState("");
@@ -571,13 +600,16 @@ function DetailsPane({ thread, caseRow: indexed, directory, summary, name, local
   const listingState = useApi<ListingRow>(caseRow?.listing_id && !indexedListing ? "/listings/" + encodeURIComponent(caseRow.listing_id) : null);
   const listing = indexedListing ?? listingState.result?.data;
   const publicRow = listing ? directory.photos.get(listing.id) : undefined;
-  const photo = heroUrl(publicRow);
+  const cards = useYachtCards(caseRow ? [caseRow] : []);
+  const progress = useDealProgress(caseRow?.id ?? "", caseRow?.stage ?? "");
+  // The public hero photo when the listing is published; otherwise the yacht dossier's cover (same source as the sales dossier).
+  const photo = heroUrl(publicRow) ?? (caseRow ? cards(caseRow)?.photo : undefined);
   const offers = useApi<Offer[]>(caseId ? "/cases/" + encodeURIComponent(caseId) + "/offers" : null);
   const latestOffer = offers.result?.data.at(-1);
   const me = String(account.id);
   const money = (minor?: number | null, currency = "EUR") => minor == null ? "—" : formatMoney(minor / 100, currency, intlLocale[locale]);
   const date = (value?: string | null) => value ? new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "—";
-  const broker = caseRow?.broker_id == null ? t({ nl: "Niet toegewezen", en: "Unassigned", de: "Nicht zugewiesen", fr: "Non assigné" }) : String(caseRow.broker_id) === me ? `${account.display_name} (${t(copy.you).toLowerCase()})` : t({ nl: "Makelaar", en: "Broker", de: "Makler", fr: "Courtier" }) + " #" + caseRow.broker_id;
+  const broker = caseRow?.broker_id == null ? t({ nl: "Niet toegewezen", en: "Unassigned", de: "Nicht zugewiesen", fr: "Non assigné" }) : String(caseRow.broker_id) === me ? `${account.display_name} (${t(copy.you).toLowerCase()})` : caseRow.broker_name ?? t({ nl: "Makelaar", en: "Broker", de: "Makler", fr: "Courtier" }) + " #" + caseRow.broker_id;
   return <aside className="inbox-details-pane" aria-label={t(copy.details)}>
     <header className="inbox-details-head"><h2>{t(copy.details)}</h2><button type="button" className="inbox-icon-button" aria-label={t({ nl: "Details sluiten", en: "Close details", de: "Details schließen", fr: "Fermer les détails" })} onClick={onClose}><X size={16} /></button></header>
     <div className="inbox-details-scroll">
@@ -609,7 +641,7 @@ function DetailsPane({ thread, caseRow: indexed, directory, summary, name, local
         <div className="inbox-card-body">
           <p className="inbox-eyebrow">{t({ nl: "Verkoopdossier", en: "Sales case", de: "Verkaufsvorgang", fr: "Dossier de vente" })}</p>
           <dl className="inbox-facts">
-            <div><dt>{t({ nl: "Fase", en: "Stage", de: "Phase", fr: "Étape" })}</dt><dd>{caseRow ? <StatusBadge tone={statusTone(caseRow.stage)}>{statusLabel(locale, caseRow.stage)}</StatusBadge> : "—"}</dd></div>
+            <div><dt>{t({ nl: "Fase", en: "Stage", de: "Phase", fr: "Étape" })}</dt><dd>{caseRow ? <StatusBadge tone={statusTone(caseRow.stage)}>{progress.signed ? stageLabel(caseRow.stage, true, locale) : statusLabel(locale, caseRow.stage)}</StatusBadge> : "—"}</dd></div>
             <div><dt>{t({ nl: "Makelaar", en: "Broker", de: "Makler", fr: "Courtier" })}</dt><dd>{caseRow ? <span className="inbox-person-inline"><Avatar name={String(caseRow.broker_id) === me ? account.display_name : broker} size={22} />{broker}</span> : "—"}</dd></div>
             <div><dt>{t({ nl: "Laatste activiteit", en: "Last activity", de: "Letzte Aktivität", fr: "Dernière activité" })}</dt><dd>{date(caseRow?.last_activity_at)}</dd></div>
             <div><dt>{t({ nl: "Referentie", en: "Reference", de: "Referenz", fr: "Référence" })}</dt><dd className="inbox-ref">{(caseRow as { reference?: string | null } | undefined)?.reference ?? "#" + caseId.slice(-8).toLowerCase()}</dd></div>

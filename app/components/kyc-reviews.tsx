@@ -9,6 +9,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { mutation, signedApiPath } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
+import { answerLabel } from "./participant-kyc";
 import { useLocale } from "./locale-context";
 import { KycResearch } from "./kyc-research";
 import { AdminStatus } from "./admin-module";
@@ -23,7 +24,7 @@ type QueueItem = Subject & { submission_id: string; role_key: string; status: st
 type Review = QueueItem & {
   version: number;
   reviewer_id: number | string | null;
-  schema?: { fields: { key: string; label_i18n?: Record<string, string> }[] };
+  schema?: { fields: { key: string; label_i18n?: Record<string, string>; options?: { key: string; label_i18n: Record<string, string> }[] }[] };
   answers: { field_key: string; value: unknown }[];
   evidence: { id: string; field_key: string; row_key?: string; status: string }[];
   reviews: { id: string; decision: string; reason_code: string; field_keys: string[]; reviewed_at: string }[];
@@ -198,7 +199,7 @@ function ReviewDetails({ review, reload, editable=true }: { review: Review; relo
               setRevealed(data);
             })}><ShieldAlert size={15} aria-hidden="true" />{t({ nl: "Tonen voor beoordeling", en: "Reveal for review", de: "Zur Prüfung anzeigen", fr: "Afficher pour l’examen" })}</button>}</div>}</header>
           <div className="ui-card-body">{answers.length ? <dl className="ag-meta-grid">{answers.map(({ field_key, value }) =>
-            <div className="ui-meta" key={field_key}><dt>{label(field_key)}</dt><dd>{typeof value === "string" ? value : typeof value === "boolean" ? (value ? "✓" : "—") : JSON.stringify(value)}</dd></div>)}</dl>
+            <div className="ui-meta" key={field_key}><dt>{label(field_key)}</dt><dd>{typeof value === "boolean" ? (value ? "✓" : "—") : answerLabel(value as Parameters<typeof answerLabel>[0], review.schema?.fields.find((field) => field.key === field_key) as Parameters<typeof answerLabel>[1], locale)}</dd></div>)}</dl>
             : <p className="ag-muted" style={{ margin: 0 }}>{t({ nl: "Geen leesbare antwoorden.", en: "No readable answers.", de: "Keine lesbaren Antworten.", fr: "Aucune réponse lisible." })}</p>}</div></section>
         <section className="ui-card"><header className="ui-card-head"><span className="ui-card-icon" aria-hidden="true"><FileCheck2 size={17} /></span><div className="ui-card-titles"><h2>{t({ nl: "Bewijsstukken", en: "Evidence", de: "Nachweise", fr: "Pièces justificatives" })}</h2><p>{t({ nl: "Privé opgeslagen en gescand op beveiliging.", en: "Stored privately and security-scanned.", de: "Privat gespeichert und auf Sicherheit geprüft.", fr: "Stockées en privé et analysées." })}</p></div></header>
           <div className="ui-card-body">{review.evidence.length ? review.evidence.map((item) => <div className="ag-assign" key={item.id}>

@@ -47,11 +47,12 @@ test("magic link waits for a click, cleans URL, handles expiry and resend", asyn
   await page.route("**/api/v1/auth/magic-link/resend", route => route.fulfill({ status: 202, json: { data: { accepted: true } } }));
   await page.goto("/m#" + "a".repeat(64)); await expect(page).toHaveURL(/\/m$/); expect(redeemed).toBe(0);
   await page.getByRole("button", { name: "Doorgaan", exact: true }).click(); await expect(page.locator("main").getByRole("alert")).toContainText("verlopen");
-  await page.getByLabel("E-mailadres", { exact: true }).fill("seller@example.test"); await page.getByLabel("Aanmelding- of dossiernummer").fill(id);
+  await page.getByLabel("E-mailadres", { exact: true }).fill("seller@example.test"); await page.getByLabel("Aanmeld- of dossiernummer").fill(id);
   await page.getByRole("button", { name: "Stuur een nieuwe link" }).click(); await expect(page.getByRole("status")).toContainText("blijven bewaard");
 });
 test("redeemed seller link carries scoped access to the saved checklist", async ({ page }) => {
   await page.route("**/api/v1/auth/magic-link/redeem", route => route.fulfill({ json: { data: { redirect_path: `/verkopen/aanmelding/${id}`, resource_access: { type: "seller_intake", id, resume_token: "new-resume" } } } }));
+  await page.route("**/api/v1/auth/mfa", route => route.fulfill({ json: { data: { state: "authentication_complete" } } }));
   await page.goto("/m#" + "b".repeat(64)); await page.getByRole("button", { name: "Doorgaan", exact: true }).click();
   await page.waitForURL(new RegExp(`/verkopen/aanmelding/${id}$`), { timeout: 30000 }); await expect(page.getByText("motorruimte · Ontbreekt")).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem("nauticsecure.seller-intake")!).token)).toBe("new-resume");
@@ -60,10 +61,10 @@ test("real listing offers handle server floor rejection and preserve a new valid
   let amount = 0;
   await page.route("**/api/v1/public/listings/test-boat/offers", route => { amount = route.request().postDataJSON().amount_minor; return route.fulfill(amount < 4500000 ? { status: 422, json: { error: { code: "OFFER_BELOW_MINIMUM", message: "Below minimum" } } } : { status: 201, json: { data: { case_id: id, email_confirmation: "queued", message: "Bedankt voor je bod." } } }); });
   await page.goto("/nl/jachten/test-boat");
-  await expect(page.getByRole("link", { name: "Brochure downloaden (PDF)" })).toHaveAttribute("href", "/api/v1/public/listings/test-boat/brochure");
-  await page.getByRole("button", { name: "Bod doen", exact: true }).click(); await page.getByLabel("E-mailadres", { exact: true }).fill("buyer@example.test"); await page.getByLabel("Bod in EUR").fill("39000");
+  await expect(page.getByRole("link", { name: "Brochure downloaden", exact: true })).toHaveAttribute("href", "/api/v1/public/listings/test-boat/brochure?locale=nl&source=yacht_page");
+  await page.getByRole("link", { name: "Bod doen", exact: true }).click(); await page.getByLabel("E-mailadres", { exact: true }).fill("buyer@example.test"); await page.getByLabel("Bod in EUR").fill("39000");
   await page.getByRole("button", { name: "Versturen", exact: true }).click(); await expect(page.locator("main").getByRole("alert")).toContainText("niet doorgestuurd"); expect(amount).toBe(3900000);
-  await page.getByLabel("Bod in EUR").fill("47500"); await page.getByRole("button", { name: "Versturen", exact: true }).click(); await expect(page.getByRole("heading", { name: "Je aanvraag is opgeslagen" })).toBeVisible(); await expect(page.getByText("De e-mailbevestiging staat klaar voor verzending.")).toBeVisible();
+  await page.getByLabel("Bod in EUR").fill("47500"); await page.getByRole("button", { name: "Versturen", exact: true }).click(); await expect(page.getByRole("heading", { name: "Je bod is opgeslagen" })).toBeVisible(); await expect(page.getByRole("dialog").getByText("buyer@example.test", { exact: true })).toBeVisible();
   expect(amount).toBe(4750000); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 test("guest Google search requires confirmation and manual fallback works", async ({ page }) => {
@@ -88,6 +89,24 @@ test("partial upload keeps the pending photo and retries through the existing as
   await page.getByRole("button", { name: "Geselecteerde foto's opslaan" }).click(); await expect(page.getByRole("img", { name: "retry.png" })).toHaveCount(0);
 });
 
+test("seller signup keeps photos above the initial request limit for individual uploads", async ({ page }) => {
+  await page.route("**/api/v1/seller-intakes/quick-start", route => {
+    const submitted = route.request().postData() ?? "";
+    expect(submitted.match(/name="photos\[\]"/g)).toHaveLength(20);
+    expect(submitted).not.toContain('filename="photo-21.png"');
+    return route.fulfill({ status: 201, json: { data: { intake_id: id, resume_token: "resume-secret", photos: [], thank_you: { body: "Je gegevens zijn opgeslagen." } } } });
+  });
+  await page.goto("/nl/verkopen/start");
+  await fillSeller(page);
+  await page.getByLabel("Foto's toevoegen (optioneel)", { exact: true }).setInputFiles(
+    Array.from({ length: 21 }, (_, index) => ({ name: `photo-${index + 1}.png`, mimeType: "image/png", buffer: Buffer.from(`photo-${index + 1}`) })),
+  );
+  await page.getByRole("button", { name: "Meld mijn boot aan", exact: true }).click();
+  await expect(page.getByText("Upload de overige foto's", { exact: false })).toBeVisible();
+  await expect(page.getByRole("img", { name: "photo-21.png" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Geselecteerde foto's opslaan" })).toBeVisible();
+});
+
 test("saved draft autosaves with the resource token and optimistic version", async ({ page }, info) => {
   let version = 1;
   let notes = "";
@@ -108,10 +127,10 @@ test("questions and viewing requests submit the real public inquiry contract", a
   const types: string[] = [];
   await page.route("**/api/v1/public/listings/test-boat/inquiries", route => { const body = route.request().postDataJSON(); types.push(body.type); expect(body.message).toContain("Mijn aanvraag"); if (body.type === "viewing") expect(body.message).toContain("2026-12-15"); expect(body.name).toBe("Test Buyer"); expect(body.email).toBe("buyer@example.test"); return route.fulfill({ status: 201, json: { data: { case_id: id, email_confirmation: "queued", message: "Aanvraag ontvangen" } } }); });
   for (const [intent, label] of [["question", "Vraag stellen"], ["viewing", "Bezichtiging aanvragen"]]) {
-    await page.goto("/nl/jachten/test-boat"); await page.getByRole("button", { name: label, exact: true }).click(); await page.getByLabel("E-mailadres", { exact: true }).fill("buyer@example.test");
+    await page.goto("/nl/jachten/test-boat"); await page.getByRole("link", { name: label, exact: true }).click(); await page.getByLabel("E-mailadres", { exact: true }).fill("buyer@example.test");
     await page.getByLabel("Naam", { exact: true }).fill("Test Buyer");
     if (intent === "viewing") await page.getByLabel("Gewenste datum", { exact: true }).fill("2026-12-15");
-    await page.getByLabel(intent === "viewing" ? "Gewenste datum en bericht" : "Bericht", { exact: true }).fill("Mijn aanvraag"); await page.getByRole("button", { name: "Versturen", exact: true }).click(); await expect(page.getByRole("heading", { name: "Je aanvraag is opgeslagen" })).toBeVisible();
+    await page.getByLabel(intent === "viewing" ? "Gewenste datum en bericht" : "Bericht", { exact: true }).fill("Mijn aanvraag"); await page.getByRole("button", { name: "Versturen", exact: true }).click(); await expect(page.getByRole("heading", { name: intent === "viewing" ? "Je bezichtigingsverzoek is opgeslagen" : "Je vraag is opgeslagen" })).toBeVisible();
   }
   expect(types).toEqual(["question", "viewing"]);
 });

@@ -1,3 +1,4 @@
+import { frenchFallback } from "./i18n-fr";
 import type { CmsLocale } from "./cms";
 
 /**
@@ -28,7 +29,7 @@ export function pick<T>(dict: { nl: T; en: T; de: T; fr?: T }, locale: Locale): 
 }
 
 export function translate(locale: Locale, text: Translation): string {
-  return text[locale] ?? text.en;
+  return text[locale] ?? (locale === "fr" ? frenchFallback[text.en] : undefined) ?? text.en;
 }
 
 /** Returns a translator bound to one language: `t({nl: "…", en: "…", de: "…", fr: "…"})`. */

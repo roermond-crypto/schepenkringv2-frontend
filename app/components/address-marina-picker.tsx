@@ -41,14 +41,28 @@ const copy = {
     numberless: "Diese Adresse hat keine Hausnummer", harbour: "Vorhandenen Hafen auswählen", none: "Hafen auswählen",
     candidate: "Zur Prüfung vorschlagen", linked: "Bereits verknüpft", submitted: "Vorschlag zur Prüfung eingereicht.", clarify: "Vorgeschlagene Häfen sind erst nach der Freigabe buchbar.",
     fields: ["Empfänger oder Firma", "Straße", "Hausnummer", "Zusatz", "Adresszeile 2 / Postfach", "Postleitzahl", "Ort", "Bundesland oder Region", "Ländercode (ISO, z. B. NL)"] },
+  fr: { searchAddress: "Rechercher une adresse", searchMarina: "Rechercher un port", loading: "Recherche…", resolving: "Chargement de l’adresse…",
+    offline: "La recherche n’est pas disponible. Vous pouvez saisir l’adresse manuellement.", marinaOffline: "La recherche n’est pas disponible. Choisissez un port existant ou saisissez-en un manuellement.",
+    empty: "Aucun résultat.", confirm: "Confirmer l’adresse", cancel: "Annuler les modifications", manual: "Détails de l’adresse (saisie manuelle possible)",
+    selected: "Adresse suggérée. Vérifiez les détails avant de confirmer.", confirmed: "Adresse confirmée pour ce formulaire.",
+    numberless: "Cette adresse n’a pas de numéro", harbour: "Choisir un port existant", none: "Sélectionner un port",
+    candidate: "Proposer pour vérification", linked: "Déjà lié", submitted: "Proposition envoyée pour vérification.", clarify: "Les ports proposés ne sont réservables qu’après approbation.",
+    fields: ["Destinataire ou société", "Rue", "Numéro", "Complément", "Adresse ligne 2 / boîte postale", "Code postal", "Ville", "Région", "Code pays (ISO, p. ex. NL)"] },
+};
+
+/** French for the inline picker texts, keyed by the English text. */
+const pickerFr: Record<string, string> = {
+  "Country filter (ISO code, optional)": "Filtre pays (code ISO, facultatif)", "Public marina directory · no booking access": "Annuaire public des ports · pas de réservation",
+  "Confirm place description": "Confirmer la description du lieu", "Other / enter a marina manually": "Autre / saisir un port manuellement",
+  "Marina name": "Nom du port", City: "Ville", "Country code": "Code pays", Note: "Remarque",
 };
 
 const fields = ["recipient_or_company", "street", "house_number", "addition", "address_line2", "postal_code", "city", "administrative_area", "country"];
 
 export function AddressMarinaPicker(props: PickerProps) {
   const { kind, title, locale } = props;
-  const t = copy[locale === "fr" ? "en" : locale];
-  const text = (en: string, nl: string, de: string) => locale === "nl" ? nl : locale === "de" ? de : en;
+  const t = copy[locale];
+  const text = (en: string, nl: string, de: string) => locale === "nl" ? nl : locale === "de" ? de : locale === "fr" ? pickerFr[en] ?? en : en;
   const [query, setQuery] = useState("");
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [marinas, setMarinas] = useState<MarinaResults>();
@@ -283,9 +297,9 @@ export function MarinaMap({ name, placeId, city, country, latitude, longitude, l
   const url = new URL("https://www.google.com/maps/search/");
   url.searchParams.set("api", "1"); url.searchParams.set("query", query);
   if (placeId) url.searchParams.set("query_place_id", placeId);
-  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>{locale === "nl" ? "Kaart bekijken" : locale === "de" ? "Karte ansehen" : "Map preview"}</summary>
+  return <details onToggle={event => setOpen(event.currentTarget.open)}><summary>{locale === "nl" ? "Kaart bekijken" : locale === "de" ? "Karte ansehen" : locale === "fr" ? "Voir la carte" : "Map preview"}</summary>
     {open && <iframe title={query} loading="lazy" referrerPolicy="no-referrer" src={`https://maps.google.com/maps?q=${encodeURIComponent(point)}&output=embed`} style={{ width: "100%", maxWidth: 480, height: 220, border: 0 }} />}
     <a href={url.toString()} target="_blank" rel="noopener noreferrer">Google Maps · {query}</a>
-    <small>{locale === "nl" ? "Geschatte locatie; ligplaats en toegang moeten worden gecontroleerd." : locale === "de" ? "Ungefähre Lage; Liegeplatz und Zufahrt müssen geprüft werden." : "Approximate location; berth and entrance need verification."}</small>
+    <small>{locale === "nl" ? "Geschatte locatie; ligplaats en toegang moeten worden gecontroleerd." : locale === "de" ? "Ungefähre Lage; Liegeplatz und Zufahrt müssen geprüft werden." : locale === "fr" ? "Emplacement approximatif ; l’anneau et l’accès doivent être vérifiés." : "Approximate location; berth and entrance need verification."}</small>
   </details>;
 }

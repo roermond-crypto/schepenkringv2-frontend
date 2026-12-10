@@ -1,7 +1,7 @@
 "use client";
 
 import { Select } from "./ui-select";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, FolderPlus, GitBranch, ListPlus, Plus, Sparkles, Trash2, Type } from "lucide-react";
 import { mutation } from "../api-client";
 import { ApiState } from "./api-state";
@@ -20,8 +20,8 @@ type BuilderField = { key: string; section_key: string; type: string; label_i18n
   access_rule?: { read_roles?: string[]; write_roles?: string[] }; research?: { mode: string; purposes: string[]; domains?: string[]; query_terms?: string } };
 export type FormSchema = { default_locale: string; sections: Section[]; fields: BuilderField[] };
 const types = ["short_text", "long_text", "email", "phone", "number", "integer", "money", "date", "boolean", "single_select", "multi_select", "country", "address", "file", "image", "consent", "readonly_text"];
-/** Languages the form API stores today. French labels are shown but locked until the API accepts `fr`. */
-const locales = ["nl", "en", "de"];
+/** Languages the forms API stores (all four platform languages). */
+const locales = ["nl", "en", "de", "fr"];
 const researchTypes = ["short_text", "long_text", "country", "email", "phone", "integer", "number", "date", "single_select"];
 function researchDenied(field: BuilderField, schema: FormSchema) {
   return field.classification === "sensitive" || !researchTypes.includes(field.type) || !!schema.sections.find(s => s.key === field.section_key)?.repeatable || /(^|_)(bsn|iban|dob|birth|birthdate|passport|id|biometric|health|politic|religion|crime)(_|$)/i.test(field.key);
@@ -62,14 +62,13 @@ function JsonSetting<T>({ name, value, onChange }: { name: string; value: T; onC
   </label>;
 }
 
-/** Labels in every interface language; French is visible but locked until the forms API stores it. */
+/** Labels in every interface language (NL, EN, DE, FR). */
 function Languages({ title, value, onChange, multiline = false }: { title: string; value?: Labels; onChange: (value: Labels) => void; multiline?: boolean }) {
   const t = useT();
   return <div className="fb-box"><h4><Type size={15} aria-hidden="true" />{title}</h4><div className="fb-langs">
     {locales.map(locale => <label key={locale}><span><span className="fb-lang-tag">{locale.toUpperCase()}</span></span>
       {multiline ? <textarea style={{ fontFamily: "inherit", fontSize: 14 }} value={value?.[locale] ?? ""} maxLength={3000} onChange={e => { const next = { ...value }; if (e.target.value) next[locale] = e.target.value; else delete next[locale]; onChange(next); }} />
         : <input value={value?.[locale] ?? ""} maxLength={3000} onChange={e => { const next = { ...value }; if (e.target.value) next[locale] = e.target.value; else delete next[locale]; onChange(next); }} />}</label>)}
-    <label title={t("Frans wordt opgeslagen zodra de formulier-API Frans ondersteunt.", "French is stored once the forms API supports French.", "Französisch wird gespeichert, sobald die Formular-API Französisch unterstützt.", "Le français sera enregistré dès que l’API des formulaires le prendra en charge.")}><span><span className="fb-lang-tag">FR</span> <span className="ag-muted">{t("binnenkort", "coming soon", "bald verfügbar", "bientôt")}</span></span><input disabled placeholder={value?.en ?? ""} /></label>
   </div></div>;
 }
 
@@ -89,11 +88,11 @@ export function FormBuilder({ schema, onChange }: { schema: FormSchema; onChange
     setSelection({ kind: group === "fields" ? "field" : "section", index: index + offset });
   };
   const addField = (sectionKey: string) => {
-    const field: BuilderField = { key: "field_" + crypto.randomUUID().slice(0, 8), section_key: sectionKey, type: "short_text", classification: "personal", label_i18n: { nl: "Nieuw veld", en: "New field", de: "Neues Feld" }, sort_order: schema.fields.length };
+    const field: BuilderField = { key: "field_" + crypto.randomUUID().slice(0, 8), section_key: sectionKey, type: "short_text", classification: "personal", label_i18n: { nl: "Nieuw veld", en: "New field", de: "Neues Feld", fr: "Nouveau champ" }, sort_order: schema.fields.length };
     onChange({ ...schema, fields: [...schema.fields, field] }); setSelection({ kind: "field", index: schema.fields.length });
   };
   const addSection = () => {
-    onChange({ ...schema, sections: [...schema.sections, { key: "group_" + crypto.randomUUID().slice(0, 8), label_i18n: { nl: "Nieuwe sectie", en: "New section", de: "Neuer Abschnitt" }, sort_order: schema.sections.length }] });
+    onChange({ ...schema, sections: [...schema.sections, { key: "group_" + crypto.randomUUID().slice(0, 8), label_i18n: { nl: "Nieuwe sectie", en: "New section", de: "Neuer Abschnitt", fr: "Nouvelle section" }, sort_order: schema.sections.length }] });
     setSelection({ kind: "section", index: schema.sections.length });
   };
   const required = schema.fields.filter(field => field.required_rule !== false && field.required_rule !== undefined).length;
@@ -257,6 +256,11 @@ function visible(rule: Rule | undefined, values: Record<string, unknown>): boole
   }
 }
 
+/** Whether a field's required rule applies to the current answers (`true`, or a condition that currently holds). */
+function requiredNow(rule: Rule | undefined, values: Record<string, unknown>): boolean {
+  return rule !== undefined && rule !== false && visible(rule, values);
+}
+
 function LivePreview({ schema, locale, values, setValues, current }: { schema: FormSchema; locale: string; values: Record<string, unknown>; setValues: (values: Record<string, unknown>) => void; current?: string }) {
   const t = useT();
   const hidden = useMemo(() => schema.fields.filter(field => !visible(field.visible_rule, values)).length, [schema, values]);
@@ -267,7 +271,8 @@ function LivePreview({ schema, locale, values, setValues, current }: { schema: F
       return <div key={section.key} style={{ display: "grid", gap: 12 }}>
         <div className="fb-preview-section">{labelOf(section.label_i18n, locale, section.key)}</div>
         {fields.map(field => {
-          const label = labelOf(field.label_i18n, locale, field.key), required = field.required_rule !== false && field.required_rule !== undefined;
+          // A conditional "required" rule only marks the field required while the preview answers satisfy it (same rule as the server).
+          const label = labelOf(field.label_i18n, locale, field.key), required = requiredNow(field.required_rule, values);
           const value = values[field.key];
           return <div key={field.key} className={"fb-preview-field" + (field.key === current ? " is-current" : "")}>
             {field.type === "boolean" || field.type === "consent"
@@ -291,24 +296,54 @@ function LivePreview({ schema, locale, values, setValues, current }: { schema: F
 }
 
 type Preview = { visible_fields: string[]; missing_required: string[]; schema: FormSchema; errors: Record<string, string[]> };
-/** Server-side preview of a saved version for one role (authoritative visibility and validation). */
+const previewCountries = ["NL", "BE", "DE", "FR", "LU", "GB", "IE", "ES", "IT", "AT", "CH", "DK", "NO", "SE", "PL", "PT", "US"];
+/** Fields that model the applicant as an individual or a company (e.g. the KYC `entity_type`). */
+const entityFields = (schema?: FormSchema) => schema?.fields.filter(f => f.type === "single_select" && ["individual", "company"].every(key => f.options?.some(option => option.key === key))) ?? [];
+/** Server-side preview of a saved version for one role (authoritative visibility and validation). Refreshes while you change the scenario or answers. */
 export function FormPreview({ formId, versionId }: { formId: string; versionId: string }) {
-  const t = useT();
+  const t = useT(); const uiLocale = useLocale();
   const [role, setRole] = useState("buyer"); const [locale, setLocale] = useState("nl");
   const [values, setValues] = useState<Record<string, unknown>>({}); const [result, setResult] = useState<Preview>();
-  const [error, setError] = useState<unknown>(); const [pending, setPending] = useState(false);
-  async function preview() { setPending(true); setError(undefined); setResult(undefined); try { setResult((await mutation<Preview>("/forms/" + formId + "/preview", "POST", { version_id: versionId, role_key: role, locale, values })).data); } catch (e) { setError(e); } finally { setPending(false); } }
+  const [error, setError] = useState<unknown>(); const [pending, setPending] = useState(false); const [attempt, setAttempt] = useState(0);
+  const latest = useRef(0);
+  // The JSON editor is re-seeded only when the scenario controls or preview inputs change the answers, not while typing in it.
+  const [jsonRevision, setJsonRevision] = useState(0);
+  const body = JSON.stringify({ version_id: versionId, role_key: role, locale, values });
+  useEffect(() => {
+    const request = ++latest.current;
+    const timer = window.setTimeout(() => {
+      setPending(true); setError(undefined);
+      mutation<Preview>("/forms/" + formId + "/preview", "POST", JSON.parse(body) as Record<string, unknown>)
+        .then(({ data }) => { if (request === latest.current) setResult(data); })
+        .catch(failure => { if (request === latest.current) setError(failure); })
+        .finally(() => { if (request === latest.current) setPending(false); });
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [formId, body, attempt]);
+  const schema = result?.schema;
+  const entity = entityFields(schema); const countries = schema?.fields.filter(f => f.type === "country") ?? [];
+  const entityValue = entity.length ? String(values[entity[0].key] ?? "") : ""; const countryValue = countries.length ? String(values[countries[0].key] ?? "") : "";
+  const assign = (keys: string[], value: string) => { setJsonRevision(revision => revision + 1); setValues(current => { const next = { ...current }; for (const key of keys) { if (value) next[key] = value; else delete next[key]; } return next; }); };
+  const countryName = (code: string) => { try { return new Intl.DisplayNames([uiLocale], { type: "region" }).of(code) ?? code; } catch { return code; } };
   const roles: Record<string, [string, string, string, string]> = { buyer: ["Koper", "Buyer", "Käufer", "Acheteur"], seller: ["Verkoper", "Seller", "Verkäufer", "Vendeur"], harbour: ["Haven", "Harbour", "Hafen", "Port"], broker: ["Makelaar", "Broker", "Makler", "Courtier"] };
-  return <section className="ui-card" style={{ padding: 20 }} aria-label={t("Voorbeeld per rol", "Role preview", "Rollenvorschau", "Aperçu par rôle")}>
+  return <section className="ui-card" style={{ padding: 20 }} aria-label={t("Voorbeeld per rol", "Role preview", "Rollenvorschau", "Aperçu par rôle")} aria-busy={pending}>
     <h3 className="ag-panel-title"><Eye size={16} aria-hidden="true" />{t("Opgeslagen versie bekijken als rol", "Preview saved version as a role", "Gespeicherte Version als Rolle ansehen", "Aperçu de la version enregistrée par rôle")}</h3>
-    <p className="ag-muted">{t("Het voorbeeld geeft geen rechten en slaat geen antwoorden op.", "Preview grants no permissions and does not save answers.", "Die Vorschau gewährt keine Rechte und speichert keine Antworten.", "L’aperçu n’accorde aucun droit et n’enregistre aucune réponse.")}</p>
-    <div className="ag-toolbar" style={{ margin: "12px 0" }}>
-      <label className="ag-row" style={{ display: "flex", gap: 8 }}>{t("Rol", "Role", "Rolle", "Rôle")}<Select className="ag-select" value={role} onChange={e => { setRole(e.target.value); setResult(undefined); }}>{Object.keys(roles).map(r => <option key={r} value={r}>{name4(roles[r], t, r)}</option>)}</Select></label>
-      <label className="ag-row" style={{ display: "flex", gap: 8 }}>{t("Taal", "Language", "Sprache", "Langue")}<Select className="ag-select" value={locale} onChange={e => { setLocale(e.target.value); setResult(undefined); }}>{locales.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}</Select></label>
-      <button type="button" className="ag-btn ag-btn-primary" disabled={pending} onClick={() => void preview()}>{t("Voorbeeld tonen", "Render preview", "Vorschau anzeigen", "Afficher l’aperçu")}</button>
+    <p className="ag-muted">{t("Het voorbeeld geeft geen rechten en slaat geen antwoorden op. Het ververst automatisch zodra je de situatie of een antwoord wijzigt.", "Preview grants no permissions and does not save answers. It refreshes automatically when you change the scenario or an answer.", "Die Vorschau gewährt keine Rechte und speichert keine Antworten. Sie aktualisiert sich automatisch, wenn Sie das Szenario oder eine Antwort ändern.", "L’aperçu n’accorde aucun droit et n’enregistre aucune réponse. Il se met à jour automatiquement lorsque vous modifiez le scénario ou une réponse.")}</p>
+    <div className="ag-toolbar" style={{ margin: "12px 0", flexWrap: "wrap" }}>
+      <label className="ag-row" style={{ display: "flex", gap: 8 }}>{t("Rol", "Role", "Rolle", "Rôle")}<Select className="ag-select" value={role} onChange={e => setRole(e.target.value)}>{Object.keys(roles).map(r => <option key={r} value={r}>{name4(roles[r], t, r)}</option>)}</Select></label>
+      <label className="ag-row" style={{ display: "flex", gap: 8 }}>{t("Taal", "Language", "Sprache", "Langue")}<Select className="ag-select" value={locale} onChange={e => setLocale(e.target.value)}>{locales.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}</Select></label>
+      <label className="ag-row" style={{ display: "flex", gap: 8 }}>{t("Particulier of bedrijf", "Individual or company", "Privatperson oder Unternehmen", "Particulier ou entreprise")}<Select className="ag-select" value={entityValue} disabled={!entity.length} onChange={e => assign(entity.map(f => f.key), e.target.value)}>
+        <option value="">{t("Niet ingevuld", "Not answered", "Nicht beantwortet", "Non renseigné")}</option><option value="individual">{t("Particulier", "Individual", "Privatperson", "Particulier")}</option><option value="company">{t("Bedrijf", "Company", "Unternehmen", "Entreprise")}</option></Select></label>
+      <label className="ag-row" style={{ display: "flex", gap: 8 }}>{t("Land", "Country", "Land", "Pays")}<Select className="ag-select" value={countryValue} disabled={!countries.length} onChange={e => assign(countries.map(f => f.key), e.target.value)}>
+        <option value="">{t("Niet ingevuld", "Not answered", "Nicht beantwortet", "Non renseigné")}</option>{[...new Set([...previewCountries, ...(countryValue ? [countryValue] : [])])].map(code => <option key={code} value={code}>{countryName(code)} ({code})</option>)}</Select></label>
+      <button type="button" className="ag-btn" disabled={pending} onClick={() => setAttempt(value => value + 1)}>{pending ? t("Bijwerken…", "Updating…", "Wird aktualisiert…", "Mise à jour…") : t("Voorbeeld vernieuwen", "Refresh preview", "Vorschau aktualisieren", "Actualiser l’aperçu")}</button>
     </div>
-    <details><summary className="ag-muted" style={{ cursor: "pointer" }}>{t("Testwaarden (JSON)", "Test values (JSON)", "Testwerte (JSON)", "Valeurs de test (JSON)")}</summary><div className="form-builder"><JsonSetting name="JSON" value={values} onChange={setValues} /></div></details>
-    {error !== undefined && <ApiState error={error} />}{result && <div style={{ display: "grid", gap: 12, marginTop: 12 }}>{result.schema.fields.filter(f => result.visible_fields.includes(f.key)).map(f => <FormInput key={f.key} field={{ ...f, validation: undefined }} value={(values[f.key] ?? null) as Answer} locale={locale as Locale} fallback={result.schema.default_locale} required={result.missing_required.includes(f.key)} redacted={false}
-      readOnly={["file", "image", "address"].includes(f.type) || !!f.access_rule?.write_roles && !f.access_rule.write_roles.includes(role)} onChange={value => setValues(current => ({ ...current, [f.key]: value }))} onFile={() => {}} onAddressPending={() => {}} />)}{Object.entries(result.errors).map(([key, codes]) => <p key={key} className="fb-errors" style={{ listStyle: "none" }}>{key}: {codes.join(", ")}</p>)}</div>}
+    {schema && (!entity.length || !countries.length) && <p className="ag-muted">{[
+      !entity.length && t("Deze versie heeft geen keuzeveld voor particulier/bedrijf.", "This version has no individual/company choice field.", "Diese Version hat kein Auswahlfeld für Privatperson/Unternehmen.", "Cette version n’a pas de champ de choix particulier/entreprise."),
+      !countries.length && t("Deze versie heeft geen landveld.", "This version has no country field.", "Diese Version hat kein Länderfeld.", "Cette version n’a pas de champ pays."),
+    ].filter(Boolean).join(" ")}</p>}
+    <details><summary className="ag-muted" style={{ cursor: "pointer" }}>{t("Testwaarden (JSON)", "Test values (JSON)", "Testwerte (JSON)", "Valeurs de test (JSON)")}</summary><div className="form-builder"><JsonSetting key={jsonRevision} name="JSON" value={values} onChange={setValues} /></div></details>
+    {error !== undefined && <ApiState error={error} retry={() => setAttempt(value => value + 1)} />}{result && <div style={{ display: "grid", gap: 12, marginTop: 12 }}>{result.schema.fields.filter(f => result.visible_fields.includes(f.key)).map(f => <FormInput key={f.key} field={{ ...f, validation: undefined }} value={(values[f.key] ?? null) as Answer} locale={locale as Locale} fallback={result.schema.default_locale} required={result.missing_required.includes(f.key)} redacted={false}
+      readOnly={["file", "image", "address"].includes(f.type) || !!f.access_rule?.write_roles && !f.access_rule.write_roles.includes(role)} onChange={value => { setJsonRevision(revision => revision + 1); setValues(current => ({ ...current, [f.key]: value })); }} onFile={() => {}} onAddressPending={() => {}} />)}{Object.entries(result.errors).map(([key, codes]) => <p key={key} className="fb-errors" style={{ listStyle: "none" }}>{key}: {codes.join(", ")}</p>)}</div>}
   </section>;
 }
