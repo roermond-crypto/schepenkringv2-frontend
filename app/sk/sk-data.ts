@@ -182,6 +182,13 @@ export const skAll: SkLocation[] = [
 export const skLocations = skAll.filter(item => item.branch);
 
 /** Dutch notation "+31 (0)320 711340" -> dialable "tel:+31320711340" (the trunk 0 must go after the country code). */
+/**
+ * Mobile-weight image variants generated next to the originals in public/sk (cwebp): 128 px thumbnails for the round
+ * office avatars, 480 px renditions of every *-960.webp photo, and the logo as 240/466 px WebP instead of the 700 px PNGs.
+ */
+export const avatarSrc = (src: string) => /^\/sk\/site\/[^/]+-card\.webp$/.test(src) ? src.replace(/\.webp$/, "-128.webp") : src;
+export const photoSrcSet = (src: string) => /^\/sk\/[^/]+-960\.webp$/.test(src) ? `${src.replace(/-960\.webp$/, "-480.webp")} 480w, ${src} 960w` : undefined;
+export const skLogo = { dark: { src: "/sk/logo-240.webp", srcSet: "/sk/logo-240.webp 240w, /sk/logo-466.webp 466w" }, light: { src: "/sk/logo-light-240.webp", srcSet: "/sk/logo-light-240.webp 240w, /sk/logo-light-466.webp 466w" } };
 export const telHref = (phone: string) => "tel:" + phone.replace(/\(0\)/g, "").replace(/[^+\d]/g, "");
 
 export const skFooterCopy = {

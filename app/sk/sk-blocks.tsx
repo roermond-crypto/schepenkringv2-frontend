@@ -8,7 +8,7 @@ import { fieldText, internalHref, mediaPath, type Section } from "../cms";
 import { CmsPicture } from "../components/cms-image";
 import { EditField, InlineText, useInlineCms } from "../components/inline-cms";
 import { RichView } from "../components/cms-rich-view";
-import { skLocations, telHref } from "./sk-data";
+import { photoSrcSet, skLocations, telHref } from "./sk-data";
 
 const headless = (id: string) => id.endsWith("-nohead");
 
@@ -36,7 +36,7 @@ export function SkImage({ field, src, alt, priority = false, sizes = "(max-width
   if (asset && snapshot && mediaPath(asset.url, preview)) return <CmsPicture image={asset} locale={snapshot.locale} fallbackAlt={alt} priority={priority} privatePreview={preview} />;
   if (!src) return null;
   const small = src.replace(/\.webp$/, "-960.webp");
-  return <img src={src} srcSet={/^\/sk\/[^/]+\.webp$/.test(src) ? `${small} 960w, ${src} 2000w` : undefined} sizes={sizes} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />;
+  return <img src={src} srcSet={/^\/sk\/[^/]+\.webp$/.test(src) ? `${src.replace(/\.webp$/, "-480.webp")} 480w, ${small} 960w, ${src} 2000w` : undefined} sizes={sizes} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "low"} decoding={priority ? undefined : "async"} />;
 }
 
 /** Section link: internal route, or an external page / phone / e-mail link kept from the old site. */
@@ -135,7 +135,7 @@ export function SkSections({ defaults, images = {}, phone, exclude = [] }: { def
       if (section.type === "cta") {
         const href = section.cta && (outside(section.cta.href) ? section.cta.href : internalHref(section.cta.href, ""));
         return <section key={section.id} className="sk-wrap"><div className="sk-cta">
-          <img src="/sk/closing-bluehour-960.webp" alt="" loading="lazy" />
+          <img src="/sk/closing-bluehour-960.webp" srcSet={photoSrcSet("/sk/closing-bluehour-960.webp")} sizes="(max-width: 720px) 100vw, 50vw" alt="" loading="lazy" fetchPriority="low" decoding="async" />
           <div><h2 className="sk-h2">{section.title}<SectionPencil label="Secties bewerken" /></h2><SkRich text={section.body} className="sk-prose sk-cta-text" /></div>
           <div className="sk-cta-side">
             {href && (outside(href) ? <a className="sk-btn sk-btn-red" href={href}>{section.cta?.label}<ArrowUpRight size={17} aria-hidden="true" /></a> : <Link className="sk-btn sk-btn-red" href={href}>{section.cta?.label}<ArrowRight size={17} aria-hidden="true" /></Link>)}

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { publishedPage } from "../cms-public";
-import { PublishedSections } from "./cms-sections";
+import { PublishedSections } from "./cms-published-sections";
 import { RichView } from "./cms-rich-view";
 import { fieldText } from "../cms";
 import { pwaBrandName } from "../navigation-brand";

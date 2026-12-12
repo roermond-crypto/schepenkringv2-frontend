@@ -42,8 +42,12 @@ export const publicOffice = cache(async (slug: string): Promise<PublicOffice | u
 });
 
 const fold = (value?: string | null) => (value ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const sameOffice = (branch: SkBranch, office: PublicOffice) => office.slug === branch.slug || fold(office.name) === fold(branch.name)
-  || (!!branch.city && fold(office.address.city) === fold(branch.city) && fold(office.name).includes(fold(branch.short)));
+/**
+ * A reviewed office page is bound to a public office profile only by an exact identity: the same slug, or the same public
+ * name. Town/harbour similarity is not a binding (two offices can share a town); an unbound page keeps its reviewed
+ * content but never shows office inventory, counts or office routing.
+ */
+const sameOffice = (branch: SkBranch, office: PublicOffice) => office.slug === branch.slug || fold(office.name) === fold(branch.name);
 const text = (map: Record<string, string> | undefined) => map && Object.keys(map).length ? { nl: map.nl ?? map.en ?? "", en: map.en ?? map.nl ?? "", de: map.de ?? map.en ?? map.nl ?? "", fr: map.fr ?? map.en ?? map.nl ?? "" } : null;
 
 function merge(branch: SkBranch, office: PublicOffice): SkOffice {
@@ -90,24 +94,16 @@ export async function officePath(locale: Locale, apiSlug?: string | null, name?:
 }
 
 /**
- * Boats at one office: `office={slug}` with meta.total when the office has a public profile. Fallback while it has none:
- * the API's own `location` facet values that match the office's town/harbour/name (exact public_location filter).
+ * Boats at one office, only from the API's verified office assignment (`office={slug}` → listing.location_id of a public
+ * office) with meta.total. An office page without a public office profile is "unlinked": no inventory and no count is
+ * shown, because matching by town/harbour/location text can attribute another office's boats to it.
  */
-export async function officeListings(office: SkOffice, limit = 8): Promise<{ status: "ok" | "none" | "error"; listings: ListingCard[]; total: number; href: string | null; values: { value: string; count: number }[] }> {
-  if (office.apiSlug) {
-    const read = await publicYachtData<ListingCard[]>("?" + new URLSearchParams({ office: office.apiSlug, limit: String(limit) }));
-    if (read.status !== 200 || !read.payload) return { status: "error", listings: [], total: 0, href: null, values: [] };
-    const total = read.payload.meta && "total" in read.payload.meta ? Number((read.payload.meta as { total?: number }).total ?? read.payload.data.length) : read.payload.data.length;
-    return { status: total ? "ok" : "none", listings: read.payload.data, total, href: `office=${encodeURIComponent(office.apiSlug)}`, values: [] };
-  }
-  const facets = await publicYachtData<{ location?: { value: string; count: number }[] }>("/filters");
-  if (facets.status !== 200) return { status: "error", listings: [], total: 0, href: null, values: [] };
-  const keys = [office.short, office.city, office.marina, office.name].filter((value): value is string => !!value).map(fold);
-  const values = (facets.payload?.data.location ?? []).filter(facet => { const value = fold(facet.value); return keys.some(key => value === key || value.split(" ").includes(key) || (key.includes(" ") && value.includes(key))); });
-  if (!values.length) return { status: "none", listings: [], total: 0, href: null, values };
-  const reads = await Promise.all(values.map(facet => publicYachtData<ListingCard[]>("?" + new URLSearchParams({ location: facet.value, limit: String(limit) }))));
-  const listings = reads.flatMap(read => read.status === 200 ? read.payload?.data ?? [] : []);
-  return { status: listings.length ? "ok" : reads.some(read => read.status !== 200) ? "error" : "none", listings: listings.slice(0, limit), total: values.reduce((sum, facet) => sum + facet.count, 0), href: null, values };
+export async function officeListings(office: SkOffice, limit = 8): Promise<{ status: "ok" | "none" | "error" | "unlinked"; listings: ListingCard[]; total: number; href: string | null }> {
+  if (!office.apiSlug) return { status: "unlinked", listings: [], total: 0, href: null };
+  const read = await publicYachtData<ListingCard[]>("?" + new URLSearchParams({ office: office.apiSlug, limit: String(limit) }));
+  if (read.status !== 200 || !read.payload) return { status: "error", listings: [], total: 0, href: null };
+  const total = read.payload.meta && "total" in read.payload.meta ? Number((read.payload.meta as { total?: number }).total ?? read.payload.data.length) : read.payload.data.length;
+  return { status: total ? "ok" : "none", listings: read.payload.data, total, href: `office=${encodeURIComponent(office.apiSlug)}` };
 }
 
 /** Sold archive: `status=sold` with real paging and meta.total (no price filters/sorts: sold prices are never public). */

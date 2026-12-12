@@ -8,11 +8,11 @@ import { EditField, InlineCms, InlineText } from "../components/inline-cms";
 import { publicYachtData } from "../marketplace-public";
 import { imageProps, listingPath, metres, money, vesselName, type Facets, type ListingCard } from "../marketplace";
 import { SkImage, SkPart, SkPartButton, SkSections } from "./sk-blocks";
-import { locatorItems } from "./sk-branches";
+import { locatorItems } from "./sk-locator-items";
 import { SkLocator } from "./sk-locator";
 import { SkAccordion } from "./sk-accordion";
 import { skHome, skHtml, skPages, t } from "./sk-content";
-import { skLocations } from "./sk-data";
+import { avatarSrc, photoSrcSet, skLocations } from "./sk-data";
 import { skNav, tr } from "./sk-nav";
 import { SkHomeSearch } from "./sk-search";
 import "./sk.css";
@@ -111,7 +111,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
               makes={(facets?.make ?? []).map(item => item.value)} places={(facets?.location ?? []).map(item => item.value)} offices={(facets?.office ?? []).map(item => ({ value: item.value, label: item.name, count: item.count }))} />
           </div>
           <div className="sk-hero-proof">
-            <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={item.card} alt="" />)}</div>
+            <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={avatarSrc(item.card)} alt="" width={52} height={52} />)}</div>
             <strong>{locale === "en" ? fact("12.000+")?.value_en : fact("12.000+")?.value}</strong>
             <span>{c.sold}</span>
           </div>
@@ -124,7 +124,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
           <h2 id="sk-about" className="sk-statement"><InlineText name="body.title" label="Sectiekop" fallback={binding.fields["body.title"]} /> <em><InlineText name="body.description" label="Sectietekst" fallback={binding.fields["body.description"]} /></em></h2>
         </div>
         <div className="sk-about-bottom">
-          <div className="sk-about-boat"><img src="/sk/boat-cutout.webp" alt="" loading="lazy" /></div>
+          <div className="sk-about-boat"><img src="/sk/boat-cutout-800.webp" srcSet="/sk/boat-cutout-800.webp 800w, /sk/boat-cutout.webp 1655w" sizes="(max-width: 720px) 100vw, 900px" alt="" loading="lazy" fetchPriority="low" decoding="async" /></div>
           <div className="sk-about-side">
             <SkPart section={block.about} part="body" className="sk-about-text" />
             <ul className="sk-slash-stats">
@@ -145,7 +145,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
             const badge = listing.status === "sold" ? [c.soldBadge, "sk-badge-grey"] : listing.status === "reserved" ? [c.underOffer, "sk-badge-amber"] : index < 3 ? [c.fresh, ""] : undefined;
             return <article className="sk-yacht" key={listing.id}>
               <div className="sk-yacht-media">{badge && <span className={`sk-badge ${badge[1]}`}>{badge[0]}</span>}
-                {image?.src ? <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 720px) 84vw, (max-width: 1180px) 33vw, 320px" alt={image.alt} loading="lazy" /> : <span className="sk-yacht-placeholder"><Anchor size={30} aria-hidden="true" /></span>}</div>
+                {image?.src ? <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 720px) 84vw, (max-width: 1180px) 33vw, 320px" alt={image.alt} loading="lazy" fetchPriority="low" decoding="async" /> : <span className="sk-yacht-placeholder"><Anchor size={30} aria-hidden="true" /></span>}</div>
               <div className="sk-yacht-body">
                 <h3><Link href={listingPath(locale, listing.slug)}>{listing.title}</Link></h3>
                 <p className="sk-yacht-facts">{[listing.build_year, metres(listing.loa_cm, locale), vesselName(listing.vessel_type, locale)].filter(Boolean).join(" · ")}</p>
@@ -160,7 +160,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
         <div className="sk-wrap">
           <header className="sk-head"><div><h2 id="sk-cats" className="sk-h2"><SkPart section={block.cats} part="title" /></h2></div></header>
           <div className="sk-cats">{categories.map(item => <Link key={item.label} className="sk-cat" href={local(item.href)}>
-            <img src={item.image} alt="" loading="lazy" /><span className="sk-cat-go sk-round" aria-hidden="true"><ArrowUpRight size={18} /></span>
+            <img src={item.image} srcSet={photoSrcSet(item.image)} sizes="(max-width: 720px) 50vw, 25vw" alt="" loading="lazy" fetchPriority="low" decoding="async" /><span className="sk-cat-go sk-round" aria-hidden="true"><ArrowUpRight size={18} /></span>
             <strong>{item.label}</strong><span>{item.n ? `${number.format(item.n)} ${c.boats}` : c.view}</span>
           </Link>)}</div>
         </div>
@@ -175,8 +175,8 @@ export async function SkHome({ locale }: { locale: Locale }) {
             <SkAccordion items={services} more={c.view} />
           </div>
           <div className="sk-svc-photos" aria-hidden="true">
-            <img src="/sk/svc-expert-960.webp" alt="" loading="lazy" />
-            <img src="/sk/svc-havens-960.webp" alt="" loading="lazy" />
+            <img src="/sk/svc-expert-960.webp" srcSet={photoSrcSet("/sk/svc-expert-960.webp")} sizes="(max-width: 720px) 50vw, 25vw" alt="" loading="lazy" fetchPriority="low" decoding="async" />
+            <img src="/sk/svc-havens-960.webp" srcSet={photoSrcSet("/sk/svc-havens-960.webp")} sizes="(max-width: 720px) 50vw, 25vw" alt="" loading="lazy" fetchPriority="low" decoding="async" />
           </div>
         </div>
       </section>

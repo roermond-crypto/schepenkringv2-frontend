@@ -1,10 +1,10 @@
 "use client";
 
 import { Select } from "./ui-select";
-import Link from "next/link";
-import { fieldText, internalHref, type CmsLocale, type Section, type Snapshot } from "../cms";
+import { fieldText, type CmsLocale, type Section, type Snapshot } from "../cms";
 import { CmsPicture } from "./cms-image";
 import { RichView } from "./cms-rich-view";
+import { PublishedSections } from "./cms-published-sections";
 import { RichTextEditor } from "./cms-rich-text";
 import { contractText, type ContractBlock, type ContractLocale, type ContractVariable } from "../contracts";
 
@@ -27,24 +27,8 @@ export function StructuredDocumentEditor({blocks, update, locale, tokens, signer
 
 const types = ["text", "image_text", "steps", "cta"] as const;
 
-export function PublishedSections({ snapshot, privatePreview = false }: {snapshot?: Snapshot; privatePreview?: boolean}) {
-  const sections = snapshot?.fields.sections;
-  if (!snapshot || !Array.isArray(sections) || !sections.length) return null;
-  return <div className="reference-width cms-sections">
-    {sections.map(section => {
-      const image = snapshot.media?.find(i => i.field_key === `sections.${section.id}.image`);
-      const href = section.cta && internalHref(section.cta.href, "");
-      return <section key={section.id} className={image ? "reference-split" : undefined}>
-        {image && <figure className="cms-section-image"><CmsPicture image={image} locale={snapshot.locale} privatePreview={privatePreview} /></figure>}
-        <div><h2>{section.title}</h2>
-          {section.body && <RichView value={section.body} />}
-          {section.type === "steps" && <ol>{section.items?.map((step, i) => <li key={i}><h3>{step.title}</h3><RichView value={step.body ?? ""} /></li>)}</ol>}
-          {href && <Link className="button button-dark" href={href}>{section.cta?.label}</Link>}
-        </div>
-      </section>;
-    })}
-  </div>;
-}
+// Published (visitor) rendering lives in its own module so public pages don't bundle the editors in this file.
+export { PublishedSections };
 
 export function SectionsEditor({ sections, update, chooseImage, textOnly = false, locale = "nl" }: {
   locale?: CmsLocale; sections: Section[]; update: (sections: Section[]) => void; chooseImage?: (id: string) => void; textOnly?: boolean;

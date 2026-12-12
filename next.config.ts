@@ -41,7 +41,9 @@ const config: NextConfig = {
     ].map(([source, destination]) => ({source, destination, permanent:false}));
     // Old schepenkring.nl (WordPress) URLs keep their search ranking: 301 to the same page on the new site.
     const legacy = [
-      ["/aanbod-boten/:path*", "/nl/yachts"],
+      // Individual historical adverts (/aanbod-boten/{...}) resolve in proxy.ts through the Laravel legacy redirect map
+      // (301 to the yacht page, 410 when withdrawn); only the old overview itself goes to the catalogue here.
+      ["/aanbod-boten", "/nl/yachts"],
       ["/jachtmakelaardij-heeg", "/nl/vestigingen/jachtmakelaardij-heeg"],
       ["/services-hiswa-vereniging", "/nl/services/hiswa-vereniging"],
       ["/vaarberichten", "/nl/services/vaarberichten"],

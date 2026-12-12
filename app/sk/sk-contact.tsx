@@ -31,7 +31,7 @@ export async function ContactPage({ locale }: { locale: Locale }) {
       </div>
       <h2 className="sk-h3" style={{ marginBottom: 14 }}>{c.branches}</h2>
       <ul className="sk-loc-list">{branches.map(item => <li key={item.slug}><Link className="sk-loc" style={{ gridTemplateColumns: "72px 1fr" }} href={`/${locale}/vestigingen/${item.slug}`}>
-        <span className="sk-loc-thumb" style={{ width: 72, height: 56 }}>{item.card && <img src={item.card} alt="" loading="lazy" />}</span>
+        <span className="sk-loc-thumb" style={{ width: 72, height: 56 }}>{item.card && <img src={item.card} alt="" loading="lazy" fetchPriority="low" decoding="async" />}</span>
         <span><strong>{item.name}</strong><small><MapPin size={12} aria-hidden="true" /> {[item.street, item.city].filter(Boolean).join(", ")}</small>{item.phone && <small><Phone size={12} aria-hidden="true" /> {item.phone}</small>}</span>
       </Link></li>)}</ul>
     </div>
