@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { SellerQuickStart } from "../../../components/seller-quick-start";
-import { SellerIntake } from "../../../components/seller-intake";
 import { routeLocale, type LocaleParams } from "../../../locale-route";
+import { translate } from "../../../i18n";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await routeLocale(params);
-  return { ...(locale === "nl" ? { title: "Je jacht verkopen" } : {}), robots: { index: false, follow: false } };
+  return { title: translate(locale, { nl: "Je jacht verkopen", en: "Sell your yacht", de: "Ihre Yacht verkaufen", fr: "Vendre votre yacht" }), robots: { index: false, follow: false } };
 }
 
 export default async function Page({ params }: LocaleParams) {
   const locale = await routeLocale(params);
-  // Dutch uses the one-screen Quick Start; other languages still use the full intake.
-  return locale === "nl" ? <SellerQuickStart modern /> : <SellerIntake initialLocale={locale} modern />;
+  // Every language uses the same Quick Start, so the local draft and pending photos carry over when the visitor switches language.
+  return <SellerQuickStart initialLocale={locale} modern />;
 }

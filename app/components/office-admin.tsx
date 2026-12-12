@@ -14,6 +14,7 @@ import { DataValue, datetime, Feedback, Metrics, OfficeLanguage, tr, useOfficeAc
 import { OfficeRunRecovery } from "./office-run-recovery";
 import { ReleaseReview } from "./release-review";
 import { useSession } from "./session-workspace";
+import { aiTaskName, IncidentList, ScenarioFacts, IntegrationList, OpsOverview, QualitySummary, resultNames, say } from "./ops-readable";
 
 type Row = Record<string, unknown>;
 type Receiver = { counts: Row; receipts: Row[] };
@@ -27,6 +28,7 @@ const groups = {
 } as const;
 export type OpsView = keyof typeof groups;
 const label = (value: string) => value.replaceAll("_", " ");
+const providerName = { mollie: "Mollie", moneybird: "Moneybird" } as const;
 /** Readable NL/EN/DE names for the operations metrics the API returns as keys. */
 const metricNames: Record<string, [string, string, string]> = {
   pending: ["Pending", "In wachtrij", "Ausstehend"],
@@ -54,15 +56,11 @@ export function OfficeAdmin({ locale: initialLocale, view }: { locale: Locale; v
   const t = tr(locale);
   const router = view === "router";
   return <AdminModule title={router ? t("Model Router", "Modelrouter") : t("Operations & Quality", "Beheer en kwaliteit")}
-    description={router ? t("Manage AI routes, daily limits and recorded usage.", "Beheer AI-routes, daglimieten en vastgelegd gebruik.")
-      : t("Check live system records and review quality evidence.", "Bekijk systeemgegevens en kwaliteitsbewijs.")}>
-    <OfficeLanguage locale={locale} onChange={setLocale} />
+    description={router ? t("Manage AI routes, daily limits and recorded usage.", "Beheer AI-routes, daglimieten en vastgelegd gebruik.") : ""}>
+    {router && <OfficeLanguage locale={locale} onChange={setLocale} />}
     {platformAdmin && account.capabilities.includes("integrations.manage")
       ? <div className="office-area" key={revision}>{router ? <RouterPanel locale={locale} /> : <>
-        <nav className="office-toolbar office-nav" aria-label={t("Operations sections", "Beheeronderdelen")}>
-          {Object.entries(groups).map(([key, title]) => <Link key={key} aria-current={view === key ? "page" : undefined}
-            href={"/" + locale + "/dashboard/admin/ops" + (key === "overview" ? "" : "/" + key)}>{t(title[0], title[1])}</Link>)}
-        </nav>
+        {/* Sub-navigation comes from the Administration Center (one tab row only — client V6 §1). */}
         {view === "quality" ? <QualityPanel locale={locale} /> : <OpsPanel view={view} locale={locale} />}
       </>}</div>
       : <p role="alert">{t("This area requires Super Admin access.", "Dit onderdeel vereist Super Admin-toegang.")}</p>}
@@ -91,7 +89,66 @@ function RecordMetrics({ data, locale }: { data: Row; locale: Locale }) {
   return <Metrics entries={Object.entries(data).map(([key, value]) => [metricLabel(key, locale), <DataValue value={value} />])} />;
 }
 
+/** Per-incident recovery actions: take over, retry the real recovery path (probes re-run, failed events requeued), resolve with evidence. */
+function IncidentActions({ row, locale, busy, perform, run }: { row: Row; locale: Locale; busy: boolean; perform: (path: string, note: string) => void; run: (fn: () => Promise<unknown>, note: string) => void }) {
+  const t = tr(locale);
+  const [evidence, setEvidence] = useState("");
+  const path = "/admin/ops/incidents/" + encodeURIComponent(String(row.id));
+  const retry = () => run(async () => {
+    const result = await mutation<{ requeued: number; recovered: boolean; verification: string; events: { sent: number; pending: number; failed: number } | null; checks: { provider: string; capability: string; status: string }[] }>(path + "/retry", "POST", {});
+    const r = result.data;
+    const n = String(r.requeued), checks = (r.checks ?? []).map(check => check.provider + "/" + check.capability + ": " + check.status).join(", ");
+    const outcomes: Record<string, [string, string, string, string]> = {
+      events_processed: ["Retry finished: this incident's events were processed (" + n + " requeued). You can now resolve with evidence.", "Opnieuw proberen klaar: de gebeurtenissen van dit incident zijn verwerkt (" + n + " opnieuw in de wachtrij). U kunt nu oplossen met bewijs.", "Wiederholung beendet: die Ereignisse dieses Vorfalls wurden verarbeitet (" + n + " neu eingereiht). Sie können jetzt mit Nachweis lösen.", "Nouvel essai terminé : les événements de cet incident ont été traités (" + n + " remis en file). Vous pouvez résoudre avec preuve."],
+      events_pending: ["Retry finished but " + (r.events?.pending ?? 0) + " requeued event(s) of this incident are still pending. Check again later before resolving.", "Opnieuw proberen klaar, maar " + (r.events?.pending ?? 0) + " gebeurtenis(sen) van dit incident staan nog in de wachtrij. Controleer later opnieuw voordat u oplost.", "Wiederholung beendet, aber " + (r.events?.pending ?? 0) + " Ereignis(se) dieses Vorfalls stehen noch aus. Vor dem Lösen später erneut prüfen.", "Nouvel essai terminé mais " + (r.events?.pending ?? 0) + " événement(s) de cet incident sont encore en attente. Vérifiez plus tard avant de résoudre."],
+      events_failed: ["Retry finished but events of this incident still fail. Fix the cause, then retry again.", "Opnieuw proberen klaar, maar gebeurtenissen van dit incident mislukken nog. Los de oorzaak op en probeer opnieuw.", "Wiederholung beendet, aber Ereignisse dieses Vorfalls schlagen weiter fehl. Ursache beheben und erneut versuchen.", "Nouvel essai terminé mais des événements de cet incident échouent encore. Corrigez la cause puis réessayez."],
+      receipts_processed: ["Retry finished: no webhook deliveries are waiting any more. You can now resolve with evidence.", "Opnieuw proberen klaar: er wachten geen webhookleveringen meer. U kunt nu oplossen met bewijs.", "Wiederholung beendet: keine Webhook-Zustellungen warten mehr. Sie können jetzt mit Nachweis lösen.", "Nouvel essai terminé : plus aucune livraison webhook en attente. Vous pouvez résoudre avec preuve."],
+      receipts_pending: ["Retry finished but webhook deliveries are still waiting for a retry. Replay them under Webhook deliveries.", "Opnieuw proberen klaar, maar webhookleveringen wachten nog op een nieuwe poging. Speel ze opnieuw af onder Webhookleveringen.", "Wiederholung beendet, aber Webhook-Zustellungen warten noch. Unter Webhook-Zustellungen erneut abspielen.", "Nouvel essai terminé mais des livraisons webhook attendent encore. Rejouez-les sous Livraisons webhook."],
+      health_ok: ["Retry finished: the checks for this incident are healthy (" + checks + "). You can now resolve with evidence.", "Opnieuw proberen klaar: de controles voor dit incident zijn gezond (" + checks + "). U kunt nu oplossen met bewijs.", "Wiederholung beendet: die Prüfungen für diesen Vorfall sind gesund (" + checks + "). Sie können jetzt mit Nachweis lösen.", "Nouvel essai terminé : les contrôles de cet incident sont sains (" + checks + "). Vous pouvez résoudre avec preuve."],
+      health_failing: ["Retry finished but the checks for this incident are not healthy (" + checks + "). Fix the cause, then retry again.", "Opnieuw proberen klaar, maar de controles voor dit incident zijn niet gezond (" + checks + "). Los de oorzaak op en probeer opnieuw.", "Wiederholung beendet, aber die Prüfungen für diesen Vorfall sind nicht gesund (" + checks + "). Ursache beheben und erneut versuchen.", "Nouvel essai terminé mais les contrôles de cet incident ne sont pas sains (" + checks + "). Corrigez la cause puis réessayez."],
+      not_verifiable: ["Retry finished: this incident has no automatic check. Verify the cause yourself before resolving.", "Opnieuw proberen klaar: voor dit incident bestaat geen automatische controle. Controleer de oorzaak zelf voordat u oplost.", "Wiederholung beendet: für diesen Vorfall gibt es keine automatische Prüfung. Ursache selbst prüfen, bevor Sie lösen.", "Nouvel essai terminé : cet incident n’a pas de contrôle automatique. Vérifiez la cause vous-même avant de résoudre."],
+    };
+    const text = outcomes[r.verification] ?? outcomes.not_verifiable;
+    return t(text[0], text[1], text[2], text[3]);
+  }, t("Retry started.", "Opnieuw proberen gestart.", "Wiederholung gestartet.", "Nouvel essai lancé."));
+  return <div className="office-toolbar">
+    {row.status === "open" && <button type="button" disabled={busy} onClick={() => perform("incidents/" + encodeURIComponent(String(row.id)) + "/acknowledge", t("Incident acknowledged.", "Incident bevestigd.", "Vorfall bestätigt.", "Incident pris en charge."))}>{t("Acknowledge", "In behandeling nemen", "In Bearbeitung nehmen", "Prendre en charge")}</button>}
+    {row.status !== "resolved" && <button type="button" disabled={busy} onClick={retry}>{t("Retry recovery check", "Herstel opnieuw proberen", "Wiederherstellung erneut versuchen", "Relancer la récupération")}</button>}
+    {row.status !== "resolved" && <>
+      <label>{t("Recovery evidence", "Herstelbewijs", "Nachweis der Wiederherstellung", "Preuve de récupération")}<input value={evidence} maxLength={300} onChange={event => setEvidence(event.target.value)} placeholder={t("e.g. retry succeeded, request ID", "bv. retry geslaagd, verzoek-ID", "z. B. Wiederholung erfolgreich, Anfrage-ID", "p. ex. essai réussi, ID de requête")} /></label>
+      <button type="button" disabled={busy || evidence.trim().length < 5} onClick={() => run(() => mutation(path + "/resolve", "POST", { note: evidence.trim() }), t("Incident resolved and recorded in the audit trail.", "Incident opgelost en vastgelegd in het auditspoor.", "Vorfall gelöst und im Auditprotokoll erfasst.", "Incident résolu et consigné dans la piste d’audit."))}>{t("Mark resolved", "Markeren als opgelost", "Als gelöst markieren", "Marquer comme résolu")}</button></>}
+  </div>;
+}
+
 function OpsPanel({ view, locale }: { view: Exclude<OpsView, "quality">; locale: Locale }) {
+  const incidentPage = useResourcePage("ops/incidents"), query = useSearchParams();
+  // Worklist links still use ?incident=<id>; both forms open the full-page incident record.
+  const incidentId = view === "incidents" ? incidentPage.id ?? query.get("incident") ?? undefined : undefined;
+  if (incidentId) return <IncidentRecord key={incidentId} id={incidentId} back={incidentPage.href()} locale={locale} />;
+  return <OpsList view={view} locale={locale} incidentHref={id => incidentPage.href(id)} />;
+}
+
+/** Full-page incident record: recovery checks, evidence and resolution happen here, not inside the list. */
+function IncidentRecord({ id, back, locale }: { id: string; back: string; locale: Locale }) {
+  const t = tr(locale);
+  const state = useApi<Row>("/admin/ops/incidents/" + encodeURIComponent(id));
+  const action = useOfficeAction();
+  const [message, setMessage] = useState("");
+  const row = state.result?.data;
+  const missing = state.error instanceof ApiError && state.error.status === 404;
+  const run = (fn: () => Promise<unknown>, note: string) => { setMessage(""); let out: unknown; void action.perform(async () => { out = await fn(); }, () => { setMessage(typeof out === "string" ? out : note); state.reload(); }); };
+  const perform = (path: string, note: string) => run(() => mutation("/admin/ops/" + path, "POST", {}), note);
+  return <ResourcePage title={t("Incident", "Incident", "Vorfall", "Incident") + " " + id.slice(-8)} back={back}>
+    {missing ? <AdminEmpty>{t("This incident does not exist in this environment.", "Dit incident bestaat niet in deze omgeving.", "Dieser Vorfall existiert in dieser Umgebung nicht.", "Cet incident n’existe pas dans cet environnement.")}</AdminEmpty>
+      : <ApiState error={state.error} retry={state.reload}>{row && <section className="workspace-panel">
+        {message && <p role="status">{message}</p>}
+        <Feedback fault={action.fault} locale={locale} reload={state.reload} />
+        <IncidentList rows={[row]} locale={locale} actions={record => <IncidentActions row={record} locale={locale} busy={action.busy} perform={perform} run={run} />} />
+      </section>}</ApiState>}
+  </ResourcePage>;
+}
+
+function OpsList({ view, locale, incidentHref }: { view: Exclude<OpsView, "quality">; locale: Locale; incidentHref: (id: string) => string }) {
   const t = tr(locale);
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
@@ -101,6 +158,15 @@ function OpsPanel({ view, locale }: { view: Exclude<OpsView, "quality">; locale:
   const perform = (path: string, note: string) => {
     setMessage("");
     void action.perform(() => mutation("/admin/ops/" + path, "POST", {}), () => { setMessage(note); state.reload(); });
+  };
+  /** One read-only call to the provider (W3b), so an unused Mollie/Moneybird connection is no longer only "unknown". */
+  const probe = (provider: "mollie" | "moneybird") => {
+    setMessage("");
+    let summary = "";
+    void action.perform(async () => {
+      const result = await mutation<{ checks: { connection_ref: string; status: string; error_code: string | null; probed: boolean }[] }>("/admin/ops/provider-probes", "POST", { provider });
+      summary = result.data.checks.map(check => (check.connection_ref || providerName[provider]) + ": " + (check.probed ? check.status + (check.error_code ? " (" + check.error_code + ")" : "") : t("not configured", "niet ingesteld", "nicht eingerichtet", "non configuré"))).join(", ");
+    }, () => { setMessage(t(providerName[provider] + " tested: ", providerName[provider] + " getest: ", providerName[provider] + " getestet: ", providerName[provider] + " testé : ") + summary); state.reload(); });
   };
   const data = state.result?.data;
   const id = (row: Row) => encodeURIComponent(String(row.id));
@@ -118,10 +184,12 @@ function OpsPanel({ view, locale }: { view: Exclude<OpsView, "quality">; locale:
     <div className="office-toolbar">
       {view === "integrations" && <button type="button" disabled={action.busy || !data}
         onClick={() => perform("health-checks", t("Health checks updated.", "Gezondheidscontroles bijgewerkt."))}>{t("Check now", "Nu controleren")}</button>}
+      {view === "integrations" && (["mollie", "moneybird"] as const).map(provider => <button key={provider} type="button" disabled={action.busy || !data} onClick={() => probe(provider)}>
+        {t("Test " + providerName[provider] + " connection", "Verbinding met " + providerName[provider] + " testen", "Verbindung zu " + providerName[provider] + " testen", "Tester la connexion " + providerName[provider])}</button>)}
       {(view === "webhooks" || view === "incidents") && <label>{t("Status", "Status")}<Select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">{view === "incidents" ? t("Active incidents", "Actieve incidenten") : t("Delivery issues", "Leveringsproblemen")}</option>
         {(view === "incidents" ? ["open", "acknowledged", "resolved"] : ["received", "processing", "processed", "retry", "rejected", "dead_letter"]).map(value =>
-          <option key={value} value={value}>{label(value)}</option>)}
+          <option key={value} value={value}>{view === "incidents" ? say(locale, ({ open: ["Open", "Open", "Offen", "Ouverts"], acknowledged: ["In behandeling", "Being handled", "In Bearbeitung", "En cours"], resolved: ["Opgelost", "Resolved", "Gelöst", "Résolus"] } as Record<string, [string, string, string, string]>)[value]) : label(value)}</option>)}
       </Select></label>}
       <button type="button" onClick={state.reload}>{t("Refresh", "Vernieuwen")}</button>
     </div>
@@ -131,12 +199,11 @@ function OpsPanel({ view, locale }: { view: Exclude<OpsView, "quality">; locale:
       view === "webhooks" ? <Table rows={(data as Receiver).receipts} fields={fields.webhooks} title={title} locale={locale}
         actions={row => ["dead_letter", "retry"].includes(String(row.status)) && <button type="button" disabled={action.busy}
           onClick={() => perform("webhook-receipts/" + id(row) + "/replay", t("Replay accepted by the server.", "Opnieuw afspelen geaccepteerd door de server."))}>{t("Replay receipt", "Ontvangst opnieuw afspelen")}</button>}
-      /> : Array.isArray(data) ? <Table rows={data}
-        fields={fields[view]} title={title} locale={locale} actions={view === "incidents" ? row => <div className="office-toolbar">
-          {row.status === "open" && <button type="button" disabled={action.busy} onClick={() => perform("incidents/" + id(row) + "/acknowledge", t("Incident acknowledged.", "Incident bevestigd."))}>{t("Acknowledge", "Bevestigen")}</button>}
-          {row.status !== "resolved" && <button type="button" disabled={action.busy} onClick={() => perform("incidents/" + id(row) + "/resolve", t("Incident marked resolved.", "Incident als opgelost gemarkeerd."))}>{t("Resolve", "Oplossen")}</button>}
-        </div> : undefined}
-      /> : <RecordMetrics data={data as Row} locale={locale} />
+      /> : view === "incidents" && Array.isArray(data) ? <IncidentList rows={data} locale={locale} actions={row => <Link className="ns-button" href={incidentHref(String(row.id))}>{row.status === "resolved" ? t("Open incident", "Incident openen", "Vorfall öffnen", "Ouvrir l’incident") : t("Open incident to recover", "Incident openen voor herstel", "Vorfall zur Wiederherstellung öffnen", "Ouvrir l’incident pour le rétablir")}</Link>} />
+      : view === "integrations" && Array.isArray(data) ? <IntegrationList rows={data} locale={locale} />
+      : Array.isArray(data) ? <Table rows={data} fields={fields[view]} title={title} locale={locale} />
+      : view === "overview" ? <OpsOverview data={data as Row} locale={locale} />
+      : <RecordMetrics data={data as Row} locale={locale} />
     )}</ApiState>
   </section>;
 }
@@ -159,7 +226,7 @@ function RouterPanel({ locale }: { locale: Locale }) {
   const usage = useApi<Row[]>(params.size ? "/admin/ai/usage?" + params : null);
   const recovery = usage.result?.data.find(run => run.id === recoveryId);
   const selected = registry.result?.data.find(entry => entry.task_code === task);
-  if(taskPage.id)return <ResourcePage title={taskPage.id} back={taskPage.href().replace(/\/routes(?=\?|$)/,"")} edit={!taskPage.editing?taskPage.href(taskPage.id,true):undefined}><ApiState error={registry.error??models.error} retry={()=>{registry.reload();models.reload();}}>{registry.result&&models.result&&(selected?<TaskRoute entry={selected} models={models.result.data} locale={locale} readOnly={!taskPage.editing} onSave={()=>{registry.reload();taskPage.saved(taskPage.id!);}}/>:<p role="alert">{t("Task not found.","Taak niet gevonden.")}</p>)}</ApiState></ResourcePage>;
+  if(taskPage.id)return <ResourcePage title={aiTaskName(locale, taskPage.id)} back={taskPage.href().replace(/\/routes(?=\?|$)/,"")} edit={!taskPage.editing?taskPage.href(taskPage.id,true):undefined}><ApiState error={registry.error??models.error} retry={()=>{registry.reload();models.reload();}}>{registry.result&&models.result&&(selected?<TaskRoute entry={selected} models={models.result.data} locale={locale} readOnly={!taskPage.editing} onSave={()=>{registry.reload();taskPage.saved(taskPage.id!);}}/>:<p role="alert">{t("Task not found.","Taak niet gevonden.")}</p>)}</ApiState></ResourcePage>;
   if(budgetPage.id)return <ResourcePage title={t("Daily budget (UTC)","Dagbudget (UTC)")} back={taskPage.href().replace(/\/routes(?=\?|$)/,"")} edit={!budgetPage.editing?budgetPage.href(budgetPage.id,true):undefined}><BudgetPanel task={budgetPage.id==="deployment"?"":budgetPage.id} locale={locale} readOnly={!budgetPage.editing} saved={()=>budgetPage.saved(budgetPage.id!)}/></ResourcePage>;
   return <>
     <section className="workspace-panel">
@@ -167,7 +234,7 @@ function RouterPanel({ locale }: { locale: Locale }) {
       <ApiState error={registry.error} retry={registry.reload}>{registry.result && <div className="office-fields">
         <label>{t("AI task", "AI-taak")}<Select value={task} onChange={event => setTask(event.target.value)}>
           <option value="">{t("Choose a task", "Kies een taak")}</option>
-          {registry.result.data.map(item => <option key={item.task_code} value={item.task_code}>{item.task_code}</option>)}
+          {registry.result.data.map(item => <option key={item.task_code} value={item.task_code}>{aiTaskName(locale, item.task_code)}</option>)}
         </Select></label>
         {selected && <p>{selected.enabled ? t("Enabled", "Ingeschakeld") : t("Disabled", "Uitgeschakeld")} · {selected.executable ? t("Executable", "Uitvoerbaar") : t("Registry only", "Alleen geregistreerd")}</p>}
       </div>}</ApiState>
@@ -178,7 +245,7 @@ function RouterPanel({ locale }: { locale: Locale }) {
       <h2>{t("Daily budget (UTC)", "Dagbudget (UTC)")}</h2>
       <label className="office-fields">{t("Scope", "Bereik")}<Select value={scope} onChange={event => setScope(event.target.value)}>
         <option value="">{t("Deployment", "Omgeving")}</option>
-        {registry.result?.data.map(item => <option key={item.task_code} value={item.task_code}>{item.task_code}</option>)}
+        {registry.result?.data.map(item => <option key={item.task_code} value={item.task_code}>{aiTaskName(locale, item.task_code)}</option>)}
       </Select></label>
       <Link className="ns-button" href={budgetPage.href(scope||"deployment")}>{t("View budget","Budget bekijken")}</Link>
     </section>
@@ -192,7 +259,7 @@ function RouterPanel({ locale }: { locale: Locale }) {
         actions={row => ["uncertain", "not_accepted", "charged_no_output"].includes(String(row.status)) && <button type="button" aria-expanded={row.id === recoveryId}
           onClick={() => setRecoveryId(row.id === recoveryId ? undefined : String(row.id))}>{t("Review recovery", "Herstel beoordelen")}</button>} />}</ApiState>}
       {recovery && <section className="office-detail office-run-review" aria-label={t("Run recovery", "Runherstel")}>
-        <h3>{t("Run recovery", "Runherstel")}: {String(recovery.task_code)}</h3>
+        <h3>{t("Run recovery", "Runherstel")}: {aiTaskName(locale, String(recovery.task_code))}</h3>
         <OfficeRunRecovery key={String(recovery.id) + String(recovery.status) + String(recovery.attempts)} run={recovery} locale={locale} reload={usage.reload} />
       </section>}
     </section>
@@ -333,7 +400,7 @@ function QualityRecords({ view, locale }: { view: string; locale: Locale }) {
       ["accuracy", t("Accuracy", "Nauwkeurigheid")], ["regression", t("Regression", "Regressie")], ["cost_usd_minor", t("Recorded cost", "Vastgelegde kosten")]],
     cases: [["task_code", t("Task", "Taak")], ["title", t("Title", "Titel")], ["source", t("Source", "Bron")], ["expected_json", t("Expected result", "Verwachte uitkomst")]],
     scenarios: [["code", t("Code", "Code")], ["title", t("Title", "Titel")], ["portal_group", t("Portal", "Portaal")], ["status", "Status"],
-      ["owner", t("Owner", "Eigenaar")], ["build_ref", "Build"], ["evidence_ref", t("Evidence", "Bewijs")]],
+      ["owner", t("Owner", "Eigenaar")], ["build_ref", "Build"], ["evidence_ref", t("Evidence", "Bewijs")], ["last_run_at", t("Last execution", "Laatste uitvoering", "Letzte Ausführung", "Dernière exécution")]],
   };
   const data = state.result?.data;
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -352,7 +419,8 @@ function QualityRecords({ view, locale }: { view: string; locale: Locale }) {
       state.reload();
     });
   };
-  if(view==="scenarios"&&route.id)return <ResourcePage title={String(selected?.title??t("QA scenario","QA-scenario"))} back={route.href()} edit={!route.editing?route.href(route.id,true):undefined}><ApiState error={state.error} retry={state.reload}>{state.result&&(selected?<section className="workspace-panel"><RecordMetrics data={selected} locale={locale}/>{route.editing&&<form className="office-fields" onChange={()=>setDirty(true)} onSubmit={submit}><label>{t("Result","Resultaat")}<Select name="status" defaultValue={String(selected.status)}>{["NOT_RUN","PASS","FAIL","BLOCKED"].map(value=><option key={value}>{value}</option>)}</Select></label><label>{t("Owner","Eigenaar")}<input name="owner" maxLength={64} defaultValue={String(selected.owner??"")}/></label><label>{t("Build reference","Buildverwijzing")}<input name="build_ref" maxLength={64} defaultValue={String(selected.build_ref??"")}/></label><label>{t("Evidence reference","Bewijsverwijzing")}<input name="evidence_ref" maxLength={255} defaultValue={String(selected.evidence_ref??"")}/></label><button disabled={action.busy}>{t("Save result","Resultaat opslaan")}</button></form>}<Feedback fault={action.fault} locale={locale} reload={state.reload}/>{message&&<p role="status">{message}</p>}</section>:<p role="alert">{t("Scenario not found.","Scenario niet gevonden.")}</p>)}</ApiState></ResourcePage>;
+  if (view === "summary") return <QualityOverview locale={locale} />;
+  if(view==="scenarios"&&route.id)return <ResourcePage title={String(selected?.title??t("QA scenario","QA-scenario"))} back={route.href()} edit={!route.editing?route.href(route.id,true):undefined}><ApiState error={state.error} retry={state.reload}>{state.result&&(selected?<section className="workspace-panel"><ScenarioFacts row={selected} locale={locale}/>{route.editing&&<form className="office-fields" onChange={()=>setDirty(true)} onSubmit={submit}><label>{t("Result","Resultaat")}<Select name="status" defaultValue={String(selected.status)}>{["NOT_RUN","PASS","FAIL","BLOCKED"].map(value=><option key={value} value={value}>{say(locale,resultNames[value])}</option>)}</Select></label><label>{t("Owner","Eigenaar")}<input name="owner" maxLength={64} defaultValue={String(selected.owner??"")}/></label><label>{t("Build reference","Buildverwijzing")}<input name="build_ref" maxLength={64} defaultValue={String(selected.build_ref??"")}/></label><label>{t("Evidence reference","Bewijsverwijzing")}<input name="evidence_ref" maxLength={255} defaultValue={String(selected.evidence_ref??"")}/></label><button disabled={action.busy}>{t("Save result","Resultaat opslaan")}</button></form>}<Feedback fault={action.fault} locale={locale} reload={state.reload}/>{message&&<p role="status">{message}</p>}</section>:<p role="alert">{t("Scenario not found.","Scenario niet gevonden.")}</p>)}</ApiState></ResourcePage>;
   return <>
     {view === "evaluations" && <ApiState error={registry.error ?? models.error} retry={() => { registry.reload(); models.reload(); }}>
       {registry.result && models.result && <form className="office-toolbar" onSubmit={submit}>
@@ -364,13 +432,13 @@ function QualityRecords({ view, locale }: { view: string; locale: Locale }) {
       </form>}
     </ApiState>}
     {view === "scenarios" && <FilterPanel><div className="office-toolbar"><label>{t("Result", "Resultaat")}<Select value={filter} onChange={event => { setFilter(event.target.value); setSelected(undefined); }}>
-      <option value="">{t("All", "Alles")}</option>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value}>{value}</option>)}
+      <option value="">{t("All", "Alles")}</option>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value} value={value}>{say(locale, resultNames[value])}</option>)}
     </Select></label></div></FilterPanel>}
     {message && <p role="status">{message}</p>}
     <Feedback fault={action.fault} locale={locale} reload={() => { setSelected(undefined); state.reload(); }} />
     {selected && view === "scenarios" && <form key={String(selected.id)} className="office-fields" onSubmit={submit}>
       <h3>{t("Record result", "Resultaat vastleggen")}: {String(selected.code)}</h3>
-      <label>{t("Result", "Resultaat")}<Select name="status" defaultValue={String(selected.status)}>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value}>{value}</option>)}</Select></label>
+      <label>{t("Result", "Resultaat")}<Select name="status" defaultValue={String(selected.status)}>{["NOT_RUN", "PASS", "FAIL", "BLOCKED"].map(value => <option key={value} value={value}>{say(locale, resultNames[value])}</option>)}</Select></label>
       <label>{t("Owner", "Eigenaar")}<input name="owner" maxLength={64} defaultValue={String(selected.owner ?? "")} /></label>
       <label>{t("Build reference", "Buildverwijzing")}<input name="build_ref" maxLength={64} defaultValue={String(selected.build_ref ?? "")} /></label>
       <label>{t("Evidence reference", "Bewijsverwijzing")}<input name="evidence_ref" maxLength={255} defaultValue={String(selected.evidence_ref ?? "")} /></label>
@@ -383,4 +451,13 @@ function QualityRecords({ view, locale }: { view: string; locale: Locale }) {
         <button type="button" aria-pressed={selected?.id === row.id} onClick={() => setSelected(selected?.id === row.id ? undefined : row)}>{t("Select", "Selecteren")}</button> : undefined}
       /> : <RecordMetrics data={data} locale={locale} />)}</ApiState>
   </>;
+}
+
+function QualityOverview({ locale }: { locale: Locale }) {
+  const scenarios = useApi<Row[]>("/admin/qa/scenarios");
+  const runs = useApi<Row[]>("/admin/qa/test-runs");
+  const route = useResourcePage("ops/quality");
+  return <ApiState error={scenarios.error ?? runs.error} retry={() => { scenarios.reload(); runs.reload(); }}>
+    {scenarios.result && runs.result && <QualitySummary scenarios={scenarios.result.data} runs={runs.result.data} locale={locale} open={() => route.open("scenarios")} />}
+  </ApiState>;
 }

@@ -59,7 +59,10 @@ export function useYachtCards(refs: { yacht_id?: string | null; listing_id?: str
 /** Display names for user ids. The signed-in user is always known; others need users.view. */
 export function usePeople(ids: (string | number | null | undefined)[]) {
   const { account } = useSession();
-  const key = Array.from(new Set(ids.filter(id => id !== null && id !== undefined && String(id) !== String(account.id)).map(String))).sort().join(",");
+  // Without users.view the staff directory is off limits (for a buyer the API even answers MFA_REQUIRED, which would
+  // bounce the whole page to the authenticator screen), so only the signed-in user's own name is known.
+  const canUsers = account.capabilities.includes("users.view");
+  const key = canUsers ? Array.from(new Set(ids.filter(id => id !== null && id !== undefined && String(id) !== String(account.id)).map(String))).sort().join(",") : "";
   const [names, setNames] = useState<Record<string, string>>({});
   useEffect(() => {
     let live = true;
@@ -102,12 +105,12 @@ export function nextAction(stage: string, locale: Locale) {
   switch (stage) {
     case "new": return t("Aanvraag beoordelen", "Review the enquiry", "Anfrage prüfen", "Examiner la demande");
     case "qualified": return t("Bezichtiging voorstellen", "Propose a viewing", "Besichtigung vorschlagen", "Proposer une visite");
-    case "viewing_requested": return t("Bezichtiging inplannen", "Schedule the viewing", "Besichtigung einplanen", "Planifier la visite");
-    case "viewed": return t("Opvolgen na bezichtiging", "Follow up after viewing", "Nach Besichtigung nachfassen", "Relancer après la visite");
-    case "offer_pending": return t("Bod beoordelen", "Broker approval of the offer", "Angebot prüfen", "Examiner l’offre");
-    case "negotiating": return t("Onderhandeling afronden", "Close the negotiation", "Verhandlung abschließen", "Conclure la négociation");
-    case "agreed": return t("Contract opstellen", "Draft the contract", "Vertrag erstellen", "Rédiger le contrat");
-    case "contract_pending": return t("Ondertekening opvolgen", "Follow up signatures", "Unterschriften nachverfolgen", "Suivre les signatures");
+    case "viewing_requested": return t("Bezichtiging bevestigen", "Confirm the viewing", "Besichtigung bestätigen", "Confirmer la visite");
+    case "viewed": return t("Koper opvolgen na bezichtiging", "Follow up with the buyer", "Käufer nach Besichtigung nachfassen", "Relancer l’acheteur après la visite");
+    case "offer_pending": return t("Bod beoordelen", "Review the offer", "Angebot prüfen", "Examiner l’offre");
+    case "negotiating": return t("Reactie op tegenbod opvolgen", "Await or follow up the response", "Antwort auf Gegenangebot nachverfolgen", "Suivre la réponse à la contre-offre");
+    case "agreed": return t("Contractstappen voorbereiden", "Prepare the contract steps", "Vertragsschritte vorbereiten", "Préparer les étapes du contrat");
+    case "contract_pending": return t("Ontbrekende handtekeningen opvolgen", "Follow up missing signatures", "Fehlende Unterschriften nachverfolgen", "Relancer les signatures manquantes");
     case "completed": return t("Overdracht afgerond", "Handover completed", "Übergabe abgeschlossen", "Remise terminée");
     case "closed_lost": return t("Geen actie", "No action", "Keine Aktion", "Aucune action");
     default: return "—";

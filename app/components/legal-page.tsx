@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { publishedPage } from "../cms-public";
-import { PublishedSections } from "./cms-sections";
+import { PublishedSections } from "./cms-published-sections";
+import { RichView } from "./cms-rich-view";
 import { fieldText } from "../cms";
 import { pwaBrandName } from "../navigation-brand";
 import { navigationCopy } from "../public-navigation";
@@ -20,7 +21,7 @@ export async function LegalPage({policy, locale}: {policy:string; locale:Locale}
       </div>
     </header>
     <div className="pb-wrap pb-wrap-narrow pb-prose">
-      {snapshot ? <><p style={{whiteSpace:"pre-wrap"}}>{fieldText(snapshot.fields, "body.description", "")}</p><PublishedSections snapshot={snapshot} /></> :
+      {snapshot ? <><RichView value={fieldText(snapshot.fields, "body.description", "")} /><PublishedSections snapshot={snapshot} /></> :
         <p role="status" className="pb-notice">{translate(locale, {
           nl: "Het goedgekeurde beleid is momenteel niet beschikbaar. Neem contact op met het team voordat je verdergaat.",
           en: "The approved policy is currently unavailable. Please contact the team before proceeding.",

@@ -141,3 +141,25 @@ export function trackAnalytics(event: string, values: Record<string, string | nu
   if (/^GTM-[A-Z0-9]+$/.test(container)) window.dataLayer!.push({ event, ...payload });
   else window.gtag!("event", event, payload);
 }
+/** Consent value for first-party video playback reports: only a live granted receipt counts; anything else tells the server to keep nothing. */
+export function videoConsentState(): "granted" | "denied" | "unknown" {
+  if (consentedAttribution()) return "granted";
+  const receipt = readConsent();
+  return receipt.token && receipt.states.analytics_storage === "denied" ? "denied" : "unknown";
+}
+const playbackKey = (slug: string) => `nauticsecure.video-playback:${slug}`;
+/** Remembers the server's playback ID (consented sessions only) so the inquiry/offer form can pass it as `video_playback_id`. */
+export function rememberVideoPlayback(slug: string, playbackId: string | null) {
+  try {
+    if (playbackId && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(playbackId)) sessionStorage.setItem(playbackKey(slug), JSON.stringify({ id: playbackId, at: Date.now() }));
+    else sessionStorage.removeItem(playbackKey(slug));
+  } catch { /* Attribution is optional. */ }
+}
+/** Latest playback ID for this listing within the server's 24-hour attribution window, and only while consent is granted. */
+export function videoPlaybackFor(slug: string): string | undefined {
+  if (typeof window === "undefined" || !consentedAttribution()) return undefined;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(playbackKey(slug)) ?? "null");
+    return saved && typeof saved.id === "string" && Date.now() - Number(saved.at) < 24 * 60 * 60 * 1000 ? saved.id : undefined;
+  } catch { return undefined; }
+}

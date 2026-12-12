@@ -58,11 +58,18 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run test:lighthouse
+      # autorun stops before its upload step when an assertion fails; write the named reports anyway.
+      - name: Write Lighthouse reports
+        if: always()
+        run: npx lhci upload --config=lighthouserc.cjs || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lighthouse-${{ matrix.brand }}-desktop-${{ matrix.desktop }}-${{ github.sha }}
           path: .lighthouseci/
+          # .lighthouseci is a dot-directory: upload-artifact v4 skips hidden files unless told otherwise.
+          include-hidden-files: true
+          if-no-files-found: error
   dependency-security:
     runs-on: ubuntu-latest
     steps:

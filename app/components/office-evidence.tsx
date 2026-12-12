@@ -32,7 +32,8 @@ export function OfficeEvidence({ sources, locale }: { sources: Source[]; locale:
         } else if (mime === "application/json") {
           const json = await response.json();
           const data = json.data;
-          const message = selected.type === "message" && Array.isArray(data) ? data.find((entry: { id: string }) => entry.id === selected.id) : undefined;
+          // Messages resolve to the single-message endpoint; an older list-shaped response is still searched by ID.
+          const message = selected.type !== "message" ? undefined : Array.isArray(data) ? data.find((entry: { id: string }) => entry.id === selected.id) : data?.id === selected.id ? data : undefined;
           if (selected.type === "message" && !message) throw new ApiError(404, "EVIDENCE_UNAVAILABLE", t("Original message was not returned by the source.", "Het oorspronkelijke bericht is niet teruggegeven door de bron."));
           if (!controller.signal.aborted) setPreview({ kind: "text", value: selected.type === "message" ? message?.text ?? t("No plain text.", "Geen platte tekst.") : JSON.stringify(data, null, 2) });
         } else {

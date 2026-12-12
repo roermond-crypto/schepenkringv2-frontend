@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BedDouble, Calendar, Compass, Fuel, Gauge, MapPin, MoveHorizontal, Ruler, Ship, Waves } from "lucide-react";
 import { MarketplaceGallery } from "./marketplace-gallery";
 import { translate, type Locale } from "../i18n";
-import { fieldSum, fieldValue, findField, materialLabel, presentSpecifications, vesselTypeLabel } from "../yacht-specs";
+import { fieldSum, fieldValue, findField, localizedDescription, materialLabel, presentSpecifications, vesselTypeLabel } from "../yacht-specs";
 
 export type ListingPresentationData = Pick<PublicListing, "title" | "status" | "location" | "asking_price_minor" | "currency" | "images" | "description" | "yacht" | "specifications">;
 
@@ -55,6 +55,7 @@ export function ListingPresentation({ data, children, media, preview = false, lo
   const ref = reference ?? (findField(data.specifications ?? [], "public_reference")?.value as string | undefined);
   const price = money(data.asking_price_minor, data.currency, locale);
   const facts = keyFacts(data, locale);
+  const description = localizedDescription(data.specifications ?? [], locale, data.description);
   const eyebrow = [yacht.make, yacht.model].filter(Boolean).join(" ");
   const Heading = preview ? "h2" : "h1";
   const eyebrowText = [yacht.build_year, yacht.make, yacht.model].filter(Boolean).join(" · ");
@@ -81,7 +82,7 @@ export function ListingPresentation({ data, children, media, preview = false, lo
         {facts.length > 0 && <ul className="ym-facts">{facts.map(fact => <li key={fact.label}><span className="ym-fact-icon" aria-hidden="true">{fact.icon}</span><span className="ym-fact-label">{fact.label}</span><strong>{fact.value}</strong></li>)}</ul>}
         <div className={children ? "ym-detail-grid market-detail-layout" : "ym-detail-single"}>
           <div className="ym-detail-main">
-            {data.description && <section className="ym-section"><p className="ym-section-kicker">{t("Overzicht", "Overview", "Überblick", "Aperçu")}</p><div className="ym-description yacht-market-description">{data.description}</div></section>}
+            {description && <section className="ym-section"><p className="ym-section-kicker">{t("Overzicht", "Overview", "Überblick", "Aperçu")}</p><div className="ym-description yacht-market-description" lang={locale}>{description}</div></section>}
             {media}
             <section className="ym-section" id="specificaties"><p className="ym-section-kicker">{t("Specificaties", "Specifications", "Spezifikationen", "Caractéristiques")}</p>
               <SpecificationGroups data={data} locale={locale} openFirst={preview ? 1 : 3} />

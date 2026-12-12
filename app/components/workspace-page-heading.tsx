@@ -29,7 +29,8 @@ export function LegacyPageBreadcrumbs({locale}:{locale:Locale}) {
   const t=translator(locale);
   const label=section==="/admin/content"?t({nl:"Inhoud",en:"Content",de:"Inhalte",fr:"Contenu"}):section==="/admin/media"?t({nl:"Media Studio",en:"Media Studio",de:"Medienstudio",fr:"Studio média"}):Object.hasOwn(adminViews,key)?adminLabel(key,locale):section.split("/").at(-1)??"";
   const items:Crumb[]=[{label:t({nl:"Overzicht",en:"Overview",de:"Übersicht",fr:"Aperçu"}),href:base}];
-  if(section!=="account")items.push({label:t({nl:"Beheercentrum",en:"Administration",de:"Verwaltungszentrum",fr:"Centre d’administration"}),href:base+"/admin"});
+  // Personal pages (own account, invoices, documents) belong to the customer, not to the administration centre.
+  if(!["account","invoices","documents"].includes(section))items.push({label:t({nl:"Beheercentrum",en:"Administration",de:"Verwaltungszentrum",fr:"Centre d’administration"}),href:base+"/admin"});
   items.push({label});
   return <Breadcrumbs items={items}/>;
 }
@@ -38,7 +39,7 @@ export function ModulePageHeading({sections,locale,capabilities=[]}:{sections:st
   const query=useSearchParams(),base=`/${locale}/dashboard`;
   const tr=translator(locale);
   // English first, then Dutch, then German (kept positional to stay compact).
-  const t=(en:string,nl:string,de:string)=>tr({nl,en,de});
+  const t=(en:string,nl:string,de:string,fr?:string)=>tr({nl,en,de,...(fr?{fr}:{})});
   const [module,resource,id,action]=sections;
   const names:Record<string,string>={yachts:t("Yachts","Jachten","Yachten"),sales:t("Sales","Verkoop","Verkauf"),planning:t("Planning","Planning","Planung"),messages:t("Messages","Berichten","Nachrichten"),admin:t("Administration","Beheercentrum","Verwaltungszentrum"),account:t("Security","Beveiliging","Sicherheit")};
   const kickers:Record<string,string>={yachts:t("Yacht management","Jachtbeheer","Yachtverwaltung"),sales:t("Sales","Verkoop","Verkauf"),planning:t("Appointments & tasks","Agenda & taken","Termine & Aufgaben"),messages:t("Unified inbox","Centrale inbox","Zentraler Posteingang"),admin:t("Platform settings","Platforminstellingen","Plattformeinstellungen"),account:t("My account","Mijn account","Mein Konto")};
@@ -46,7 +47,7 @@ export function ModulePageHeading({sections,locale,capabilities=[]}:{sections:st
   const items:Crumb[]=[{label:t("Overview","Overzicht","Übersicht"),href:base},{label:title,href:sections.length>1?base+"/"+module:undefined}];
   if(module==="yachts") {
     description=t("Your yacht dossiers, specifications and publications.","Je jachtdossiers, specificaties en publicaties.","Ihre Yachtdossiers, Spezifikationen und Veröffentlichungen.");
-    if(resource==="new")title=t("New yacht","Nieuw jacht","Neue Yacht");
+    if(resource==="new")title=capabilities.includes("yachts.create")?t("New yacht","Nieuw jacht","Neue Yacht","Nouveau yacht"):names.yachts; // no create title for roles that cannot create
     else if(resource==="harbors")title=t("Harbors","Jachthavens","Yachthäfen");
     else if(resource){
       items.push({label:t("Yacht dossier","Jachtdossier","Yachtdossier"),href:id?base+"/yachts/"+resource:undefined});
@@ -84,13 +85,18 @@ export function ModulePageHeading({sections,locale,capabilities=[]}:{sections:st
         const creating=suffix.at(-1)==="new",editing=suffix.at(-1)==="edit";
         if(editing){
           const record=selected.split("/").slice(0,-1).join("/");
-          items.push({label:t("Details","Details","Details"),href:adminHref("admin/"+record,locale,scope)});
+          items.push({label:t("Details","Details","Details","Détails"),href:adminHref("admin/"+record,locale,scope)});
         }
-        title=creating?t("Create","Aanmaken","Erstellen"):editing?t("Edit","Bewerken","Bearbeiten"):t("Details","Details","Details");
+        title=creating?t("Create","Aanmaken","Erstellen","Créer"):editing?t("Edit","Bewerken","Bearbeiten","Modifier"):t("Details","Details","Details","Détails");
         items.push({label:title});
       }
     }
   }
   else if(module==="messages")description=t("All conversations and enquiries in one inbox.","Alle gesprekken en aanvragen in één inbox.","Alle Gespräche und Anfragen in einem Posteingang.");
+  if(module==="admin")description=""; // the Administration Center tabs already explain the section (client V6 §1)
+  // Top-level module pages: the header tab already says where you are, so no breadcrumb, kicker or tagline (client V5 §1/§2).
+  // Messages: the inbox panel carries its own title; keep one heading only (client V5 §2).
+  if(module==="messages"&&sections.length===1)return <h1 style={{position:"absolute",width:1,height:1,overflow:"hidden",clip:"rect(0 0 0 0)",whiteSpace:"nowrap",margin:0}}>{title}</h1>;
+  if(sections.length===1)return <header className="ns-page-head ns-page-head-compact"><div><h1>{title}</h1></div><div id="ns-page-actions" className="ns-head-actions"/></header>;
   return <><Breadcrumbs items={items}/><header className="ns-page-head"><div><p className="ns-kicker">{kickers[module]}</p><h1>{title}</h1>{description&&<p className="ns-muted">{description}</p>}</div><div id="ns-page-actions" className="ns-head-actions"/></header></>;
 }

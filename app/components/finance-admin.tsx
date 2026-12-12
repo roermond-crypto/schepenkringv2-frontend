@@ -8,7 +8,7 @@ import {useResourcePage} from "./resource-page";
 import {useUnsavedChanges} from "./unsaved-changes";
 import {financeText, money, type FinanceLocale, type FeeRule} from "../finance";
 import {ApiState, useApi} from "./api-state";
-import {FinanceStatus, useFinanceAction} from "./finance-workspace";
+import {FinanceStatus, LocationFilter, useFinanceAction} from "./finance-workspace";
 import {useSession} from "./session-workspace";
 
 function usePeriod(locale: FinanceLocale) {
@@ -17,16 +17,28 @@ function usePeriod(locale: FinanceLocale) {
   return {from, to, fields: <><label>{financeText(locale, "From", "Vanaf", "Von")}<input type="date" required value={from} max={to} onChange={e => setFrom(e.target.value)} /></label><label>{financeText(locale, "To", "Tot", "Bis")}<input type="date" required value={to} min={from} onChange={e => setTo(e.target.value)} /></label></>};
 }
 
+type Summary = {currency: string; settlement_basis?: string; overdue_count: number | null; unmatched_count: number | null;
+  reporting?: {status: string; last_run_at: string | null; coverage: Record<string, string> | null; bank_receipt_verified: boolean}; [key: string]: unknown};
+
 export function FinanceOverview({locale}: {locale: FinanceLocale}) {
   const period = usePeriod(locale); const [location, setLocation] = useState("");
   const params = new URLSearchParams({from: period.from, to: period.to}); if (location) params.set("location_id", location);
-  const state = useApi<{currency: string; [key: string]: unknown}>("/finance/summary?" + params);
+  const state = useApi<Summary>("/finance/summary?" + params);
   const mollie = useApi<{status: string; connection_ref: string; checked_at: string | null}[]>("/integrations/mollie/health");
   const moneybird = useApi<{status: string; connection_ref: string; checked_at: string | null}[]>("/integrations/moneybird/health");
   const t = (en: string, nl: string, de: string) => financeText(locale, en, nl, de);
-  const cards = [["invoiced_gross_minor", t("Invoiced", "Gefactureerd", "In Rechnung gestellt")], ["receivables_minor", t("Receivables", "Openstaande facturen", "Forderungen")], ["vat_minor", t("VAT", "Btw", "MwSt.")], ["received_minor", t("Received", "Ontvangen", "Eingegangen")], ["provider_fees_minor", t("Provider fees", "Providerkosten", "Anbietergebühren")], ["refunds_minor", t("Refunds", "Terugbetalingen", "Erstattungen")], ["chargebacks_minor", t("Chargebacks", "Terugboekingen", "Rückbuchungen")], ["net_settlement_minor", t("Net settlement reported", "Gerapporteerde netto-afrekening", "Gemeldete Nettoabrechnung")]];
-  return <section className="workspace-panel"><FilterPanel><div className="workspace-actions">{period.fields}<label>{t("Location ID", "Locatie-ID", "Standort-ID")}<input value={location} maxLength={26} onChange={e => setLocation(e.target.value)} /></label></div></FilterPanel>
-    <ApiState error={state.error} retry={state.reload}>{state.result && <><div className="finance-metrics">{cards.map(([key, label]) => <article key={key}><span>{label}</span><strong>{money(Number(state.result?.data[key] ?? 0), state.result!.data.currency, locale)}</strong></article>)}</div><p>{t("Overdue", "Achterstallig", "Überfällig")}: {String(state.result.data.overdue_count)} · {t("Unmatched exceptions", "Niet-gematchte afwijkingen", "Offene Abweichungen")}: {String(state.result.data.unmatched_count)}</p><p>{t("A customer payment does not confirm a bank payout.", "Een klantbetaling bevestigt geen bankuitbetaling.", "Eine Kundenzahlung bestätigt keine Bankauszahlung.")}</p></>}</ApiState>
+  const cards = [["invoiced_gross_minor", t("Invoiced", "Gefactureerd", "In Rechnung gestellt")], ["receivables_minor", t("Receivables", "Openstaande facturen", "Forderungen")], ["vat_minor", t("VAT", "Btw", "MwSt.")], ["received_minor", t("Received", "Ontvangen", "Eingegangen")], ["provider_fees_minor", t("Provider fees", "Providerkosten", "Anbietergebühren")], ["unclassified_deductions_minor", t("Unclassified provider deductions", "Niet-ingedeelde providerinhoudingen", "Nicht zugeordnete Anbieterabzüge")], ["refunds_minor", t("Refunds", "Terugbetalingen", "Erstattungen")], ["chargebacks_minor", t("Chargebacks", "Terugboekingen", "Rückbuchungen")], ["credit_notes_minor", t("Credit notes", "Creditnota’s", "Gutschriften")], ["net_settlement_minor", t("Net settlement reported", "Gerapporteerde netto-afrekening", "Gemeldete Nettoabrechnung")]];
+  const data = state.result?.data;
+  const locationOnly = data?.settlement_basis === "unavailable_location_attribution";
+  // The server returns null for figures it cannot attribute (e.g. provider fees and payouts per location): never show those as €0.
+  const unavailable = (key: string) => locationOnly && ["provider_fees_minor", "unclassified_deductions_minor", "net_settlement_minor"].includes(key)
+    ? t("Not available per location: provider fees and payouts are only reported for the whole account.", "Niet beschikbaar per locatie: providerkosten en uitbetalingen worden alleen voor het hele account gerapporteerd.", "Pro Standort nicht verfügbar: Anbietergebühren und Auszahlungen werden nur für das gesamte Konto gemeldet.")
+    : t("Not available: the last reconciliation did not compare these provider records.", "Niet beschikbaar: de laatste reconciliatie heeft deze providergegevens niet vergeleken.", "Nicht verfügbar: Der letzte Abgleich hat diese Anbieterdaten nicht verglichen.");
+  return <section className="workspace-panel"><FilterPanel><div className="workspace-actions">{period.fields}<LocationFilter locale={locale} value={location} onChange={setLocation} /></div></FilterPanel>
+    <ApiState error={state.error} retry={state.reload}>{data && <><div className="finance-metrics">{cards.map(([key, label]) => {const value = data[key]; return <article key={key} data-unavailable={value == null ? "true" : undefined}><span>{label}</span>{typeof value === "number" ? <strong>{money(value, data.currency, locale)}</strong> : <><strong>{t("Not available", "Niet beschikbaar", "Nicht verfügbar")}</strong><small>{unavailable(key)}</small></>}</article>;})}</div>
+      <p>{t("Overdue", "Achterstallig", "Überfällig")}: {data.overdue_count ?? "—"} · {t("Unmatched exceptions", "Niet-gematchte afwijkingen", "Offene Abweichungen")}: {data.unmatched_count == null ? t("Not available per location", "Niet beschikbaar per locatie", "Pro Standort nicht verfügbar") : data.unmatched_count}</p>
+      {data.reporting && <p>{t("Provider reporting", "Providerrapportage", "Anbieterberichte")}: <FinanceStatus value={data.reporting.status} locale={locale} />{data.reporting.last_run_at ? " · " + new Date(data.reporting.last_run_at).toLocaleString(locale) : ""}{data.reporting.coverage ? " · " + Object.entries(data.reporting.coverage).map(([source, coverage]) => source.replaceAll("_", " ") + ": " + coverage.replaceAll("_", " ")).join(", ") : ""}</p>}
+      <p>{t("A customer payment does not confirm a bank payout.", "Een klantbetaling bevestigt geen bankuitbetaling.", "Eine Kundenzahlung bestätigt keine Bankauszahlung.")}</p></>}</ApiState>
     <h2>{t("Provider health", "Providerstatus", "Anbieterstatus")}</h2>{[["Mollie", mollie], ["Moneybird", moneybird]].map(([name, raw]) => {const provider = raw as typeof mollie; return <section key={name as string}><h3>{name as string}</h3><ApiState error={provider.error} retry={provider.reload}>{provider.result && (provider.result.data.length ? <ul>{provider.result.data.map((row, i) => <li key={i}>{row.connection_ref} · <FinanceStatus value={row.status} locale={locale} /> · {row.checked_at ?? "—"}</li>)}</ul> : <p>{t("No health observation recorded.", "Geen statuscontrole vastgelegd.", "Keine Statusbeobachtung erfasst.")}</p>)}</ApiState></section>;})}
   </section>;
 }

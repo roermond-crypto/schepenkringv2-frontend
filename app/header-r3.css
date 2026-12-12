@@ -1,0 +1,37 @@
+/* Round-3 header (client V5 §1 / V6 §1): one compact, flat header for every module.
+   Five main tabs with an underline for the active tab; utilities grouped right: search, notifications | settings, language, account. */
+@media (min-width: 901px) {
+  :root .admin-shell.ns-template .admin-topbar { height: 64px; gap: 28px; box-shadow: none; }
+  :root .admin-shell.ns-template .admin-topbar-brand img { width: 112px; }
+  :root .admin-shell.ns-template .ns-main-nav { height: 64px; padding: 0; gap: 2px; border-radius: 0; background: transparent; box-shadow: none; align-self: stretch; }
+  :root .admin-shell.ns-template .ns-main-nav a { position: relative; height: 64px; padding: 0 16px; border-radius: 0; background: transparent; box-shadow: none; color: var(--ds-text-2, #5b6b7a); font-size: 14.5px; font-weight: 550; }
+  :root .admin-shell.ns-template .ns-main-nav a:hover { background: transparent; color: var(--ds-text, #0f1d2c); }
+  :root .admin-shell.ns-template .ns-main-nav a[aria-current=page],
+  :root .admin-shell.ns-template .ns-main-nav a[aria-current=page]:hover { background: transparent; color: #0f2a40; font-weight: 650; box-shadow: inset 0 -3px #0b8fb6; }
+  :root .admin-shell.ns-template[data-theme=dark] .ns-main-nav a[aria-current=page] { background: transparent; color: #d3edf9; box-shadow: inset 0 -3px #4fb3dc; }
+  :root .admin-shell.ns-template .admin-topbar-tools { gap: 4px; }
+  :root .admin-shell.ns-template .admin-topbar-tools .admin-icon-button { width: 38px; height: 38px; min-height: 38px; border: 0; background: transparent; border-radius: 10px; }
+  :root .admin-shell.ns-template .admin-topbar-tools .admin-icon-button:hover { background: rgba(15, 29, 44, .05); }
+  :root .admin-shell.ns-template .ns-tools-divider { width: 1px; height: 22px; margin: 0 6px; background: var(--ns-border, #dfe6ec); }
+  :root .admin-shell.ns-template .admin-language-select { margin: 0 2px; }
+  /* Page headings: compact, no oversized spacing */
+  :root .admin-shell.ns-template .admin-workspace { padding-top: 24px; }
+  :root .admin-shell.ns-template .ns-page-head { margin-bottom: 18px; align-items: center; }
+  :root .admin-shell.ns-template .ns-page-head h1 { font-size: 26px; letter-spacing: -.6px; margin: 0; }
+  :root .admin-shell.ns-template .ns-crumbs { margin-bottom: 10px; }
+}
+.ns-template .ns-account-theme { width: 100%; justify-content: flex-start; border: 0; background: transparent; min-height: 38px; padding: 8px 10px; font-weight: 550; }
+
+/* Inbox (client V5 §2): full width, fills the screen, compact rows, independent scrolling. */
+@media (min-width: 901px) {
+  :root .admin-shell.ns-template .admin-workspace:has(.inbox-app) { max-width: none; width: calc(100% - 40px); padding: 14px 0 0; }
+  :root .admin-shell.ns-template .inbox-app { --inbox-height: calc(100dvh - 64px - 28px); --inbox-list: 340px; border-radius: 14px; }
+  :root .admin-shell.ns-template .inbox-app .inbox-row { padding: 8px 10px 8px 8px; gap: 10px; border-radius: 10px; }
+  :root .admin-shell.ns-template .inbox-app .inbox-row-main { gap: 1px; }
+  :root .admin-shell.ns-template .inbox-app .inbox-row-preview { -webkit-line-clamp: 1; line-clamp: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  :root .admin-shell.ns-template .inbox-app .inbox-list-head { padding-bottom: 8px; }
+}
+
+/* Administration Center (client V6 §1): the page heading already names the module; an AdminModule heading without description adds only empty space. */
+:root .admin-shell.ns-template .admin-module > .admin-module-heading:not(:has(span)) { display: none; }
+:root .admin-shell.ns-template .ns-subpage-tabs { margin-bottom: 16px; }

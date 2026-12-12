@@ -2,12 +2,12 @@
 
 import { Select } from "./ui-select";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, errorMessage, mutation, uploadEvidence } from "../api-client";
+import { api, ApiError, errorMessage, mutation, uploadEvidence } from "../api-client";
 import { ApiState, useApi } from "./api-state";
 import { AddressMarinaPicker, type AddressAnswer } from "./address-marina-picker";
 import { useSession } from "./session-workspace";
 import { Clock3, FileCheck2, Lock, ShieldCheck } from "lucide-react";
-import { contentLocale, translate, type Locale, type Translation } from "../i18n";
+import { contentLocale, intlLocale, translate, type Locale, type Translation } from "../i18n";
 import { StatusBadge } from "./ui";
 import "../customer-home.css";
 
@@ -43,9 +43,46 @@ function answerRows(value: FieldAnswer | undefined): Row[] {
   return value && typeof value === "object" && "rows" in value && Array.isArray(value.rows) ? value.rows : [];
 }
 
-function answerLabel(value: Answer) {
-  if (value === null) return "–";
-  return typeof value === "string" ? value : JSON.stringify(value);
+/**
+ * Identity verification is the core step of a customer's onboarding: once it is submitted, the role's onboarding
+ * trajectory is started too (when it has not been), so its verification step completes on this submission instead of
+ * waiting for a separate "start onboarding" click. Best effort: the dashboard still offers the start.
+ */
+async function ensureOnboarding(role: string, accountId: string) {
+  try {
+    const { data } = await api<{ available: { workflow_id: string; category: string }[]; instances: unknown[] }>("/workflow-instances?" + new URLSearchParams({ role_key: role }));
+    const workflow = data.available.find((item) => item.category === "onboarding");
+    if (data.instances.length === 0 && workflow) await mutation("/workflow-instances", "POST", { workflow_id: workflow.workflow_id, role_key: role, subject_type: "user", subject_id: accountId, change_reason: "Identity verification submitted" });
+  } catch { /* not fatal for the submission */ }
+}
+
+/** A readable sentence for an API validation code (the code itself stays visible only when unknown). */
+function validationText(code: string, type: string | undefined, locale: Locale) {
+  const texts: Record<string, Translation> = {
+    INVALID_VALUE: type === "phone" ? { nl: "vul een geldig telefoonnummer in, bijvoorbeeld +31612345678", en: "enter a valid phone number, for example +31612345678", de: "geben Sie eine gültige Telefonnummer ein, z. B. +31612345678", fr: "saisissez un numéro valide, par exemple +31612345678" }
+      : type === "email" ? { nl: "vul een geldig e-mailadres in", en: "enter a valid e-mail address", de: "geben Sie eine gültige E-Mail-Adresse ein", fr: "saisissez une adresse e-mail valide" }
+      : { nl: "deze waarde is niet geldig", en: "this value is not valid", de: "dieser Wert ist ungültig", fr: "cette valeur n’est pas valide" },
+    REQUIRED: { nl: "dit veld is verplicht", en: "this field is required", de: "dieses Feld ist erforderlich", fr: "ce champ est obligatoire" },
+    TOO_LONG: { nl: "de invoer is te lang", en: "the input is too long", de: "die Eingabe ist zu lang", fr: "la saisie est trop longue" },
+  };
+  return texts[code] ? translate(locale, texts[code]) : code;
+}
+
+export function answerLabel(value: Answer, field?: Pick<Field, "options">, locale: Locale = "nl", fallback = "nl") {
+  if (value === null || value === undefined || value === "") return "–";
+  const option = (key: unknown) => { const item = field?.options?.find((entry) => entry.key === key); return item ? label(item.label_i18n, locale, fallback, item.key) : String(key); };
+  if (typeof value === "string") return field?.options?.length ? option(value) : value;
+  if (typeof value === "boolean") return translate(locale, value ? { nl: "Ja", en: "Yes", de: "Ja", fr: "Oui" } : { nl: "Nee", en: "No", de: "Nein", fr: "Non" });
+  if (typeof value === "number") return String(value);
+  if (Array.isArray(value)) return value.map(option).join(", ") || "–";
+  // Address answers read as one postal line instead of raw JSON.
+  const address = value as Record<string, unknown>;
+  if (typeof address === "object" && ("street" in address || "city" in address || "postal_code" in address)) {
+    const text = (key: string) => typeof address[key] === "string" ? (address[key] as string).trim() : "";
+    const street = [text("street"), [text("house_number"), text("addition")].filter(Boolean).join(" ")].filter(Boolean).join(" ");
+    return [text("recipient_or_company"), street, text("address_line2"), [text("postal_code"), text("city")].filter(Boolean).join(" "), text("administrative_area"), text("country")].filter(Boolean).join(", ") || "–";
+  }
+  return JSON.stringify(value);
 }
 
 export function newRowKey() {
@@ -68,6 +105,34 @@ function label(labels: Labels | undefined, locale: Locale, fallback: string, key
   return labels?.[locale] ?? labels?.[fallback] ?? key.replaceAll("_", " ");
 }
 
+/** Language a label is actually shown in: the requested one, the form's default, or none (technical key only). */
+function labelLanguage(labels: Labels | undefined, locale: Locale, fallback: string): string | null {
+  return labels?.[locale] ? locale : labels?.[fallback] ? fallback : null;
+}
+
+function languageName(locale: Locale, code: string): string {
+  try { return new Intl.DisplayNames([intlLocale[locale]], { type: "language" }).of(code) ?? code.toUpperCase(); } catch { return code.toUpperCase(); }
+}
+
+/** Visible marker when a question is not translated into the participant's language (instead of a silent fallback). */
+function Untranslated({ labels, locale, fallback }: { labels: Labels | undefined; locale: Locale; fallback: string }) {
+  const shown = labelLanguage(labels, locale, fallback);
+  if (shown === locale) return null;
+  const language = shown ? languageName(locale, shown) : null;
+  return <small className="kyc-untranslated" title={language ? translate(locale, { nl: `Getoond in het ${language}`, en: `Shown in ${language}`, de: `Angezeigt auf ${language}`, fr: `Affiché en ${language}` }) : undefined}>
+    {" "}({language
+      ? translate(locale, { nl: `nog niet vertaald, getoond in het ${language}`, en: `not translated yet, shown in ${language}`, de: `noch nicht übersetzt, angezeigt auf ${language}`, fr: `pas encore traduit, affiché en ${language}` })
+      : translate(locale, { nl: "nog niet vertaald", en: "not translated yet", de: "noch nicht übersetzt", fr: "pas encore traduit" })})
+  </small>;
+}
+
+/** Number of section, question, help and option texts of a form that have no text in `locale`. */
+function untranslatedCount(schema: NonNullable<Submission["schema"]>, locale: Locale): number {
+  const missing = (labels?: Labels) => !!labels && Object.values(labels).some(Boolean) && !labels[locale];
+  return schema.sections.filter(section => !section.label_i18n?.[locale]).length
+    + schema.fields.reduce((total, field) => total + (field.label_i18n?.[locale] ? 0 : 1) + (missing(field.help_i18n) ? 1 : 0) + (field.options ?? []).filter(option => !option.label_i18n?.[locale]).length, 0);
+}
+
 const statuses: Record<Locale, Record<string, string>> = {
   fr: { not_started: "Pas commencée", in_progress: "En cours", submitted: "Soumise", under_review: "En cours d’examen", needs_correction: "Action requise", approved: "Approuvée", rejected: "Refusée", expired: "Expirée", draft: "Brouillon", withdrawn: "Retirée" },
   de: { not_started: "Nicht begonnen", in_progress: "In Bearbeitung", submitted: "Eingereicht", under_review: "In Prüfung", needs_correction: "Korrektur erforderlich", approved: "Genehmigt", rejected: "Abgelehnt", expired: "Abgelaufen", draft: "Entwurf", withdrawn: "Zurückgezogen" },
@@ -88,6 +153,13 @@ const evidenceStates: Record<string, Translation> = {
   failed: { nl: "Mislukt — probeer opnieuw", en: "Failed — try again", de: "Fehlgeschlagen — erneut versuchen", fr: "Échec — réessayez" },
 };
 const evidenceLabel = (locale: Locale, value: string) => evidenceStates[value] ? translate(locale, evidenceStates[value]) : value.replaceAll("_", " ");
+const reviewReasons: Record<string, Translation> = {
+  verified: { nl: "Geverifieerd", en: "Verified", de: "Verifiziert", fr: "Vérifié" },
+  missing_information: { nl: "Informatie ontbreekt", en: "Missing information", de: "Fehlende Angaben", fr: "Informations manquantes" },
+  document_unreadable: { nl: "Document onleesbaar", en: "Document unreadable", de: "Dokument unleserlich", fr: "Document illisible" },
+  information_mismatch: { nl: "Gegevens komen niet overeen", en: "Information mismatch", de: "Angaben stimmen nicht überein", fr: "Informations incohérentes" },
+  not_eligible: { nl: "Komt niet in aanmerking", en: "Not eligible", de: "Nicht berechtigt", fr: "Non éligible" },
+};
 const humanize = (value: string) => { const text = value.replaceAll("_", " ").trim(); return text.charAt(0).toUpperCase() + text.slice(1); };
 
 const kycIntro: Translation = { nl: "Bij de aan- en verkoop van een jacht zijn we wettelijk verplicht te controleren wie je bent. Dit doe je één keer; daarna kun je bieden, tekenen en betalen zonder extra stappen.", en: "When buying or selling a yacht we are legally required to check who you are. You do this once; after that you can make offers, sign and pay without extra steps.", de: "Beim Kauf oder Verkauf einer Yacht sind wir gesetzlich verpflichtet, Ihre Identität zu prüfen. Das machen Sie einmal; danach können Sie ohne weitere Schritte bieten, unterschreiben und bezahlen.", fr: "Lors de l’achat ou de la vente d’un yacht, nous sommes légalement tenus de vérifier votre identité. Vous le faites une fois ; ensuite vous pouvez faire une offre, signer et payer sans étape supplémentaire." };
@@ -155,7 +227,7 @@ function RoleKyc({ role, locale }: { role: string; locale: Locale }) {
     </header>
     <ApiState error={status.error} retry={status.reload}>
       {profile && <>
-        <p className="kyc-explain">{t(explain[profile.status] ?? explain.not_started)}</p>
+        <p className="kyc-explain">{t(explain[profile.status === "in_progress" ? "draft" : profile.status] ?? explain.not_started)}</p>
         {profile.expires_at && <p className="kyc-meta">{t({ nl: "Geldig tot", en: "Valid until", de: "Gültig bis", fr: "Valable jusqu’au" })} {new Date(profile.expires_at).toLocaleDateString(locale)}</p>}
         <div className="kyc-actions">
           {profile.submission_id ? <button type="button" className={selected ? "kyc-button-secondary" : "kyc-button"} onClick={() => selected ? setSelected(undefined) : setSelected(profile.submission_id ?? undefined)}>
@@ -187,7 +259,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
   const [message, setMessage] = useState("");
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [pendingAddresses, setPendingAddresses] = useState<Set<string>>(() => new Set());
-  const { revision } = useSession();
+  const { revision, account } = useSession();
   const path = "/form-submissions/" + submission.id;
   const draft = submission.status === "draft";
   const schema = submission.schema;
@@ -220,7 +292,9 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
   }
 
   const save = useCallback(async (additional: Record<string, FieldAnswer> = {}) => {
-    const answers = Object.entries({ ...changes, ...additional }).map(([field_key, value]) => ({ field_key, value }));
+    // Phone numbers as people type them ("+31 6 12 34 56 78", "0031-6…") are stored in the international form the API expects.
+    const phone = (key: string, value: FieldAnswer) => schema?.fields.find((field) => field.key === key)?.type === "phone" && typeof value === "string" ? value.replace(/[\s().-]/g, "").replace(/^00/, "+") : value;
+    const answers = Object.entries({ ...changes, ...additional }).map(([field_key, value]) => ({ field_key, value: phone(field_key, value) }));
     if (answers.length === 0) return version;
     const { data } = await mutation<Submission>(path, "PATCH", { answers, locale }, version);
     setChanges({});
@@ -304,13 +378,19 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
     <h3>{expired ? statuses[locale].expired : statuses[locale][submission.status] ?? submission.status}</h3>
     {draft && <p role="status">{translate(locale, { nl: "Nog verplichte velden", en: "Required fields remaining", de: "Noch erforderliche Felder", fr: "Champs obligatoires restants" })}: {missing.length} · {dirty ? translate(locale, { nl: "Niet-opgeslagen wijzigingen", en: "Unsaved changes", de: "Ungespeicherte Änderungen", fr: "Modifications non enregistrées" }) : translate(locale, { nl: "Opgeslagen", en: "Saved", de: "Gespeichert", fr: "Enregistré" })}</p>}
     {!online && <p role="alert">{translate(locale, { nl: "U bent offline. Automatisch opslaan is niet beschikbaar. Open het laatst opgeslagen concept nadat u opnieuw verbinding hebt gemaakt.", en: "You are offline. Autosave is unavailable. Reconnect and reopen your last saved draft.", de: "Sie sind offline. Automatisches Speichern ist nicht verfügbar. Öffnen Sie den zuletzt gespeicherten Entwurf nach dem Verbinden.", fr: "Vous êtes hors ligne. L’enregistrement automatique est indisponible. Reconnectez-vous et rouvrez votre dernier brouillon." })}</p>}
+    {draft && schema && untranslatedCount(schema, locale) > 0 && <p role="note" className="kyc-untranslated-note">{translate(locale, {
+      nl: `${untranslatedCount(schema, locale)} teksten in dit formulier zijn nog niet in het Nederlands beschikbaar. Ze worden getoond in de standaardtaal van het formulier en zijn gemarkeerd met “nog niet vertaald”.`,
+      en: `${untranslatedCount(schema, locale)} texts in this form are not available in English yet. They are shown in the form’s default language and marked “not translated yet”.`,
+      de: `${untranslatedCount(schema, locale)} Texte in diesem Formular sind noch nicht auf Deutsch verfügbar. Sie werden in der Standardsprache des Formulars angezeigt und mit „noch nicht übersetzt“ markiert.`,
+      fr: `${untranslatedCount(schema, locale)} textes de ce formulaire ne sont pas encore disponibles en français. Ils s’affichent dans la langue par défaut du formulaire, avec la mention « pas encore traduit ».`,
+    })}</p>}
     {["submitted", "under_review"].includes(submission.status) && <p>{translate(locale, { nl: "Ingediend is nog niet goedgekeurd.", en: "Submitted does not mean approved.", de: "Eingereicht bedeutet noch nicht genehmigt.", fr: "Soumis ne signifie pas approuvé." })}</p>}
     {!draft && submission.answers.length > 0 && <dl>{submission.answers.map(({ field_key, value }) => {
       const field = schema?.fields.find((item) => item.key === field_key);
       const rows = answerRows(value);
       return <div key={field_key}><dt>{label(field?.label_i18n, locale, schema?.default_locale ?? "nl", field_key)}</dt>
-        <dd>{field && repeatedKeys.has(field.section_key) ? (rows.length ? <ol>{rows.map((row) => <li key={row.row_key}>{answerLabel(row.value)}</li>)}</ol> : "–")
-          : answerLabel(value as Answer)}</dd></div>;
+        <dd>{field && repeatedKeys.has(field.section_key) ? (rows.length ? <ol>{rows.map((row) => <li key={row.row_key}>{answerLabel(row.value, field, locale, schema?.default_locale ?? "nl")}</li>)}</ol> : "–")
+          : answerLabel(value as Answer, field, locale, schema?.default_locale ?? "nl")}</dd></div>;
     })}</dl>}
     {draft && schema?.sections.map((section) => {
       const fields = schema.fields.filter((field) => field.section_key === section.key && (section.repeatable || visible.includes(field.key)));
@@ -320,7 +400,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
         (field.key in values || field.classification !== "sensitive")) &&
         !fields.some((field) => submission.redacted_fields.includes(field.key));
       return <fieldset key={section.key} disabled={pending}>
-        <legend>{label(section.label_i18n, locale, schema.default_locale, section.key)}</legend>
+        <legend>{label(section.label_i18n, locale, schema.default_locale, section.key)}<Untranslated labels={section.label_i18n} locale={locale} fallback={schema.default_locale} /></legend>
         {section.repeatable ? <>
           <div id={"field-" + submission.id + "-" + section.key}>
             {rowKeys.map((rowKey, index) => <fieldset key={rowKey}>
@@ -364,7 +444,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
       <EvidenceStatus path={path + "/evidence/" + item.id} locale={locale} />
     </li>)}</ul>}
     {submission.reviews.length > 0 && <div className="kyc-reviews"><h4>{translate(locale, { nl: "Opmerkingen van de beoordelaar", en: "Reviewer feedback", de: "Rückmeldung der Prüfung", fr: "Retour de l’examinateur" })}</h4><ul>{submission.reviews.map((review) => <li key={review.id} className={review.decision === "needs_correction" ? "kyc-review-action" : undefined}>
-      <strong>{statuses[locale][review.decision] ?? humanize(review.decision)}</strong> — {humanize(review.reason_code)}
+      <strong>{statuses[locale][review.decision] ?? humanize(review.decision)}</strong> — {reviewReasons[review.reason_code] ? translate(locale, reviewReasons[review.reason_code]) : humanize(review.reason_code)}
       {review.field_keys.length > 0 && <> · {review.field_keys.map((key) => label(schema?.fields.find((field) => field.key === key.split(".")[0])?.label_i18n, locale, schema?.default_locale ?? "nl", key)).join(", ")}</>}
     </li>)}</ul></div>}
     {message && <p role="status">{message}</p>}
@@ -374,7 +454,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
         const field = schema?.fields.find((item) => item.key === fieldKey);
         const target = rowKey && repeatedKeys.has(field?.section_key ?? "") ? fieldKey + "." + rowKey : fieldKey;
         return <li key={key}><a href={"#field-" + submission.id + "-" + target}>
-          {label(field?.label_i18n, locale, schema?.default_locale ?? "nl", key)}</a>: {codes.join(", ")}</li>;
+          {label(field?.label_i18n, locale, schema?.default_locale ?? "nl", key)}</a>: {codes.map((code) => validationText(code, field?.type, locale)).join(", ")}</li>;
       })}</ul>}
       {error instanceof ApiError && error.status === 409 && <button type="button" onClick={() => onChanged(submission.id)}>{translate(locale, { nl: "Laatste versie laden", en: "Load latest version", de: "Aktuelle Version laden", fr: "Charger la dernière version" })}</button>}
     </div>}
@@ -384,6 +464,7 @@ export function SubmissionEditor({ submission, locale, expired, onChanged }: { s
         <button type="button" disabled={pending || addressNeedsConfirmation} onClick={() => void run(async () => {
           const current = await save();
           await mutation(path + "/submit", "POST", { locale }, current);
+          if (["buyer", "seller"].includes(submission.role_key)) await ensureOnboarding(submission.role_key, String(account.id));
           onChanged(submission.id);
         })}>{translate(locale, { nl: "Indienen ter beoordeling", en: "Submit for review", de: "Zur Prüfung einreichen", fr: "Soumettre pour examen" })}</button>
         {addressNeedsConfirmation && <small role="status">{translate(locale, { nl: "Bevestig of negeer de adreswijzigingen voordat u het formulier indient.", en: "Confirm or discard the address edits before submitting.", de: "Bestätigen oder verwerfen Sie die Adressänderungen vor dem Einreichen.", fr: "Confirmez ou annulez les modifications d’adresse avant de soumettre." })}</small>}
@@ -409,13 +490,18 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
   onChange: (value: Answer) => void; onFile: (file: File) => void; onAddressPending: (pending: boolean) => void;
 }) {
   const name = label(field.label_i18n, locale, fallback, field.key);
+  const nameLanguage = labelLanguage(field.label_i18n, locale, fallback);
   // Visual asterisk only; assistive technology hears "(required)" in the interface language.
-  const title = required ? <>{name}<span aria-hidden="true"> *</span><span className="workspace-visually-hidden"> ({translate(locale, {nl: "verplicht", en: "required", de: "erforderlich", fr: "obligatoire"})})</span></> : name;
-  const help = label(field.help_i18n, locale, fallback, "");
+  const shownName = <><span lang={nameLanguage && nameLanguage !== locale ? nameLanguage : undefined}>{name}</span><Untranslated labels={field.label_i18n} locale={locale} fallback={fallback} /></>;
+  const title = required ? <>{shownName}<span aria-hidden="true"> *</span><span className="workspace-visually-hidden"> ({translate(locale, {nl: "verplicht", en: "required", de: "erforderlich", fr: "obligatoire"})})</span></> : shownName;
+  const helpText = label(field.help_i18n, locale, fallback, "");
+  const helpLanguage = labelLanguage(field.help_i18n, locale, fallback);
+  const help = helpText && <><span lang={helpLanguage && helpLanguage !== locale ? helpLanguage : undefined}>{helpText}</span>{helpLanguage !== locale && <Untranslated labels={field.help_i18n} locale={locale} fallback={fallback} />}</>;
   const scalar = typeof value === "string" || typeof value === "number" ? value : "";
   const object = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const nl = locale === "nl";
-  if (field.type === "readonly_text" || readOnly) return <p>{title}{scalar !== "" && ": " + scalar}{help && " — " + help}</p>;
+  const optionText = (labels: Labels, key: string) => label(labels, locale, fallback, key) + (labels?.[locale] ? "" : " (" + translate(locale, { nl: "niet vertaald", en: "not translated", de: "nicht übersetzt", fr: "non traduit" }) + ")");
+  if (field.type === "readonly_text" || readOnly) return <p>{title}{scalar !== "" && ": " + scalar}{help && <> — {help}</>}</p>;
   if (field.type === "boolean") return <label>{title}<Select value={value === null ? "" : String(value)} onChange={(event) => onChange(event.target.value ? event.target.value === "true" : null)}>
     <option value="">—</option><option value="true">{translate(locale, { nl: "Ja", en: "Yes", de: "Ja", fr: "Oui" })}</option><option value="false">{translate(locale, { nl: "Nee", en: "No", de: "Nein", fr: "Non" })}</option>
   </Select></label>;
@@ -423,16 +509,16 @@ export function FormInput({ field, value, locale, fallback, required, redacted, 
   if (field.type === "single_select" || field.type === "multi_select") return <label>{title}
     {field.type === "multi_select" ? <select multiple value={Array.isArray(value) ? value : []}
       onChange={(event) => onChange(Array.from(event.target.selectedOptions, (option) => option.value))}>
-      {field.options?.map((item) => <option key={item.key} value={item.key}>{label(item.label_i18n, locale, fallback, item.key)}</option>)}
+      {field.options?.map((item) => <option key={item.key} value={item.key}>{optionText(item.label_i18n, item.key)}</option>)}
     </select> : <Select value={scalar} onChange={(event) => onChange(event.target.value || null)}>
-      <option value="">—</option>{field.options?.map((item) => <option key={item.key} value={item.key}>{label(item.label_i18n, locale, fallback, item.key)}</option>)}
+      <option value="">—</option>{field.options?.map((item) => <option key={item.key} value={item.key}>{optionText(item.label_i18n, item.key)}</option>)}
     </Select>}
   </label>;
   if (field.type === "file" || field.type === "image") return <label>{title}<input type="file"
     accept={field.validation?.file_mimes?.join(",") || (field.type === "image" ? "image/jpeg,image/png,image/webp" : "application/pdf,image/jpeg,image/png,image/webp")}
     onChange={(event) => { const file = event.target.files?.[0]; if (file) onFile(file); event.target.value = ""; }} /></label>;
   if (field.type === "address") return <>
-    <AddressMarinaPicker kind="address" title={name + (required ? " *" : "")} locale={locale} value={object} onConfirm={onChange} onPendingChange={onAddressPending} />
+    <AddressMarinaPicker kind="address" title={name + (nameLanguage !== locale ? " (" + translate(locale, { nl: "niet vertaald", en: "not translated", de: "nicht übersetzt", fr: "non traduit" }) + ")" : "") + (required ? " *" : "")} locale={locale} value={object} onConfirm={onChange} onPendingChange={onAddressPending} />
     {help && <small>{help}</small>}
   </>;
   if (field.type === "money") return <fieldset><legend>{title}</legend>

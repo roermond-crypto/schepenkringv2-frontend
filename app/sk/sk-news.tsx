@@ -25,7 +25,7 @@ export function SkNewsList({ locale, kind }: { locale: Locale; kind?: "nieuws" |
     <ul className="sk-news-grid">
       {items.map(item => <li key={item.key}>
         <Link href={`/${locale}/${item.key}`} className="sk-news-card">
-          <span className="sk-news-photo"><img src={item.image ?? "/sk/hero-marina.webp"} alt="" loading="lazy" /></span>
+          <span className="sk-news-photo"><img src={item.image ?? "/sk/hero-marina.webp"} alt="" loading="lazy" fetchPriority="low" decoding="async" /></span>
           <time dateTime={item.date}>{articleDate(locale, item.date)}</time>
           <strong>{t(locale, item.title)}</strong>
           <span className="sk-news-excerpt">{t(locale, item.intro)}</span>

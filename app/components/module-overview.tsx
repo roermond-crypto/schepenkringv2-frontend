@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
-import { AlarmClock, ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, CheckSquare, FolderOpen, Gavel, Inbox, MailOpen, MessageSquareText, Plus, Sailboat, ShieldCheck, Sparkles } from "lucide-react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Activity, AlarmClock, ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, CheckSquare, FolderOpen, Gavel, Inbox, MailOpen, MessageSquareText, Plus, Sailboat, ShieldCheck, Sparkles } from "lucide-react";
 import { useSession } from "./session-workspace";
 import { useApi, ApiState } from "./api-state";
 import { PortalHome } from "./portal-home";
@@ -12,6 +12,8 @@ import { intlLocale, translator, type Locale } from "../i18n";
 import { term } from "../i18n-terms";
 import { Card, EmptyState, KpiTile, Skeleton, StatusBadge, statusTone, YachtThumb } from "./ui";
 import { useYachtCover, useYachtSummary, yachtTitle } from "./yacht-cover";
+import { money } from "./sales-context";
+import { taskTypes } from "./task-pages";
 import "../workspace-overview.css";
 
 type Appointment = { id: string; appointment_type: string; starts_at_utc: string; status: string; title?: string | null; case_id?: string | null };
@@ -21,6 +23,12 @@ type Conversation = { id: string; subject?: string | null; channel?: string; unr
 type Task = { id: string; status: string; type: string; title?: string | null; priority?: string | null; due_at_utc?: string | null };
 type YachtRow = { id: string; name: string | null; make: string; model: string; reference: string; status: string; build_year?: number | null; loa_cm?: number | null; updated_at?: string };
 type AppointmentRequest = { id: string; status: string; appointment_type?: string; created_at?: string; preferred_start_utc?: string | null };
+/** GET /dashboard/overview: permission-scoped, uncapped counts per section plus a cross-module activity feed. */
+type OverviewSection = { available: boolean; reason_code: string | null; count: number | null; thread_count?: number | null };
+type ActivityModule = "cases" | "offers" | "appointments" | "tasks" | "messages" | "yachts";
+type ActivityItem = { module: ActivityModule; id: string; case_id: string | null; yacht_id: string | null; status: string; title: string | null; amount_minor?: number; currency?: string; occurred_at: string };
+type Overview = { new_enquiries: OverviewSection; unread_messages: OverviewSection; todays_viewings: OverviewSection; pending_offers: OverviewSection; open_tasks: OverviewSection; awaiting_approval: OverviewSection;
+  active_yachts?: OverviewSection; recent_activity?: { modules: Partial<Record<ActivityModule, { available: boolean; reason_code: string | null }>>; items: ActivityItem[] } };
 
 const zone = "Europe/Amsterdam";
 const dayKey = (date: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: zone }).format(date);
@@ -44,13 +52,20 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
   const [now] = useState(() => new Date());
   const end = new Date(now.getTime() + 7 * 86400000);
 
+  const customer = Boolean(activeRole && ["buyer", "seller"].includes(activeRole.key));
+  // Totals and the activity feed come from the server so they cover every record in scope, not one returned page.
+  const overview = useApi<Overview>(customer ? null : "/dashboard/overview?" + new URLSearchParams({ ...Object.fromEntries(scope), timezone: zone }));
+  const ov = overview.result?.data;
+  const overviewFailed = Boolean(overview.error);
   const cases = useApi<CaseSummary>(can("cases.view") ? "/dashboard/cases?" + scope : null);
   const recent = useApi<CaseRow[]>(can("cases.view") ? "/cases?limit=6&" + scope : null);
   const yachts = useApi<YachtRow[]>(can("yachts.view") ? "/yachts?limit=8&" + scope : null);
+  // Only when the overview is not available for this role: count active yachts from the yacht list (shown as "100+" beyond one page).
+  const activeYachtList = useApi<YachtRow[]>(overviewFailed && can("yachts.view") ? "/yachts?status=active&limit=100&" + scope : null);
   const tasks = useApi<Task[]>(can("operational_tasks.view") ? "/operational-tasks?mine=1" : null);
   const conversations = useApi<Conversation[]>(can("conversations.read") ? "/conversations?unread=1&limit=6" : null);
   const appointments = useApi<{ events: Appointment[] }>(can("appointments.view") ? "/calendar/events?" + new URLSearchParams({ from: now.toISOString(), to: end.toISOString(), ...Object.fromEntries(scope) }) : null);
-  const requests = useApi<AppointmentRequest[]>(can("appointments.approve") ? "/appointment-requests?limit=20" : null);
+  const requests = useApi<AppointmentRequest[]>(can("appointments.approve") ? "/appointment-requests?limit=20&" + scope : null);
 
   const events = useMemo(() => list<Appointment>(appointments.result?.data?.events).slice().sort((a, b) => Date.parse(a.starts_at_utc) - Date.parse(b.starts_at_utc)), [appointments.result]);
   const taskList = list<Task>(tasks.result?.data);
@@ -59,7 +74,7 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
   const pendingRequests = list<AppointmentRequest>(requests.result?.data).filter(item => ["pending", "requested", "new"].includes(item.status));
   const recentYachts = list<YachtRow>(yachts.result?.data).slice().sort((a, b) => Date.parse(b.updated_at ?? "") - Date.parse(a.updated_at ?? "")).slice(0, 4);
   // Buyers and sellers always get their personal customer home (track F), also once fully onboarded.
-  if (activeRole && ["buyer", "seller"].includes(activeRole.key)) return <PortalHome locale={locale} />;
+  if (customer) return <PortalHome locale={locale} />;
 
   const today = dayKey(now);
   const tomorrow = dayKey(new Date(now.getTime() + 86400000));
@@ -84,14 +99,20 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
   const approvals = (summary?.proposed_offers_needing_review ?? 0) + pendingRequests.length;
   const unread = pageCount(conversations.result);
   const noAccess = t({ nl: "Geen toegang", en: "No access", de: "Kein Zugriff", fr: "Pas d’accès" });
-  const value = (enabled: boolean, state: { result?: unknown; error?: unknown }, v: ReactNode) => !enabled || state.error ? "—" : state.result === undefined ? <span className="wc-kpi-loading" aria-label="…" /> : v;
+  const value = (enabled: boolean, state: { result?: unknown; error?: unknown }, v: ReactNode) => !enabled || state.error ? "—" : state.result === undefined ? <span className="wc-kpi-loading" aria-label="…" /> : v ?? "—";
+  /** Server total of one overview section; null when the section is not readable for this role. Falls back to the local value only when the overview itself is unavailable. */
+  const total = (section: OverviewSection | undefined, fallback: ReactNode) => ov ? section?.available ? section.count ?? 0 : null : fallback;
+  const fromOverview = (fallback: { result?: unknown; error?: unknown }) => overviewFailed ? fallback : overview;
+  const unreadThreads = ov?.unread_messages?.available ? ov.unread_messages.thread_count : null;
 
   const kpis = [
-    { key: "enquiries", enabled: can("cases.view"), state: cases, value: summary?.stages?.new ?? 0, icon: <MailOpen size={17} />, tone: "sky" as const, label: t({ nl: "Nieuwe aanvragen", en: "New enquiries", de: "Neue Anfragen", fr: "Nouvelles demandes" }), hint: t({ nl: "Dossiers in fase ‘Nieuw’", en: "Cases in stage ‘New’", de: "Vorgänge in Phase ‚Neu‘", fr: "Dossiers au stade « Nouveau »" }), href: "/sales/dossiers?stage=new" },
-    { key: "unread", enabled: can("conversations.read"), state: conversations, value: unread ?? 0, icon: <MessageSquareText size={17} />, tone: "violet" as const, label: t({ nl: "Ongelezen berichten", en: "Unread messages", de: "Ungelesene Nachrichten", fr: "Messages non lus" }), hint: t({ nl: "Gesprekken met nieuwe berichten", en: "Conversations with new messages", de: "Gespräche mit neuen Nachrichten", fr: "Conversations avec nouveaux messages" }), href: "/messages?filter=unread" },
+    { key: "yachts", enabled: can("yachts.view"), state: fromOverview(activeYachtList), value: total(ov?.active_yachts, pageCount(activeYachtList.result)), icon: <Sailboat size={17} />, tone: "sky" as const, label: t({ nl: "Actieve jachten", en: "Active yachts", de: "Aktive Yachten", fr: "Yachts actifs" }), hint: t({ nl: "Alle actieve jachten in je bereik", en: "All active yachts in your scope", de: "Alle aktiven Yachten in Ihrem Bereich", fr: "Tous les yachts actifs de votre périmètre" }), href: "/yachts" },
+    { key: "enquiries", enabled: can("cases.view"), state: fromOverview(cases), value: total(ov?.new_enquiries, summary?.stages?.new ?? 0), icon: <MailOpen size={17} />, tone: "sky" as const, label: t({ nl: "Nieuwe aanvragen", en: "New enquiries", de: "Neue Anfragen", fr: "Nouvelles demandes" }), hint: t({ nl: "Dossiers in fase ‘Nieuw’", en: "Cases in stage ‘New’", de: "Vorgänge in Phase ‚Neu‘", fr: "Dossiers au stade « Nouveau »" }), href: "/sales/dossiers?stage=new" },
+    { key: "unread", enabled: can("conversations.read"), state: fromOverview(conversations), value: total(ov?.unread_messages, unread ?? 0), icon: <MessageSquareText size={17} />, tone: "violet" as const, label: t({ nl: "Ongelezen berichten", en: "Unread messages", de: "Ungelesene Nachrichten", fr: "Messages non lus" }),
+      hint: typeof unreadThreads === "number" ? t({ nl: `In ${unreadThreads} gesprek(ken)`, en: `In ${unreadThreads} conversation(s)`, de: `In ${unreadThreads} Gespräch(en)`, fr: `Dans ${unreadThreads} conversation(s)` }) : t({ nl: "Gesprekken met nieuwe berichten", en: "Conversations with new messages", de: "Gespräche mit neuen Nachrichten", fr: "Conversations avec nouveaux messages" }), href: "/messages?filter=unread" },
     { key: "viewings", enabled: can("appointments.view"), state: appointments, value: todayEvents.length, icon: <CalendarCheck size={17} />, tone: "emerald" as const, label: t({ nl: "Afspraken vandaag", en: "Today’s viewings", de: "Termine heute", fr: "Rendez-vous du jour" }), hint: t({ nl: `${events.length} in de komende 7 dagen`, en: `${events.length} in the next 7 days`, de: `${events.length} in den nächsten 7 Tagen`, fr: `${events.length} dans les 7 prochains jours` }), href: `/planning?date=${today}&view=day` },
-    { key: "offers", enabled: can("cases.view"), state: cases, value: summary?.open_offers ?? 0, icon: <Gavel size={17} />, tone: "amber" as const, label: t({ nl: "Openstaande biedingen", en: "Pending offers", de: "Offene Angebote", fr: "Offres en attente" }), hint: t({ nl: "Wachten op opvolging", en: "Awaiting follow-up", de: "Warten auf Rückmeldung", fr: "En attente de suivi" }), href: "/sales/bids?status=pending" },
-    { key: "tasks", enabled: can("operational_tasks.view"), state: tasks, value: openTasks.length, icon: <CheckSquare size={17} />, tone: "accent" as const, label: t({ nl: "Open taken", en: "Outstanding tasks", de: "Offene Aufgaben", fr: "Tâches ouvertes" }), hint: t({ nl: "Aan jou toegewezen", en: "Assigned to you", de: "Ihnen zugewiesen", fr: "Qui vous sont assignées" }), href: "/planning/tasks?status=open" },
+    { key: "offers", enabled: can("cases.view"), state: fromOverview(cases), value: total(ov?.pending_offers, summary?.open_offers ?? 0), icon: <Gavel size={17} />, tone: "amber" as const, label: t({ nl: "Openstaande biedingen", en: "Pending offers", de: "Offene Angebote", fr: "Offres en attente" }), hint: t({ nl: "Wachten op opvolging", en: "Awaiting follow-up", de: "Warten auf Rückmeldung", fr: "En attente de suivi" }), href: "/sales/bids?status=pending" },
+    { key: "tasks", enabled: can("operational_tasks.view"), state: fromOverview(tasks), value: total(ov?.open_tasks, openTasks.length), icon: <CheckSquare size={17} />, tone: "accent" as const, label: t({ nl: "Open taken", en: "Outstanding tasks", de: "Offene Aufgaben", fr: "Tâches ouvertes" }), hint: t({ nl: "Aan jou toegewezen", en: "Assigned to you", de: "Ihnen zugewiesen", fr: "Qui vous sont assignées" }), href: "/planning/tasks?status=open" },
     { key: "approvals", enabled: can("cases.view") || can("appointments.approve"), state: summary ? cases : requests, value: approvals, icon: <ShieldCheck size={17} />, tone: "rose" as const, label: t({ nl: "Wacht op jouw akkoord", en: "Awaiting your approval", de: "Wartet auf Ihre Freigabe", fr: "En attente de votre accord" }), hint: t({ nl: "Biedingen en bezichtigingsverzoeken", en: "Offers and viewing requests", de: "Angebote und Besichtigungsanfragen", fr: "Offres et demandes de visite" }), href: (summary?.proposed_offers_needing_review ?? 0) > 0 || !pendingRequests.length ? "/sales/bids?status=proposed" : `/planning?request=${encodeURIComponent(pendingRequests[0].id)}` },
   ];
 
@@ -147,8 +168,8 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
       </div>
     </section>
 
-    <div className="wc-kpis" aria-label={t({ nl: "Kerncijfers", en: "Key figures", de: "Kennzahlen", fr: "Chiffres clés" })}>
-      {kpis.map(kpi => <div className="ui-rise" key={kpi.key}><KpiTile icon={kpi.icon} tone={kpi.tone} label={kpi.label}
+    <div className="wc-kpis" style={{ "--kpis": kpis.filter(kpi => kpi.enabled).length } as CSSProperties} aria-label={t({ nl: "Kerncijfers", en: "Key figures", de: "Kennzahlen", fr: "Chiffres clés" })}>
+      {kpis.filter(kpi => kpi.enabled).map(kpi => <div className="ui-rise" key={kpi.key}><KpiTile icon={kpi.icon} tone={kpi.tone} label={kpi.label}
         value={value(kpi.enabled, kpi.state, kpi.value)} hint={kpi.enabled ? kpi.hint : noAccess} href={kpi.enabled ? base + kpi.href : undefined} /></div>)}
     </div>
 
@@ -195,6 +216,7 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
     </div>
 
     <div className="wc-grid">
+      {ov?.recent_activity ? <RecentActivity feed={ov.recent_activity} locale={locale} base={base} format={item => activity.format(new Date(item))} /> :
       <Card icon={<FolderOpen size={17} />} title={t({ nl: "Recente verkoopdossiers", en: "Recent sales cases", de: "Aktuelle Verkaufsvorgänge", fr: "Dossiers de vente récents" })}
         subtitle={t({ nl: "Laatste activiteit in je dossiers", en: "Latest activity in your cases", de: "Neueste Aktivität in Ihren Vorgängen", fr: "Dernière activité dans vos dossiers" })}
         action={can("cases.view") ? <Link href={base + "/sales/dossiers"}>{t({ nl: "Alle dossiers", en: "All cases", de: "Alle Vorgänge", fr: "Tous les dossiers" })}<ArrowUpRight size={14} aria-hidden="true" /></Link> : undefined}>
@@ -211,7 +233,7 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
             {t({ nl: "Nieuwe aanvragen van de website verschijnen hier.", en: "New enquiries from the website appear here.", de: "Neue Anfragen von der Website erscheinen hier.", fr: "Les nouvelles demandes du site apparaissent ici." })}
           </EmptyState>}
         </ApiState>}
-      </Card>
+      </Card>}
 
       <Card icon={<Sailboat size={17} />} title={t({ nl: "Recent bijgewerkte jachten", en: "Recently updated yachts", de: "Kürzlich aktualisierte Yachten", fr: "Yachts récemment mis à jour" })}
         action={can("yachts.view") ? <Link href={base + "/yachts"}>{t({ nl: "Alle jachten", en: "All yachts", de: "Alle Yachten", fr: "Tous les yachts" })}<ArrowUpRight size={14} aria-hidden="true" /></Link> : undefined}>
@@ -236,16 +258,56 @@ export function ModuleOverview({ locale }: { locale: Locale }) {
   </div>;
 }
 
+const activityModules: Record<ActivityModule, { icon: ReactNode; label: { nl: string; en: string; de: string; fr: string } }> = {
+  cases: { icon: <FolderOpen size={16} />, label: { nl: "Verkoopdossier", en: "Sales case", de: "Verkaufsvorgang", fr: "Dossier de vente" } },
+  offers: { icon: <Gavel size={16} />, label: { nl: "Bod", en: "Offer", de: "Angebot", fr: "Offre" } },
+  appointments: { icon: <CalendarCheck size={16} />, label: { nl: "Afspraak", en: "Appointment", de: "Termin", fr: "Rendez-vous" } },
+  tasks: { icon: <CheckSquare size={16} />, label: { nl: "Taak", en: "Task", de: "Aufgabe", fr: "Tâche" } },
+  messages: { icon: <MessageSquareText size={16} />, label: { nl: "Bericht", en: "Message", de: "Nachricht", fr: "Message" } },
+  yachts: { icon: <Sailboat size={16} />, label: { nl: "Jacht", en: "Yacht", de: "Yacht", fr: "Yacht" } },
+};
+
+/** Latest changes across sales cases, offers, appointments, tasks, messages and yachts, as the server scoped them for this user. */
+function RecentActivity({ feed, locale, base, format }: { feed: NonNullable<Overview["recent_activity"]>; locale: Locale; base: string; format: (iso: string) => string }) {
+  const t = translator(locale);
+  const hidden = (Object.entries(feed.modules) as [ActivityModule, { available: boolean }][]).filter(([, state]) => !state.available).map(([module]) => t(activityModules[module].label));
+  const href = (item: ActivityItem) => ({
+    cases: `/sales/dossiers/${encodeURIComponent(item.id)}`, offers: `/sales/bids/${encodeURIComponent(item.id)}`, appointments: `/planning/appointments/${encodeURIComponent(item.id)}`,
+    tasks: `/planning/tasks/${encodeURIComponent(item.id)}`, messages: `/messages?conversation=${encodeURIComponent(item.id)}`, yachts: `/yachts/${encodeURIComponent(item.id)}`,
+  })[item.module];
+  const title = (item: ActivityItem) => {
+    switch (item.module) {
+      case "cases": return term(locale, "caseStage", item.status);
+      case "offers": return `${money(item.amount_minor, item.currency ?? "EUR", locale)} · ${term(locale, "status", item.status)}`;
+      case "appointments": return `${item.title ? term(locale, "appointmentType", item.title) : t(activityModules.appointments.label)} · ${term(locale, "status", item.status)}`;
+      case "tasks": return `${item.title && taskTypes[item.title] ? t(taskTypes[item.title]) : t(activityModules.tasks.label)} · ${term(locale, "taskStatus", item.status)}`;
+      case "messages": return item.title || t({ nl: "Gesprek", en: "Conversation", de: "Gespräch", fr: "Conversation" });
+      case "yachts": return item.title || t(activityModules.yachts.label);
+    }
+  };
+  return <Card icon={<Activity size={17} />} title={t({ nl: "Recente activiteit", en: "Recent activity", de: "Neueste Aktivität", fr: "Activité récente" })}
+    subtitle={t({ nl: "Laatste wijzigingen in dossiers, biedingen, agenda, taken, berichten en jachten", en: "Latest changes in cases, offers, calendar, tasks, messages and yachts", de: "Neueste Änderungen in Vorgängen, Angeboten, Kalender, Aufgaben, Nachrichten und Yachten", fr: "Dernières modifications des dossiers, offres, agenda, tâches, messages et yachts" })}>
+    {feed.items.length ? <ul className="wc-cases">{feed.items.map(item => <li key={item.module + item.id}>
+      <Link href={base + href(item)}>
+        {item.yacht_id ? <YachtCover id={item.yacht_id} /> : <span className="wc-action-icon ui-chip-neutral" aria-hidden="true">{activityModules[item.module].icon}</span>}
+        <span className="wc-case-main"><strong>{title(item)}</strong><small>{t(activityModules[item.module].label)}{item.yacht_id && item.module !== "yachts" ? <YachtName id={item.yacht_id} fallback="" suffix="" prefix=" · " /> : null}{item.case_id && item.module !== "cases" ? <> · <span className="wc-mono">#{item.case_id.slice(-6)}</span></> : null}</small></span>
+        <span className="wc-case-time">{format(item.occurred_at)}</span>
+      </Link>
+    </li>)}</ul> : <EmptyState icon={<Activity size={22} />} title={t({ nl: "Nog geen activiteit", en: "No activity yet", de: "Noch keine Aktivität", fr: "Pas encore d’activité" })} />}
+    {hidden.length > 0 && <p className="wc-muted"><small>{t({ nl: "Niet zichtbaar in jouw rol: ", en: "Not visible in your role: ", de: "In Ihrer Rolle nicht sichtbar: ", fr: "Non visible pour votre rôle : " })}{hidden.join(", ")}</small></p>}
+  </Card>;
+}
+
 function YachtCover({ id, size = 44 }: { id?: string | null; size?: number }) {
   const cover = useYachtCover(id);
   return <YachtThumb src={cover} size={size} />;
 }
 
-function YachtName({ id, fallback = "", suffix = "" }: { id?: string | null; fallback?: string; suffix?: string }) {
+function YachtName({ id, fallback = "", suffix = "", prefix = "" }: { id?: string | null; fallback?: string; suffix?: string; prefix?: string }) {
   const summary = useYachtSummary(id);
   if (!id) return <>{fallback}{suffix}</>;
-  if (summary === undefined) return <span className="wc-name-loading">…{suffix}</span>;
-  return <>{summary?.name || fallback}{suffix}</>;
+  if (summary === undefined) return <span className="wc-name-loading">{prefix}…{suffix}</span>;
+  return <>{summary?.name || fallback ? prefix : ""}{summary?.name || fallback}{suffix}</>;
 }
 
 /** Smooth area curve of appointments per day (pure SVG). */

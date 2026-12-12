@@ -23,7 +23,7 @@ type Person = { id: string | number; display_name?: string; name?: string };
 const zone = "Europe/Amsterdam";
 const statuses = ["todo", "in_progress", "blocked", "done"];
 const priorities = ["low", "normal", "high", "urgent"];
-const taskTypes: Record<string, { nl: string; en: string; de: string; fr: string }> = {
+export const taskTypes: Record<string, { nl: string; en: string; de: string; fr: string }> = {
   viewing_prep: { nl: "Bezichtiging voorbereiden", en: "Prepare viewing", de: "Besichtigung vorbereiten", fr: "Préparer la visite" },
   inspection: { nl: "Inspectie", en: "Inspection", de: "Inspektion", fr: "Inspection" },
   sea_trial_prep: { nl: "Proefvaart voorbereiden", en: "Prepare sea trial", de: "Probefahrt vorbereiten", fr: "Préparer l’essai en mer" },
@@ -69,28 +69,33 @@ export function TaskPages({ parts, locale }: { parts: string[]; locale: Locale }
   const [failure, setFailure] = useState<unknown>();
   const allowed = account.capabilities.includes("operational_tasks.view");
   const canManage = account.capabilities.includes("operational_tasks.manage");
-  const locations = useApi<{ id: string; name: string }[]>(account.capabilities.includes("locations.view") ? "/locations" : null);
+  const locations = useApi<{ id: string; name: string }[]>(allowed ? "/locations" : null); // the server lists only the locations of the user's own memberships
+  // Without the location directory (e.g. brokers) the choice is the location the user works in right now.
+  const workLocations = locations.result?.data ?? (account.active_location?.id ? [{ id: account.active_location.id, name: account.active_location.name ?? "" }] : undefined);
   const query = new URLSearchParams(); if (location) query.set("location_id", location);
-  const state = useApi<Task[]>(allowed && parts[0] !== "new" ? "/operational-tasks?" + query : null);
-  const tasks = state.result?.data ?? [];
+  // A task page loads its own record (GET /operational-tasks/{id}), so bookmarks work whatever list or location is selected.
+  const recordId = parts[0] && parts[0] !== "new" ? parts[0] : null;
+  const state = useApi<Task[]>(allowed && !parts[0] ? "/operational-tasks?" + query : null);
+  const single = useApi<Task>(allowed && recordId ? "/operational-tasks/" + encodeURIComponent(recordId) : null);
+  const tasks = recordId ? single.result ? [single.result.data] : [] : state.result?.data ?? [];
   const person = usePeople(tasks.map(task => task.assignee_id));
   const card = useYachtCards(tasks.filter(task => task.yacht_id).map(task => ({ yacht_id: task.yacht_id })));
   const base = `/${locale}/dashboard/planning/tasks`;
   const scope = location ? "?location=" + encodeURIComponent(location) : "";
   if (!allowed) return <TasksNoAccess locale={locale} />;
-  if (parts[0] === "new") return canManage ? <TaskForm locale={locale} location={location} locations={locations.result?.data} /> : <TasksNoAccess locale={locale} />;
+  if (parts[0] === "new") return canManage ? <TaskForm locale={locale} location={location} locations={workLocations} /> : <TasksNoAccess locale={locale} />;
   const mayUpdate = (task: Task) => canManage || String(task.assignee_id) === String(account.id);
   async function setStatus(task: Task, status: string) {
     if (busy) return; setBusy(task.id); setFailure(undefined);
-    try { await api("/operational-tasks/" + task.id, { method: "PATCH", body: { status }, version: task.version, idempotencyKey: crypto.randomUUID() }); refreshDashboard(); state.reload(); }
+    try { await api("/operational-tasks/" + task.id, { method: "PATCH", body: { status }, version: task.version, idempotencyKey: crypto.randomUUID() }); refreshDashboard(); if (recordId) single.reload(); else state.reload(); }
     catch (error) { setFailure(error); } finally { setBusy(""); }
   }
 
-  if (parts[0]) {
-    const task = tasks.find(item => item.id === parts[0]);
-    if (!state.result) return <ApiState error={state.error} retry={state.reload}><Skeleton rows={4} /></ApiState>;
-    if (!task) return <EmptyState icon={<ClipboardList size={22} />} title={t("Taak niet gevonden", "Task not found", "Aufgabe nicht gefunden", "Tâche introuvable")} action={<Link className="ns-button" href={base}>{t("Naar taken", "Go to tasks", "Zu den Aufgaben", "Aller aux tâches")}</Link>}>{t("Selecteer indien nodig de juiste locatie.", "Select the relevant location if needed.", "Wählen Sie bei Bedarf den richtigen Standort.", "Sélectionnez le bon emplacement si nécessaire.")}</EmptyState>;
-    if (parts[1] === "edit") return <TaskForm locale={locale} item={task} location={task.location_id} locations={locations.result?.data} />;
+  if (recordId) {
+    const task = single.result?.data;
+    if (single.error instanceof ApiError && [403, 404].includes(single.error.status)) return <EmptyState icon={<ClipboardList size={22} />} title={t("Taak niet gevonden", "Task not found", "Aufgabe nicht gefunden", "Tâche introuvable")} action={<Link className="ns-button" href={base}>{t("Naar taken", "Go to tasks", "Zu den Aufgaben", "Aller aux tâches")}</Link>}>{t("Deze taak bestaat niet of je hebt er geen toegang toe.", "This task does not exist or you do not have access to it.", "Diese Aufgabe existiert nicht oder Sie haben keinen Zugriff darauf.", "Cette tâche n’existe pas ou vous n’y avez pas accès.")}</EmptyState>;
+    if (!task) return <ApiState error={single.error} retry={single.reload}><Skeleton rows={4} /></ApiState>;
+    if (parts[1] === "edit") return <TaskForm locale={locale} item={task} location={task.location_id} locations={workLocations} />;
     const who = person(task.assignee_id);
     return <div className="tasks-board">
       <PageActions><Link className="ns-button" href={base + scope}><ArrowLeft size={17} />{t("Alle taken", "All tasks", "Alle Aufgaben", "Toutes les tâches")}</Link>{mayUpdate(task) && <Link className="ns-button ns-primary" href={base + "/" + task.id + "/edit" + scope}><Pencil size={17} />{t("Bewerken", "Edit", "Bearbeiten", "Modifier")}</Link>}</PageActions>
@@ -133,7 +138,7 @@ export function TaskPages({ parts, locale }: { parts: string[]; locale: Locale }
       </div>
       {failure != null && <FieldErrors failure={failure} />}
       <ApiState error={state.error} retry={state.reload}>{!state.result ? <Skeleton rows={4} height={20} /> : !rows.length ? <EmptyState icon={<CheckCircle2 size={22} />} title={tab === "overdue" ? t("Niets te laat", "Nothing overdue", "Nichts überfällig", "Rien en retard") : t("Geen taken", "No tasks", "Keine Aufgaben", "Aucune tâche")}>{t("Taken voor bezichtigingen, inspecties en overdrachten verschijnen hier.", "Tasks for viewings, inspections and handovers appear here.", "Aufgaben für Besichtigungen, Inspektionen und Übergaben erscheinen hier.", "Les tâches de visites, d’inspections et de remises apparaissent ici.")}</EmptyState>
-        : <ul className="tasks-list">{rows.map(task => { const who = person(task.assignee_id), late = overdue(task); return <li key={task.id} className="task-row" data-overdue={late || undefined} data-done={task.status === "done" || undefined}>
+        : <ul className="tasks-list">{rows.map(task => { const who = person(task.assignee_id), late = overdue(task); return <li key={task.id} className="task-row" data-overdue={late || undefined} data-done={task.status === "done" || undefined} data-focus={params.get("task") === task.id || undefined} ref={params.get("task") === task.id ? (el => { el?.scrollIntoView({ block: "center" }); }) : undefined}>
           <button type="button" className="task-check" aria-pressed={task.status === "done"} disabled={!mayUpdate(task) || busy === task.id} aria-label={task.status === "done" ? t("Heropenen", "Reopen", "Wieder öffnen", "Rouvrir") : t("Afronden", "Complete", "Erledigen", "Terminer")} onClick={() => void setStatus(task, task.status === "done" ? "todo" : "done")}><Check size={14} /></button>
           <span className="task-main"><Link className="task-title" href={base + "/" + task.id + scope}>{typeLabel(task.type, locale)}</Link><small>{task.yacht_id && <><Sailboat size={12} aria-hidden="true" /> {yachtTitle(card({ yacht_id: task.yacht_id }), "")}{task.note ? " · " : ""}</>}{task.note}</small></span>
           <span className="task-due" data-overdue={late || undefined}>{late ? <AlertTriangle size={14} aria-hidden="true" /> : <Clock size={14} aria-hidden="true" />}{dueLabel(task, locale)}</span>
@@ -174,7 +179,7 @@ function TaskForm({ item, locale, location, locations }: { item?: Task; locale: 
         <label>{t("Soort taak", "Task type", "Aufgabentyp", "Type de tâche")}<Select name="type" required defaultValue="viewing_prep">{Object.keys(taskTypes).map(value => <option key={value} value={value}>{typeLabel(value, locale)}</option>)}</Select></label></>}
       {item && <label>Status<Select name="status" defaultValue={item.status}>{statuses.map(value => <option key={value} value={value}>{term(locale, "taskStatus", value)}</option>)}</Select></label>}
       {manager && <><label>{t("Prioriteit", "Priority", "Priorität", "Priorité")}<Select name="priority" defaultValue={item?.priority ?? "normal"}>{priorities.map(value => <option key={value} value={value}>{term(locale, "priority", value)}</option>)}</Select></label>
-        <label>{t("Verantwoordelijke", "Responsible", "Verantwortlich", "Responsable")}{people.result ? <Select name="assignee_id" defaultValue={item?.assignee_id ?? ""}><option value="">{t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué")}</option>{people.result.data.map(option => <option key={option.id} value={option.id}>{option.display_name ?? option.name ?? "#" + option.id}</option>)}</Select> : <input name="assignee_id" type="number" min={1} defaultValue={item?.assignee_id ?? ""} placeholder={t("Medewerker-ID", "Staff ID", "Mitarbeiter-ID", "ID du collaborateur")} />}</label>
+        <label>{t("Verantwoordelijke", "Responsible", "Verantwortlich", "Responsable")}{<Select name="assignee_id" defaultValue={item ? item.assignee_id ?? "" : people.result ? "" : account.id}><option value="">{t("Niet toegewezen", "Unassigned", "Nicht zugewiesen", "Non attribué")}</option>{(people.result?.data ?? [{ id: account.id, display_name: account.display_name }] as Person[]).map(option => <option key={option.id} value={option.id}>{option.display_name ?? option.name ?? "#" + option.id}{String(option.id) === String(account.id) ? " (" + t("ik", "me", "ich", "moi") + ")" : ""}</option>)}</Select>}</label>
         <label>{t("Deadline (Amsterdam)", "Due (Amsterdam)", "Frist (Amsterdam)", "Échéance (Amsterdam)")}<input name="due_at" type="datetime-local" defaultValue={localDue} /></label></>}
       <label style={{ gridColumn: "1 / -1" }}>{t("Notitie", "Note", "Notiz", "Note")}<textarea name="note" rows={3} maxLength={2000} defaultValue={item?.note ?? ""} /></label>
     </fieldset>

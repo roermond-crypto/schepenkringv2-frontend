@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { SellerQuickStart } from "../../../components/seller-quick-start";
-import { SellerIntake } from "../../../components/seller-intake";
 import { pwaBrandName } from "../../../navigation-brand";
 import { routeLocale, type LocaleParams } from "../../../locale-route";
-
-const titles: Record<string, string | undefined> = { nl: `Je boot verkopen | ${pwaBrandName}`, en: `Sell your boat | ${pwaBrandName}` };
+import { translate } from "../../../i18n";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
-  const title = titles[await routeLocale(params)];
-  return { ...(title ? { title } : {}), robots: { index: false, follow: false } };
+  const locale = await routeLocale(params);
+  const title = translate(locale, { nl: "Je boot verkopen", en: "Sell your boat", de: "Ihr Boot verkaufen", fr: "Vendre votre bateau" });
+  return { title: `${title} | ${pwaBrandName}`, robots: { index: false, follow: false } };
 }
 
 export default async function SellerStartPage({ params }: LocaleParams) {
   const locale = await routeLocale(params);
-  // Dutch uses the one-screen Quick Start; other languages still use the full intake.
-  return locale === "nl" ? <SellerQuickStart /> : <SellerIntake initialLocale={locale} />;
+  // Every language uses the same Quick Start, so the local draft and pending photos carry over when the visitor switches language.
+  return <SellerQuickStart initialLocale={locale} />;
 }

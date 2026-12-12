@@ -41,6 +41,15 @@ async function setup(page: Page, options: { role?: string; ready?: boolean; conf
   return { writes, gateReads };
 }
 
+/** Decision/brand/environment are Radix ui-select comboboxes (a button + listbox, not a native <select>): open, pick, verify. */
+async function choose(page: Page, name: string, option: string) {
+  const trigger = page.getByRole("combobox", { name, exact: true });
+  await trigger.click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(trigger).toContainText(option);
+}
+
 async function openReview(page: Page) {
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Release review", exact: true }).click();
@@ -52,7 +61,14 @@ test("blocked build shows both brands and missing matrix; no approval or unsafe 
   const { writes } = await setup(page);
   await openReview(page);
   await expect(page.getByRole("status").filter({ hasText: "Release blocked" })).toBeVisible();
-  await expect(page.getByRole("option", { name: "Approve release" })).toHaveAttribute("disabled", "");
+  // Approval is offered but disabled while the gate is blocked; picking it leaves the decision on "Reject release".
+  const decision = page.getByRole("combobox", { name: "Decision", exact: true });
+  await expect(decision).toContainText("Reject release");
+  await decision.click();
+  await expect(page.getByRole("option", { name: "Approve release", exact: true })).toHaveAttribute("aria-disabled", "true");
+  await page.getByRole("option", { name: "Approve release", exact: true }).click({ force: true });
+  await page.keyboard.press("Escape");
+  await expect(decision).toContainText("Reject release");
   await expect(page.getByRole("region", { name: "schepenkring suites" })).toContainText("NOT TESTED");
   await page.getByText("Missing task / role / browser coverage", { exact: false }).click();
   await expect(page.getByText("schepenkring · T14 · buyer · webkit")).toBeVisible();
@@ -64,7 +80,7 @@ test("blocked build shows both brands and missing matrix; no approval or unsafe 
 test("ready build requires review notes and explicit confirmation, posts exact SHA with CSRF/idempotency", async ({ page }) => {
   const { writes } = await setup(page, { ready: true });
   await openReview(page);
-  await page.getByRole("combobox", { name: "Decision", exact: true }).selectOption("approved");
+  await choose(page, "Decision", "Approve release");
   await expect(page.getByRole("button", { name: "Record decision" })).toBeDisabled();
   await page.getByLabel("Review notes").fill("Reviewed independent evidence for this build.");
   await page.getByRole("checkbox", { name: "I reviewed the evidence for this build and brand." }).check();
@@ -89,7 +105,9 @@ test("server conflict refreshes evidence and never displays a successful sign-of
 test("denied API evidence cannot enable sign-off", async ({ page }) => {
   await setup(page, { denied: true });
   await openReview(page);
-  await expect(page.getByRole("alert").filter({ hasText: "Release access denied." })).toBeVisible();
+  // A 403 from the gate is shown as the platform's role-access message (errorMessage), not the raw API text.
+  await expect(page.getByRole("alert").filter({ hasText: "Your current role does not have access to this action or section." })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /Release blocked|Ready for final review/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Record decision" })).toHaveCount(0);
 });
 
@@ -127,6 +145,8 @@ test("original JUnit evidence is uploaded as multipart with the selected build a
   await new Promise<void>(resolve => receiver.listen(0, "127.0.0.1", resolve));
   const destination = `http://127.0.0.1:${(receiver.address() as AddressInfo).port}/api/v1/admin/qa/test-runs`;
   await page.route("**/api/v1/admin/qa/test-runs", route => {
+    // The Quality Center summary also lists test runs (GET); only the evidence import (POST) goes to the receiver.
+    if (route.request().method() !== "POST") return route.fallback();
     return route.continue({ url: destination });
   });
   try {
@@ -134,8 +154,8 @@ test("original JUnit evidence is uploaded as multipart with the selected build a
   await page.getByText("Import executed test evidence", { exact: true }).click();
   await page.getByLabel("Executed tool and version").fill("Playwright 1.64.1");
   await page.getByLabel("Artifact reference").fill("artifact:frontend/report.xml");
-  await page.getByRole("combobox", { name: "Evidence brand", exact: true }).selectOption("schepenkring");
-  await page.getByRole("combobox", { name: "Execution environment", exact: true }).selectOption("ci");
+  await choose(page, "Evidence brand", "Schepenkring");
+  await choose(page, "Execution environment", "CI");
   const xml = '<testsuite tests="1"><testcase name="executed test" /></testsuite>';
   await page.getByLabel("JUnit XML report").setInputFiles({ name: "original.xml", mimeType: "application/xml", buffer: Buffer.from(xml) });
   await page.getByRole("button", { name: "Import evidence", exact: true }).click();

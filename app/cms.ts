@@ -2,7 +2,8 @@ import type { ScopeType } from "./api-client";
 
 export const cmsLocales = ["nl", "en", "de", "fr"] as const;
 export type CmsLocale = typeof cmsLocales[number];
-export type Section = { id: string; type: "text" | "image_text" | "steps" | "cta"; title: string; body?: string; image_id?: string; variant_id?: string; items?: {title: string; body: string}[]; cta?: {label: string; href: string} };
+/** CMS page section (OpenAPI CmsSection): `hide_title` keeps the stored title invisible, `image_path` is a static frontend image for image_text, step bodies may be empty. */
+export type Section = { id: string; type: "text" | "image_text" | "steps" | "cta"; title: string; hide_title?: boolean; body?: string; image_id?: string; variant_id?: string; image_path?: string; items?: {title: string; body?: string | null}[]; cta?: {label: string; href: string} };
 export type Fields = Record<string, string | Section[]>;
 export type Seo = { title?: string; description?: string; canonical_url?: string; hreflang?: Record<string, string> };
 export type Variant = { id: string; profile?: string; recipe?: { profile: string }; format: string; width: number | null; height: number | null; url: string | null; status?: string };

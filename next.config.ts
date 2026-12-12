@@ -7,7 +7,7 @@ const config: NextConfig = {
   } : {}),
   experimental: {
     // AI drafting and first-time brochure rendering can take longer than the 30 s proxy default.
-    proxyTimeout: 180_000,
+    proxyTimeout: Number(process.env.NS_PROXY_TIMEOUT_MS ?? 180_000),
     ...(process.env.NAUTICSECURE_NEXT_DIST ? { turbopackFileSystemCacheForDev: false, ...((process.env.NAUTICSECURE_NEXT_DIST.startsWith(".next-foundation-") || [".next-analytics", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST)) ? {cpus: 1} : {}) } : {}),
   },
   env: { NEXT_PUBLIC_PLATFORM_BRAND: process.env.PLATFORM_BRAND ?? "schepenkring" },
@@ -41,7 +41,9 @@ const config: NextConfig = {
     ].map(([source, destination]) => ({source, destination, permanent:false}));
     // Old schepenkring.nl (WordPress) URLs keep their search ranking: 301 to the same page on the new site.
     const legacy = [
-      ["/aanbod-boten/:path*", "/nl/yachts"],
+      // Individual historical adverts (/aanbod-boten/{...}) resolve in proxy.ts through the Laravel legacy redirect map
+      // (301 to the yacht page, 410 when withdrawn); only the old overview itself goes to the catalogue here.
+      ["/aanbod-boten", "/nl/yachts"],
       ["/jachtmakelaardij-heeg", "/nl/vestigingen/jachtmakelaardij-heeg"],
       ["/services-hiswa-vereniging", "/nl/services/hiswa-vereniging"],
       ["/vaarberichten", "/nl/services/vaarberichten"],
@@ -58,7 +60,7 @@ const config: NextConfig = {
       ["/categorie/:category/:rest*", "/nl/yachts"],
       ["/:page(boot-kopen|boot-verkopen|gebruikte-boot-verkopen|motorboot-verkopen|zeiljacht-verkopen|taxatie|actie|gratis-ligplaats|services|vestigingen|contact|verkochte-boten|nieuws|blog|privacy-cookies|cookie-policy-eu|thankyou_contact|thankyou_verkoop|thank_you_boatform)/:rest*", "/nl/:page/:rest*"],
       ["/:locale(en|nl|de|fr)/services/taxatie", "/:locale/taxatie"],
-    ].map(([source, destination]) => ({ source, destination, permanent: true }));
+    ].map(([source, destination]) => ({ source, destination, statusCode: 301 as const }));
     // The platform's generic page names map onto the Schepenkring structure.
     const structure = [
       ["/:locale(en|nl|de|fr)/aankopen", "/:locale/boot-kopen"],

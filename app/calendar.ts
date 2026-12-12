@@ -35,6 +35,8 @@ export type CalendarAppointment = {
   timezone: string; location_id: string; case_id: string | null; yacht_id: string | null;
   organizer_id: string | number; version: number; notes_private: string | null; needs_assignment: boolean;
   dimension_review: boolean; hold_expires_at: string | null;
+  /** Live server recheck of the reserved berth against the yacht's current dimensions (detail view only, set while dimension_review is true). */
+  dimension_check?: { status: "fit" | "review" | "misfit"; missing: string[]; checked_at: string } | null;
   workflow_blocker?: string | null; workflow_instance_id?: string | null;
   email_deliveries?: { id: string; status: string; reason_code: string | null }[];
   participants: { id: string; role: string; user_id: number | string; attendance: string }[];

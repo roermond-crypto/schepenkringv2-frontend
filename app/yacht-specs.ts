@@ -165,7 +165,7 @@ const SECTIONS: Record<string, Words> = {
   rigging: w("Tuigage", "Rigging", "Rigg", "Gréement"),
   sails: w("Zeilen", "Sails", "Segel", "Voiles"),
   equipment_boat: w("Uitrusting romp", "Boat equipment", "Bootsausrüstung", "Équipement du bateau"),
-  equipment_technics: w("Techniek", "Technics", "Technik", "Technique"),
+  equipment_technics: w("Techniek", "Technical equipment", "Technische Ausrüstung", "Équipement technique"),
   equipment_custom: w("Overige uitrusting", "Other equipment", "Sonstige Ausrüstung", "Autres équipements"),
   equipment_interior: w("Keuken en interieur", "Galley and interior", "Pantry und Interieur", "Cuisine et intérieur"),
   equipment_deck: w("Dek", "Deck", "Deck", "Pont"),
@@ -188,6 +188,17 @@ const UNIT_SUFFIX = /_(m|cm|kg|l|lh|kmh|kn|knots|hp|kw|rpm)$/;
 
 const yesNo = { true: w("Ja", "Yes", "Ja", "Oui"), false: w("Nee", "No", "Nein", "Non") };
 const present = w("Aanwezig", "Present", "Vorhanden", "Présent");
+/** Common Dutch equipment descriptions shown in the visitor's language (other free text stays as entered; same list as the brochure). */
+const terms: Record<string, ReturnType<typeof w>> = {
+  boiler: w("Boiler", "Water heater", "Warmwasserboiler", "Chauffe-eau"),
+  "elektrische pomp": w("Elektrische pomp", "Electric pump", "Elektrische Pumpe", "Pompe électrique"),
+  handbediend: w("Handbediend", "Manual", "Manuell", "Manuel"),
+  elektrisch: w("Elektrisch", "Electric", "Elektrisch", "Électrique"),
+  rvs: w("RVS", "Stainless steel", "Edelstahl", "Inox"),
+  defect: w("Defect", "Defective", "Defekt", "Défectueux"),
+  "3-pits gas": w("3-pits gas", "Three-burner gas", "3-flammiger Gaskocher", "Gaz 3 feux"),
+  "gasbun niet recent gekeurd": w("Gasbun niet recent gekeurd", "Gas locker not recently inspected", "Gaskasten nicht kürzlich geprüft", "Coffre à gaz non contrôlé récemment"),
+};
 
 /** Removes legacy YachtShift section numbers like "(1.7)" and trailing unit tokens like "Headroom m". */
 export function cleanLabel(label: string): string {
@@ -278,6 +289,8 @@ export function fieldValue(field: SpecFieldInput, locale: Locale): string | null
     const labels = Array.isArray(field.value_label_i18n) ? field.value_label_i18n : [];
     return value.map((item, index) => typeof item === "string" ? optionLabel(item, locale, labels[index]) : String(item)).join(", ");
   }
+  // Free-text values that match a Field Registry option come with server translations (e.g. Schroefas → Ligne d'arbre).
+  if (typeof value === "string" && field.value_label_i18n && !Array.isArray(field.value_label_i18n)) return optionLabel(value, locale, field.value_label_i18n);
   if (typeof value === "string") return /^\d+(\.\d+)?$/.test(value) && unitFor(field) ? withUnit(Number(value), unitFor(field), locale) : value;
   return null;
 }
@@ -290,9 +303,19 @@ function checklistRows(section: SpecSectionInput, locale: Locale): SpecRow[] | n
   return items.map(item => {
     const label = fieldValue(item, locale) ?? "";
     const detail = details.get(item.repeat_instance_key);
-    const text = detail && typeof detail.value === "string" && detail.value.trim() ? detail.value.trim() : pick(present, locale);
+    const raw = detail && typeof detail.value === "string" ? detail.value.trim() : "";
+    const text = raw ? (terms[raw.toLowerCase()] ? pick(terms[raw.toLowerCase()], locale) : raw) : pick(present, locale);
     return { key: item.repeat_instance_key ?? item.field_key, label, value: text };
   }).filter(row => row.label);
+}
+
+/** Approved per-language descriptions (dossier fields description_nl/en/de/fr) are shown as the advert text, not as specification rows. */
+const DESCRIPTION_KEY = /^description_(nl|en|de|fr)$/;
+
+/** The advert text in the page language: the approved description for that language, otherwise the advert's own description. */
+export function localizedDescription(sections: SpecSectionInput[], locale: Locale, fallback: string | null | undefined): string | null {
+  const value = findField(sections, "description_" + locale)?.value;
+  return typeof value === "string" && value.trim() ? value.trim() : fallback?.trim() || null;
 }
 
 /** Readable specification groups for the public advert and the broker preview. */
@@ -302,7 +325,7 @@ export function presentSpecifications(sections: SpecSectionInput[], locale: Loca
     const checklist = checklistRows(section, locale);
     if (checklist) return { key: section.section_key, title, rows: checklist, instances: [], checklist: true };
     const byInstance = new Map<string | null, SpecFieldInput[]>();
-    section.fields.forEach(field => byInstance.set(field.repeat_instance_key, [...(byInstance.get(field.repeat_instance_key) ?? []), field]));
+    section.fields.filter(field => !DESCRIPTION_KEY.test(field.field_key)).forEach(field => byInstance.set(field.repeat_instance_key, [...(byInstance.get(field.repeat_instance_key) ?? []), field]));
     const toRows = (fields: SpecFieldInput[]) => fields.flatMap(field => {
       const value = fieldValue(field, locale);
       return value === null ? [] : [{ key: field.field_key + ":" + (field.repeat_instance_key ?? ""), label: fieldLabel(field, locale), value }];

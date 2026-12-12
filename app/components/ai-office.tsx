@@ -12,17 +12,21 @@ import { ApiState, useApi } from "./api-state";
 import { OfficeIntakeReview } from "./office-intake-review";
 import { OfficeReplyReview } from "./office-reply-review";
 import { OfficeEvidence } from "./office-evidence";
+import { OfficeAsk } from "./office-ask";
+import { OfficeAssignSnooze } from "./office-assign";
+import { useSearchParams } from "next/navigation";
 import { officeGerman } from "./office-translations";
+import { frenchFallback } from "../i18n-fr";
 import { useSession } from "./session-workspace";
 import "./office.css";
 import "../admin-center.css";
 import { AlarmClock, ArrowRight, Bot, CalendarClock, CheckCircle2, CircleCheck, Clock, Cpu, FileSignature, Inbox, ListChecks, MessageSquare, Pencil, Receipt, Search, ShieldCheck, Sparkles, TriangleAlert, User, XCircle } from "lucide-react";
 import { EmptyState, Skeleton, StatusBadge, statusTone } from "./ui";
-import { humanize, statusLabel } from "../i18n-terms";
+import { humanize, statusLabel, term } from "../i18n-terms";
 
 export type { Locale } from "../i18n";
 import type { Locale } from "../i18n";
-export const tr = (locale: Locale) => (en: string, nl: string, de?: string, fr?: string) => locale === "nl" ? nl : locale === "de" ? de ?? officeGerman[en] ?? en : locale === "fr" ? fr ?? en : en;
+export const tr = (locale: Locale) => (en: string, nl: string, de?: string, fr?: string) => locale === "nl" ? nl : locale === "de" ? de ?? officeGerman[en] ?? en : locale === "fr" ? fr ?? frenchFallback[en] ?? en : en;
 export const datetime = (value: string | null | undefined, locale: Locale) => value
   ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Amsterdam" }).format(new Date(value))
   : "—";
@@ -47,7 +51,13 @@ export function Metrics({ entries }: { entries: [string, ReactNode][] }) {
 
 export function DataValue({ value }: { value: unknown }) {
   if (value == null) return <>—</>;
-  return typeof value === "object" ? <pre className="office-json">{JSON.stringify(value, null, 2)}</pre> : <>{String(value)}</>;
+  if (typeof value !== "object") return <>{String(value)}</>;
+  const flat = (item: unknown) => item == null || typeof item !== "object";
+  if (Array.isArray(value) && value.every(flat)) return <>{value.length ? value.map(String).join(", ") : "—"}</>;
+  const entries = Array.isArray(value) ? [] : Object.entries(value as Record<string, unknown>);
+  // Simple records read as "name: value" lines; anything deeper stays available as technical detail, never as the main view.
+  if (entries.length && entries.every(([, item]) => flat(item))) return <ul className="office-pairs">{entries.map(([key, item]) => <li key={key}><span>{key.replaceAll("_", " ")}</span> <strong>{item == null ? "—" : String(item)}</strong></li>)}</ul>;
+  return <details className="office-json-details"><summary>{Array.isArray(value) ? value.length + " ×" : entries.length + " ×"} …</summary><pre className="office-json">{JSON.stringify(value, null, 2)}</pre></details>;
 }
 
 export function Feedback({ fault, locale, reload }: { fault: unknown; locale: Locale; reload?: () => void }) {
@@ -92,9 +102,10 @@ export function AiOffice({ locale: initialLocale }: { locale: Locale }) {
   const [locale, setLocale] = useOfficeLocale(initialLocale);
   const { account, platformAdmin, revision } = useSession();
   const t = tr(locale);
+  const ask = useSearchParams().get("ask") ?? undefined;
   return <AdminModule title={t("AI Office", "AI-kantoor")} description={t("Review the work your office needs to do.", "Bekijk het werk dat uw kantoor moet doen.")}>
     <OfficeLanguage locale={locale} onChange={setLocale} />
-    {platformAdmin || account.capabilities.includes("office.view") ? <Worklist key={revision} locale={locale} />
+    {platformAdmin || account.capabilities.includes("office.view") ? <><OfficeAsk key={ask} locale={locale} initial={ask} /><Worklist key={revision} locale={locale} /></>
       : <p role="alert">{t("Your current role cannot access the AI Office.", "Uw huidige rol heeft geen toegang tot het AI-kantoor.")}</p>}
   </AdminModule>;
 }
@@ -173,7 +184,7 @@ function Worklist({ locale }: { locale: Locale }) {
     items: selection.map(item => ({ id: item.id, expected_version: checked[item.id] })), changes,
   }), refresh);
   const selectedItem=visible.find(item=>item.id===selected);
-  if(selected)return <div className="office-area"><ResourcePage title={selectedItem?.title??t("Work item","Werktaak")} back={route.href()} edit={canAct&&!route.editing?route.href(selected,true):undefined}><ApiState error={list.error} retry={list.reload}>{list.result&&(selectedItem?<section className="workspace-panel"><AdminStatus value={selectedItem.status}/><p>{selectedItem.entity.type} · {selectedItem.entity.id}</p><Metrics entries={[[t("Due (Amsterdam)","Deadline (Amsterdam)"),datetime(selectedItem.due_at,locale)],[t("Evidence","Bronnen"),selectedItem.evidence_count],[t("Assigned to","Toegewezen aan"),selectedItem.assignee_id??"—"]]}/><fieldset disabled={!route.editing||!canAct} onChangeCapture={event=>{if((event.target as HTMLElement).closest("form"))setDirty(true);}}><legend>{t("Work item actions","Taakacties")}</legend><ItemDetail item={selectedItem} locale={locale} refresh={refresh}/></fieldset></section>:<p role="alert">{t("This item is no longer in the current worklist.","Deze taak staat niet meer in de huidige werklijst.")}</p>)}</ApiState></ResourcePage></div>;
+  if(selected)return <div className="office-area"><ResourcePage title={selectedItem?(selectedItem.title.endsWith("crm.next_action")?t("AI proposal: next action","AI-voorstel: volgende actie","KI-Vorschlag: nächste Aktion","Proposition IA : prochaine action"):locale!=="en"&&kinds[selectedItem.kind]?t(...kinds[selectedItem.kind]):selectedItem.title):t("Work item","Werktaak")} back={route.href()} edit={canAct&&!route.editing?route.href(selected,true):undefined}><ApiState error={list.error} retry={list.reload}>{list.result&&(selectedItem?<section className="workspace-panel"><AdminStatus value={selectedItem.status}/><p>{selectedItem.entity.type==="case"?<Link href={`/${locale}/dashboard/sales/dossiers/${encodeURIComponent(selectedItem.entity.id)}`}>{t("Open dossier","Dossier openen","Akte öffnen","Ouvrir le dossier")} #{selectedItem.entity.id.slice(-8)}</Link>:<>{humanize(selectedItem.entity.type)} · {selectedItem.entity.id}</>}</p><Metrics entries={[[t("Due (Amsterdam)","Deadline (Amsterdam)"),datetime(selectedItem.due_at,locale)],[t("Evidence","Bronnen"),selectedItem.evidence_count],[t("Assigned to","Toegewezen aan"),selectedItem.assignee_id??"—"]]}/><fieldset disabled={!route.editing||!canAct} onChangeCapture={event=>{if((event.target as HTMLElement).closest("form"))setDirty(true);}}><legend>{t("Work item actions","Taakacties")}</legend><ItemDetail item={selectedItem} locale={locale} refresh={refresh}/></fieldset></section>:<p role="alert">{t("This item is no longer in the current worklist.","Deze taak staat niet meer in de huidige werklijst.")}</p>)}</ApiState></ResourcePage></div>;
   return <div className="office-area ag-stack">
     <ApiState error={brief.error} retry={brief.reload}>{!summary && !brief.error ? <Skeleton rows={3} height={28} /> : <BriefSummary summary={summary} items={!search && status === "open" ? visible : []} locale={locale} open={id => setSelected(id)} />}</ApiState>
     <section onChangeCapture={event => {
@@ -194,12 +205,13 @@ function Worklist({ locale }: { locale: Locale }) {
           <button type="button" className="ag-btn" aria-pressed={mine} onClick={() => { setMine(!mine); setSelected(undefined); setChecked({}); }}><User size={15} aria-hidden="true" />{mine ? "✓ " : ""}{t("Assigned to me", "Aan mij toegewezen", "Mir zugewiesen", "Qui me sont attribuées")}</button>
         </>}
       </div>
-      {canAct && selection.length > 0 && <div className="ag-row ui-card" style={{ padding: "10px 14px" }}>
+      {canAct && selection.length > 0 && <div className="ag-row ui-card" style={{ padding: "10px 14px", flexWrap: "wrap" }}>
         <span role="status" className="ag-cell">{t("Selected", "Geselecteerd", "Ausgewählt", "Sélection")}: {selection.length} / 25</span><span className="ag-spacer" />
         <button type="button" className="ag-btn" disabled={bulk.busy} onClick={() => bulkUpdate({ assignee_id: Number(account.id) })}>{t("Assign to me", "Aan mij toewijzen", "Mir zuweisen", "M’attribuer")}</button>
         <button type="button" className="ag-btn" disabled={bulk.busy} onClick={() => bulkUpdate({ assignee_id: null })}>{t("Unassign", "Toewijzing wissen", "Zuweisung aufheben", "Retirer l’attribution")}</button>
         <button type="button" className="ag-btn" disabled={bulk.busy} onClick={() => bulkUpdate({ snoozed_until: new Date(Date.now() + 86400000).toISOString() })}>{t("Snooze 24 hours", "24 uur uitstellen", "24 Stunden zurückstellen", "Reporter de 24 h")}</button>
         <button type="button" className="ag-btn ag-btn-ghost" disabled={bulk.busy} onClick={() => setChecked({})}>{t("Clear selection", "Selectie wissen", "Auswahl aufheben", "Effacer la sélection")}</button>
+        <OfficeAssignSnooze locale={locale} busy={bulk.busy} onAssign={assignee_id => bulkUpdate({ assignee_id })} onSnooze={snoozed_until => bulkUpdate({ snoozed_until })} />
       </div>}
       <Feedback fault={bulk.fault} locale={locale} reload={refresh} />
       <ApiState error={list.error} retry={refresh}>{!list.result && !list.error && <Skeleton rows={4} height={52} />}{list.result && (list.result.data.length ? <div className="ag-list" style={{ ["--ag-cols" as string]: (canAct ? "28px " : "") + "minmax(0,2.4fr) 120px minmax(0,1fr) 110px 24px" }}>
@@ -246,7 +258,8 @@ function ItemDetail({ item, locale, refresh }: { item: Item; locale: Locale; ref
         ? <button type="button" disabled={action.busy} onClick={() => update({ assignee_id: null })}>{t("Unassign", "Toewijzing wissen")}</button>
         : <button type="button" disabled={action.busy} onClick={() => update({ assignee_id: Number(account.id) })}>{t("Assign to me", "Aan mij toewijzen")}</button>}
       <button type="button" disabled={action.busy} onClick={() => update({ snoozed_until: item.status === "snoozed" ? null : new Date(Date.now() + 86400000).toISOString() })}>
-        {item.status === "snoozed" ? t("End snooze", "Uitstel beëindigen") : t("Snooze 24 hours", "24 uur uitstellen")}</button>
+        {item.status === "snoozed" ? t("End snooze", "Uitstel beëindigen", "Zurückstellung beenden", "Mettre fin au report") : t("Snooze 24 hours", "24 uur uitstellen", "24 Stunden zurückstellen", "Reporter de 24 h")}</button>
+      <OfficeAssignSnooze locale={locale} busy={action.busy} onAssign={assignee_id => update({ assignee_id })} onSnooze={snoozed_until => update({ snoozed_until })} />
     </div>}
     <Feedback fault={action.fault} locale={locale} reload={refresh} />
   </div>;
@@ -265,6 +278,13 @@ function ProposalForm({ path, proposal, locale, refresh, reload }: { path: strin
   const t = tr(locale);
   const amount = typeof proposal.suggestion.amount_minor === "number" && proposal.suggestion.currency === "EUR"
     ? new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(proposal.suggestion.amount_minor / 100) : null;
+  const s = proposal.suggestion;
+  const title = s.title && typeof s.title === "object" ? s.title as Record<string, string> : null;
+  const nextAction: [string, ReactNode][] | null = typeof s.action_code === "string" && title ? [
+    [t("Suggested action", "Voorgestelde actie", "Vorgeschlagene Aktion", "Action proposée"), title[locale] ?? title.nl ?? title.en ?? "—"],
+    [t("Due", "Uiterlijk", "Fällig", "Échéance"), typeof s.due_at === "string" ? datetime(s.due_at, locale) : "—"],
+    ...(typeof s.stage === "string" ? [[t("Stage", "Fase", "Phase", "Étape"), term(locale, "caseStage", s.stage)] as [string, ReactNode]] : []),
+  ] : null;
   const [decision, setDecision] = useState("approve");
   const action = useOfficeAction();
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -288,7 +308,7 @@ function ProposalForm({ path, proposal, locale, refresh, reload }: { path: strin
     <div className={approved ? "ai-approved" : "ai-suggestion"}>
       <div className="ag-row"><span className="ai-tag">{approved ? <CheckCircle2 size={13} aria-hidden="true" /> : rejected ? <XCircle size={13} aria-hidden="true" /> : <Sparkles size={13} aria-hidden="true" />}{approved ? t("Approved action", "Goedgekeurde actie", "Freigegebene Aktion", "Action approuvée") : rejected ? t("Rejected suggestion", "Afgewezen suggestie", "Abgelehnter Vorschlag", "Suggestion rejetée") : t("AI suggestion — not executed", "AI-suggestie — nog niet uitgevoerd", "KI-Vorschlag — nicht ausgeführt", "Suggestion IA — non exécutée")}</span><span className="ag-spacer" /><StatusBadge tone={statusTone(proposal.review_status)}>{statusLabel(locale, proposal.review_status)}</StatusBadge></div>
       {amount && <p style={{ margin: "10px 0 0", font: "600 22px var(--ui-font)" }}>{amount}</p>}
-      <dl className="ag-meta-grid" style={{ marginTop: 12 }}>{Object.entries(proposal.suggestion).map(([key, value]) => <div className="ui-meta" key={key}><dt>{humanize(key)}</dt><dd><DataValue value={value} /></dd></div>)}</dl>
+      <dl className="ag-meta-grid" style={{ marginTop: 12 }}>{nextAction ? nextAction.map(([label, value]) => <div className="ui-meta" key={label}><dt>{label}</dt><dd>{value}</dd></div>) : Object.entries(proposal.suggestion).map(([key, value]) => <div className="ui-meta" key={key}><dt>{humanize(key)}</dt><dd><DataValue value={value} /></dd></div>)}</dl>
       {!approved && !rejected && <p className="ag-muted" style={{ margin: "10px 0 0" }}>{t("Nothing changes in your records until a person approves this.", "Er verandert niets in je dossiers totdat iemand dit goedkeurt.", "In Ihren Daten ändert sich nichts, bis eine Person zustimmt.", "Rien ne change dans vos dossiers tant qu’une personne n’a pas approuvé.")}</p>}
     </div>
     <div className="office-columns">

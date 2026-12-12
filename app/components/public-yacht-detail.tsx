@@ -4,12 +4,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { CalendarCheck, FileDown, HandCoins, MessageCircle, ShieldCheck, UserRound } from "lucide-react";
 import { SaveMarketplace } from "./marketplace-account";
 import { YachtVideoPlayer } from "./yacht-video-player";
+import { YachtPublicTools } from "./yacht-public-tools";
 import { publicListing, publicYachtData } from "../marketplace-public";
 import type { ListingCard, PublicListing } from "../marketplace";
 import { ListingCards } from "./marketplace-cards";
-import { approvedListingPath, listingPath, marketplacePath, money } from "../marketplace";
+import { dutchListingPath, listingPath, marketplacePath, money } from "../marketplace";
 import { contentLocale, locales, translate, type Locale } from "../i18n";
 import { ListingPresentation } from "./listing-presentation";
+import { localizedDescription } from "../yacht-specs";
 import { YachtAnalytics } from "./yacht-analytics";
 import { PublicBuyerActions } from "./public-buyer-actions";
 import { BrochureCard } from "./brochure-card";
@@ -27,8 +29,16 @@ function pathOnly(url: string | undefined): string | null {
 }
 
 function canonicalPath(data: PublicListing, locale: Locale, slug: string) {
-  const approved = approvedListingPath(data.seo.canonical_url);
+  const approved = dutchListingPath(data.seo);
   return locale === "nl" && approved ? approved : listingPath(locale, data.canonical_slug && valid(data.canonical_slug) ? data.canonical_slug : slug);
+}
+
+/** x-default follows the server (the advert's own language), falling back to Dutch. */
+function xDefaultLocale(data: PublicListing): Locale {
+  try {
+    const code = new URL(data.seo.hreflang?.["x-default"] ?? "", "https://local.invalid").pathname.split("/")[1];
+    return (locales as readonly string[]).includes(code) ? code as Locale : "nl";
+  } catch { return "nl"; }
 }
 
 export async function generateMetadata({ params, locale = "nl" }: Props & { locale?: Locale }): Promise<Metadata> {
@@ -41,11 +51,12 @@ export async function generateMetadata({ params, locale = "nl" }: Props & { loca
   const languages = Object.fromEntries(locales.map(code => [code, canonicalPath(data, code, slug)]));
   const price = data.status !== "sold" ? money(data.asking_price_minor, data.currency, locale) : undefined;
   const summary = [data.yacht.make, data.yacht.model, data.yacht.build_year, price].filter(Boolean).join(" · ");
-  const description = data.description ? data.description.slice(0, 300) : summary;
+  const text = localizedDescription(data.specifications ?? [], locale, data.description);
+  const description = text ? text.slice(0, 300) : summary;
   const image = pathOnly(data.seo.open_graph.image) ?? pathOnly(data.images[0]?.url);
   return {
     title: data.title, description, robots: data.seo.robots,
-    alternates: { canonical, languages: { ...languages, "x-default": canonicalPath(data, "nl", slug) } },
+    alternates: { canonical, languages: { ...languages, "x-default": canonicalPath(data, xDefaultLocale(data), slug) } },
     openGraph: { type: "website", title: data.title, description, url: canonical, siteName: pwaBrandName, locale, images: image ? [{ url: image, alt: data.title }] : undefined },
     twitter: { card: "summary_large_image", title: data.title, description, images: image ? [image] : undefined },
   };
@@ -77,13 +88,13 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
   const data = payload?.data;
   if (status === 301 && data && "redirect_to" in data && valid(data.redirect_to) && data.redirect_to !== slug) {
     const current = (await publicListing(data.redirect_to, contentLocale(locale))).payload?.data;
-    const path = current && !("redirect_to" in current) ? approvedListingPath(current.seo.canonical_url) : null;
+    const path = current && !("redirect_to" in current) ? dutchListingPath(current.seo) : null;
     permanentRedirect(locale === "nl" && path ? path : listingPath(locale, data.redirect_to));
   }
   if (!data || "redirect_to" in data) return <main id="inhoud" className="ym-page"><div className="ym-shell yacht-market ym-unavailable"><h1 className="ym-display">{t("Jacht tijdelijk niet beschikbaar", "Yacht temporarily unavailable", "Yacht vorübergehend nicht verfügbar", "Yacht temporairement indisponible")}</h1><Link className="ym-btn ym-btn-primary" href={marketplace}>{t("Terug naar het aanbod", "Back to the listings", "Zurück zum Angebot", "Retour aux annonces")}</Link></div></main>;
   // A stable public slug from the API (brand-model-year-reference) always wins over older slugs.
   if (data.canonical_slug && valid(data.canonical_slug) && data.canonical_slug !== slug) permanentRedirect(listingPath(locale, data.canonical_slug));
-  const approvedPath = approvedListingPath(data.seo.canonical_url);
+  const approvedPath = dutchListingPath(data.seo);
   if (locale === "nl" && approvedPath && approvedPath !== requestedPath) permanentRedirect(approvedPath);
   if ((locale !== "nl" || !approvedPath) && requestedPath !== listingPath(locale, slug)) permanentRedirect(listingPath(locale, slug));
 
@@ -117,6 +128,7 @@ export async function renderYachtDetail(slug: string, requestedPath: string, loc
       </div>}
       <p className="ym-contact-safe"><ShieldCheck size={15} aria-hidden="true" />{t("Geen account nodig. De makelaar neemt persoonlijk contact op.", "No account needed. The broker contacts you personally.", "Kein Konto nötig. Der Makler meldet sich persönlich.", "Aucun compte requis. Le courtier vous contacte personnellement.")}</p>
     </div>
+    <YachtPublicTools locale={locale} related={relatedCards} listing={{ id: data.id, slug: data.slug, title: data.yacht.name || [data.yacht.make, data.yacht.model].filter(Boolean).join(" ") || data.title, vessel_type: data.yacht.vessel_type, build_year: data.yacht.build_year, loa_cm: data.yacht.loa_cm, asking_price_minor: data.asking_price_minor, currency: data.currency, location: data.location }} />
     {brochureAvailable && !sold && <BrochureCard slug={data.slug} title={data.yacht.name || [data.yacht.make, data.yacht.model].filter(Boolean).join(" ") || data.title} locale={locale} />}
     {!sold && <PublicBuyerActions slug={slug} currency={data.currency} locale={locale} offersEnabled={canOffer} asDialog />}
     <SaveMarketplace listingId={data.id} locale={locale} />

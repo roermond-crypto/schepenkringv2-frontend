@@ -21,11 +21,12 @@ test.beforeEach(async ({ page, context }) => {
     else if (path === "/users/2") data = { id: "2", name: "Broker", email: "broker@example.test", assignments: [] };
     else if (path === "/locations") data = [{ id: recordId, name: "Harbour", organization_id: roleId }];
     else if (path.endsWith("/permissions/preview")) data = { role_id: roleId, version: 3, diff: { before: role.grants, after: route.request().postDataJSON().grants }, impact: { users: 7, assignments_by_scope: { location: 8 } }, requires_approval: false, blockers: [], exceeds_authority: [], critical_permissions: [] };
+    else if (path === "/access/preview/records") data = url.searchParams.get("resource_type") === "yacht" ? [{ id: recordId, resource_type: "yacht", label: "Harbour yacht", status: null }] : [];
     else if (path === "/access/preview") data = { allowed: true, reason_codes: ["CONTEXT_GRANTED_RESOURCE_POLICY_STILL_REQUIRED"], capabilities: ["yachts.update"], decision: { allowed: false, reason_code: "OUTSIDE_RESOURCE_SCOPE", permission: url.searchParams.get("permission"), resource_type: "yacht", resource_id: recordId, matched_grants: [], requires_fresh_mfa: false } };
     await route.fulfill({ json: { data, meta: { current_page: 1, last_page: 1 } } });
   });
   await page.goto("/en/dashboard/admin?section=roles-permissions");
-  await expect(page.getByRole("heading", { name: "Roles & permissions", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Roles & permissions" }).getByRole("heading", { name: "Roles & permissions", exact: true })).toBeVisible();
 });
 
 test("custom roles send explicit restrictions and assignments use server restrictions", async ({ page }) => {
@@ -40,7 +41,7 @@ test("custom roles send explicit restrictions and assignments use server restric
   await page.getByRole("button", { name: "Create role", exact: true }).click();
   expect((await request).postDataJSON()).toMatchObject({ role_group: "harbour", requires_invitation: true, allowed_scope_types: ["location"] });
   await page.getByRole("button", { name: "Assignments", exact: true }).click();
-  await page.getByRole("button", { name: "Broker · broker@example.test" }).click();
+  await page.getByRole("button", { name: /^Broker broker@example.test/ }).click();
   await page.getByRole("button", { name: "Custom harbour", exact: true }).click();
   await expect(page.getByText("This role requires a verified invitation.", { exact: true })).toBeVisible();
   await expect(page.getByText("Grant to Broker", { exact: true })).toHaveCount(0);
@@ -63,12 +64,17 @@ test("matrix waits for impact and invalidates impact after edits", async ({ page
 
 test("record preview displays the resource denial even when context allows", async ({ page }) => {
   await page.getByRole("button", { name: "Access Preview", exact: true }).click();
-  await page.getByRole("button", { name: "Broker · broker@example.test" }).click();
-  await page.getByLabel("Action", { exact: true }).selectOption("yachts.update");
-  await page.getByLabel("Record ID", { exact: true }).fill(recordId);
+  await page.getByRole("button", { name: /^Broker broker@example.test/ }).click();
+  await page.getByRole("combobox", { name: /^Action/ }).click();
+  await page.getByRole("option", { name: "yachts.update", exact: true }).click();
+  // B9: the record is chosen from the permission-scoped picker (GET /access/preview/records), not typed as a ULID.
+  await page.getByRole("combobox", { name: "Record", exact: true }).click();
+  await page.getByRole("option", { name: `Harbour yacht · ${recordId}` }).click();
   const request = page.waitForRequest("**/access/preview?*");
   await page.getByRole("button", { name: "Check access", exact: true }).click();
-  expect(new URL((await request).url()).searchParams.get("permission")).toBe("yachts.update");
+  const sent = new URL((await request).url()).searchParams;
+  expect(sent.get("permission")).toBe("yachts.update");
+  expect(sent.get("resource_id")).toBe(recordId);
   await expect(page.getByText("DENY", { exact: true })).toBeVisible();
   await expect(page.getByText(/outside resource scope/)).toBeVisible();
   await expect(page.getByText("ALLOW", { exact: true })).toHaveCount(0);

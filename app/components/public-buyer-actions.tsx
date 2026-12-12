@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, X } from "lucide-react";
 import { api, ApiError, errorMessage } from "../api-client";
-import { consentedAttribution } from "../analytics-tracking";
+import { consentedAttribution, videoPlaybackFor } from "../analytics-tracking";
 import { attemptKey } from "../quick-start";
 import "../seller-intake.css";
 import { normalizePhone, phoneProblem } from "../phone";
@@ -50,6 +50,9 @@ export function PublicBuyerActions({ slug, currency, locale = "nl", offersEnable
     lock.current = true; setBusy(true); setError("");
     try {
       const body: Record<string, unknown> = { email: values.email, ...(values.name ? { name: values.name } : {}), ...(values.phone ? { phone: normalizePhone(values.phone, nationalPrefix) } : {}), locale, attribution: consentedAttribution() };
+      // A consented video playback in this session lets the broker see the inquiry came after watching the yacht video.
+      const playback = videoPlaybackFor(slug);
+      if (playback) body.video_playback_id = playback;
       if (intent === "offer") {
         if (!currency) throw new Error(t("De valuta van deze advertentie is niet beschikbaar. Neem contact op met de makelaar.", "The currency of this listing is not available. Please contact the broker.", "Die Währung dieses Inserats ist nicht verfügbar. Bitte wenden Sie sich an den Makler.", "La devise de cette annonce n’est pas disponible. Veuillez contacter le courtier."));
         if (!/^\d+(?:\.\d{1,2})?$/.test(values.amount ?? "")) throw new Error(t("Vul een bedrag met maximaal twee decimalen in.", "Enter an amount with at most two decimals.", "Geben Sie einen Betrag mit höchstens zwei Nachkommastellen ein.", "Saisissez un montant avec au maximum deux décimales."));
@@ -59,6 +62,7 @@ export function PublicBuyerActions({ slug, currency, locale = "nl", offersEnable
         if (values.message) body.message = values.message;
       } else {
         body.type = intent;
+        if (intent === "viewing" && values.preferred_date) { body.preferred_date = values.preferred_date; if (values.preferred_time) body.preferred_time = values.preferred_time; }
         body.message = intent === "viewing" && values.preferred_date ? `${t("Voorkeur bezichtiging", "Preferred viewing", "Gewünschte Besichtigung", "Visite souhaitée")}: ${values.preferred_date}${values.preferred_time ? t(" om ", " at ", " um ", " à ") + values.preferred_time : ""} (${t("lokale tijd van het jacht", "local time at the yacht", "Ortszeit der Yacht", "heure locale du yacht")}).\n\n${values.message ?? ""}` : values.message;
       }
       const path = `/public/listings/${encodeURIComponent(slug)}/${intent === "offer" ? "offers" : "inquiries"}`;
@@ -73,7 +77,7 @@ export function PublicBuyerActions({ slug, currency, locale = "nl", offersEnable
     {receipt ? <div className="seller-card ym-receipt" role="status"><CheckCircle2 size={28} aria-hidden="true" /><h2>{receipt.intent === "offer" ? t("Je bod is opgeslagen", "Your offer has been saved", "Ihr Angebot wurde gespeichert", "Votre offre a été enregistrée") : receipt.intent === "viewing" ? t("Je bezichtigingsverzoek is opgeslagen", "Your viewing request has been saved", "Ihre Besichtigungsanfrage wurde gespeichert", "Votre demande de visite a été enregistrée") : t("Je vraag is opgeslagen", "Your question has been saved", "Ihre Frage wurde gespeichert", "Votre question a été enregistrée")}</h2>
       <p>{receipt.intent === "viewing" ? t("De makelaar neemt contact met je op om een moment af te stemmen en bevestigt de bezichtiging daarna persoonlijk.", "The broker will contact you to agree on a time and then confirm the viewing personally.", "Der Makler stimmt einen Termin mit Ihnen ab und bestätigt die Besichtigung anschließend persönlich.", "Le courtier vous contactera pour convenir d’un moment, puis confirmera la visite personnellement.") : t("De makelaar heeft je bericht ontvangen en neemt persoonlijk contact met je op.", "The broker has received your message and will contact you personally.", "Der Makler hat Ihre Nachricht erhalten und meldet sich persönlich bei Ihnen.", "Le courtier a reçu votre message et vous contactera personnellement.")}</p>
       {receipt.reference && <p className="ym-receipt-ref">{t("Je referentie", "Your reference", "Ihre Referenz", "Votre référence")} <strong>{receipt.reference}</strong></p>}
-      <p className="ym-hint">{t("Binnen enkele minuten ontvang je een bevestiging per e-mail op", "Within a few minutes you will receive a confirmation email at", "In wenigen Minuten erhalten Sie eine Bestätigung per E-Mail an", "Vous recevrez dans quelques minutes une confirmation par e-mail à")} <strong>{receipt.email}</strong>. {t("Een account is niet nodig.", "No account is needed.", "Ein Konto ist nicht nötig.", "Aucun compte n’est nécessaire.")}</p>
+      <p className="ym-hint">{t("Je aanvraag is ontvangen. Een bevestiging per e-mail staat klaar voor verzending naar", "Your request has been received. A confirmation email is queued for", "Ihre Anfrage ist eingegangen. Eine Bestätigung per E-Mail wird versendet an", "Votre demande a été reçue. Une confirmation par e-mail est en attente d’envoi à")} <strong>{receipt.email}</strong>. {t("Een account is niet nodig.", "No account is needed.", "Ein Konto ist nicht nötig.", "Aucun compte n’est nécessaire.")}</p>
     </div> : <div className="seller-card">
       <div className="ym-tabs" role="group" aria-label={t("Kies je actie", "Choose your action", "Aktion wählen", "Choisissez votre action")}>{tabs.map(([type, label]) => <button type="button" className={intent === type ? "" : "seller-secondary"} aria-pressed={intent === type} key={type} disabled={busy} onClick={() => { setIntent(type); save(values, type); setError(""); }}>{label}</button>)}</div>
       <form onSubmit={submit}><fieldset disabled={busy}><legend>{intent === "offer" ? t("Breng een bod uit", "Make an offer", "Angebot abgeben", "Faire une offre") : intent === "viewing" ? t("Vraag een bezichtiging aan", "Request a viewing", "Besichtigung anfragen", "Demander une visite") : t("Stel je vraag", "Ask your question", "Stellen Sie Ihre Frage", "Posez votre question")}</legend><div className="seller-fields">{field("email", t("E-mailadres", "Email address", "E-Mail-Adresse", "Adresse e-mail"), "email", true, "email")}{field("name", intent === "offer" ? t("Naam (optioneel)", "Name (optional)", "Name (optional)", "Nom (facultatif)") : t("Naam", "Name", "Name", "Nom"), "text", intent !== "offer", "name")}{field("phone", t("Telefoon (optioneel, bijv. 06 1234 5678)", "Phone (optional, +31…)", "Telefon (optional, +49…)", "Téléphone (facultatif, +33…)"), "tel", false, "tel")}{intent === "offer" && field("amount", `${t("Bod in", "Offer in", "Angebot in", "Offre en")} ${currency}`, "number", true)}</div>

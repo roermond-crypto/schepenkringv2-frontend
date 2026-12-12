@@ -86,8 +86,8 @@ export function WorkspaceDrawer({ open, onClose, locale, adminBase, scopeQuery, 
       </header>
 
       <div className="ns-drawer-body">
-        <label className="ns-drawer-search"><Search size={18} aria-hidden="true" /><span className="workspace-visually-hidden">{t({ nl: "Zoek een onderdeel", en: "Search modules", de: "Bereich suchen" })}</span>
-          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t({ nl: "Zoek een onderdeel", en: "Search modules", de: "Bereich suchen" })} /></label>
+        <label className="ns-drawer-search"><Search size={18} aria-hidden="true" /><span className="workspace-visually-hidden">{t({ nl: "Zoek een onderdeel", en: "Search modules", de: "Bereich suchen", fr: "Rechercher un module" })}</span>
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t({ nl: "Zoek een onderdeel", en: "Search modules", de: "Bereich suchen", fr: "Rechercher un module" })} /></label>
         {query && <nav className="ns-drawer-group" aria-label={t({ nl: "Zoekresultaten", en: "Search results", de: "Suchergebnisse" })}>
           {results.length ? results.map(item => <Link key={item.key} href={item.href} onClick={onClose}><span><strong>{item.label}</strong>{item.description && <small>{item.description}</small>}</span><ChevronRight size={18} aria-hidden="true" /></Link>)
             : <p className="ns-drawer-note">{t({ nl: "Geen onderdelen gevonden.", en: "No matching sections.", de: "Keine passenden Bereiche." })}</p>}
@@ -96,7 +96,7 @@ export function WorkspaceDrawer({ open, onClose, locale, adminBase, scopeQuery, 
         <section className="ns-drawer-group" aria-labelledby="ns-drawer-display">
           <h3 id="ns-drawer-display">{t({ nl: "Weergave", en: "Display", de: "Darstellung" })}</h3>
           <button type="button" role="switch" aria-checked={dark} onClick={() => onTheme(!dark)}><Moon size={19} aria-hidden="true" /><span><strong>{t({ nl: "Donker thema", en: "Dark theme", de: "Dunkles Design" })}</strong></span><i className="ns-switch" aria-hidden="true" /></button>
-          <div className="ns-drawer-languages" role="group" aria-label={t({ nl: "Taal kiezen", en: "Choose language", de: "Sprache wählen" })}>
+          <div className="ns-drawer-languages" role="group" aria-label={t({ nl: "Taal kiezen", en: "Choose language", de: "Sprache wählen", fr: "Choisir la langue" })}>
             {locales.map(target => <Link key={target} href={`/${target}/dashboard${section}${suffix}`} hrefLang={target} lang={target} aria-current={target === locale ? "true" : undefined} onClick={onClose}>{localeNames[target]}{target === locale && <Check size={15} aria-hidden="true" />}</Link>)}
           </div>
         </section>

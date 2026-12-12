@@ -110,7 +110,7 @@ export default async function InteriorPage({ params }: PageProps) {
             <div className="pb-reveal">
               <Kicker>{t(common.guidance)}</Kicker>
               <h2 id="overview-title" className="pb-h2"><InlineText name="body.title" label="Sectiekop" fallback={binding.fields["body.title"]} /></h2>
-              <p className="pb-lead"><InlineText name="body.description" label="Sectietekst" fallback={binding.fields["body.description"]} /></p>
+              <InlineText rich className="pb-lead" name="body.description" label="Sectietekst" fallback={binding.fields["body.description"]} />
             </div>
             <ul className="pb-feature-list">
               {page.highlights.map(({ title, text }) => (
