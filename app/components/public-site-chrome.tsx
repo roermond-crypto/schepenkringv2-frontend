@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import { api, type Account, type PublicBootstrap } from "../api-client";
+import { api, hasSessionHint, type Account, type PublicBootstrap } from "../api-client";
 
 const PublicBrand = createContext<PublicBootstrap | undefined>(undefined);
 export const usePublicBrand = () => useContext(PublicBrand);
@@ -16,6 +16,8 @@ export function PublicSiteChrome({ header, footer, children, bootstrap }: { head
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision(value => value + 1), []);
   useEffect(() => {
+    // Anonymous visitors (no session hint) are not probed: a 401 from /me would show as a console error on every public page.
+    if (!hasSessionHint()) { setAccount(undefined); setLoading(false); return; }
     const controller = new AbortController();
     api<Account>("/me", {signal: controller.signal}).then(({data}) => {
       if (!controller.signal.aborted) setAccount(data);

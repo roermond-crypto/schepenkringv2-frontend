@@ -63,6 +63,15 @@ type Options = {
 
 const retries = new WeakMap<Options, number>();
 
+// Non-secret hint that a session may exist (the real session cookie is HttpOnly). Anonymous public pages only call
+// /me when it is set, so a visitor without a session produces no 401 in the browser console.
+const SESSION_HINT = "ns_session_hint";
+export const hasSessionHint = () => typeof document !== "undefined" && document.cookie.split("; ").some(part => part === `${SESSION_HINT}=1`);
+export function setSessionHint(on: boolean) {
+  if (typeof document === "undefined") return;
+  document.cookie = on ? `${SESSION_HINT}=1; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}` : `${SESSION_HINT}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
 export async function api<T>(path: string, options: Options = {}): Promise<Envelope<T>> {
   const method = options.method ?? "GET";
   if (method !== "GET") foundationReads.clear();
@@ -107,6 +116,10 @@ export async function api<T>(path: string, options: Options = {}): Promise<Envel
       retries.set(next, attempt + 1);
       return api<T>(path, next);
     }
+  }
+  if (method === "GET" && /^\/me(\?|$)/.test(path)) { if (response.ok) setSessionHint(true); else if (response.status === 401) setSessionHint(false); }
+  else if (method !== "GET" && path.startsWith("/auth/") && !path.startsWith("/auth/csrf")) {
+    if (path.startsWith("/auth/logout")) setSessionHint(false); else if (response.ok) setSessionHint(true);
   }
   if (response.status === 204) return { data: undefined as T };
   const result: Envelope<T> | null = response.headers.get("content-type")?.includes("json")

@@ -6,6 +6,8 @@ const config: NextConfig = {
     distDir: process.env.NAUTICSECURE_NEXT_DIST,
   } : {}),
   experimental: {
+    // Inline the CSS into the HTML so first paint does not wait for render-blocking stylesheet requests (Lighthouse mobile LCP).
+    inlineCss: true,
     // AI drafting and first-time brochure rendering can take longer than the 30 s proxy default.
     proxyTimeout: Number(process.env.NS_PROXY_TIMEOUT_MS ?? 180_000),
     ...(process.env.NAUTICSECURE_NEXT_DIST ? { turbopackFileSystemCacheForDev: false, ...((process.env.NAUTICSECURE_NEXT_DIST.startsWith(".next-foundation-") || [".next-analytics", ".next-cms-gaps", ".next-task05", ".next-task12", ".next-task14", ".next-seller-intake", ".next-forms", ".next-forms-sk"].includes(process.env.NAUTICSECURE_NEXT_DIST)) ? {cpus: 1} : {}) } : {}),
