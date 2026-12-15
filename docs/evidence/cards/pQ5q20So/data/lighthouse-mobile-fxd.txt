@@ -1,0 +1,4 @@
+Lighthouse default mobile (simulated slow 4G, 4x CPU), production build of the working tree (.next-fxd-sk, :4438), real NauticSecure backend :4422 behind the proxy, 2026-12-15, FX-D; 3 runs each; machine load average 7-10
+(perf, a11y, best-practices, seo, LCP ms, TBT ms, CLS)
+sk-home [(87, 97, 100, 100, 4003, 8, 0.0), (89, 97, 100, 100, 3750, 8, 0.0), (89, 97, 100, 100, 3752, 8, 0.0)] median perf 89
+sk-login [(92, 96, 100, 66, 3302, 7, 0.003), (92, 96, 100, 66, 3302, 8, 0.003), (92, 96, 100, 66, 3302, 8, 0.003)] median perf 92

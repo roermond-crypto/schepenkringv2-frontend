@@ -1,0 +1,57 @@
+| old/required path | status chain | final path |
+|---|---|---|
+| / | 307 > 200 | /nl |
+| /nl | 200 | /nl |
+| /aanbod-boten | 301 > 200 | /nl/yachts |
+| /verkochte-boten | 301 > 200 | /nl/verkochte-boten |
+| /boot-kopen | 301 > 200 | /nl/boot-kopen |
+| /boot-verkopen | 301 > 200 | /nl/boot-verkopen |
+| /boot-verkopen/schip-verkopen | 301 > 200 | /nl/boot-verkopen/schip-verkopen |
+| /gebruikte-boot-verkopen | 301 > 200 | /nl/gebruikte-boot-verkopen |
+| /zeiljacht-verkopen | 301 > 200 | /nl/zeiljacht-verkopen |
+| /motorboot-verkopen | 301 > 200 | /nl/motorboot-verkopen |
+| /actie | 301 > 200 | /nl/actie |
+| /gratis-ligplaats | 301 > 200 | /nl/gratis-ligplaats |
+| /contact | 301 > 200 | /nl/contact |
+| /contact/openingstijden | 301 > 200 | /nl/contact/openingstijden |
+| /services | 301 > 200 | /nl/services |
+| /services/jachtexperts | 301 > 200 | /nl/services/jachtexperts |
+| /services/jachthavens | 301 > 200 | /nl/services/jachthavens |
+| /services/jachttransport | 301 > 200 | /nl/services/jachttransport |
+| /taxatie | 301 > 200 | /nl/taxatie |
+| /services/taxatie | 301 > 200 | /nl/taxatie |
+| /services/vaarberichten | 301 > 200 | /nl/services/vaarberichten |
+| /services/hiswa-vereniging | 301 > 200 | /nl/services/hiswa-vereniging |
+| /vestigingen | 301 > 200 | /nl/vestigingen |
+| /vestigingen/vereniging-schepenkring | 301 > 200 | /nl/vestigingen/vereniging-schepenkring |
+| /vestigingen/jachtmakelaardij-lelystad | 301 > 200 | /nl/vestigingen/jachtmakelaardij-lelystad |
+| /vestigingen/jachtmakelaardij-gelderland | 301 > 200 | /nl/vestigingen/jachtmakelaardij-gelderland |
+| /vestigingen/jachtmakelaardij-dordrecht | 301 > 200 | /nl/vestigingen/jachtmakelaardij-dordrecht |
+| /vestigingen/jachtmakelaardij-limburg | 301 > 200 | /nl/vestigingen/jachtmakelaardij-limburg |
+| /vestigingen/jachtmakelaardij-zeeland | 301 > 200 | /nl/vestigingen/jachtmakelaardij-zeeland |
+| /vestigingen/jachtmakelaardij-randmeren | 301 > 200 | /nl/vestigingen/jachtmakelaardij-randmeren |
+| /jachtmakelaardij-heeg | 301 > 200 | /nl/vestigingen/jachtmakelaardij-heeg |
+| /nieuws | 301 > 200 | /nl/nieuws |
+| /blog | 301 > 200 | /nl/blog |
+| /nieuws/friesland | 301 > 200 | /nl/nieuws/friesland |
+| /nieuws/contract-bij-bootverkoop | 301 > 200 | /nl/nieuws/contract-bij-bootverkoop |
+| /nieuws/wanneer-loont-het-om-een-boot-te-restaureren | 301 > 200 | /nl/nieuws/wanneer-loont-het-om-een-boot-te-restaureren |
+| /privacy-cookies | 301 > 200 | /nl/privacy-cookies |
+| /cookie-policy-eu | 301 > 200 | /nl/cookie-policy-eu |
+| /thankyou_contact | 301 > 200 | /nl/thankyou_contact |
+| /thankyou_verkoop | 301 > 200 | /nl/thankyou_verkoop |
+| /thank_you_boatform | 301 > 200 | /nl/thank_you_boatform |
+| /categorie/zeiljachten | 301 > 200 | /nl/yachts?vessel_type[]=sailing_yacht |
+| /categorie/motorsailers | 301 > 200 | /nl/yachts?vessel_type[]=sailing_yacht |
+| /categorie/sloepen | 301 > 200 | /nl/yachts?vessel_type[]=sloop |
+| /categorie/woonboten-en-houseboats | 301 > 200 | /nl/yachts?vessel_type[]=other |
+| /categorie/klassieke-motorboten | 301 > 200 | /nl/yachts?vessel_type[]=motor_yacht |
+| /categorie/motorjachten-en-motorkruisers | 301 > 200 | /nl/yachts?vessel_type[]=motor_yacht |
+| /categorie/ex-beroepsschepen-motor | 301 > 200 | /nl/yachts?vessel_type[]=barge |
+| /categorie/platbodems-zeil | 301 > 200 | /nl/yachts?vessel_type[]=barge |
+| /categorie/speedboten-en-sportboten | 301 > 200 | /nl/yachts?vessel_type[]=rib |
+| /categorie/onbekend | 301 > 200 | /nl/yachts |
+| /category/nieuws | 301 > 200 | /nl/nieuws |
+| /category/blog | 301 > 200 | /nl/blog |
+| /aanbod-boten/some-old-boat-123 | 301 > 200 | /nl/yachts |
+| /nl/does-not-exist | 404 | /nl/does-not-exist |
