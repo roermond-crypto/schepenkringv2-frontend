@@ -159,3 +159,9 @@ npm-audit.json
 !marketplace-refresh.playwright.config.ts
 !marketplace-refresh-fixture.mjs
 !.env.example
+
+# Schepenkring public site: office routing, office inventory and historical advert redirects
+!sk-site.spec.ts
+!sk-site.playwright.config.ts
+!tsconfig.sk-site.json
+.next-sk-site/

@@ -235,3 +235,10 @@
 :is(#ns-scope, .admin-workspace) .tasks-toolbar .tasks-search svg { flex: none; }
 :is(#ns-scope, .admin-workspace) .task-row .ui-badge { justify-self: start; }
 :is(#ns-scope, .admin-workspace) .pl-panel-head h2::first-letter, :is(#ns-scope, .admin-workspace) .pl-agenda h3::first-letter { text-transform: uppercase; }
+:is(#ns-scope, .admin-workspace) .task-row[data-focus] { border-color: #d8a84a; box-shadow: 0 0 0 3px #d8a84a40; }
+:is(#ns-scope, .admin-workspace) .task-row[data-focus] .task-main small { white-space: pre-line; overflow: visible; }
+:is(#ns-scope, .admin-workspace) .pl-request-list .pl-request-who { font-weight: 600; }
+:is(#ns-scope, .admin-workspace) .pl-request-wish { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--ui-line); border-left: 3px solid var(--ui-teal-600); border-radius: 12px; background: var(--ui-surface-2, #f7f9fa); }
+:is(#ns-scope, .admin-workspace) .pl-request-wish h3 { margin: 0; font: 600 14px var(--ui-font); }
+:is(#ns-scope, .admin-workspace) .pl-request-wish p { margin: 0; font-size: 13.5px; }
+:is(#ns-scope, .admin-workspace) .pl-request-wish blockquote { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--ui-surface, #fff); font-size: 13.5px; white-space: pre-line; color: var(--ui-text-2); }

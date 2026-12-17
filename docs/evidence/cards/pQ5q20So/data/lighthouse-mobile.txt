@@ -1,0 +1,7 @@
+Lighthouse (default mobile emulation) against the production build on :4425, 2026-12-15, machine shared with 5 other agents (noisy)
+/nl run 1: performance=52, accessibility=97, best-practices=96, seo=100
+/nl run 2: performance=73, accessibility=97, best-practices=96, seo=100
+/nl run 3: performance=90, accessibility=97, best-practices=96, seo=92
+/nl/login run 1: performance=86, accessibility=96, best-practices=96, seo=66
+/nl/login run 2: performance=92, accessibility=96, best-practices=96, seo=66
+/nl/login run 3: performance=80, accessibility=96, best-practices=96, seo=66

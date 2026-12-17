@@ -10,12 +10,17 @@ import { MediaPicker } from "./cms-media-picker";
 import { SectionsEditor, SnapshotDetails } from "./cms-sections";
 import { CmsConflict } from "./cms-conflict";
 import { useCmsCopy } from "./cms-copy";
+import { RichTextEditor } from "./cms-rich-text";
 
 export type EditorProps = {
   row?: DocumentRow; binding?: Binding; initialSeo?: Seo; locale: CmsLocale; scope: Scope; context?: string; capabilities: string[];
   focus?: string; onPreview?: (snapshot?: Snapshot) => void; onChange: () => void; close: () => void;
   onCreated?: (id: string) => void;
   platformAdmin?: boolean; onGuardChange?: (guard: {dirty: boolean; busy: boolean}) => void;
+  /** "panel": the inline editor beside the live page (all of the page's fields at once, sections open, image upload). */
+  layout?: "page" | "panel";
+  /** The text fields this page shows (default: all CMS text fields). */
+  textKeys?: readonly string[];
 };
 const initialReason = "Redactionele wijziging";
 
@@ -36,7 +41,8 @@ export async function revisionPreview(id: string, revision: string): Promise<Sna
   return {...data, media};
 }
 
-export function CmsEditor({ row, binding, initialSeo, locale, scope, context, capabilities, focus, onPreview, onChange, close, platformAdmin, onGuardChange, onCreated }: EditorProps) {
+export function CmsEditor({ row, binding, initialSeo, locale, scope, context, capabilities, focus, onPreview, onChange, close, platformAdmin, onGuardChange, onCreated, layout = "page", textKeys }: EditorProps) {
+  const panel = layout === "panel";
   const c = useCmsCopy();
   const [record, setRecord] = useState<CmsDocument>();
   const [fields, setFields] = useState<Fields>(binding?.fields ?? {});
@@ -69,6 +75,7 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
   const hasMedia = can("media.view") && can("media.edit");
   const live = record?.publications.find(item => item.locale === locale);
   const title = fieldText(fields, "hero.title");
+  const showSections = !panel || Array.isArray(binding?.fields.sections) || Array.isArray(fields.sections);
 
   useEffect(() => {
     onGuardChange?.({dirty, busy});
@@ -89,8 +96,10 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
 
   useEffect(() => {
     if (!focus || !ready) return;
-    form.current?.querySelector<HTMLElement>(`[data-cms-field="${focus}"]`)?.focus();
-  }, [focus, ready]);
+    const field = form.current?.querySelector<HTMLElement>(`[data-cms-field="${focus}"]`);
+    if (panel) field?.scrollIntoView({block: "center"});
+    field?.focus({preventScroll: panel});
+  }, [focus, ready, panel]);
 
   useEffect(() => {
     if (!dirty && !busy) return;
@@ -117,7 +126,9 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
     if (inFlight.current || !editable || !ready || conflict || reason.trim().length < 3) return;
     const baseline = saved.current;
     const changes = Object.entries(fields)
-      .filter(([key,value]) => (!record && key === "hero.title") || JSON.stringify(value) !== JSON.stringify(baseline.fields[key]))
+      .filter(([key,value]) => (!record && key === "hero.title")
+        // A language's draft stores that language's complete text, so publishing it never depends on another language.
+        || (record?.draft?.fields[key] === undefined && typeof value === "string" && value.trim() !== "" && textFields.some(([name]) => name === key)) || JSON.stringify(value) !== JSON.stringify(baseline.fields[key]))
       .map(([field_key,value]) => ({field_key,value}));
     const changedSeo = Object.fromEntries(seoFields.flatMap(([key]) => seo[key] !== undefined && seo[key] !== baseline.seo[key] ? [[key, seo[key]]] : []));
     if (!changes.length && !Object.keys(changedSeo).length) { setDirty(false); return; }
@@ -220,19 +231,23 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
           <label>{c("Route")} <input placeholder="/voorbeeld" value={newPath} onChange={e => setPath(e.target.value)} /></label>
           <label>{c("Sleutel")} <input value={newKey} onChange={e => setKey(e.target.value)} /></label>
         </div>}
-        {(!focus || focus !== "hero.image") && <div className="cms-fields">
-          {textFields.map(([key, label, max]) => {
+        {panel && <h3 className="cms-group-title">{c("Tekst bovenaan de pagina")}</h3>}
+        {(panel || !focus || focus !== "hero.image") && <div className="cms-fields">
+          {textFields.filter(([key]) => !textKeys || textKeys.includes(key)).map(([key, label, max]) => {
             const value = fieldText(fields, key);
+            if (key === "body.description") return <RichTextEditor key={key} disabled={!ready || busy || !editable || conflict} fieldKey={key} label={c(label)} locale={locale} value={value} onChange={html => update(key, html)} />;
             return <label key={key}>{c(label)}{max > 2048
               ? <textarea data-cms-field={key} maxLength={max} value={value} onChange={e => update(key, e.target.value)} />
               : <input data-cms-field={key} maxLength={max} value={value} onChange={e => update(key, e.target.value)} />}</label>;
           })}
         </div>}
+        {panel && hasMedia && <h3 className="cms-group-title">{c("Hoofdfoto")}</h3>}
         {hasMedia && <div className="cms-actions">
           <button data-cms-field="hero.image" type="button" onClick={() => setPicker(picker === "hero.image" ? undefined : "hero.image")}>{c("Kies hoofdfoto")}</button>
           <span>{selectedImage ? c("Nieuwe variant geselecteerd") : fields["hero.image"] ? c("CMS-afbeelding geselecteerd") : c("Bestaande sitefoto")}</span>
         </div>}
-        {picker && <MediaPicker scope={scope} context={context} onPick={(asset, variant) => {
+        {picker && panel && <p className="cms-picker-for" ref={element => element?.scrollIntoView({block: "nearest"})}><strong>{picker === "hero.image" ? c("Hoofdfoto") : (Array.isArray(fields.sections) ? fields.sections : []).find(section => section.id === picker)?.title ?? c("Sectie")}</strong> · {c("Kies een afbeelding of upload een nieuwe")} <button type="button" onClick={() => setPicker(undefined)}>{c("Sluiten")}</button></p>}
+        {picker && <MediaPicker scope={scope} context={context} upload={panel ? reason : undefined} onPick={(asset, variant) => {
           if (picker === "hero.image") {
             const image = previewImage(asset, picker, variant.id);
             setSelectedImage(image); setFields(previous => ({...previous, "hero.image": asset.id, "hero.image_variant": variant.id})); setDirty(true);
@@ -241,9 +256,12 @@ export function CmsEditor({ row, binding, initialSeo, locale, scope, context, ca
           }
           setPicker(undefined);
         }} />}
-        {focus !== "hero.image" && <>
+        {(panel || focus !== "hero.image") && <>
+          {panel && showSections && <h3 className="cms-group-title" data-cms-field="sections" tabIndex={-1}>{c("Secties")}</h3>}
+          {panel && showSections && <SectionsEditor locale={locale} sections={Array.isArray(fields.sections) ? fields.sections : []} update={s => update("sections", s)} chooseImage={hasMedia ? setPicker : undefined} />}
+          {panel && <h3 className="cms-group-title">SEO</h3>}
           <div className="cms-fields">{seoFields.map(([key, label, max]) => <label key={key}>{c(label)}<input data-cms-field={"seo." + key} maxLength={max} value={seo[key] ?? initialSeo?.[key] ?? ""} onChange={e => {setSeo(previous => ({...previous, [key]: e.target.value})); setDirty(true);}}/></label>)}</div>
-          <details><summary>{c("Secties")}</summary><SectionsEditor sections={Array.isArray(fields.sections) ? fields.sections : []} update={s => update("sections", s)} chooseImage={hasMedia ? setPicker : undefined} /></details>
+          {!panel && <details open={focus === "sections"}><summary data-cms-field="sections">{c("Secties")}</summary><SectionsEditor locale={locale} sections={Array.isArray(fields.sections) ? fields.sections : []} update={s => update("sections", s)} chooseImage={hasMedia ? setPicker : undefined} /></details>}
         </>}
       </fieldset>
       <label>{c("Reden van wijziging")} <input value={reason} minLength={3} maxLength={500} disabled={busy} onChange={e => setReason(e.target.value)}/></label>

@@ -41,9 +41,10 @@ export function PublicHero({ label, title, accent, description, action, secondar
         {asset && snapshot && mediaPath(asset.url, preview)
           ? <CmsPicture image={asset} locale={snapshot.locale} fallbackAlt={imageAlt} priority privatePreview={preview} />
           : <Image src={image} alt={imageAlt} fill priority sizes="100vw" />}
-        {editable && <EditField name="hero.image" label="Hoofdfoto" />}
       </div>
       <div className="pb-hero-veil" aria-hidden="true" />
+      {/* Outside the media layer (z-index -2, under the veil) so the photo's edit button stays clickable. */}
+      {editable && <div className="pb-hero-media-edit"><EditField name="hero.image" label="Hoofdfoto" /></div>}
       <div className="pb-wrap pb-hero-inner">
         <p className="pb-kicker pb-kicker-light"><span className="pb-kicker-line" aria-hidden="true" />{label}</p>
         <h1 id="public-title" className="pb-display">

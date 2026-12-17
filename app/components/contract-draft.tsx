@@ -6,16 +6,25 @@ import { contractText, type ContractLocale, type ContractDraftContext } from "..
 import { ContractSourceForm } from "./contract-source-form";
 import { useApi, ApiState } from "./api-state";
 import { useSession } from "./session-workspace";
+import { ContractYachtDraft } from "./contract-yacht-draft";
 
-export function ContractDraft({locale, caseId, created, pageMode=false}: {locale: ContractLocale; caseId?: string; created: (id: string) => void; pageMode?: boolean}) {
+export function ContractDraft({locale, caseId, yachtId, created, pageMode=false}: {locale: ContractLocale; caseId?: string; yachtId?: string; created: (id: string) => void; pageMode?: boolean}) {
+  // Without a fixed case, staff choose between a buyer-case contract and a yacht-level agreement (mandate, marina agreement).
+  const [source, setSource] = useState<"case" | "yacht">(yachtId && !caseId ? "yacht" : "case");
   const [caseReference, setCaseReference] = useState(caseId ?? "");
   const [loaded, setLoaded] = useState(caseId ?? "");
   const state = useApi<ContractDraftContext>(loaded ? "/cases/" + encodeURIComponent(loaded) + "/contracts/context" : null);
-  const t = (en: string, nl: string, de: string) => contractText(locale, en, nl, de);
+  const t = (en: string, nl: string, de: string, fr?: string) => contractText(locale, en, nl, de, fr);
   const context = state.result?.data;
   const content=<>
+    {!caseId && !yachtId && <div className="contract-tabs" role="group" aria-label={t("Draft source", "Bron van het concept", "Quelle des Entwurfs", "Source du projet")}>
+      <button type="button" aria-pressed={source === "case"} onClick={() => setSource("case")}>{t("From a sales dossier", "Vanuit een verkoopdossier", "Aus einem Verkaufsdossier", "Depuis un dossier de vente")}</button>
+      <button type="button" aria-pressed={source === "yacht"} onClick={() => setSource("yacht")}>{t("For a yacht (mandate, marina agreement)", "Voor een jacht (bemiddelingsopdracht, jachthavenovereenkomst)", "Für eine Yacht (Maklerauftrag, Hafenvertrag)", "Pour un yacht (mandat, contrat de port)")}</button>
+    </div>}
+    {source === "yacht" && !caseId ? <ContractYachtDraft locale={locale} yachtId={yachtId} created={created} /> : <>
     {!caseId && <form className="workspace-actions" onSubmit={event => {event.preventDefault(); setLoaded(caseReference.trim());}}><label>{t("Case reference", "Dossier-ID", "Fallreferenz")}<input required pattern="[0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{26}" value={caseReference} onChange={e => setCaseReference(e.target.value)} /></label><button>{t("Load verified case", "Geverifieerd dossier laden", "Verifizierten Fall laden")}</button></form>}
     {loaded && <ApiState error={state.error} retry={state.reload}>{context && <ContractSourceForm key={context.case.id + ":" + context.case.version} context={context} locale={locale} created={created} reload={state.reload} />}</ApiState>}
+    </>}
   </>;
   return pageMode ? <section className="workspace-panel">{content}</section> : <details><summary>{t("Generate a contract draft", "Contractconcept genereren", "Vertragsentwurf erstellen")}</summary>{content}</details>;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import "leaflet/dist/leaflet.css";
 
 export type MapPoint = { slug: string; name: string; place: string; lat: number; lng: number; href: string };
 
@@ -17,8 +16,17 @@ export function SkMap({ points, active, onSelect, label, maxZoom = 9 }: { points
 
   useEffect(() => {
     let cancelled = false;
-    void import("leaflet").then(module => {
-      const L = ((module as unknown as { default?: typeof module }).default ?? module);
+    let cleanup = () => {};
+    // Leaflet and its tiles load only when the map is close to the viewport (it sits far below the fold on most pages).
+    const near = new Promise<void>(resolve => {
+      if (!box.current || typeof IntersectionObserver === "undefined") return resolve();
+      const watch = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { watch.disconnect(); resolve(); } }, { rootMargin: "600px 0px" });
+      watch.observe(box.current);
+      cleanup = () => watch.disconnect();
+    });
+    void near.then(() => cancelled ? undefined : import("./sk-leaflet")).then(module => {
+      if (!module) return;
+      const L = module.default;
       if (cancelled || !box.current || map.current) return;
       const instance = L.map(box.current, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
       L.tileLayer(tiles, { attribution, maxZoom: 18 }).addTo(instance);
@@ -35,7 +43,7 @@ export function SkMap({ points, active, onSelect, label, maxZoom = 9 }: { points
       instance.on("blur", () => instance.scrollWheelZoom.disable());
       map.current = instance;
     });
-    return () => { cancelled = true; map.current?.remove(); map.current = undefined; markers.current.clear(); };
+    return () => { cancelled = true; cleanup(); map.current?.remove(); map.current = undefined; markers.current.clear(); };
     // Points are static per render of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

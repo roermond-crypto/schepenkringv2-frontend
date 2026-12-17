@@ -13,11 +13,13 @@ import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
 import { Blockers, CursorButtons, Toast, useYachtAction, YachtActionState, type Blocker, type Locale } from "./yacht-actions";
 import { DossierAttributes } from "./yacht-attributes";
+import { YachtStepOne } from "./yacht-step-one";
 import { YachtAssignments } from "./yacht-assignments";
 import { DossierMedia, DossierRecords } from "./yacht-files";
 import { ListingWorkspace } from "./yacht-listings";
 import { YachtFeeds } from "./yacht-feeds";
 import { BrochureActivity } from "./brochure-activity";
+import { OfferFloor } from "./offer-floor";
 import { intlLocale, translator } from "../i18n";
 import { term } from "../i18n-terms";
 import { materialLabel, vesselTypeLabel } from "../yacht-specs";
@@ -230,12 +232,14 @@ export function Dossier({id, locale, editable, reviewer, publisher, onUpdated, i
       <nav className="workspace-actions ns-section-tabs ns-yacht-editor-tabs" aria-label={t({nl: "Dossieronderdelen", en: "Dossier sections", de: "Dossierbereiche", fr: "Sections du dossier"})}>
         {tabs.map(([key,label], index) => <button type="button" data-leave-form="true" aria-pressed={tab === key} key={key} onClick={() => changeTab(key)}><b aria-hidden="true">{index + 1}</b>{label}</button>)}
       </nav>
-      {["core", "additional"].includes(tab) && (editable ? <YachtCoreForm key={tab + ":" + item.version} section={tab === "core" ? "basic" : "additional"} item={item} locale={locale} onAutosaved={refreshCompleteness} onSaved={() => {setToast(t({nl: "Dossier opgeslagen.", en: "Dossier saved.", de: "Dossier gespeichert.", fr: "Dossier enregistré."})); reload();}} /> :
+      {tab === "core" && editable && <YachtStepOne key={"step1:" + item.version} locale={locale} item={item} listingStatus={listing?.status ?? null} onSaved={() => {setToast(t({nl: "Stap 1 opgeslagen.", en: "Step 1 saved.", de: "Schritt 1 gespeichert.", fr: "Étape 1 enregistrée."})); reload();}} />}
+      {(tab === "additional" || (tab === "core" && !editable)) && (editable ? <YachtCoreForm key={tab + ":" + item.version} section="additional" item={item} locale={locale} onAutosaved={refreshCompleteness} onSaved={() => {setToast(t({nl: "Dossier opgeslagen.", en: "Dossier saved.", de: "Dossier gespeichert.", fr: "Dossier enregistré."})); reload();}} /> :
         <dl className="ns-record-grid">{([[t({nl: "Merk en model", en: "Make and model", de: "Marke und Modell", fr: "Marque et modèle"}),[item.make,item.model].filter(Boolean).join(" ")],[t({nl: "Jachtnaam", en: "Yacht name", de: "Yachtname", fr: "Nom du yacht"}),item.name],[t({nl: "Type", en: "Type", de: "Typ", fr: "Type"}),vesselTypeLabel(item.vessel_type, locale)],...facts.map(([label, value]) => [label, value] as [string, ReactNode]),["HIN/CIN",item.hin_cin],[t({nl: "Registratienummer", en: "Registration number", de: "Registriernummer", fr: "Numéro d’immatriculation"}),item.registration_no]] as [string, ReactNode][]).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}</dl>)}
-      {tab === "specs" && <DossierAttributes locale={locale} path={path} editable={editable} onChanged={refreshCompleteness} />}
+      {tab === "specs" && <DossierAttributes locale={locale} path={path} editable={editable} onChanged={refreshCompleteness} vesselType={item.vessel_type} />}
       {tab === "media" && <><DossierMedia locale={locale} yacht={item} path={path} editable={editable} onChanged={reload} /><DossierRecords locale={locale} path={path} editable={editable} reviewer={reviewer} onChanged={reload} /></>}
       {tab === "core" && reviewer && <YachtAssignments path={path + "/assignments"} locale={locale} />}
       {["pricing", "descriptions", "languages", "feeds", "listings"].includes(tab) && <ListingWorkspace key={tab} section={tab === "feeds" ? "publication" : tab === "listings" ? undefined : tab as "pricing" | "descriptions" | "languages"} locale={locale} yachtId={item.id} editable={editable} reviewer={reviewer} publisher={publisher} scopeQuery={scopeQuery} />}
+      {tab === "pricing" && editable && listing && <OfferFloor listingId={listing.id} currency={listing.currency ?? "EUR"} locale={locale} />}
       {tab === "feeds" && editable && <YachtFeeds yachtId={item.id} locale={locale} editing={editable}/>}
       {tab === "brochure" && (listing ? <BrochureActivity listingId={listing.id} locale={locale} /> : <p className="ns-muted">{t({nl: "Er is nog geen advertentie; de brochure ontstaat automatisch bij publicatie.", en: "There is no listing yet; the brochure is created automatically on publication.", de: "Es gibt noch kein Inserat; die Broschüre entsteht automatisch bei Veröffentlichung.", fr: "Il n’y a pas encore d’annonce ; la brochure est créée automatiquement à la publication."})}</p>)}
       </section><aside className="ns-detail-aside">

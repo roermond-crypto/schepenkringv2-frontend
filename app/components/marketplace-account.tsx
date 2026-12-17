@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage, mutation } from "../api-client";
 import { trackAnalytics } from "../analytics-tracking";
 import { filtersQuery, marketplacePath, type Filters, type ListingCard } from "../marketplace";
 import { intlLocale, translator, type Locale } from "../i18n";
 import { ListingCards } from "./marketplace-cards";
 
-type SavedSearch = { id: string; name: string; filters: Filters; notify_enabled: boolean; last_notified_at: string | null; version: number };
+type SavedSearch = { id: string; name: string; filters: Filters; notify_enabled: boolean; last_notified_at: string | null; version: number; email_enabled?: boolean; email_locale?: string | null };
+const emailConsent = { nl: "E-mail mij bij nieuwe boten en prijsverlagingen die bij deze zoekopdracht passen. Ik kan dit altijd uitzetten, ook via de afmeldlink in elke e-mail.", en: "Email me about new boats and price drops matching this search. I can switch this off at any time, including via the unsubscribe link in every email.", de: "Senden Sie mir E-Mails zu neuen Booten und Preissenkungen, die zu dieser Suche passen. Ich kann das jederzeit abschalten, auch über den Abmeldelink in jeder E-Mail.", fr: "M’envoyer un e-mail pour les nouveaux bateaux et baisses de prix correspondant à cette recherche. Je peux désactiver cela à tout moment, y compris via le lien de désinscription de chaque e-mail." };
 type SearchAlert = {id: string; search_id: string; listing: ListingCard; created_at: string};
 type Saved = {favorites: ListingCard[]; searches: SavedSearch[]};
 const savedSearchHref = (filters: Filters, locale: Locale) => {
@@ -29,6 +30,12 @@ export function SaveMarketplace({ filters, listingId, locale = "nl" }: { filters
   const [favoriteState, setFavoriteState] = useState<boolean>();
   const [alerts, setAlerts] = useState<SearchAlert[]>();
   const [alertCursor, setAlertCursor] = useState<string | null>(null);
+  // E-mail alerts only where the brand offers them (bootstrap feature saved_search_email_alerts); in-app alerts everywhere.
+  const [emailAlerts, setEmailAlerts] = useState(false);
+  useEffect(() => {
+    if (listingId) return;
+    api<{ features?: string[] }>("/bootstrap").then(({ data }) => setEmailAlerts(!!data.features?.includes("saved_search_email_alerts"))).catch(() => setEmailAlerts(false));
+  }, [listingId]);
   async function run(action: () => Promise<void>) {
     setFailure(undefined); setNotice(""); setBusy(true);
     try { await action(); }
@@ -51,7 +58,8 @@ export function SaveMarketplace({ filters, listingId, locale = "nl" }: { filters
     const name = String(data.get("name") ?? "").trim();
     if (!name) return;
     void run(async () => {
-      await mutation("/saved-searches", "POST", {name, filters: filters ?? {}, notify_enabled: data.get("notify_enabled") === "on"});
+      const email = emailAlerts && data.get("email_enabled") === "on";
+      await mutation("/saved-searches", "POST", {name, filters: filters ?? {}, notify_enabled: data.get("notify_enabled") === "on", ...(emailAlerts ? { email_enabled: email, email_locale: locale } : {})});
       form.reset(); setNotice(t({ nl: "Zoekopdracht opgeslagen.", en: "Search saved.", de: "Suche gespeichert.", fr: "Recherche enregistrée." }));
       if (saved) await refresh();
     });
@@ -71,6 +79,7 @@ export function SaveMarketplace({ filters, listingId, locale = "nl" }: { filters
       <form className="yacht-market-saved" onSubmit={saveSearch}>
         <label>{t({ nl: "Naam zoekopdracht", en: "Search name", de: "Name der Suche", fr: "Nom de la recherche" })}<input name="name" required maxLength={100} /></label>
         <label className="yacht-market-check"><input name="notify_enabled" type="checkbox" />{t({ nl: "Meldingen bij nieuwe matches", en: "Notify me about new matches", de: "Bei neuen Treffern benachrichtigen", fr: "M’avertir des nouveaux résultats" })}</label>
+        {emailAlerts && <label className="yacht-market-check"><input name="email_enabled" type="checkbox" />{t(emailConsent)}</label>}
         <button className="button button-outline" disabled={busy}>{t({ nl: "Bewaar zoekopdracht", en: "Save search", de: "Suche speichern", fr: "Enregistrer la recherche" })}</button>
         <button className="button button-outline" disabled={busy} type="button" onClick={() => saved ? setSaved(undefined) : void run(refresh)} aria-expanded={!!saved}>
           {saved ? t({ nl: "Sluit bewaarde items", en: "Close saved items", de: "Gespeicherte Einträge schließen", fr: "Fermer les éléments enregistrés" }) : t({ nl: "Favorieten en zoekopdrachten", en: "Favourites and saved searches", de: "Favoriten und gespeicherte Suchen", fr: "Favoris et recherches enregistrées" })}
@@ -94,6 +103,14 @@ export function SaveMarketplace({ filters, listingId, locale = "nl" }: { filters
               await refresh(); setNotice(enabled ? t({ nl: "Meldingen ingeschakeld.", en: "Notifications enabled.", de: "Benachrichtigungen aktiviert.", fr: "Notifications activées." }) : t({ nl: "Meldingen uitgeschakeld.", en: "Notifications disabled.", de: "Benachrichtigungen deaktiviert.", fr: "Notifications désactivées." }));
             });
           }} />{t({ nl: "Meldingen voor", en: "Notifications for", de: "Benachrichtigungen für", fr: "Notifications pour" })} {search.name}</label>
+          {emailAlerts && <label className="yacht-market-check"><input type="checkbox" checked={!!search.email_enabled} disabled={busy} onChange={event => {
+            const enabled = event.currentTarget.checked;
+            void run(async () => {
+              try { await mutation("/saved-searches/" + encodeURIComponent(search.id), "PATCH", {email_enabled: enabled, email_locale: search.email_locale ?? locale}, search.version); }
+              catch (error) { if (error instanceof ApiError && error.status === 409) await refresh(); throw error; }
+              await refresh(); setNotice(enabled ? t({ nl: "E-mailmeldingen ingeschakeld. Ze worden verstuurd zodra uw e-mailadres is bevestigd.", en: "Email alerts enabled. They are sent once your email address is verified.", de: "E-Mail-Benachrichtigungen aktiviert. Sie werden versendet, sobald Ihre E-Mail-Adresse bestätigt ist.", fr: "Alertes e-mail activées. Elles sont envoyées dès que votre adresse e-mail est vérifiée." }) : t({ nl: "E-mailmeldingen uitgeschakeld.", en: "Email alerts disabled.", de: "E-Mail-Benachrichtigungen deaktiviert.", fr: "Alertes e-mail désactivées." }));
+            });
+          }} />{t({ nl: "E-mailmeldingen voor", en: "Email alerts for", de: "E-Mail-Benachrichtigungen für", fr: "Alertes e-mail pour" })} {search.name}</label>}
           <span>{search.last_notified_at ? t({ nl: "Laatste melding: ", en: "Last notification: ", de: "Letzte Benachrichtigung: ", fr: "Dernière notification : " }) + new Intl.DateTimeFormat(intlLocale[locale], {dateStyle:"medium", timeStyle:"short"}).format(new Date(search.last_notified_at)) : t({ nl: "Nog geen meldingen verstuurd.", en: "No notifications sent yet.", de: "Noch keine Benachrichtigungen gesendet.", fr: "Aucune notification envoyée pour l’instant." })}</span>
           <details><summary>{t({ nl: "Naam wijzigen", en: "Rename", de: "Umbenennen", fr: "Renommer" })}</summary><form className="yacht-market-saved" onSubmit={event => {
             event.preventDefault();

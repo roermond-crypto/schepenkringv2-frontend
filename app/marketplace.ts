@@ -14,13 +14,13 @@ export type PublicListing = Pick<ListingCard, "id" | "slug" | "title" | "status"
   /** Stable public reference (e.g. "NS123") and availability (for_sale / under_offer / sold) from the API. */
   reference?: string | null; availability?: "for_sale" | "under_offer" | "sold";
   /** Public sales contact: assigned broker and selling office (phone/e-mail only for an approved office). */
-  sales_contact?: { broker: { name: string } | null; office: { name: string; address: string | null; postcode: string | null; town: string | null; country: string | null; phone: string | null; email: string | null } | null } | null;
+  sales_contact?: { broker: { name: string } | null; office: { name: string; address: string | null; postcode: string | null; town: string | null; country: string | null; phone: string | null; email: string | null; slug?: string } | null } | null;
   /** Optional when the API starts issuing a stable public slug (brand-model-year-reference). */
   canonical_slug?: string | null;
   published_at?: string | null;
 };
 type Facet = { value: string; count: number };
-export type Facets = { vessel_type: Facet[]; make: Facet[]; location: Facet[]; price: {currency: string}[] };
+export type Facets = { vessel_type: Facet[]; make: Facet[]; location: Facet[]; price: {currency: string}[]; model?: Facet[]; hull_material?: Facet[]; status?: Facet[]; office?: (Facet & { id: string; name: string })[]; draft_cm?: { min: number | null; max: number | null } };
 export type Filters = Record<string, string | string[] | number | boolean>;
 export type SearchParams = Record<string, string | string[] | undefined>;
 /** Public catalogue and detail URLs per language; the detail segment is "jachten" in every language. */
@@ -36,6 +36,8 @@ export function approvedListingPath(canonical: string): string | null {
     return /^\/nl\/yachts\/[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*\/[0-9]{4}\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url.pathname) ? url.pathname : null;
   } catch { return null; }
 }
+/** The Dutch page's approved nested URL: the server's Dutch alternate (also for adverts written in another language), else its canonical. */
+export const dutchListingPath = (seo: { canonical_url: string; hreflang?: Labels }) => approvedListingPath(seo.hreflang?.nl || seo.canonical_url);
 export const labelFor = (labels: Labels | undefined, locale: string, fallback: string) => labels?.[locale] || labels?.en || labels?.nl || fallback;
 const listingStatuses: Record<string, Record<Locale, string>> = {
   published: { nl: "Te koop", en: "For sale", de: "Zu verkaufen", fr: "À vendre" },
@@ -45,6 +47,15 @@ const listingStatuses: Record<string, Record<Locale, string>> = {
   sold: { nl: "Verkocht", en: "Sold", de: "Verkauft", fr: "Vendu" },
   withdrawn: { nl: "Uit de verkoop", en: "Withdrawn", de: "Zurückgezogen", fr: "Retiré de la vente" },
 };
+const hullMaterials: Record<string, Record<Locale, string>> = {
+  grp: { nl: "Polyester (GVK)", en: "GRP / fibreglass", de: "GFK", fr: "Polyester (PRV)" },
+  steel: { nl: "Staal", en: "Steel", de: "Stahl", fr: "Acier" },
+  aluminium: { nl: "Aluminium", en: "Aluminium", de: "Aluminium", fr: "Aluminium" },
+  wood: { nl: "Hout", en: "Wood", de: "Holz", fr: "Bois" },
+  composite: { nl: "Composiet", en: "Composite", de: "Verbundwerkstoff", fr: "Composite" },
+  other: { nl: "Anders", en: "Other", de: "Sonstiges", fr: "Autre" },
+};
+export const materialName = (value: string, locale: Locale = "nl") => hullMaterials[value]?.[locale] ?? value;
 export const vesselName = (type: string, locale: Locale = "nl") => vesselTypeLabel(type, locale);
 export const listingStatus = (status: string, locale: Locale = "nl") => listingStatuses[status]?.[locale] ?? status;
 /** Badge tone for public availability. */
@@ -65,14 +76,14 @@ export function filtersQuery(filters: Filters) {
 
 export function listingFilters(input: SearchParams): Filters {
   const filters: Filters = {};
-  for (const key of ["q", "make", "location", "year_min", "year_max", "length_min_cm", "length_max_cm", "price_min", "price_max", "currency", "include_sold", "sort"]) {
+  for (const key of ["q", "make", "model", "location", "office", "hull_material", "status", "sold_only", "year_min", "year_max", "length_min_cm", "length_max_cm", "draft_min_cm", "draft_max_cm", "price_min", "price_max", "currency", "include_sold", "sort"]) {
     const value = input[key];
     if (typeof value === "string" && value.trim()) filters[key] = value.trim();
   }
   const types = input["vessel_type[]"];
   const selected = Array.isArray(types) ? types.filter(Boolean) : types ? [types] : [];
   if (selected.length) filters.vessel_type = selected;
-  for (const [urlKey, apiKey] of Object.entries({min_amount: "price_min", max_amount: "price_max", min_metres: "length_min_cm", max_metres: "length_max_cm"})) {
+  for (const [urlKey, apiKey] of Object.entries({min_amount: "price_min", max_amount: "price_max", min_metres: "length_min_cm", max_metres: "length_max_cm", min_draft: "draft_min_cm", max_draft: "draft_max_cm"})) {
     const value = input[urlKey];
     if (typeof value === "string" && value.trim()) {
       filters[apiKey] = /^\d+(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : value;

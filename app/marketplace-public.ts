@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { PublicListing } from "./marketplace";
 
-type Envelope<T> = {data: T; meta?: {next_cursor?: string | null; prev_cursor?: string | null}};
+type Envelope<T> = {data: T; meta?: {next_cursor?: string | null; prev_cursor?: string | null; total?: number; per_page?: number; last_page?: number}};
 type Read<T> = {status: number; payload?: Envelope<T>};
 
 export async function publicYachtData<T>(path: string): Promise<Read<T>> {

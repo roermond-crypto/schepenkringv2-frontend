@@ -1,6 +1,17 @@
 import type { Locale } from "./i18n";
-// Files stay in IndexedDB until the API confirms receipt, including across refreshes.
-export async function photoDraft(files?: File[]): Promise<File[]> {
+/** Queue for a Quick Start that has no intake yet; once the intake exists its files move to that intake's own queue. */
+export const newIntakePhotos = "new";
+
+function photoKey(scope: string) {
+  return "photos:" + (/^[0-9A-HJKMNP-TV-Z]{26}$/i.test(scope) ? scope.toUpperCase() : newIntakePhotos);
+}
+
+/**
+ * Files stay in IndexedDB until the API confirms receipt, including across refreshes and language routes.
+ * Every intake (and the one not yet created) has its own queue, so a second intake in the same browser
+ * never picks up another intake's pending photos. Passing `files` replaces that scope's queue.
+ */
+export async function photoDraft(scope: string, files?: File[]): Promise<File[]> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open("nauticsecure.quick-start", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("draft");
@@ -9,15 +20,34 @@ export async function photoDraft(files?: File[]): Promise<File[]> {
   });
   try {
     return await new Promise<File[]>((resolve, reject) => {
-      const tx = db.transaction("draft", files ? "readwrite" : "readonly");
-      const request = files ? tx.objectStore("draft").put(files, "photos") : tx.objectStore("draft").get("photos");
+      const tx = db.transaction("draft", "readwrite");
+      const store = tx.objectStore("draft");
+      const key = photoKey(scope);
       let result: File[] = [];
-      request.onsuccess = () => { result = files ?? request.result ?? []; };
+      // The former single per-origin queue ("photos") cannot be attributed to an intake safely: it is
+      // only offered to a new intake (never to an existing one) and then removed.
+      const legacy = store.get("photos");
+      legacy.onsuccess = () => {
+        const old: File[] = legacy.result ?? [];
+        if (old.length) store.delete("photos");
+        if (files) { if (files.length) store.put(files, key); else store.delete(key); result = files; return; }
+        const current = store.get(key);
+        current.onsuccess = () => {
+          result = current.result ?? (key === photoKey(newIntakePhotos) ? old : []);
+          if (!current.result && result.length) store.put(result, key);
+        };
+      };
       tx.oncomplete = () => resolve(result);
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
   } finally { db.close(); }
+}
+
+/** Hands the not-yet-created intake's queue over to the intake the server just created. */
+export async function movePhotoDraft(intakeId: string, files: File[]) {
+  await photoDraft(intakeId, files);
+  await photoDraft(newIntakePhotos, []);
 }
 
 export type Place = Record<string, string | number | boolean | null>;

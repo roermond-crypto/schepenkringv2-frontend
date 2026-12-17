@@ -56,15 +56,19 @@ function matches(rule: Rule, answer: (key: string) => Answer | undefined): boole
     typeof left === "string" && typeof right === "string" ? compare(left,right) : false;
 }
 
-export function DossierAttributes({path, locale, editable, onChanged}: {path: string; locale: Locale; editable: boolean; onChanged: () => void}) {
+/** Older published dossier schemas carry no sailing rule; hide those groups for motor vessel types there. */
+const SAILING_SECTIONS = ["rigging", "equipment_sails"];
+const MOTOR_TYPES = ["motor_yacht", "rib", "tender", "barge"];
+
+export function DossierAttributes({path, locale, editable, onChanged, vesselType}: {path: string; locale: Locale; editable: boolean; onChanged: () => void; vesselType?: string}) {
   const state = useApi<DossierSchema>(path + "/attributes");
   const data = state.result?.data;
   return <ApiState error={state.error} retry={state.reload}>{data && <AttributeEditor key={data.schema_version_id + ":" + data.yacht_version}
-    data={data} locale={locale} editable={editable} path={path + "/attributes"} reload={state.reload} onChanged={onChanged} />}</ApiState>;
+    data={data} locale={locale} editable={editable} path={path + "/attributes"} reload={state.reload} onChanged={onChanged} vesselType={vesselType} />}</ApiState>;
 }
 
-function AttributeEditor({data: initialData, locale, editable, path, reload, onChanged}: {
-  data: DossierSchema; locale: Locale; editable: boolean; path: string; reload: () => void; onChanged: () => void;
+function AttributeEditor({data: initialData, locale, editable, path, reload, onChanged, vesselType}: {
+  data: DossierSchema; locale: Locale; editable: boolean; path: string; reload: () => void; onChanged: () => void; vesselType?: string;
 }) {
   const nl = locale === "nl";
   const {activeRole, platformAdmin} = useSession();
@@ -151,6 +155,9 @@ function AttributeEditor({data: initialData, locale, editable, path, reload, onC
         {schema.sections.slice().sort((a,b) => a.sort_order-b.sort_order).map(section => {
           const fields = schema.fields.filter(field => field.section_key === section.key && field.visible_rule !== false).sort((a,b) => a.sort_order-b.sort_order);
           if (!fields.length) return null;
+          if (SAILING_SECTIONS.includes(section.key) && fields.every(field => field.visible_rule == null || field.visible_rule === true) && MOTOR_TYPES.includes(vesselType ?? "")) return null;
+          // Sailing-only groups (rigging, sails) disappear entirely when their rule hides every field for a motorboat category.
+          if (SAILING_SECTIONS.includes(section.key) && fields.every(field => !visible(field, null))) return null;
           const title = sectionLabel({section_key: section.key, label_i18n: section.label_i18n, fields: []}, locale as UiLocale);
           const rows: (string | null)[] = section.repeatable
             ? [...new Set([...data.values.filter(value => fields.some(field => field.key === value.field_key)).map(value => value.repeat_instance_key).filter((row): row is string => !!row), ...(added[section.key] ?? [])])]

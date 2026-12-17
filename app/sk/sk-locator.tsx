@@ -17,7 +17,7 @@ export function SkLocator({ items, labels }: { items: LocatorItem[]; labels: { m
         <div role="button" tabIndex={0} className={`sk-loc${active === item.slug ? " is-active" : ""}`} onMouseEnter={() => setActive(item.slug)} onFocus={() => setActive(item.slug)} onClick={() => setActive(item.slug)}
           onKeyDown={event => { if (event.key === "Enter") window.location.assign(item.href); }}>
           <span className="sk-loc-no">{String(index + 1).padStart(2, "0")}</span>
-          <span className="sk-loc-thumb">{item.image && <img src={item.image} alt="" loading="lazy" />}</span>
+          <span className="sk-loc-thumb">{item.image && <img src={item.image} alt="" loading="lazy" fetchPriority="low" decoding="async" />}</span>
           <span>
             <strong>{item.name}</strong>
             <small>{item.address}</small>

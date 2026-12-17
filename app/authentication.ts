@@ -9,6 +9,13 @@ export type MfaStatus = {
   return_to: string;
   session_mfa_enabled: boolean;
   passkeys_available: boolean;
+  passkey_count?: number;
+  /** Enrolment methods offered to an account without a factor, in the server's policy order (passkey first by default). */
+  enrollment_methods?: ("passkey" | "totp")[];
+  /** Second factors this account's roles accept (a passkey-only role lists just "passkey"). */
+  permitted_methods?: ("passkey" | "totp" | "recovery_code")[];
+  /** Staff session not started with the password: MFA cannot complete until the user signs in again with the password. */
+  password_sign_in_required?: boolean;
 };
 
 export function authLocale(path: string): Locale {

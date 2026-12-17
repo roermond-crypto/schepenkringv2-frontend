@@ -10,6 +10,10 @@ import { appointmentLabel, calendarHref, dayIn, localFormat, scheduleZone, shift
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
 import { useCalendarOnline } from "./calendar-connection";
+import { readOffline, removeOffline, writeOffline } from "../offline-store";
+
+/** Unsent viewing drafts stay on this device (per account and case, 14 days) until sent or discarded. */
+const draftTtl = 14 * 86400 * 1000;
 
 export function CaseAgenda({ caseId, locale }: { caseId: string; locale: ScheduleLocale }) {
   const [expanded, setExpanded] = useState(false);
@@ -51,8 +55,8 @@ export function UpcomingSchedule({ caseId, locale, viewingsOnly = false }: { cas
       : (t("No appointments in the next 31 days.", "Geen afspraken in de komende 31 dagen."))}</p>)}</ApiState>;
 }
 
-export function ViewingFlow({ locale, caseId, listingId, requestId, preferred }: {
-  locale: ScheduleLocale; caseId?: string; listingId?: string; requestId?: string; preferred?: string;
+export function ViewingFlow({ locale, caseId, listingId, requestId, preferred, onBooked }: {
+  locale: ScheduleLocale; caseId?: string; listingId?: string; requestId?: string; preferred?: string; onBooked?: () => void;
 }) {
   const [opened, setOpened] = useState<string>();
   const nl = locale === "nl";
@@ -80,7 +84,7 @@ export function ViewingFlow({ locale, caseId, listingId, requestId, preferred }:
   }
 
   if (active) return <ApiState error={state.error} retry={state.reload}>{item && (
-    item.status === "open" ? <CaseSlots key={item.id} item={item} locale={locale} refreshCase={state.reload} requestId={requestId} preferred={preferred} />
+    item.status === "open" ? <CaseSlots key={item.id} item={item} locale={locale} refreshCase={state.reload} requestId={requestId} preferred={preferred} onBooked={onBooked} />
       : <p>{t("This case is closed.", "Dit dossier is gesloten.")}</p>
   )}</ApiState>;
 
@@ -91,14 +95,25 @@ export function ViewingFlow({ locale, caseId, listingId, requestId, preferred }:
   </div>;
 }
 
-function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
-  item: AppointmentCase; locale: ScheduleLocale; refreshCase: () => void; requestId?: string; preferred?: string;
+function CaseSlots({ item, locale, refreshCase, requestId, preferred, onBooked }: {
+  item: AppointmentCase; locale: ScheduleLocale; refreshCase: () => void; requestId?: string; preferred?: string; onBooked?: () => void;
 }) {
   const { account, platformAdmin } = useSession();
   const nl = locale === "nl";
   const { language, t } = useCalendarCopy(locale);
   const online = useCalendarOnline();
-  const [queued, setQueued] = useState<{ preferred: string }>();
+  const draftName = "viewing-draft:" + account.id + ":" + item.id;
+  const [queued, setQueuedState] = useState<{ preferred: string }>();
+  useEffect(() => {
+    if (requestId) return;
+    const saved = readOffline<{ preferred: string }>(draftName, account.id);
+    if (saved && typeof saved.preferred === "string") setQueuedState({ preferred: saved.preferred });
+  }, [draftName, account.id, requestId]);
+  const setQueued = (draft?: { preferred: string }) => {
+    setQueuedState(draft);
+    if (draft) writeOffline(draftName, account.id, { preferred: draft.preferred }, draftTtl);
+  };
+  const discardDraft = () => { setQueuedState(undefined); removeOffline(draftName); };
   const [from, setFrom] = useState(() => preferred && Date.parse(preferred) > Date.now() ? dayIn(preferred) : "");
   const [chosen, setChosen] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -154,6 +169,9 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
       });
       if (book && response.data.id) setBooked({ id: response.data.id, status: response.data.status ?? "" });
       setSubmitted(true);
+      removeOffline(draftName);
+      // The request, its actions, the calendar and the counters reflect the booking straight away (no page reload).
+      if (book) onBooked?.();
     } catch (error) { setFailure(error); }
     finally { setBusy(false); }
   }
@@ -166,13 +184,13 @@ function CaseSlots({ item, locale, refreshCase, requestId, preferred }: {
   </Link> : t("Viewing requested. No appointment has been booked yet.", "Bezichtiging aangevraagd. Er is nog geen afspraak geboekt.")}</p>;
 
   return <form className="workspace-fields schedule-form" onSubmit={submit}>
-    {!online && <p role="status">{t("Offline. Requests are not submitted and do not reserve a time. Save a draft and review availability when online. Drafts are kept only in this screen.", "Offline. Aanvragen worden niet verzonden en reserveren geen tijd. Bewaar een concept en controleer de beschikbaarheid zodra je online bent. Concepten blijven alleen in dit scherm bewaard.")}</p>}
+    {!online && <p role="status">{t("Offline. Requests are not submitted and do not reserve a time. Save a draft and review availability when online. Drafts are kept on this device for 14 days until you send or discard them.", "Offline. Aanvragen worden niet verzonden en reserveren geen tijd. Bewaar een concept en controleer de beschikbaarheid zodra je online bent. Concepten blijven 14 dagen op dit apparaat bewaard totdat je ze verzendt of verwijdert.")}</p>}
     {queued && <section className="schedule-agenda" aria-label={t("Unsent requests", "Niet verzonden aanvragen")}>
       <h3>{t("Not submitted · viewing request", "Niet verzonden · bezichtigingsaanvraag")}</h3>
       <p>{queued.preferred ? localFormat(language, zone).format(new Date(queued.preferred)) : t("No preferred time", "Zonder voorkeurstijd")}</p>
       <p>{t("No appointment is booked. Review live availability, then explicitly submit.", "Er is geen afspraak geboekt. Online beschikbaarheid controleren en daarna expliciet verzenden.")}</p>
-      <button type="button" disabled={!online} onClick={() => { setChosen(queued.preferred); if (queued.preferred) setFrom(dayIn(queued.preferred, zone)); setQueued(undefined); state.reload(); }}>{t("Review availability", "Beschikbaarheid controleren")}</button>
-      <button type="button" onClick={() => setQueued(undefined)}>{t("Discard draft", "Concept verwijderen")}</button>
+      <button type="button" disabled={!online} onClick={() => { setChosen(queued.preferred); if (queued.preferred) setFrom(dayIn(queued.preferred, zone)); setQueuedState(undefined); state.reload(); }}>{t("Review availability", "Beschikbaarheid controleren")}</button>
+      <button type="button" onClick={discardDraft}>{t("Discard draft", "Concept verwijderen")}</button>
     </section>}
     {item.location_id && <>
       <label>{t("Search from", "Zoeken vanaf")} <input type="date" value={currentDay} min={dayIn(new Date(), zone)}

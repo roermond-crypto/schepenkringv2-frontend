@@ -14,7 +14,7 @@ export function AdminModule({ title, description, label, kind, children }: {
 }) {
   return <div className={kind ? "admin-page admin-module admin-module-marketing" : "admin-page admin-module"}>
     <header className="admin-module-heading">
-      <div>{label && <p>{label}</p>}<h1>{title}</h1><span>{description}</span></div>
+      <div>{label && <p>{label}</p>}<h1>{title}</h1>{description && <span>{description}</span>}</div>
     </header>
     {children}
   </div>;

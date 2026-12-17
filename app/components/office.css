@@ -54,3 +54,11 @@
 .admin-shell.ns-template .admin-workspace .release-review .admin-table th {
   color: var(--admin-text, #102440); background: var(--admin-surface, #f3f6fa);
 }
+
+/* Ask AI about this yacht / dossier (inside the AI Office) */
+.ai-ask { margin-block: 1rem; }
+.ai-ask .ai-narrative { white-space: pre-line; }
+.ai-ask-answer h3 { margin: 0 0 .5rem; }
+.ai-ask-answer h4 { margin: .75rem 0 .25rem; font-size: .9rem; }
+.ai-ask-sources { margin: 0; padding-left: 1.1rem; display: grid; gap: .25rem; font-size: .9rem; }
+.ai-ask textarea { width: 100%; }

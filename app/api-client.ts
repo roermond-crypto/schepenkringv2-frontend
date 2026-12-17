@@ -16,8 +16,18 @@ function uiLocale(): keyof Copy {
 const say = (copy: Copy) => copy[uiLocale()];
 const unavailable: Copy = { nl: "De server is tijdelijk niet bereikbaar. Probeer het zo opnieuw.", en: "The API is unavailable. Try again shortly.", de: "Der Server ist vorübergehend nicht erreichbar. Bitte versuchen Sie es gleich erneut.", fr: "Le serveur est momentanément indisponible. Réessayez dans un instant." };
 
-// Signal-owned reads keep independent cancellation; other foundation reads can share transport.
+// Concurrent /me and /bootstrap reads share one request; each caller keeps its own cancellation (see `abortable`).
 const foundationReads = new Map<string, Promise<Response>>();
+
+/** Lets one caller stop waiting for a shared request without cancelling it for the other callers. */
+function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+  return new Promise<T>((resolve, reject) => {
+    const stop = () => reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", stop, { once: true });
+    promise.then(value => { signal.removeEventListener("abort", stop); resolve(value); }, error => { signal.removeEventListener("abort", stop); reject(error); });
+  });
+}
 
 type Envelope<T> = {
   data: T;
@@ -53,6 +63,15 @@ type Options = {
 
 const retries = new WeakMap<Options, number>();
 
+// Non-secret hint that a session may exist (the real session cookie is HttpOnly). Anonymous public pages only call
+// /me when it is set, so a visitor without a session produces no 401 in the browser console.
+const SESSION_HINT = "ns_session_hint";
+export const hasSessionHint = () => typeof document !== "undefined" && document.cookie.split("; ").some(part => part === `${SESSION_HINT}=1`);
+export function setSessionHint(on: boolean) {
+  if (typeof document === "undefined") return;
+  document.cookie = on ? `${SESSION_HINT}=1; Path=/; Max-Age=2592000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}` : `${SESSION_HINT}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
+
 export async function api<T>(path: string, options: Options = {}): Promise<Envelope<T>> {
   const method = options.method ?? "GET";
   if (method !== "GET") foundationReads.clear();
@@ -75,7 +94,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<Envel
     signal: options.signal,
     body: options.body === undefined ? undefined : multipart ? options.body as FormData : JSON.stringify(options.body),
   };
-  const shared = method === "GET" && !options.signal && /^\/(me|bootstrap)(\?|$)/.test(path);
+  const shared = method === "GET" && /^\/(me|bootstrap)(\?|$)/.test(path);
   let pending = shared ? foundationReads.get(path) : undefined;
   if (!pending) {
     pending = fetch(`/api/v1${path}`, shared ? { ...init, signal: undefined } : init);
@@ -85,7 +104,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<Envel
       void pending.then(clear, clear);
     }
   }
-  const response = (await pending).clone();
+  const response = (await (shared && options.signal ? abortable(pending, options.signal) : pending)).clone();
   // Rate limited reads wait (Retry-After, capped) and try again up to twice before surfacing an error.
   const attempt = retries.get(options) ?? 0;
   if (response.status === 429 && method === "GET" && attempt < 2 && !options.signal?.aborted) {
@@ -97,6 +116,10 @@ export async function api<T>(path: string, options: Options = {}): Promise<Envel
       retries.set(next, attempt + 1);
       return api<T>(path, next);
     }
+  }
+  if (method === "GET" && /^\/me(\?|$)/.test(path)) { if (response.ok) setSessionHint(true); else if (response.status === 401) setSessionHint(false); }
+  else if (method !== "GET" && path.startsWith("/auth/") && !path.startsWith("/auth/csrf")) {
+    if (path.startsWith("/auth/logout")) setSessionHint(false); else if (response.ok) setSessionHint(true);
   }
   if (response.status === 204) return { data: undefined as T };
   const result: Envelope<T> | null = response.headers.get("content-type")?.includes("json")
@@ -121,9 +144,13 @@ export function mutation<T>(path: string, method: "POST" | "PATCH" | "PUT" | "DE
 
 export function errorMessage(error: unknown) {
   if (!(error instanceof ApiError)) return say({ nl: "De server kon niet worden bereikt. Controleer je verbinding en probeer het opnieuw.", en: "The API could not be reached. Check your connection and try again.", de: "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.", fr: "Le serveur est injoignable. Vérifiez votre connexion et réessayez." });
+  if (error.code === "GATE_BLOCKED") return say({ nl: "De verkoop kan pas worden afgerond als het koopcontract door alle partijen is getekend (bevestigd door DocuSign) en elke factuur van dit dossier is betaald.", en: "The sale can only be completed once the purchase contract is signed by all parties (confirmed by DocuSign) and every invoice of this dossier is paid.", de: "Der Verkauf kann erst abgeschlossen werden, wenn der Kaufvertrag von allen Parteien unterzeichnet (von DocuSign bestätigt) und jede Rechnung dieses Dossiers bezahlt ist.", fr: "La vente ne peut être finalisée qu’une fois le contrat signé par toutes les parties (confirmé par DocuSign) et chaque facture du dossier payée." });
   if (error.status === 409) return `${error.message} ${say({ nl: "Laad de nieuwste versie voordat je het opnieuw probeert.", en: "Reload the latest record before retrying.", de: "Laden Sie die neueste Version, bevor Sie es erneut versuchen.", fr: "Rechargez la dernière version avant de réessayer." })}`;
   if (error.status === 419) return say({ nl: "Je sessie is vernieuwd. Probeer de actie opnieuw.", en: "Your session token was refreshed. Try the action again.", de: "Ihre Sitzung wurde erneuert. Versuchen Sie die Aktion erneut.", fr: "Votre session a été renouvelée. Réessayez l’action." });
+  if (error.status === 422 && ["VALIDATION_FAILED", "FORM_VALIDATION_FAILED"].includes(error.code ?? "")) return say({ nl: "Controleer de gemarkeerde velden en probeer het opnieuw.", en: "Check the highlighted fields and try again.", de: "Prüfen Sie die markierten Felder und versuchen Sie es erneut.", fr: "Vérifiez les champs signalés et réessayez." });
   if (error.status === 429) return say({ nl: "Te veel verzoeken. Wacht even en probeer het opnieuw.", en: "Too many requests. Wait a moment and try again.", de: "Zu viele Anfragen. Warten Sie einen Moment und versuchen Sie es erneut.", fr: "Trop de requêtes. Patientez un instant et réessayez." });
+  if (error.status === 404 && /not found/i.test(error.message)) return say({ nl: "Dit item bestaat niet of is niet voor je beschikbaar.", en: "This item does not exist or is not available to you.", de: "Dieser Eintrag existiert nicht oder ist für Sie nicht verfügbar.", fr: "Cet élément n’existe pas ou n’est pas disponible pour vous." });
+  if (error.status === 403) return say({ nl: "Je hebt geen toegang tot deze actie of dit onderdeel met je huidige rol.", en: "Your current role does not have access to this action or section.", de: "Ihre aktuelle Rolle hat keinen Zugriff auf diese Aktion oder diesen Bereich.", fr: "Votre rôle actuel n’a pas accès à cette action ou à cette section." });
   return error.requestId ? `${error.message} ${say({ nl: "Referentie", en: "Request ID", de: "Referenz", fr: "Référence" })}: ${error.requestId}` : error.message;
 }
 

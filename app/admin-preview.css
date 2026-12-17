@@ -411,3 +411,50 @@
   .admin-header-popover:is([data-panel="modules"], [data-panel="language"]) > .admin-icon-button { width: 30px; height: 34px; }
   .admin-theme button { width: 24px; }
 }
+/* Bell: unread badge + notification list */
+.admin-header-popover[data-panel="notifications"] > .admin-icon-button { position: relative; }
+.ns-bell-badge { position: absolute; top: 3px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #d8442f; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--admin-panel); }
+.admin-header-popover[data-panel="notifications"] .admin-header-panel { width: min(320px, calc(100vw - 40px)); }
+.ns-notice-list { list-style: none; margin: 8px 0 6px; padding: 0; display: grid; gap: 2px; }
+.ns-notice-list a { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; color: inherit; text-decoration: none; }
+.ns-notice-list a:hover { background: color-mix(in srgb, var(--admin-accent) 8%, transparent); }
+.ns-notice-list strong { font-size: 13.5px; font-weight: 600; }
+.ns-notice-list small { color: var(--admin-muted); font-size: 12px; }
+.ns-notice-list li.is-unread a { background: color-mix(in srgb, var(--admin-accent) 7%, transparent); }
+.ns-notice-list li.is-unread strong::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #d8442f; vertical-align: 1px; }
+.ns-notice-subhead { display: block; margin-top: 10px; font-size: 12.5px; color: var(--admin-muted); }
+
+/* Operations & quality: readable status cards and incident list */
+.ops-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.ops-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 14px 34px; border: 1px solid var(--admin-line); border-radius: 10px; background: var(--admin-panel); color: var(--admin-text); text-align: left; text-decoration: none; font: inherit; }
+a.ops-card:hover, button.ops-card:hover { border-color: var(--admin-accent); cursor: pointer; }
+.ops-card small { color: var(--admin-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.ops-card strong { font-size: 22px; line-height: 1.2; }
+.ops-card p { margin: 0; color: var(--admin-muted); font-size: 13px; }
+.ops-dot { position: absolute; left: 14px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: #9aa9bb; }
+.ops-dot.is-ok, .ops-chip.is-ok { background: #1f9d55; }
+.ops-dot.is-warn, .ops-chip.is-warn { background: #d08a00; }
+.ops-dot.is-bad, .ops-chip.is-bad { background: #c53030; }
+.ops-dot.is-idle, .ops-chip.is-idle { background: #9aa9bb; }
+.ops-incidents { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ops-incident { padding: 14px 16px; border: 1px solid var(--admin-line); border-left: 4px solid #9aa9bb; border-radius: 10px; background: var(--admin-panel); }
+.ops-incident.is-ok { border-left-color: #1f9d55; }
+.ops-incident.is-warn { border-left-color: #d08a00; }
+.ops-incident.is-bad { border-left-color: #c53030; }
+.ops-incident.is-resolved { opacity: .8; border-left-color: #1f9d55; }
+.ops-incident header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.ops-incident header strong { font-size: 15px; }
+.ops-chip { flex: none; padding: 3px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 600; }
+.ops-incident dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 18px; margin: 0; }
+.ops-incident dt { color: var(--admin-muted); font-size: 12px; }
+.ops-incident dd { margin: 2px 0 0; }
+.ops-incident details { margin-top: 10px; font-size: 13px; }
+.ops-incident summary { color: var(--admin-muted); cursor: pointer; }
+.ops-incident code { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: var(--admin-surface); white-space: pre-wrap; word-break: break-all; }
+.ops-incident-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ops-incident-foot .office-toolbar { margin-top: 10px; }
+.ops-empty { padding: 18px; border: 1px dashed var(--admin-line); border-radius: 10px; color: var(--admin-muted); }
+.office-pairs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.office-pairs li span { color: var(--admin-muted); text-transform: capitalize; }
+.office-json-details summary { cursor: pointer; color: var(--admin-muted); }
+.ops-cards button.ops-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; height: auto; min-height: 0; white-space: normal; }

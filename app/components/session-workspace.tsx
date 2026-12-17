@@ -16,6 +16,7 @@ import { AdminNotificationList } from "./admin-inbox";
 import { LoadingRows, WorkspaceLoading } from "./workspace-loading";
 import { translator, type Locale } from "../i18n";
 import { LocaleProvider } from "./locale-context";
+import { clearOfflineStore } from "../offline-store";
 import { term } from "../i18n-terms";
 
 const Session = createContext<{ account: Account; platformAdmin: boolean; activeRole?: Role; refresh: () => void; revision: number; scopeQuery: string } | null>(null);
@@ -156,7 +157,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
     const updates = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("nauticsecure.session") : null;
     channel.current = updates;
     const onSessionUpdate = (event: MessageEvent) => {
-      if (event.data === "signed-out") lock();
+      if (event.data === "signed-out") { clearOfflineStore(); lock(); }
       setRequest((value) => value + 1);
     };
     updates?.addEventListener("message", onSessionUpdate);
@@ -207,6 +208,7 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       }
     }
     sessionRequest.current?.abort();
+    clearOfflineStore();
     channel.current?.postMessage("signed-out");
     last.current = undefined;
     setAccount(undefined);
@@ -265,17 +267,24 @@ export function SessionWorkspace({ children, locale = "en" }: { children: ReactN
       })}
     </Select></label>
   ) : null;
+  // No context in the address: use the one the server resolved (a staff member's only organisation or location).
+  const resolvedScope = new URLSearchParams();
+  if (!context && ["organization", "location"].includes(account.active_context.scope_type)) {
+    if (account.active_organization?.id) resolvedScope.set("organization_id", account.active_organization.id);
+    if (account.active_context.scope_type === "location" && account.active_location?.id) resolvedScope.set("location_id", account.active_location.id);
+  }
+  const scopeQuery = context || (resolvedScope.size ? "?" + resolvedScope.toString() : "");
   const content = switching || signingOut ? <LoadingRows /> : <Fragment key={activeRole ? roleId(activeRole) : "no-role"}>{children}</Fragment>;
 
   return (
     <LocaleProvider locale={locale}>
-    <Session.Provider value={{ account, activeRole, platformAdmin, revision, scopeQuery: context, refresh: () => {
+    <Session.Provider value={{ account, activeRole, platformAdmin, revision, scopeQuery, refresh: () => {
       refreshData.current = true; setRequest((value) => value + 1);
       channel.current?.postMessage("refresh");
     } }}>
       {<div onClickCapture={event => { if (calendarOffline && (event.target as HTMLElement).closest("a")) { event.preventDefault(); event.stopPropagation(); } }}><AdminShell locale={locale} signingOut={signingOut} onSignOut={signOut}
-        portalNavigation={<PortalNavigation account={account} role={activeRole} locale={locale} scopeQuery={context} />}
-        scopeQuery={context + (activeRole ? (context ? "&" : "?") + "portal_role=" + encodeURIComponent(roleId(activeRole)) : "")}
+        portalNavigation={<PortalNavigation account={account} role={activeRole} locale={locale} scopeQuery={scopeQuery} />}
+        scopeQuery={scopeQuery + (activeRole ? (scopeQuery ? "&" : "?") + "portal_role=" + encodeURIComponent(roleId(activeRole)) : "")}
         logo={logo} capabilities={account.capabilities} accountName={account.display_name} accountEmail={account.email} notifications={can("conversations.read") ? <AdminNotificationList locale={locale} /> : null}>
         {roleSwitcher && (!pathname.startsWith("/admin/") || cmsWorkspace) && <div className="workspace-actions">{roleSwitcher}</div>}
         {error && <p role="alert">{error}</p>}

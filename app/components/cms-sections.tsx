@@ -1,9 +1,11 @@
 "use client";
 
 import { Select } from "./ui-select";
-import Link from "next/link";
-import { fieldText, internalHref, type Section, type Snapshot } from "../cms";
+import { fieldText, type CmsLocale, type Section, type Snapshot } from "../cms";
 import { CmsPicture } from "./cms-image";
+import { RichView } from "./cms-rich-view";
+import { PublishedSections } from "./cms-published-sections";
+import { RichTextEditor } from "./cms-rich-text";
 import { contractText, type ContractBlock, type ContractLocale, type ContractVariable } from "../contracts";
 
 export function StructuredDocumentEditor({blocks, update, locale, tokens, signerRoles = ["buyer", "seller", "broker", "marina", "witness"]}: {blocks: ContractBlock[]; update: (blocks: ContractBlock[]) => void; locale: ContractLocale; tokens: ContractVariable[]; signerRoles?: string[]}) {
@@ -25,27 +27,11 @@ export function StructuredDocumentEditor({blocks, update, locale, tokens, signer
 
 const types = ["text", "image_text", "steps", "cta"] as const;
 
-export function PublishedSections({ snapshot, privatePreview = false }: {snapshot?: Snapshot; privatePreview?: boolean}) {
-  const sections = snapshot?.fields.sections;
-  if (!snapshot || !Array.isArray(sections) || !sections.length) return null;
-  return <div className="reference-width cms-sections">
-    {sections.map(section => {
-      const image = snapshot.media?.find(i => i.field_key === `sections.${section.id}.image`);
-      const href = section.cta && internalHref(section.cta.href, "");
-      return <section key={section.id} className={image ? "reference-split" : undefined}>
-        {image && <figure className="cms-section-image"><CmsPicture image={image} locale={snapshot.locale} privatePreview={privatePreview} /></figure>}
-        <div><h2>{section.title}</h2>
-          {section.body && <p>{section.body}</p>}
-          {section.type === "steps" && <ol>{section.items?.map((step, i) => <li key={i}><h3>{step.title}</h3><p>{step.body}</p></li>)}</ol>}
-          {href && <Link className="button button-dark" href={href}>{section.cta?.label}</Link>}
-        </div>
-      </section>;
-    })}
-  </div>;
-}
+// Published (visitor) rendering lives in its own module so public pages don't bundle the editors in this file.
+export { PublishedSections };
 
-export function SectionsEditor({ sections, update, chooseImage, textOnly = false }: {
-  sections: Section[]; update: (sections: Section[]) => void; chooseImage?: (id: string) => void; textOnly?: boolean;
+export function SectionsEditor({ sections, update, chooseImage, textOnly = false, locale = "nl" }: {
+  locale?: CmsLocale; sections: Section[]; update: (sections: Section[]) => void; chooseImage?: (id: string) => void; textOnly?: boolean;
 }) {
   const edit = (index: number, patch: Partial<Section>) => update(sections.map((s, i) => i === index ? {...s, ...patch} : s));
   function move(index: number, offset: number) {
@@ -57,21 +43,26 @@ export function SectionsEditor({ sections, update, chooseImage, textOnly = false
       <div className="cms-fields">
         <label>Type <Select value={s.type} onChange={e => {
           const type = e.target.value as Section["type"];
-          update(sections.map((item, j) => j === i ? {id: s.id, title: s.title, body: s.body, type,
+          update(sections.map((item, j) => j === i ? {id: s.id, title: s.title, body: s.body, type, ...(s.hide_title ? {hide_title: true} : {}),
             ...(type === "steps" ? {items: []} : type === "cta" ? {cta: {label: "", href: "/"}} : {})} : item));
         }}>{types.filter(type => !textOnly || type !== "image_text").map(type => <option key={type}>{type}</option>)}</Select></label>
-        <label>Sectiekop <input value={s.title} maxLength={500} onChange={e => edit(i, {title: e.target.value})} /></label>
+        <label>{s.id.endsWith("-nohead") ? "Sectienaam (alleen in het CMS, kop niet zichtbaar)" : "Sectiekop"} <input data-cms-field={"sections." + s.id + ".title"} value={s.title} maxLength={500} onChange={e => edit(i, {title: e.target.value})} /></label>
+        <label className="cms-check"><input type="checkbox" checked={Boolean(s.hide_title) || s.id.endsWith("-nohead")} disabled={s.id.endsWith("-nohead")} onChange={e => edit(i, {hide_title: e.target.checked || undefined})} /> Kop niet tonen op de pagina</label>
       </div>
-      <label>Tekst <textarea value={s.body ?? ""} maxLength={10000} onChange={e => edit(i, {body: e.target.value})} /></label>
-      {s.type === "image_text" && <p>{s.image_id ? "Afbeelding geselecteerd" : "Afbeelding vereist"} {chooseImage && <button type="button" onClick={() => chooseImage(s.id)}>Kies afbeelding</button>}</p>}
-      {s.type === "cta" && <div className="cms-fields">
+      {textOnly ? <label>Tekst <textarea value={s.body ?? ""} maxLength={10000} onChange={e => edit(i, {body: e.target.value})} /></label> : <RichTextEditor key={s.id} fieldKey={"sections." + s.id + ".body"} label="Tekst" locale={locale} value={s.body ?? ""} onChange={body => edit(i, {body})} />}
+      {(s.type === "image_text" || (chooseImage && !textOnly)) && <p className="cms-actions">{s.image_id ? "Afbeelding geselecteerd" : s.type === "image_text" ? "Afbeelding vereist" : "Geen CMS-afbeelding (de pagina toont haar eigen foto, als ze die heeft)"} {chooseImage && <button type="button" onClick={() => chooseImage(s.id)}>Kies afbeelding</button>}
+        {s.image_id && s.type !== "image_text" && <button type="button" onClick={() => update(sections.map((item, j) => { if (j !== i) return item; const rest = {...item}; delete rest.image_id; delete rest.variant_id; return rest; }))}>Afbeelding verwijderen</button>}</p>}
+      {(s.type === "cta" || s.cta) && <div className="cms-fields">
         <label>Knoptekst <input maxLength={160} value={s.cta?.label ?? ""} onChange={e => edit(i, {cta: {label: e.target.value, href: s.cta?.href ?? "/"}})} /></label>
-        <label>Interne link <input value={s.cta?.href ?? ""} onChange={e => edit(i, {cta: {label: s.cta?.label ?? "", href: e.target.value}})} /></label>
+        <label>Interne link <input value={s.cta?.href ?? ""} placeholder="/nl/contact" onChange={e => edit(i, {cta: {label: s.cta?.label ?? "", href: e.target.value}})} /></label>
+        {s.type !== "cta" && <button type="button" onClick={() => update(sections.map((item, j) => { if (j !== i) return item; const rest = {...item}; delete rest.cta; return rest; }))}>Knop verwijderen</button>}
       </div>}
+      {s.type !== "cta" && !s.cta && !textOnly && <p><button type="button" onClick={() => edit(i, {cta: {label: "", href: "/"}})}>Knop toevoegen</button></p>}
       {s.type === "steps" && <div className="cms-stack">
         {s.items?.map((step, j) => <div className="cms-fields" key={j}>
           <label>Stap {j + 1} <input value={step.title} maxLength={500} onChange={e => edit(i, {items: s.items?.map((item, k) => k === j ? {...item, title: e.target.value} : item)})} /></label>
-          <label>Uitleg <textarea value={step.body} maxLength={10000} onChange={e => edit(i, {items: s.items?.map((item, k) => k === j ? {...item, body: e.target.value} : item)})} /></label>
+          {textOnly ? <label>Uitleg <textarea value={step.body ?? ""} maxLength={10000} onChange={e => edit(i, {items: s.items?.map((item, k) => k === j ? {...item, body: e.target.value} : item)})} /></label>
+            : <RichTextEditor key={s.id + "-" + j} fieldKey={"sections." + s.id + ".items." + j + ".body"} label="Uitleg" locale={locale} value={step.body ?? ""} onChange={body => edit(i, {items: s.items?.map((item, k) => k === j ? {...item, body} : item)})} />}
           <button type="button" onClick={() => edit(i, {items: s.items?.filter((_, k) => k !== j)})}>Stap verwijderen</button>
         </div>)}
         <button type="button" disabled={(s.items?.length ?? 0) >= 10} onClick={() => edit(i, {items: [...s.items ?? [], {title:"", body:""}]})}>Stap toevoegen</button>
@@ -93,7 +84,7 @@ export function SnapshotDetails({ snapshot }: {snapshot: Snapshot}) {
     {snapshot.media?.filter(i => i.field_key === "hero.image").map(image => <CmsPicture key={image.field_key} image={image} locale={snapshot.locale} privatePreview />)}
     <p>{fieldText(snapshot.fields, "cta.label")} · {fieldText(snapshot.fields, "cta.href")}</p>
     <h4>{fieldText(snapshot.fields, "body.title")}</h4>
-    <p>{fieldText(snapshot.fields, "body.description")}</p>
+    <RichView value={fieldText(snapshot.fields, "body.description")} />
     <PublishedSections snapshot={snapshot} privatePreview />
   </>;
 }

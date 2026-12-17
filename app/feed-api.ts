@@ -3,8 +3,13 @@ import { mutation } from "./api-client";
 export type FeedSelection = {
   connection_id: string; partner: string; format: string; schema_version: string; status: string;
   connection_version: number; enabled: boolean; category: string | null; sale_class: string | null;
-  selection_version: number | null; allowed_categories?: string[];
+  selection_version: number | null; allowed_categories?: string[]; allowed_sale_classes?: string[];
+  /** "partner": the marketplace's own configured list; "nautix_standard": the generic NautiX codelist (no partner list configured). */
+  category_source?: "partner" | "nautix_standard" | null;
+  account_name?: string; account_ref?: string; selection_saved_at?: string | null; publication?: FeedPublication;
 };
+/** Per-listing publication ladder from stored evidence: GENERATED → VALIDATED → DELIVERED → PARTNER_ACCEPTED. */
+export type FeedPublication = {stage: "GENERATED" | "VALIDATED" | "DELIVERED" | "PARTNER_ACCEPTED" | null; last_build_at: string | null; generated: boolean; validated: boolean | null; blockers: string[]; delivered_at: string | null; partner_accepted_at: string | null; external_verification?: "verified" | "stale" | "unverified"; open_errors: {code: string; source_field: string | null}[]};
 export type FeedConnection = {
   id: string; organization_id: string; partner: string; account_ref: string; account_name: string;
   format: string; schema_version: string; status: string; version: number; active_snapshot_id: string | null;
@@ -15,12 +20,18 @@ export type ProviderEvidence = {id: string; listing_id: string; build_id: string
 export const feedPath = (id: string) => "/feed-connections/" + encodeURIComponent(id);
 export const selectionPath = (id: string) => "/listings/" + encodeURIComponent(id) + "/feed-selections";
 export function canEnableFeed(row: FeedSelection, listingStatus: string) {
-  return ["configured", "enabled"].includes(row.status) && ["published", "reserved"].includes(listingStatus) && !!row.category && !!row.sale_class;
+  // The connection may still be disabled: the selection is saved, and export stays blocked server-side until the destination is approved.
+  return ["published", "reserved"].includes(listingStatus) && !!row.category && !!row.sale_class;
 }
 export function saveFeedSelection(listingId: string, row: FeedSelection, enabled: boolean, category: string, saleClass = row.sale_class) {
   return mutation(selectionPath(listingId) + "/" + encodeURIComponent(row.connection_id), "PUT", {
     enabled, category, sale_class: saleClass, connection_version: row.connection_version,
   });
+}
+export type FeedListingRetry = {connection_id: string; listing_id: string; valid: boolean; errors: {code: string; source_field: string | null}[]; queued: boolean; publication: FeedPublication};
+/** Broker-scoped: rechecks only this listing for one destination; never rebuilds or exports the company feed. */
+export function retryListingFeed(listingId: string, connectionId: string) {
+  return mutation<FeedListingRetry>(selectionPath(listingId) + "/" + encodeURIComponent(connectionId) + "/retry", "POST", {});
 }
 export function reviewFeedError(connectionId: string, error: FeedError, status: string, reason: string, verificationBuild?: string) {
   return mutation(feedPath(connectionId) + "/errors/" + encodeURIComponent(error.id), "PATCH", {

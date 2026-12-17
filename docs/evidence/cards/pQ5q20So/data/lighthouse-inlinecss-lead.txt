@@ -1,0 +1,3 @@
+Lighthouse 12 default mobile (simulated slow 4G, 4x CPU), lead re-measure 2026-12-15 after enabling Next `experimental.inlineCss` (no render-blocking stylesheet requests), production builds, load avg ~4. Tuples = (performance, LCP ms, TBT ms).
+sk-home-mobile /nl: [(97, 2613, 8), (100, 1730, 9), (100, 1730, 10)] median 100
+sk-login-mobile /nl/login: [(99, 2192, 17), (99, 2194, 8), (99, 2194, 8)] median 99

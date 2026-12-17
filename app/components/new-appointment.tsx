@@ -14,17 +14,7 @@ import { AddressMarinaPicker } from "./address-marina-picker";
 type Service = { code: string; label_i18n: Record<string, string>; requires_yacht: boolean };
 type Yacht = { id: string; make: string; model: string };
 
-export function NewAppointment({ locale, location, locations, booked }: {
-  locale: ScheduleLocale; location?: string | null; locations?: { id: string; name: string }[]; booked: (id: string) => void;
-}) {
-  const nl = locale === "nl";
-  const [expanded, setExpanded] = useState(false);
-  return <section className="schedule-agenda">
-    <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{translate(locale, { nl: "Nieuwe afspraak", en: "New appointment", de: "Neuer Termin", fr: "Nouveau rendez-vous" })}</button>
-    {expanded && <BookingForm locale={locale} location={location} locations={locations} booked={(id) => { setExpanded(false); booked(id); }} />}
-  </section>;
-}
-
+/** Booking form with marina search and manual marina suggestions; mounted on /dashboard/planning/appointments/new. */
 export function BookingForm({ locale, location, locations, booked }: {
   locale: ScheduleLocale; location?: string | null; locations?: { id: string; name: string }[]; booked: (id: string) => void;
 }) {

@@ -15,6 +15,8 @@ const terms = {
     negotiating: { nl: "In onderhandeling", en: "Negotiating", de: "In Verhandlung", fr: "En négociation" },
     agreed: { nl: "Akkoord", en: "Agreed", de: "Einig", fr: "Accord conclu" },
     contract_pending: { nl: "Contract in behandeling", en: "Contract pending", de: "Vertrag ausstehend", fr: "Contrat en cours" },
+    // Not a server stage: contract_pending with a provider-verified signed purchase contract (see CaseDetail).
+    contract_signed: { nl: "Contract getekend", en: "Contract signed", de: "Vertrag unterzeichnet", fr: "Contrat signé" },
     completed: { nl: "Afgerond", en: "Completed", de: "Abgeschlossen", fr: "Finalisé" },
     closed_lost: { nl: "Niet doorgegaan", en: "Closed – lost", de: "Nicht zustande gekommen", fr: "Non abouti" },
   },
@@ -79,7 +81,7 @@ const terms = {
     pending: { nl: "In afwachting", en: "Pending", de: "Ausstehend" },
   },
   documentType: {
-    ownership_proof: { nl: "Eigendomsbewijs", en: "Proof of ownership", de: "Eigentumsnachweis" },
+    ownership_proof: { nl: "Eigendomsbewijs", en: "Proof of ownership", de: "Eigentumsnachweis", fr: "Justificatif de propriété" },
     registration: { nl: "Registratiebewijs", en: "Registration", de: "Registrierung" },
     ce_certificate: { nl: "CE-certificaat", en: "CE certificate", de: "CE-Zertifikat" },
     survey: { nl: "Keuringsrapport", en: "Survey report", de: "Gutachten" },
@@ -99,6 +101,8 @@ const terms = {
   },
   /** Generic record statuses shown in status badges across modules. */
   status: {
+    PASS: { nl: "Geslaagd", en: "Passed", de: "Bestanden", fr: "Réussi" }, FAIL: { nl: "Mislukt", en: "Failed", de: "Fehlgeschlagen", fr: "Échoué" },
+    NOT_RUN: { nl: "Niet uitgevoerd", en: "Not run", de: "Nicht ausgeführt", fr: "Non exécuté" }, BLOCKED: { nl: "Geblokkeerd", en: "Blocked", de: "Blockiert", fr: "Bloqué" },
     pending: { nl: "In afwachting", en: "Pending", de: "Ausstehend" },
     pending_approval: { nl: "Wacht op goedkeuring", en: "Awaiting approval", de: "Wartet auf Freigabe", fr: "En attente d’approbation" },
     awaiting_approval: { nl: "Wacht op goedkeuring", en: "Awaiting approval", de: "Wartet auf Freigabe" },
@@ -126,7 +130,8 @@ const terms = {
     overdue: { nl: "Te laat", en: "Overdue", de: "Überfällig" },
     credited: { nl: "Gecrediteerd", en: "Credited", de: "Gutgeschrieben" },
     void: { nl: "Vervallen", en: "Void", de: "Storniert" },
-    refunded: { nl: "Terugbetaald", en: "Refunded", de: "Erstattet" },
+    refunded: { nl: "Terugbetaald", en: "Refunded", de: "Erstattet", fr: "Remboursé" },
+    converted: { nl: "Omgezet in afspraak", en: "Converted into an appointment", de: "In Termin umgewandelt", fr: "Convertie en rendez-vous" },
     failed: { nl: "Mislukt", en: "Failed", de: "Fehlgeschlagen" },
     processing: { nl: "In verwerking", en: "Processing", de: "In Bearbeitung" },
     succeeded: { nl: "Gelukt", en: "Succeeded", de: "Erfolgreich" },

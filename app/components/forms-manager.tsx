@@ -51,7 +51,7 @@ export function FormsManager() {
   const detail = useApi<Definition>(selected ? "/forms/" + selected : null);
   const selectedForm = detail.result?.data;
 
-  if (creating || selected) return <ResourcePage title={creating ? t("Formulier maken", "Create form", "Formular erstellen") : selectedForm?.name ?? t("Formuliergegevens", "Form details", "Formulardetails")} back={route.href()} edit={selected && !route.editing ? route.href(selected,true) : undefined}>
+  if (creating || selected) return <ResourcePage title={creating ? t("Formulier maken", "Create form", "Formular erstellen", "Créer un formulaire") : selectedForm?.name ?? t("Formuliergegevens", "Form details", "Formulardetails", "Détails du formulaire")} back={route.href()} edit={selected && !route.editing ? route.href(selected,true) : undefined}>
     {creating ? <FormEditor onSaved={route.saved}/> : <ApiState error={detail.error} retry={detail.reload}>{selectedForm && (route.editing ? <FormEditor key={selectedForm.id+":"+selectedForm.version} form={selectedForm} onSaved={id => {detail.reload();route.saved(id);}}/> : <div className="ag-stack"><FormHero form={selectedForm} />{selectedForm.latest_version && <FormPreview formId={selectedForm.id} versionId={selectedForm.latest_version.id}/>}</div>)}</ApiState>}
   </ResourcePage>;
   const purposes = ["", "general", "kyc", "yacht_attributes"];
@@ -91,7 +91,7 @@ function FormWarnings({ warnings }: { warnings: string[] }) {
   const missing: Record<string, number> = {};
   const other: string[] = [];
   for (const warning of warnings) { const match = /label_i18n\.([a-z]{2})$/.exec(warning); if (match) missing[match[1]] = (missing[match[1]] ?? 0) + 1; else other.push(warning); }
-  const names: Record<string, string> = { nl: t("Nederlandse", "Dutch", "niederländische", "néerlandaises"), en: t("Engelse", "English", "englische", "anglaises"), de: t("Duitse", "German", "deutsche", "allemandes") };
+  const names: Record<string, string> = { nl: t("Nederlandse", "Dutch", "niederländische", "néerlandaises"), en: t("Engelse", "English", "englische", "anglaises"), de: t("Duitse", "German", "deutsche", "allemandes"), fr: t("Franse", "French", "französische", "françaises") };
   return <div className="ag-note ag-note-warn" style={{ display: "grid", gap: 6 }}>
     {Object.entries(missing).map(([locale, count]) => <span key={locale}>{t(`${count} ${names[locale] ?? locale} vertalingen ontbreken; het formulier toont dan de standaardtaal.`, `${count} ${names[locale] ?? locale} translations are missing; the form falls back to the default language.`, `${count} ${names[locale] ?? locale} Übersetzungen fehlen; das Formular zeigt dann die Standardsprache.`, `${count} traductions ${names[locale] ?? locale} manquent ; le formulaire utilise la langue par défaut.`)}</span>)}
     {other.length > 0 && <details><summary style={{ cursor: "pointer" }}>{other.length} {t("andere meldingen", "other notices", "weitere Hinweise", "autres remarques")}</summary><span className="ag-muted">{other.join(" · ")}</span></details>}
@@ -135,12 +135,12 @@ function FormEditor({ form, onSaved }: { form?: Definition; onSaved: (id: string
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const inputs = new FormData(event.currentTarget);
-    if (action === "archive" && !window.confirm(t("Dit formulier archiveren? Bestaande inzendingen blijven bewaard.", "Archive this form? Existing submissions are retained.", "Dieses Formular archivieren? Bestehende Einreichungen bleiben erhalten."))) return;
+    if (action === "archive" && !window.confirm(t("Dit formulier archiveren? Bestaande inzendingen blijven bewaard.", "Archive this form? Existing submissions are retained.", "Dieses Formular archivieren? Bestehende Einreichungen bleiben erhalten.", "Archiver ce formulaire ? Les soumissions existantes sont conservées."))) return;
     setError(undefined);
     setPending(true);
     try {
       const change_reason = String(inputs.get("reason")).trim();
-      if (!change_reason) throw new SyntaxError(t("Vul een reden voor de wijziging in.", "Enter a change reason.", "Geben Sie einen Änderungsgrund ein."));
+      if (!change_reason) throw new SyntaxError(t("Vul een reden voor de wijziging in.", "Enter a change reason.", "Geben Sie einen Änderungsgrund ein.", "Saisissez un motif de modification."));
       const name = inputs.get("name");
       const key = inputs.get("key");
       const schema = action === "save" || action === "create" ? JSON.parse(String(inputs.get("schema"))) : undefined;
@@ -172,35 +172,35 @@ function FormEditor({ form, onSaved }: { form?: Definition; onSaved: (id: string
       </ApiState>}
       {previewOpen && <>
         {form.latest_version && <FormPreview formId={form.id} versionId={form.latest_version.id} />}
-        <label>{t("Voorbeeldtaal", "Preview language", "Vorschausprache")} <Select value={locale} onChange={(event) => setLocale(event.target.value)}>
-          <option value="en">{t("Engels", "English", "Englisch")}</option><option value="nl">{t("Nederlands", "Dutch", "Niederländisch")}</option><option value="de">{t("Duits", "German", "Deutsch")}</option>
+        <label>{t("Voorbeeldtaal", "Preview language", "Vorschausprache", "Langue de l’aperçu")} <Select value={locale} onChange={(event) => setLocale(event.target.value)}>
+          <option value="en">{t("Engels", "English", "Englisch", "Anglais")}</option><option value="nl">{t("Nederlands", "Dutch", "Niederländisch", "Néerlandais")}</option><option value="de">{t("Duits", "German", "Deutsch", "Allemand")}</option><option value="fr">{t("Frans", "French", "Französisch", "Français")}</option>
         </Select></label>
         <ApiState error={preview.error} retry={preview.reload}>{preview.result && <pre className="workspace-json">{JSON.stringify(preview.result.data.schema ?? preview.result.data, null, 2)}</pre>}</ApiState>
       </>}
     </>}
     {form?.status !== "archived" && <form className="workspace-fields form-editor" onSubmit={submit} onChange={() => setDirty(true)} aria-busy={pending}>
-      {form && <label>{t("Actie", "Action", "Aktion")} <Select value={action} onChange={(event) => { setAction(event.target.value); setError(undefined); }}>
-        <option value="save">{t("Nieuwe conceptversie opslaan", "Save new draft version", "Neue Entwurfsversion speichern")}</option><option value="clone">{t("Kopiëren", "Clone", "Duplizieren")}</option>
-        {form.latest_version?.status === "draft" && <option value="publish">{t("Een conceptversie publiceren", "Publish a draft version", "Eine Entwurfsversion veröffentlichen")}</option>}
-        <option value="archive">{t("Archiveren", "Archive", "Archivieren")}</option>
+      {form && <label>{t("Actie", "Action", "Aktion", "Action")} <Select value={action} onChange={(event) => { setAction(event.target.value); setError(undefined); }}>
+        <option value="save">{t("Nieuwe conceptversie opslaan", "Save new draft version", "Neue Entwurfsversion speichern", "Enregistrer une nouvelle version brouillon")}</option><option value="clone">{t("Kopiëren", "Clone", "Duplizieren", "Dupliquer")}</option>
+        {form.latest_version?.status === "draft" && <option value="publish">{t("Een conceptversie publiceren", "Publish a draft version", "Eine Entwurfsversion veröffentlichen", "Publier une version brouillon")}</option>}
+        <option value="archive">{t("Archiveren", "Archive", "Archivieren", "Archiver")}</option>
       </Select></label>}
       {(action === "create" || action === "clone") && <>
-        <label>{t("Formuliernaam", "Form name", "Formularname")}<input name="name" required maxLength={160} /></label>
-        <label>{t("Formuliersleutel", "Form key", "Formularschlüssel")}<input name="key" required pattern="[a-z][a-z0-9_]*" maxLength={64} /></label>
+        <label>{t("Formuliernaam", "Form name", "Formularname", "Nom du formulaire")}<input name="name" required maxLength={160} /></label>
+        <label>{t("Formuliersleutel", "Form key", "Formularschlüssel", "Clé du formulaire")}<input name="key" required pattern="[a-z][a-z0-9_]*" maxLength={64} /></label>
       </>}
       {action === "create" && <>
-        <label>{t("Doel", "Purpose", "Zweck")}<Select name="purpose"><option value="general">{t("Algemeen", "General", "Allgemein")}</option><option value="kyc">KYC</option><option value="yacht_attributes">{t("Jachtkenmerken", "Yacht attributes", "Yachtmerkmale")}</option></Select></label>
-        <label>{t("Doelgroep", "Target", "Zielobjekt")}<Select name="target"><option value="user">{t("Persoon", "Person", "Person")}</option><option value="organization">{t("Organisatie", "Organization", "Organisation")}</option><option value="yacht">{t("Jacht", "Yacht", "Yacht")}</option></Select></label>
+        <label>{t("Doel", "Purpose", "Zweck", "Finalité")}<Select name="purpose"><option value="general">{t("Algemeen", "General", "Allgemein", "Général")}</option><option value="kyc">KYC</option><option value="yacht_attributes">{t("Jachtkenmerken", "Yacht attributes", "Yachtmerkmale", "Caractéristiques du yacht")}</option></Select></label>
+        <label>{t("Doelgroep", "Target", "Zielobjekt", "Cible")}<Select name="target"><option value="user">{t("Persoon", "Person", "Person", "Personne")}</option><option value="organization">{t("Organisatie", "Organization", "Organisation", "Organisation")}</option><option value="yacht">{t("Jacht", "Yacht", "Yacht", "Yacht")}</option></Select></label>
       </>}
       {(action === "save" || action === "create") && <FormBuilder schema={schema} onChange={next => {setSchema(next);setDirty(true);}} />}
-      {action === "publish" && <label>{t("Conceptversie", "Draft version", "Entwurfsversion")}<Select name="version_id" required>
-        {form?.latest_version?.status === "draft" && <option value={form.latest_version.id}>{t("Versie", "Version", "Version")} {form.latest_version.version_no}</option>}
-        {versions.result?.data.filter((version) => version.status === "draft" && version.id !== form?.latest_version?.id).map((version) => <option key={version.id} value={version.id}>{t("Versie", "Version", "Version")} {version.version_no}</option>)}
+      {action === "publish" && <label>{t("Conceptversie", "Draft version", "Entwurfsversion", "Version brouillon")}<Select name="version_id" required>
+        {form?.latest_version?.status === "draft" && <option value={form.latest_version.id}>{t("Versie", "Version", "Version", "Version")} {form.latest_version.version_no}</option>}
+        {versions.result?.data.filter((version) => version.status === "draft" && version.id !== form?.latest_version?.id).map((version) => <option key={version.id} value={version.id}>{t("Versie", "Version", "Version", "Version")} {version.version_no}</option>)}
       </Select></label>}
-      <label>{t("Reden van wijziging", "Change reason", "Änderungsgrund")}<input name="reason" required maxLength={250} /></label>
+      <label>{t("Reden van wijziging", "Change reason", "Änderungsgrund", "Motif de modification")}<input name="reason" required maxLength={250} /></label>
       <FieldErrors failure={error}/>
-      {form && error instanceof ApiError && error.status === 409 && <button type="button" onClick={() => onSaved(form.id)}>{t("Laatste formulier laden (wijzigingen verwerpen)", "Load latest form (discard edits)", "Neuestes Formular laden (Änderungen verwerfen)")}</button>}
-      <div className="ns-form-actions"><Link className="ns-button" href={route.href(form?.id)}>{t("Annuleren", "Cancel", "Abbrechen")}</Link><button disabled={pending}>{({ save: t("Concept opslaan", "Save draft", "Entwurf speichern"), create: t("Aanmaken", "Create", "Erstellen"), clone: t("Kopiëren", "Clone", "Duplizieren"), publish: t("Publiceren", "Publish", "Veröffentlichen"), archive: t("Archiveren", "Archive", "Archivieren") } as Record<string, string>)[action] ?? action}</button></div>
+      {form && error instanceof ApiError && error.status === 409 && <button type="button" onClick={() => onSaved(form.id)}>{t("Laatste formulier laden (wijzigingen verwerpen)", "Load latest form (discard edits)", "Neuestes Formular laden (Änderungen verwerfen)", "Recharger le dernier formulaire (annuler les modifications)")}</button>}
+      <div className="ns-form-actions"><Link className="ns-button" href={route.href(form?.id)}>{t("Annuleren", "Cancel", "Abbrechen", "Annuler")}</Link><button disabled={pending}>{({ save: t("Concept opslaan", "Save draft", "Entwurf speichern", "Enregistrer le brouillon"), create: t("Aanmaken", "Create", "Erstellen", "Créer"), clone: t("Kopiëren", "Clone", "Duplizieren", "Dupliquer"), publish: t("Publiceren", "Publish", "Veröffentlichen", "Publier"), archive: t("Archiveren", "Archive", "Archivieren", "Archiver") } as Record<string, string>)[action] ?? action}</button></div>
     </form>}
   </section>;
 }

@@ -6,7 +6,7 @@ import { CalendarLanguage, calendarProblem, useCalendarCopy } from "./calendar-l
 import { CalendarCheck2, CalendarClock, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Plus, Sailboat, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useSectionRouter as useRouter } from "./parent-section";
-import { useEffect, useState, type CSSProperties, type DragEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { appointmentLabel, dayIn, isRecordId, scheduleZone, shiftDay, timeIn, localFormat, type CalendarAppointment, type ScheduleLocale } from "../calendar";
 import { ApiState, useApi } from "./api-state";
 import { useSession } from "./session-workspace";
@@ -61,8 +61,25 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
   const [yacht, setYacht] = useState("");
   const [staff, setStaff] = useState("");
   const [selected, setSelected] = useState<string | undefined>(linked);
+  // A link to one appointment (?appointment=…) opens the calendar on that appointment's day, not on today.
+  const linkedItem = useApi<CalendarAppointment>(linked && !initialDate ? "/appointments/" + encodeURIComponent(linked) : null);
+  const linkedStart = linkedItem.result?.data.starts_at_utc;
+  useEffect(() => { if (linkedStart) setDate(dayIn(linkedStart)); }, [linkedStart]);
   const router = useRouter();
   const [dragged, setDragged] = useState<string>();
+  // Touch/pen drag (native HTML drag events never fire for touch): press and hold, then drag to a day or time slot.
+  const [touchGhost, setTouchGhost] = useState<{ id: string; x: number; y: number }>();
+  const touchDrag = useRef<{ active: boolean; timer: number } | null>(null);
+  const suppressClick = useRef(false);
+  const surface = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const node = surface.current;
+    if (!node) return;
+    // Registered up front (non-passive) so an active touch drag can stop the page from scrolling under the finger.
+    const block = (event: TouchEvent) => { if (touchDrag.current?.active) event.preventDefault(); };
+    node.addEventListener("touchmove", block, { passive: false });
+    return () => node.removeEventListener("touchmove", block);
+  }, []);
   const [moveRequest, setMoveRequest] = useState<{ item: CalendarAppointment; starts_at: string; key: string }>();
   const [moveBusy, setMoveBusy] = useState(false);
   const [moveFailure, setMoveFailure] = useState<unknown>();
@@ -110,8 +127,8 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
   const hours = Array.from({ length: lastHour - firstHour }, (_, index) => firstHour + index);
   const nowMinutes = minutesOf(new Date(now).toISOString());
 
-  const proposeMove = (day: string, minutes?: number) => {
-    const item = all.find(event => event.id === dragged);
+  const proposeMove = (day: string, minutes?: number, id = dragged) => {
+    const item = all.find(event => event.id === id);
     setDragged(undefined);
     if (!item || !draggable(item)) return;
     const local = timeIn(item.starts_at_utc, scheduleZone);
@@ -120,10 +137,42 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
     // Wall time + zone; the server rejects DST gaps, conflicts and closed hours.
     setMoveRequest({ item, starts_at: day + "T" + time, key: crypto.randomUUID() }); setMoveFailure(undefined);
   };
-  const dropTime = (event: DragEvent<HTMLElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const minutes = firstHour * 60 + ((event.clientY - rect.top) / HOUR) * 60;
+  const dropTime = (target: HTMLElement, clientY: number) => {
+    const rect = target.getBoundingClientRect();
+    const minutes = firstHour * 60 + ((clientY - rect.top) / HOUR) * 60;
     return Math.max(0, Math.min(23 * 60 + 30, Math.round(minutes / 30) * 30));
+  };
+  const startTouchDrag = (item: CalendarAppointment, event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "mouse" || !draggable(item) || touchDrag.current) return;
+    const pointer = event.pointerId, startX = event.clientX, startY = event.clientY;
+    const drag = { active: false, timer: 0 };
+    const cleanup = () => {
+      window.clearTimeout(drag.timer);
+      window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", cleanup);
+      touchDrag.current = null; setTouchGhost(undefined);
+    };
+    const onMove = (move: PointerEvent) => {
+      if (move.pointerId !== pointer) return;
+      // Moving before the hold completes is a scroll, not a drag.
+      if (!drag.active) { if (Math.hypot(move.clientX - startX, move.clientY - startY) > 8) cleanup(); return; }
+      setTouchGhost({ id: item.id, x: move.clientX, y: move.clientY });
+    };
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== pointer) return;
+      const wasActive = drag.active;
+      cleanup();
+      if (!wasActive) return;
+      suppressClick.current = true;
+      const target = document.elementFromPoint(up.clientX, up.clientY)?.closest<HTMLElement>("[data-drop-day]");
+      if (target?.dataset.dropDay) proposeMove(target.dataset.dropDay, target.dataset.dropGrid ? dropTime(target, up.clientY) : undefined, item.id);
+      else setDragged(undefined);
+    };
+    drag.timer = window.setTimeout(() => {
+      drag.active = true; setDragged(item.id); setTouchGhost({ id: item.id, x: startX, y: startY });
+      navigator.vibrate?.(15);
+    }, 350);
+    touchDrag.current = drag;
+    window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", cleanup);
   };
   const applyMove = async () => {
     if (!moveRequest || moveBusy || !state.online) return;
@@ -139,9 +188,11 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
 
   function EventBlock({ item, compact = false, short = false, style }: { item: CalendarAppointment; compact?: boolean; short?: boolean; style?: CSSProperties }) {
     const who = person(staffOf(item));
-    return <button type="button" className="pl-event" data-tone={typeTone[item.appointment_type] ?? "teal"} data-state={item.status} style={style} aria-pressed={selected === item.id}
+    return <button type="button" className="pl-event" data-tone={typeTone[item.appointment_type] ?? "teal"} data-state={item.status} style={draggable(item) ? { ...style, WebkitTouchCallout: "none", userSelect: "none" } : style} aria-pressed={selected === item.id}
       draggable={draggable(item)} onDragStart={event => { setDragged(item.id); event.dataTransfer.setData("text/plain", item.id); event.dataTransfer.effectAllowed = "move"; }} onDragEnd={() => setDragged(undefined)}
-      onClick={() => setSelected(item.id)}>
+      onPointerDown={event => startTouchDrag(item, event)} onContextMenu={event => { if (touchDrag.current) event.preventDefault(); }}
+      data-touch-dragging={touchGhost?.id === item.id || undefined}
+      onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } setSelected(item.id); }}>
       <span className="pl-event-time">{hour.format(new Date(item.starts_at_utc))}{!compact && " – " + hour.format(new Date(item.ends_at_utc))}</span>
       <strong>{appointmentLabel(item.appointment_type, language)}</strong>
       {!compact && item.yacht_id && <span className="pl-event-yacht"><Sailboat size={12} aria-hidden="true" />{yachtName(item.yacht_id) || tr("Jacht", "Yacht", "Yacht", "Yacht")}</span>}
@@ -161,7 +212,7 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
     </div>
     {listingId && <ViewingFlow key={listingId} locale={locale} listingId={listingId} />}
     {caseId && <section className="ui-card pl-context"><div className="ui-card-body"><CaseAgenda caseId={caseId} locale={locale} /><Link className="pl-link" href={`/${locale}/dashboard/sales/dossiers/${caseId}`}>{tr("Dossier openen", "Open dossier", "Dossier öffnen", "Ouvrir le dossier")}<ExternalLink size={13} aria-hidden="true" /></Link></div></section>}
-    {requestId && <ViewingRequests locale={locale} requestId={requestId} />}
+    {requestId && <ViewingRequests locale={locale} requestId={requestId} onChanged={state.reload} />}
     {!listingId && !caseId && !requestId && canSchedule && <PageActions><button className="ns-primary" type="button" disabled={!state.online} onClick={() => router.push(`/${locale}/dashboard/planning/appointments/new`)}><Plus size={17} />{t("New appointment", "Nieuwe afspraak")}</button></PageActions>}
 
     {moveRequest && <section className="pl-move" role="region" aria-label={t("Confirm reschedule", "Verplaatsing bevestigen")}>
@@ -179,8 +230,10 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
       </div>
     </section>}
 
+    {touchGhost && <div className="pl-touch-ghost" role="status" aria-live="polite" style={{ position: "fixed", left: touchGhost.x, top: touchGhost.y, transform: "translate(-50%, -130%)", pointerEvents: "none", zIndex: 1000, padding: "6px 10px", borderRadius: 8, background: "var(--ui-surface, #fff)", boxShadow: "0 6px 18px rgba(0,0,0,.18)", font: "600 13px var(--ui-font, inherit)" }}>
+      {appointmentLabel(all.find(item => item.id === touchGhost.id)?.appointment_type ?? "", language)} · {t("Drag to a time slot", "Sleep naar een tijdvak")}</div>}
     <div className={selectedItem ? "pl-layout pl-layout-open" : "pl-layout"}>
-      <section className="pl-surface">
+      <section className="pl-surface" ref={surface}>
         <div className="pl-toolbar">
           <div className="pl-period">
             <button type="button" className="pl-icon" aria-label={t("Previous period", "Vorige periode")} onClick={() => move(-1)}><ChevronLeft size={17} /></button>
@@ -208,8 +261,8 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
               <div className="pl-grid-head"><span />{gridDays.map(day => <span key={day} aria-current={day === today ? "date" : undefined}><small>{formatted(day, { weekday: "short" })}</small><b>{Number(day.slice(-2))}</b></span>)}</div>
               <div className="pl-grid-body" style={{ height: hours.length * HOUR }}>
                 <div className="pl-hours">{hours.map(value => <span key={value} style={{ top: (value - firstHour) * HOUR }}>{hhmm(value * 60)}</span>)}</div>
-                {gridDays.map(day => <div key={day} className="pl-day" data-today={day === today || undefined}
-                  onDragOver={event => { if (dragged) event.preventDefault(); }} onDrop={event => { event.preventDefault(); proposeMove(day, dropTime(event)); }}>
+                {gridDays.map(day => <div key={day} className="pl-day" data-today={day === today || undefined} data-drop-day={day} data-drop-grid=""
+                  onDragOver={event => { if (dragged) event.preventDefault(); }} onDrop={event => { event.preventDefault(); proposeMove(day, dropTime(event.currentTarget, event.clientY)); }}>
                   {hours.map(value => <span key={value} className="pl-line" style={{ top: (value - firstHour) * HOUR }} />)}
                   {busyOnDay(day).map((item, index) => { const top = (minutesOf(item.starts_at_utc) - firstHour * 60) / 60 * HOUR, height = Math.max(18, (Date.parse(item.ends_at_utc) - Date.parse(item.starts_at_utc)) / 3600000 * HOUR); return <span key={"b" + index} className="pl-busy" style={{ top, height }}>{appointmentLabel("busy", language)}</span>; })}
                   {onDay(day).map((item, index, list) => {
@@ -225,7 +278,7 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
             </div>
             : mode === "month" ? <div className="pl-month">
               {days.slice(0, 7).map(day => <strong key={day} className="pl-month-head">{formatted(day, { weekday: "short" })}</strong>)}
-              {days.map(day => { const items = onDay(day); return <div key={day} className="pl-month-cell" data-outside={day.slice(0, 7) !== date.slice(0, 7) || undefined} data-today={day === today || undefined}
+              {days.map(day => { const items = onDay(day); return <div key={day} className="pl-month-cell" data-outside={day.slice(0, 7) !== date.slice(0, 7) || undefined} data-today={day === today || undefined} data-drop-day={day}
                 onDragOver={event => { if (dragged) event.preventDefault(); }} onDrop={event => { event.preventDefault(); proposeMove(day); }}>
                 <button type="button" className="pl-month-day" onClick={() => { setDate(day); setMode("day"); }} aria-label={formatted(day, { dateStyle: "full" }) + " · " + items.length}>{Number(day.slice(-2))}</button>
                 {items.slice(0, 3).map(item => <EventBlock key={item.id} item={item} compact />)}
@@ -242,7 +295,7 @@ function Schedule({ locale, linked, caseId, listingId, requestId, initialDate, i
                 </button></li>)}</ul></section>)}
             </div>}
           {state.result && !events.length && <EmptyState icon={<CalendarDays size={22} />} title={t("No appointments in this period.", "Geen afspraken in deze periode.")} action={canSchedule ? <button type="button" className="ns-button" onClick={() => router.push(`/${locale}/dashboard/planning/appointments/new`)}><Plus size={15} />{t("New appointment", "Nieuwe afspraak")}</button> : undefined}>{tr("Kies een andere periode of pas de filters aan.", "Choose another period or adjust the filters.", "Wählen Sie einen anderen Zeitraum oder passen Sie die Filter an.", "Choisissez une autre période ou ajustez les filtres.")}</EmptyState>}
-          {canSchedule && state.result && events.length > 0 && mode !== "agenda" && <p className="pl-hint">{tr("Tip: sleep een afspraak naar een ander tijdstip of een andere dag om te verplaatsen.", "Tip: drag an appointment to another time or day to reschedule it.", "Tipp: Ziehen Sie einen Termin auf eine andere Zeit oder einen anderen Tag, um ihn zu verschieben.", "Astuce : faites glisser un rendez-vous vers une autre heure ou un autre jour pour le déplacer.")}</p>}
+          {canSchedule && state.result && events.length > 0 && mode !== "agenda" && <p className="pl-hint">{tr("Tip: sleep een afspraak naar een ander tijdstip of een andere dag om te verplaatsen (op een touchscreen: ingedrukt houden en dan slepen). Je kunt ook de afspraak openen en Verplaatsen kiezen.", "Tip: drag an appointment to another time or day to reschedule it (on a touch screen: press and hold, then drag). You can also open the appointment and choose Reschedule.", "Tipp: Ziehen Sie einen Termin auf eine andere Zeit oder einen anderen Tag, um ihn zu verschieben (auf Touchscreens: gedrückt halten und dann ziehen). Sie können den Termin auch öffnen und „Verschieben“ wählen.", "Astuce : faites glisser un rendez-vous vers une autre heure ou un autre jour pour le déplacer (sur écran tactile : appuyez longuement puis faites glisser). Vous pouvez aussi ouvrir le rendez-vous et choisir Déplacer.")}</p>}
         </ApiState>
       </section>
       {selectedItem && <AppointmentPanel key={selectedItem.id + ":" + selectedItem.version} item={selectedItem} locale={locale} yacht={yachtName(selectedItem.yacht_id)} staff={person(staffOf(selectedItem))} close={() => setSelected(undefined)} reload={state.reload} />}

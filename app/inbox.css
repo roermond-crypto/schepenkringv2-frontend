@@ -121,6 +121,7 @@
   & .inbox-inline-yacht { display: inline-flex; align-items: center; gap: 4px; color: var(--ui-teal-600); text-decoration: none; font-weight: 500; }
   & .inbox-inline-yacht:hover { text-decoration: underline; text-underline-offset: 3px; }
   & .inbox-thread-badges { display: flex; align-items: center; gap: 8px; flex: none; }
+  & .inbox-assign { height: 26px; padding: 0 10px; font-size: 12px; }
   & .inbox-assignee { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 999px; background: #f1f4f7; color: var(--ui-text-2); font: 500 12px/1 var(--ui-font); white-space: nowrap; }
   & .inbox-thread-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 8px; background: linear-gradient(180deg, #fafbfc 0%, #f5f7fa 100%); }
   & .inbox-thread-loading { padding: 12px 0; }
@@ -318,6 +319,20 @@
   & .inbox-branded-email-tall { height: 520px; }
   & .inbox-bubble .inbox-branded-email { min-width: min(560px, 100%); height: 420px; }
   & .inbox-draft-toolbar { justify-content: flex-end; }
+  & .inbox-draft-files { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  & .inbox-draft-files li { display: flex; align-items: center; gap: 6px; font: 500 12.5px/1.3 var(--ui-font); min-width: 0; }
+  & .inbox-draft-files li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .inbox-draft-files li small { color: var(--ui-text-3); font-weight: 400; }
+  & .inbox-preview-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(15, 29, 44, .55); }
+  & .inbox-preview-dialog { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: min(760px, 100%); max-height: calc(100dvh - 32px); border-radius: 16px; background: #fff; box-shadow: 0 24px 64px rgba(15, 29, 44, .35); overflow: hidden; }
+  & .inbox-preview-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--ui-line); }
+  & .inbox-preview-dialog > header div { display: grid; gap: 2px; min-width: 0; }
+  & .inbox-preview-dialog > header strong { font: 600 14px/1.3 var(--ui-font); overflow-wrap: anywhere; }
+  & .inbox-preview-dialog > header small { font: 400 12px/1.3 var(--ui-font); color: var(--ui-text-3); overflow-wrap: anywhere; }
+  & .inbox-preview-body { display: grid; gap: 10px; align-content: start; min-height: 0; overflow-y: auto; padding: 14px 16px; }
+  & .inbox-preview-body .inbox-branded-email { height: max(320px, calc(100dvh - 300px)); }
+  & .inbox-preview-dialog > footer { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ui-line); background: #fff; }
+  & .inbox-draft-body { overflow-wrap: anywhere; white-space: pre-wrap; }
   & .inbox-btn-ai { border-color: #d8c49c; background: linear-gradient(180deg, #fffaf0, #f7eedb); color: #6b4f1d; }
   & .inbox-btn-ai svg { color: #b0894f; }
   & .inbox-draft-warning { color: #8a5a00; }

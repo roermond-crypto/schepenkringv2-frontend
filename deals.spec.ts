@@ -9,6 +9,7 @@ async function setup(page: Page, matched = false) {
     const send = (data: unknown) => route.fulfill({ json: { data } });
     if (path === "/me") return send({ id: 2, display_name: "Deal reviewer", email: "broker@example.test", email_verified: true, status: "active", roles: [{ key: "super_admin", scope_type: "platform", scope_id: null }], capabilities: ["conversations.read", "cases.view", "offers.view"], readiness: {}, navigation: [], permission_version: 1, active_context: { scope_type: "platform", scope_id: null } });
     if (path === "/bootstrap") return send({ brand: {} });
+    if (path === "/conversations/filters") return send({ mailboxes: [{ id, address: "sales@example.test" }], brokers: [{ id: 2, name: "Broker Two" }] });
     if (path === "/mailboxes") return send([{ id, address: "sales@example.test", status: "active" }]);
     if (path === "/listings") return send([{ id, yacht_id: yacht, title: "Canaran Schouw", status: "published", asking_price_minor: 4200000, currency: "EUR" }]);
     if (path === "/conversations") { queries.push(url.searchParams); return send([{ id, subject: "Yachtino inquiry", channel: "email", status: "open", unread: 1 }]); }
@@ -55,11 +56,13 @@ test("review shows safe HTML, source evidence and scanned image/PDF previews", a
 test("mailbox yacht and broker filters use server filtering", async ({ page }) => {
   const { queries } = await setup(page);
   await page.goto("/en/dashboard/messages");
-  await page.getByText("Mailbox, yacht and broker", { exact: true }).click();
-  await page.getByRole("combobox", { name: "Mailbox", exact: true }).selectOption(id);
-  await page.getByLabel("Yacht", { exact: true }).fill(yacht);
-  await page.getByLabel("Broker number").fill("2");
-  await page.getByRole("button", { name: "Apply filters" }).click();
+  await page.getByRole("button", { name: /^More filters/ }).click();
+  // D18: mailbox and broker are server-scoped choices (GET /conversations/filters), not typed references or numeric IDs.
+  for (const [field, option] of [["Mailbox", "sales@example.test"], ["Yacht", "Canaran Schouw"], ["Broker", "Broker Two"]]) {
+    await page.getByRole("combobox", { name: new RegExp("^" + field) }).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect.poll(() => queries.some(query => query.get("mailbox_id") === id && query.get("yacht_id") === yacht && query.get("broker_id") === "2")).toBe(true);
 });
 

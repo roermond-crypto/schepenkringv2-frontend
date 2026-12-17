@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, CalendarDays, Check, Clock3, FileCheck2, Heart, Inbox, LifeBuoy, Mail, Sailboat, Search, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Clock3, FileCheck2, Heart, Inbox, LifeBuoy, Mail, ReceiptText, Sailboat, Search, ShieldCheck, UserRound } from "lucide-react";
 import { useApi } from "./api-state";
 import { useSession } from "./session-workspace";
 import { UpcomingSchedule } from "./viewing-flow";
@@ -126,6 +126,7 @@ export function CustomerHome({ locale, role, onboarding }: { locale: Locale; rol
       : can("yachts.view") ? { href: `${home}/yachts`, icon: <Sailboat size={18} />, label: { nl: "Mijn jacht", en: "My yacht", de: "Meine Yacht", fr: "Mon yacht" }, tone: "teal" } : null,
     can("conversations.read") ? { href: `${home}/messages`, icon: <Inbox size={18} />, label: { nl: "Berichten", en: "Messages", de: "Nachrichten", fr: "Messages" }, tone: "violet" } : null,
     can("appointments.view") ? { href: `${home}/planning`, icon: <CalendarDays size={18} />, label: role === "buyer" ? { nl: "Bezichtigingen", en: "Viewings", de: "Besichtigungen", fr: "Visites" } : { nl: "Afspraken", en: "Appointments", de: "Termine", fr: "Rendez-vous" }, tone: "amber" } : null,
+    can("invoices.view") ? { href: `${home}/invoices`, icon: <ReceiptText size={18} />, label: { nl: "Facturen", en: "Invoices", de: "Rechnungen", fr: "Factures" }, tone: "sky" } : null,
     { href: `/${locale}/account/security`, icon: <ShieldCheck size={18} />, label: { nl: "Account & beveiliging", en: "Account & security", de: "Konto & Sicherheit", fr: "Compte et sécurité" }, tone: "emerald" },
   ].filter(Boolean) as { href: string; icon: ReactNode; label: Translation; tone: string }[];
 
@@ -177,6 +178,7 @@ export function CustomerHome({ locale, role, onboarding }: { locale: Locale; rol
             <p className="ch-kyc-status"><StatusBadge tone={identityState === "done" ? "success" : identityState === "review" ? "warning" : identityState === "current" ? "danger" : "neutral"}>{kycLabel}</StatusBadge></p>
             <p className="ch-muted">{identityState === "done" ? t({ nl: "Je identiteit is bevestigd. Je hoeft niets meer te doen.", en: "Your identity is confirmed. Nothing else to do.", de: "Ihre Identität ist bestätigt. Sie müssen nichts mehr tun.", fr: "Votre identité est confirmée. Rien d’autre à faire." })
               : identityState === "review" ? t({ nl: "Een medewerker bekijkt je documenten. Je hoort het zodra het rond is.", en: "A colleague is checking your documents. You’ll hear back once it’s done.", de: "Ein Mitarbeiter prüft Ihre Dokumente. Sie hören von uns, sobald es fertig ist.", fr: "Un collaborateur vérifie vos documents. Vous serez informé dès que c’est fait." })
+              : kycStatus === "rejected" ? t({ nl: "Je verificatie is afgewezen. Een koopcontract tekenen kan pas na een goedgekeurde verificatie; open je verificatie of neem contact op met je makelaar.", en: "Your verification was rejected. You can only sign a purchase contract after an approved verification; open your verification or contact your broker.", de: "Ihre Verifizierung wurde abgelehnt. Einen Kaufvertrag können Sie erst nach einer genehmigten Verifizierung unterschreiben; öffnen Sie Ihre Verifizierung oder kontaktieren Sie Ihren Makler.", fr: "Votre vérification a été refusée. Vous ne pourrez signer un contrat d’achat qu’après une vérification approuvée ; ouvrez votre vérification ou contactez votre courtier." })
               : identityState === "current" ? t({ nl: "We hebben iets extra’s nodig. Open je verificatie om te zien wat.", en: "We need something extra. Open your verification to see what.", de: "Wir benötigen noch etwas. Öffnen Sie Ihre Verifizierung, um zu sehen, was.", fr: "Il nous manque un élément. Ouvrez votre vérification pour voir lequel." })
               : identityState === "unavailable" ? (role === "seller"
                 ? t({ nl: "Nog niet nodig. Je makelaar zet de verificatie klaar zodra je verkoopdossier start.", en: "Not needed yet. Your broker sets up verification once your sales dossier starts.", de: "Noch nicht nötig. Ihr Makler richtet die Prüfung ein, sobald Ihr Verkaufsdossier startet.", fr: "Pas encore nécessaire. Votre courtier la prépare dès l’ouverture de votre dossier de vente." })

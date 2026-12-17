@@ -82,42 +82,80 @@ export function localHref(href: string | null | undefined, locale: Locale) {
   return `/${locale}${href === "/" ? "" : href}`;
 }
 
-const paragraphs = (section: SkSection, locale: Locale) => [
-  ...section.body.map(item => t(locale, item)),
-  ...(section.bullets?.length ? [section.bullets.map(item => "- " + t(locale, item)).join("\n")] : []),
-].filter(Boolean).join("\n\n");
+const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const anchor = (href: string, label: string) => `<a href="${esc(href).replace(/"/g, "&quot;")}">${esc(label || href)}</a>`;
+const plainBlock = (text: string) => {
+  const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
+  if (!lines.length) return "";
+  if (lines.every(line => line.startsWith("- "))) return `<ul>${lines.map(line => `<li>${esc(line.slice(2))}</li>`).join("")}</ul>`;
+  return `<p>${esc(lines.join(" "))}</p>`;
+};
 
 /**
- * Page content as CMS sections (the shape the inline editor stores per language). Built-in images are returned
- * separately by section id; once an editor picks a CMS image for a section it replaces the built-in one.
+ * Old-site text as the CMS rich-text format (the backend's allow-list: p, ul, ol, li, a[href], strong, em, h2, h3), so the
+ * inline editor opens paragraphs and lists as they are shown, and external, phone and e-mail links stay editable in the text.
+ */
+export function skHtml(parts: (string | undefined)[], list?: { items: string[]; ordered?: boolean }, links: { label: string; href: string }[] = []) {
+  const blocks = parts.flatMap(part => (part ?? "").split(/\n{2,}/)).map(plainBlock).filter(Boolean);
+  const items = list?.items.map(item => item.trim()).filter(Boolean) ?? [];
+  if (items.length) { const tag = list?.ordered ? "ol" : "ul"; blocks.push(`<${tag}>${items.map(item => `<li>${esc(item)}</li>`).join("")}</${tag}>`); }
+  const linked = links.filter(link => link.href);
+  if (linked.length) blocks.push(`<ul>${linked.map(link => `<li>${anchor(link.href, link.label)}</li>`).join("")}</ul>`);
+  return blocks.join("");
+}
+
+/** Sections whose heading the old site did not show: the CMS needs a title, the page hides it (id suffix). */
+export const headless = (id: string) => id.endsWith("-nohead");
+/** OpenAPI CmsSection.image_path pattern. */
+const staticImage = /^\/(?!\/)(?:[A-Za-z0-9_~-][A-Za-z0-9._~-]*\/)*[A-Za-z0-9_~-][A-Za-z0-9._~-]*\.(?:jpe?g|png|webp|avif|svg)$/;
+const snippet = (html: string) => { const text = html.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&[lg]t;/g, "").replace(/\s+/g, " ").trim(); return text.length > 60 ? text.slice(0, 60).trim() + "…" : text || "Tekst"; };
+
+/**
+ * Page content as CMS sections (the shape the inline editor stores per language, valid for the content API: a title per
+ * section, internal links for section buttons, a text for every step). Built-in images are returned separately by section
+ * id; once an editor picks a CMS image for a section it replaces the built-in one.
  */
 export function toSections(page: Pick<SkPageData, "sections" | "faq">, locale: Locale, extra: { faqTitle?: string; cta?: { title: string; body: string; label: string; href: string } } = {}) {
   const sections: Section[] = [];
   const images: Record<string, string> = {};
+  // A section without its own heading keeps a stored title for the editor and hides it (hide_title).
+  const push = (section: Section) => {
+    const named = section.title.trim() ? section : { ...section, hide_title: true, title: snippet(section.body || section.items?.[0]?.title || "") };
+    sections.push(named);
+    return named.id;
+  };
   for (const item of page.sections) {
-    const title = t(locale, item.title);
-    const body = paragraphs(item, locale);
+    const title = t(locale, item.title).replace(/[<>]/g, "");
+    const links = (item.links ?? []).map(link => ({ label: t(locale, link.label), href: localHref(link.href, locale) }));
     const link = item.cta?.href ? { label: t(locale, item.cta.label), href: localHref(item.cta.href, locale) } : undefined;
-    const cta = link && (link.href.startsWith("/") || /^(https:|tel:|mailto:)/.test(link.href)) ? { cta: link } : {};
+    // Section buttons: internal paths and (since CmsSection allows them) phone, e-mail and external links.
+    const cta = link && link.label && (/^\/(?!\/)/.test(link.href) || /^(https?:|tel:|mailto:)/.test(link.href)) ? { cta: link } : {};
+    const paragraphs = item.body.map(part => t(locale, part));
     if (item.cards?.length) {
-      sections.push({ id: `cards-${item.id}`, type: "steps", title, body, items: item.cards.slice(0, 10).map(card => ({ title: t(locale, card.title), body: [t(locale, card.body), card.url ? card.url : ""].filter(Boolean).join("\n\n") })), ...cta });
+      push({ id: `cards-${item.id}`, type: "steps", title, body: skHtml(paragraphs, undefined, links) || undefined, items: item.cards.slice(0, 10).map(card => ({ title: t(locale, card.title).replace(/[<>]/g, "") || "–", body: skHtml([t(locale, card.body)], undefined, card.url || card.href ? [{ label: t(locale, card.title) || (card.url ?? card.href ?? ""), href: localHref(card.url ?? card.href, locale) }] : []) || undefined })), ...cta });
       continue;
     }
-    if (item.ordered && item.bullets?.length) {
-      sections.push({ id: `steps-${item.id}`, type: "steps", title, body: item.body.map(b => t(locale, b)).join("\n\n"), items: item.bullets.slice(0, 10).map(b => { const [head, ...rest] = t(locale, b).trim().split(/\s*\n\s*| [–—-] |: /); return { title: head, body: rest.join(" – ").trim() }; }), ...cta });
+    const bullets = (item.bullets ?? []).map(bullet => t(locale, bullet));
+    // Numbered lists of the old site are steps: with an explanation when the line has one, otherwise just the step title.
+    if (item.ordered && bullets.length) {
+      const steps = bullets.map(bullet => { const [head, ...rest] = bullet.trim().split(/\s*\n\s*| [–—-] |: /); return { title: head.replace(/[<>]/g, "").slice(0, 500), body: rest.join(" – ").trim() }; });
+      push({ id: `steps-${item.id}`, type: "steps", title, body: skHtml(paragraphs, undefined, links) || undefined, items: steps.slice(0, 10).map(step => step.body ? { title: step.title, body: skHtml([step.body]) } : { title: step.title }), ...cta });
       continue;
     }
+    const body = skHtml(paragraphs, bullets.length ? { items: bullets, ordered: item.ordered } : undefined, links);
     // Membership sections show the HISWA/NBMS badges instead of a blown-up logo as photo.
     if (item.image && /logo-nbms|svc-hiswa/.test(item.image)) {
-      sections.push({ id: `members-${item.id}`, type: "text", title, body, ...cta });
+      push({ id: `members-${item.id}`, type: "text", title, body, ...cta });
       continue;
     }
     const image = fixImage(item.image);
-    if (image) images[item.id] = image;
-    if (!title && !body) continue;
-    sections.push({ id: item.id, type: image ? "image_text" : "text", title, body, ...cta });
+    if (!title && !body) { if (image) images[item.id] = image; continue; }
+    // Built-in photos are static site images: image_text with image_path; an editor can still pick a CMS image instead.
+    const path = image && staticImage.test(image) ? image : undefined;
+    const id = push({ id: item.id, type: path ? "image_text" : "text", title, body, ...(path ? { image_path: path } : {}), ...cta });
+    if (image) images[id] = image;
   }
-  if (page.faq.length) sections.push({ id: "faq", type: "steps", title: extra.faqTitle ?? "FAQ", items: page.faq.slice(0, 10).map(item => ({ title: t(locale, item.q), body: t(locale, item.a) })) });
-  if (extra.cta) sections.push({ id: "cta", type: "cta", title: extra.cta.title, body: extra.cta.body, cta: { label: extra.cta.label, href: extra.cta.href } });
-  return { sections, images };
+  if (page.faq.length) sections.push({ id: "faq", type: "steps", title: extra.faqTitle ?? "FAQ", items: page.faq.slice(0, 10).map(item => ({ title: t(locale, item.q).replace(/[<>]/g, ""), body: skHtml([t(locale, item.a)]) || "<p>–</p>" })) });
+  if (extra.cta) sections.push({ id: "cta", type: "cta", title: extra.cta.title, body: skHtml([extra.cta.body]), cta: { label: extra.cta.label, href: extra.cta.href } });
+  return { sections: sections.slice(0, 30), images };
 }

@@ -1,16 +1,19 @@
 "use client";
 
 import { Anchor, ArrowRight, ArrowUp, ArrowUpRight, ChevronDown, Clock, FileText, Handshake, LayoutDashboard, Mail, MapPin, Menu, Phone, Sailboat, Scale, Search, Shield, Ship, Truck, Upload, User, Waves, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "../i18n";
 import { LanguagePicker } from "../components/language-picker";
 import { usePublicBrand, usePublicSession } from "../components/public-site-chrome";
-import { PublicAssistant } from "../components/public-assistant";
 import { skNav, skNavCopy, tr, type NavGroup } from "./sk-nav";
-import { skBrand, skLocations, skFooterCopy, telHref } from "./sk-data";
+import { avatarSrc, photoSrcSet, skBrand, skLocations, skFooterCopy, skLogo, telHref } from "./sk-data";
 import "./sk.css";
+
+// Only fetched when the brand has the assistant switched on; it is a floating widget, never part of the first paint.
+const PublicAssistant = dynamic(() => import("../components/public-assistant").then(module => module.PublicAssistant), { ssr: false });
 
 const icons = { search: Search, anchor: Anchor, shield: Shield, file: FileText, handshake: Handshake, ship: Ship, sail: Sailboat, scale: Scale, upload: Upload, truck: Truck, waves: Waves } as const;
 const Icon = ({ name }: { name?: string }) => { const C = icons[(name ?? "anchor") as keyof typeof icons] ?? Anchor; return <C size={19} aria-hidden="true" />; };
@@ -109,7 +112,7 @@ export function SkHeader() {
     <a className="skip-link" href="#inhoud">{t.skip}</a>
     <header className={`sk sk-header${scrolled ? " is-scrolled" : ""}`} id="boven">
       <div className="sk-header-bar">
-        <Link className="sk-logo" href={`/${locale}`} aria-label={`${skBrand.name}, ${t.home}`}><img className="sk-logo-dark" src="/sk/logo@3x.png" alt={skBrand.name} width={233} height={110} /><img className="sk-logo-light" src="/sk/logo-light.png" alt="" aria-hidden="true" width={233} height={110} /></Link>
+        <Link className="sk-logo" href={`/${locale}`} aria-label={`${skBrand.name}, ${t.home}`}><img className="sk-logo-dark" src={skLogo.dark.src} srcSet={skLogo.dark.srcSet} sizes="(max-width: 720px) 98px, 178px" alt={skBrand.name} width={233} height={110} /></Link>
         <nav className="sk-nav" aria-label={tr(locale, { nl: "Hoofdmenu", en: "Main menu", de: "Hauptmenü", fr: "Menu principal" })} ref={nav}>
           <Link href={local("/yachts")} aria-current={isActive("/yachts") ? "page" : undefined}>{t.offer}</Link>
           {groups.map(item)}
@@ -176,10 +179,14 @@ export function SkFooter() {
   const local = (href: string) => `/${locale}${href}`;
   const pathname = usePathname() ?? "";
   const platformPage = /\/(dashboard|auth|login|signup|verkopen\/start)(\/|$)/.test(pathname);
+  // Head-office phone/e-mail and legal name come from the brand bootstrap when configured; the reviewed values are the fallback.
+  const contact = bootstrap?.brand.contact;
+  const phone = contact?.phone || skBrand.phone, email = contact?.email || skBrand.email;
+  const legalName = bootstrap?.brand.legal_name || skBrand.name;
   return <footer className="sk sk-footer">
     {!platformPage && <section className="sk-closing" aria-labelledby="sk-closing-title">
       <div className="sk-wrap sk-closing-inner">
-        <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={item.card} alt="" />)}<span>{skLocations.length}</span></div>
+        <div className="sk-avatars" aria-hidden="true">{skLocations.slice(0, 3).map(item => item.card && <img key={item.slug} src={avatarSrc(item.card)} alt="" width={52} height={52} loading="lazy" fetchPriority="low" decoding="async" />)}<span>{skLocations.length}</span></div>
         <h2 id="sk-closing-title" className="sk-h2">{c.title}</h2>
         <p>{c.text}</p>
         <div className="sk-actions">
@@ -187,19 +194,19 @@ export function SkFooter() {
           <Link className="sk-btn sk-btn-ghost" href={local("/boot-verkopen/verkoop-uw-boot")}>{c.sell}<ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
       </div>
-      <div className="sk-closing-media"><img src="/sk/cta-yacht.webp" alt="" loading="lazy" /></div>
+      <div className="sk-closing-media"><img src="/sk/cta-yacht-960.webp" srcSet={photoSrcSet("/sk/cta-yacht-960.webp")} sizes="(max-width: 720px) 100vw, 50vw" alt="" loading="lazy" fetchPriority="low" decoding="async" /></div>
     </section>}
     <div className="sk-wrap">
       <div className="sk-footer-grid">
         <div className="sk-footer-cell">
           <h2>{c.call}</h2>
-          <a className="sk-footer-big" href={telHref(skBrand.phone)}>{skBrand.phone}</a>
+          <a className="sk-footer-big" href={telHref(phone)}>{phone}</a>
           <h2>{c.mail}</h2>
-          <a className="sk-footer-big" href={`mailto:${skBrand.email}`}>{skBrand.email}</a>
+          <a className="sk-footer-big" href={`mailto:${email}`}>{email}</a>
           <Link className="sk-footer-more" href={local("/contact/openingstijden")}>{c.hours}<ArrowUpRight size={14} aria-hidden="true" /></Link>
         </div>
         <div className="sk-footer-cell sk-footer-brand">
-          <Link className="sk-footer-logo" href={`/${locale}`}><img src="/sk/logo-light.png" alt={skBrand.name} width={233} height={110} /></Link>
+          <Link className="sk-footer-logo" href={`/${locale}`}><img src={skLogo.light.src} srcSet={skLogo.light.srcSet} sizes="136px" alt={skBrand.name} width={233} height={110} loading="lazy" fetchPriority="low" decoding="async" /></Link>
           <p>{f.about}</p>
           <div className="sk-memberships" aria-label={f.members}><span>HISWA</span><span>NBMS</span></div>
           {(skBrand.facebook || skBrand.youtube) && <div className="sk-social"><span>{c.follow}</span>{skBrand.facebook && <a href={skBrand.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>}{skBrand.youtube && <a href={skBrand.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>}</div>}
@@ -227,10 +234,10 @@ export function SkFooter() {
       </div>
       <div className="sk-footer-bottom">
         <nav aria-label={f.legal}><Link href={local("/privacy-cookies")}>{f.privacy}</Link><Link href={local("/cookie-policy-eu")}>{f.cookies}</Link></nav>
-        <small>© {new Date().getFullYear()} {skBrand.name} · {f.rights}</small>
+        <small>© {new Date().getFullYear()} {legalName} · {f.rights}</small>
         <nav aria-label={f.legal}><Link href={local("/legal/terms-of-service")}>{f.terms}</Link><a href="#boven">{t.top} <ArrowUp size={13} aria-hidden="true" style={{ verticalAlign: "-2px" }} /></a></nav>
       </div>
     </div>
-    {bootstrap?.features.includes("public_assistant") && <PublicAssistant locale={locale === "de" || locale === "fr" ? "en" : locale} />}
+    {bootstrap?.features?.includes("public_assistant") && <PublicAssistant locale={locale === "de" || locale === "fr" ? "en" : locale} />}
   </footer>;
 }

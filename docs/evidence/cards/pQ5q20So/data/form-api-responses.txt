@@ -1,0 +1,4 @@
+POST /api/v1/public/contact -> 201 {"data":{"conversation_id":"01m9wbqsbjc9p79149rn37vpdv","status":"received","routed_office":null,"delivery":"general"},"meta":{"request_id":"ec5398a7-e015-4760-876e-3ae6142f66c0"}}
+POST /api/v1/public/contact -> 201 {"data":{"conversation_id":"01m9wbrwefawyvg5h8mecj4j44","status":"received","routed_office":null,"delivery":"general"},"meta":{"request_id":"88c5b52b-4088-403c-a29b-55de7f697f62"}}
+POST /api/v1/public/contact -> 201 {"data":{"conversation_id":"01m9wbszbqkaarmhx9q27az39x","status":"received","routed_office":null,"delivery":"general"},"meta":{"request_id":"307c7251-bf6a-4d02-a73a-a06ec10f2e1a"}}
+POST /api/v1/public/listings/synthetic-sail-s-38-2008-ns2/inquiries -> 201 {"data":{"case_id":"01m9wbv28f4hf3168bphyrec2y","reference":"NS-D-208812","offer":null,"email_confirmation":"queued","message":"Bedankt! Je aanvraag is opgeslagen en doorgestuurd naar de makelaar. Je ontvangt binnen enke

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { isUiLocale, translator, type Locale } from "../i18n";
 import { imageProps, labelFor, type PublicImage } from "../marketplace";
+import { trackAnalytics } from "../analytics-tracking";
 
 /** Full-bleed photo header (with overlay content), a swipeable thumbnail strip and a full-screen lightbox for every photo. */
 export function MarketplaceGallery({ images, title, children }: { images: PublicImage[]; title: string; children?: ReactNode }) {
@@ -31,7 +32,11 @@ export function MarketplaceGallery({ images, title, children }: { images: Public
     return () => document.removeEventListener("keydown", keys);
   }, [count]);
   if (!count) return <>{children && <div className="ym-photo-hero ym-photo-hero-empty"><div className="ym-photo-hero-veil">{children}</div></div>}<div className="ym-gallery-empty"><Images size={28} aria-hidden="true" /><p>{t({ nl: "Foto’s worden binnenkort toegevoegd.", en: "Photos will be added soon.", de: "Fotos werden in Kürze hinzugefügt.", fr: "Les photos seront ajoutées prochainement." })}</p></div></>;
-  const open = (index: number) => { setSelected(index); dialog.current?.showModal(); };
+  const open = (index: number) => {
+    setSelected(index); dialog.current?.showModal();
+    const listing = dialog.current?.closest<HTMLElement>("[data-analytics-listing]")?.dataset.analyticsListing;
+    trackAnalytics("gallery_opened", listing ? { listing_public_id: listing } : {});
+  };
   const active = approved[currentIndex];
   const swipeStart = (event: TouchEvent) => { touch.current = event.touches[0]?.clientX ?? null; };
   const swipeEnd = (event: TouchEvent) => {

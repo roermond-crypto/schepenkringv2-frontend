@@ -5,13 +5,17 @@
  * password recovery, MFA). One layout: editorial photo panel + calm form panel.
  */
 import Link from "next/link";
-import { useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { MailCheck, ShieldCheck } from "lucide-react";
 import { LanguagePicker } from "./language-picker";
 import { pwaBrand } from "../pwa-brand";
 import { navigationCopy } from "../public-navigation";
 import { translate, type Locale, type Translation } from "../i18n";
 import "../template-auth.css";
+
+/** The photo panel is a 150 px band on phones: there it uses the 720 px rendition generated next to each photo. */
+const mobileImage = (image: string) => image.replace(/\.webp$/, "-720.webp");
+type VisualStyle = CSSProperties & Record<"--auth-image" | "--auth-image-mobile", string>;
 
 export type AuthVisual = "login" | "buyer" | "seller" | "security" | "account";
 
@@ -59,8 +63,8 @@ export function AuthLayout({ locale, visual = "login", children }: { locale: Loc
   const t = (text: Translation) => translate(locale, text);
   const story = visuals[visual];
   return <main className="auth-shell" id="inhoud" lang={locale}>
-    <aside className="auth-visual" style={{ backgroundImage: `url(${story.image})` }}>
-      <Link className="auth-brand" href={`/${locale}`} aria-label={pwaBrand.name}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className="auth-brand-logo" src="/sk/logo-light.png" alt={pwaBrand.name} width={233} height={110} /></Link>
+    <aside className="auth-visual" style={{ "--auth-image": `url(${story.image})`, "--auth-image-mobile": `url(${mobileImage(story.image)})` } as VisualStyle}>
+      <Link className="auth-brand" href={`/${locale}`} aria-label={pwaBrand.name}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className="auth-brand-logo" src="/sk/logo-light-240.webp" srcSet="/sk/logo-light-240.webp 240w, /sk/logo-light-466.webp 466w" sizes="110px" alt={pwaBrand.name} width={233} height={110} /></Link>
       <div className="auth-story">
         <p className="auth-kicker">{t(story.kicker)}</p>
         <h2 className="auth-display">{t(story.title[0])} <AccentLast text={t(story.title[1])} /></h2>

@@ -1,0 +1,6 @@
+<link rel="canonical" href="https://www.schepenkring.nl/nl"/>
+<link rel="alternate" hrefLang="nl" href="https://www.schepenkring.nl/nl"
+<link rel="alternate" hrefLang="en" href="https://www.schepenkring.nl/en"
+<link rel="alternate" hrefLang="de" href="https://www.schepenkring.nl/de"
+<link rel="alternate" hrefLang="fr" href="https://www.schepenkring.nl/fr"
+<link rel="alternate" hrefLang="x-default" href="https://www.schepenkring.nl/nl"

@@ -5,7 +5,7 @@ import { ListingCards } from "./marketplace-cards";
 import { YachtAnalytics } from "./yacht-analytics";
 import { SaveMarketplace } from "./marketplace-account";
 import { CatalogueFilters, RememberCatalogue, SortSelect } from "./catalogue-client";
-import { filtersQuery, listingFilters, marketplacePath, money, vesselName, type Facets, type ListingCard, type SearchParams } from "../marketplace";
+import { filtersQuery, listingFilters, marketplacePath, materialName, money, vesselName, type Facets, type ListingCard, type SearchParams } from "../marketplace";
 import { translate, type Locale } from "../i18n";
 import { publicYachtData } from "../marketplace-public";
 import "../yacht-market.css";
@@ -51,10 +51,11 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
     return marketplace + (copy.size ? "?" + copy : "");
   };
   const selectedType = (filters.vessel_type as string[] | undefined)?.[0] ?? "";
-  const select = (key: "make" | "location" | "vessel_type", title: string) => {
+  const officeName = (slug: string) => values?.office?.find(option => option.value === slug)?.name ?? slug;
+  const select = (key: "make" | "location" | "vessel_type" | "office" | "hull_material", title: string) => {
     const value = key === "vessel_type" ? selectedType : field(key);
     const options = values?.[key] ?? [];
-    const display = (option: string) => key === "vessel_type" ? vesselName(option, locale) : option;
+    const display = (option: string) => key === "vessel_type" ? vesselName(option, locale) : key === "office" ? officeName(option) : key === "hull_material" ? materialName(option, locale) : option;
     return <label className="ym-field">{title}<Select name={key === "vessel_type" ? "vessel_type[]" : key} defaultValue={value || ""}>
       <option value="">{t("Alle", "All", "Alle", "Tous")}</option>
       {value && !options.some(option => option.value === value) && <option value={value}>{display(value)}</option>}
@@ -72,13 +73,19 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
   if (selectedType) chips.push({ label: vesselName(selectedType, locale), href: hrefWith({ "vessel_type[]": null }) });
   if (field("make")) chips.push({ label: field("make"), href: hrefWith({ make: null }) });
   if (field("location")) chips.push({ label: field("location"), href: hrefWith({ location: null }) });
+  if (field("office")) chips.push({ label: officeName(field("office")), href: hrefWith({ office: null }) });
+  if (field("hull_material")) chips.push({ label: materialName(field("hull_material"), locale), href: hrefWith({ hull_material: null }) });
+  if (field("model")) chips.push({ label: field("model"), href: hrefWith({ model: null }) });
   if (field("min_amount") || field("max_amount")) chips.push({ label: `${field("min_amount") ? money(Number(field("min_amount")) * 100, currency, locale) : "0"} – ${field("max_amount") ? money(Number(field("max_amount")) * 100, currency, locale) : "∞"}`, href: hrefWith({ min_amount: null, max_amount: null }) });
   if (field("year_min") || field("year_max")) chips.push({ label: `${t("Bouwjaar", "Year", "Baujahr", "Année")} ${field("year_min") || "…"}–${field("year_max") || "…"}`, href: hrefWith({ year_min: null, year_max: null }) });
   if (field("min_metres") || field("max_metres")) chips.push({ label: `${field("min_metres") || "0"}–${field("max_metres") || "∞"} m`, href: hrefWith({ min_metres: null, max_metres: null }) });
   if (field("include_sold") === "1") chips.push({ label: t("Inclusief verkocht", "Including sold", "Inklusive verkauft", "Vendus inclus"), href: hrefWith({ include_sold: null }) });
   const sortOptions: [string, string][] = [["newest", t("Nieuwste eerst", "Newest first", "Neueste zuerst", "Plus récents")], ["price_asc", t("Prijs laag–hoog", "Price low–high", "Preis aufsteigend", "Prix croissant")], ["price_desc", t("Prijs hoog–laag", "Price high–low", "Preis absteigend", "Prix décroissant")], ["year_desc", t("Bouwjaar (nieuwste)", "Build year (newest)", "Baujahr (neueste)", "Année (plus récente)")], ["length_desc", t("Lengte (grootste)", "Length (longest)", "Länge (größte)", "Longueur (plus grande)")]];
-  const count = cards?.length ?? 0;
-  const countText = `${count}${nextCursor ? "+" : ""} ${count === 1 && !nextCursor ? t("jacht", "yacht", "Yacht", "yacht") : t("jachten", "yachts", "Yachten", "yachts")}`;
+  // meta.total is the full filtered result size; older APIs only give the page, shown as "N+".
+  const matched = list.payload?.meta?.total;
+  const count = matched ?? cards?.length ?? 0;
+  const exact = matched != null || !nextCursor;
+  const countText = `${count}${exact ? "" : "+"} ${count === 1 && exact ? t("jacht", "yacht", "Yacht", "yacht") : t("jachten", "yachts", "Yachten", "yachts")}`;
   const total = values?.total;
   return <main id="inhoud" className="ym-page">
     <Suspense fallback={null}><RememberCatalogue locale={locale} /></Suspense>
@@ -109,6 +116,8 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
           {select("vessel_type", t("Type", "Type", "Typ", "Type"))}
           {select("make", t("Merk", "Make", "Marke", "Marque"))}
           {select("location", t("Locatie", "Location", "Standort", "Emplacement"))}
+          {(values?.office?.length ?? 0) > 0 && select("office", t("Vestiging", "Office", "Standort (Büro)", "Agence"))}
+          {(values?.hull_material?.length ?? 0) > 0 && select("hull_material", t("Rompmateriaal", "Hull material", "Rumpfmaterial", "Matériau de coque"))}
           {range("min_amount", "max_amount", t("Prijs", "Price", "Preis", "Prix"), currency, "1000")}
           <label className="ym-field">{t("Valuta", "Currency", "Währung", "Devise")}<Select name="currency" defaultValue={field("currency")}>
             <option value="">{t("Alle valuta", "All currencies", "Alle Währungen", "Toutes devises")}</option>
@@ -125,7 +134,7 @@ export default async function YachtsPage({ searchParams, locale = "nl" }: { sear
 
       <div className="ym-results">
         <div className="ym-toolbar">
-          <div><h2 className="ym-results-title">{t("Jachten te koop", "Yachts for sale", "Yachten zum Verkauf", "Yachts à vendre")}</h2>{cards && <p className="ym-results-count" role="status">{countText}{prevCursor || nextCursor ? ` ${t("op deze pagina", "on this page", "auf dieser Seite", "sur cette page")}` : ""}</p>}</div>
+          <div><h2 className="ym-results-title">{t("Jachten te koop", "Yachts for sale", "Yachten zum Verkauf", "Yachts à vendre")}</h2>{cards && <p className="ym-results-count" role="status">{countText}{matched == null && (prevCursor || nextCursor) ? ` ${t("op deze pagina", "on this page", "auf dieser Seite", "sur cette page")}` : ""}</p>}</div>
           <Suspense fallback={null}><SortSelect locale={locale} value={field("sort") || "newest"} options={sortOptions} /></Suspense>
         </div>
         {chips.length > 0 && <div className="ym-chips" aria-label={t("Actieve filters", "Active filters", "Aktive Filter", "Filtres actifs")}>

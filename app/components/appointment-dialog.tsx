@@ -60,7 +60,6 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   const [time, setTime] = useState("");
   const [role, setRole] = useState("");
   const [resource, setResource] = useState("");
-  const [fitVerified, setFitVerified] = useState(false);
   const types = useApi<{ code: string; required_roles: string[] }[]>(approver && open ? "/appointment-types" : null);
   const requiredRoles = types.result?.data.find(type => type.code === item.appointment_type)?.required_roles.filter(value => ["broker", "staff", "manager"].includes(value)) ?? [];
   const resources = useApi<{ id: string; name: string; kind: string; active: boolean; user_id: number | null }[]>(approver && open ? "/resources?location_id=" + encodeURIComponent(item.location_id) : null);
@@ -76,7 +75,10 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
   const offsets = Array.isArray(info?.offsets) ? info.offsets.filter((value): value is string =>
     typeof value === "string" && /^[+-]\d\d:\d\d$/.test(value)) : [];
   const actions: [Action, string][] = [];
-  if (!item.needs_assignment && (!item.dimension_review || fitVerified) && !item.workflow_blocker && ((item.status === "pending_approval" && approver) || (item.status === "hold" && canSchedule))) {
+  // Confirm appears only when the server's live berth-fit recheck passes; a local tick can never unlock it.
+  const fitPassed = !item.dimension_review || item.dimension_check?.status === "fit";
+  const dimensionNames: Record<string, string> = { loa_cm: t("Length", "Lengte"), beam_cm: t("Beam", "Breedte"), draft_cm: t("Draft", "Diepgang") };
+  if (!item.needs_assignment && fitPassed && !item.workflow_blocker && ((item.status === "pending_approval" && approver) || (item.status === "hold" && canSchedule))) {
     actions.push(["confirm", t("Confirm", "Bevestigen")]);
   }
   if (open && canSchedule) actions.push(["reschedule", t("Reschedule", "Verplaatsen")], ["cancel", t("Cancel appointment", "Afspraak annuleren")]);
@@ -112,12 +114,17 @@ export function AppointmentDetails({ item, locale, reload, pageMode = false, edi
       {item.notes_private && <><dt>{t("Private notes", "Privénotities")}</dt><dd>{item.notes_private}</dd></>}
     </dl>
     {item.needs_assignment && <p>{t("Staff assignment required.", "Er moet een medewerker worden toegewezen.")}</p>}
-    {item.dimension_review && <p role="status">{t("Confirmation is blocked until the yacht dimensions and berth fit have been verified in the dossier. Reload after verification.", "Bevestigen is geblokkeerd totdat de jachtafmetingen en ligplaats in het dossier zijn gecontroleerd. Vernieuw daarna de afspraak.")}</p>}
-    {item.dimension_review && (approver || canSchedule) && <label className="schedule-radio"><input type="checkbox" checked={fitVerified} disabled={busy || !online} onChange={event => { setFitVerified(event.target.checked); setAction(undefined); }} />{t("I have verified the yacht dimensions in the dossier. Recheck berth fit on confirmation.", "Ik heb de jachtafmetingen in het dossier gecontroleerd. Controleer de ligplaats opnieuw bij bevestiging.")}</label>}
+    {item.dimension_review && (item.dimension_check?.status === "fit"
+      ? <p role="status">{t("Server recheck: the yacht’s recorded dimensions fit the reserved berth. Confirming checks this again.", "Servercontrole: de vastgelegde jachtafmetingen passen in de gereserveerde ligplaats. Bij bevestigen wordt dit opnieuw gecontroleerd.")}</p>
+      : item.dimension_check?.status === "misfit"
+        ? <p role="alert">{t("Server recheck: the yacht’s recorded dimensions do not fit the reserved berth. Reschedule or assign another berth.", "Servercontrole: de vastgelegde jachtafmetingen passen niet in de gereserveerde ligplaats. Verplaats de afspraak of kies een andere ligplaats.")}</p>
+        : <p role="status">{t("Confirmation is blocked until the yacht dimensions and berth fit have been verified in the dossier. Reload after verification.", "Bevestigen is geblokkeerd totdat de jachtafmetingen en ligplaats in het dossier zijn gecontroleerd. Vernieuw daarna de afspraak.")}
+          {!!item.dimension_check?.missing.length && <> {t("Missing in the dossier", "Ontbreekt in het dossier")}: {item.dimension_check.missing.map(key => dimensionNames[key] ?? key).join(", ")}.</>}</p>)}
+    {item.dimension_review && item.dimension_check && <p className="pl-muted">{t("Last server recheck", "Laatste servercontrole")}: {f.format(new Date(item.dimension_check.checked_at))}</p>}
     {item.workflow_blocker && <p role="status">{t("Confirmation is waiting for workflow or identity checks", "Bevestigen wacht op workflow- of identiteitscontroles")}: {item.workflow_blocker.replaceAll("_", " ")}</p>}
     {item.workflow_instance_id && <Link href={`/workflow-instances/${encodeURIComponent(item.workflow_instance_id)}`}>{t("Open approval workflow", "Goedkeuringsworkflow openen")}</Link>}
-    {(item.needs_assignment || item.dimension_review || item.workflow_blocker) && <button type="button" disabled={busy} onClick={reload}>{t("Reload appointment", "Afspraak vernieuwen")}</button>}
-    <ul className="ap-people">{item.participants.map(part => <li key={part.id}><Avatar name={people(part.user_id) ?? "#" + part.user_id} size={26} /><span>{people(part.user_id) ?? "#" + part.user_id}<br /><small>{appointmentLabel(part.role, language)} · {attendance(part.attendance)}</small></span></li>)}</ul>
+    {(item.needs_assignment || item.dimension_review || item.workflow_blocker) && <button type="button" disabled={busy} onClick={reload}>{item.dimension_review ? t("Recheck berth fit", "Ligplaats opnieuw controleren") : t("Reload appointment", "Afspraak vernieuwen")}</button>}
+    <ul className="ap-people">{item.participants.map(part => { const name = people(part.user_id); const role = appointmentLabel(part.role, language); return <li key={part.id}><Avatar name={name ?? role} size={26} /><span>{name ?? role}<br /><small>{name ? role + " · " : ""}{attendance(part.attendance)}</small></span></li>; })}</ul>
     {!!item.email_deliveries?.length && <details><summary>{t("Email delivery", "E-mailbezorging")}</summary><ul>{item.email_deliveries.map(delivery => <li key={delivery.id}>{delivery.status}{delivery.reason_code && ` · ${delivery.reason_code}`}</li>)}</ul></details>}
     <div className="workspace-actions">
       {(!pageMode || edit ? actions : []).map(([value, label]) => <button key={value} type="button" disabled={busy || !online} aria-pressed={action === value} onClick={() => {

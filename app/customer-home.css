@@ -83,7 +83,7 @@
 .ch-onboarding { padding: 20px; }
 .ch-onboarding h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
 
-.ch-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ch-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .ch-quick-link { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); color: var(--ui-text); font-size: 14px; font-weight: 500; text-decoration: none; box-shadow: var(--ui-shadow-card); transition: transform .2s var(--ui-ease), box-shadow .2s, border-color .2s; }
 .ch-quick-link > svg { margin-left: auto; color: var(--ui-text-3); }
 .ch-quick-link:hover { transform: translateY(-2px); box-shadow: var(--ui-shadow-hover); border-color: var(--ui-line-strong); }
@@ -175,3 +175,7 @@
 .ch-pulse { align-self: stretch; display: flex; flex-direction: column; }
 .ch-pulse .ui-card-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .ch-ring span { display: flex; align-items: center; justify-content: center; gap: 2px; }
+
+/* Participant KYC: questions without a translation in the participant's language (participant-kyc.tsx). */
+.kyc-untranslated { color: var(--muted, #486176); font-weight: 400; font-style: italic; }
+.kyc-untranslated-note { padding: .6rem .8rem; border-left: 3px solid var(--ui-warning, #b7791f); background: var(--ui-warning-soft, #fff8e6); border-radius: 6px; }

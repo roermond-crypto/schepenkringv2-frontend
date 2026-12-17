@@ -5,7 +5,6 @@ import {FilterPanel} from "./filter-panel";
 import { FinanceWorkspace } from "./finance-workspace";
 
 import { Search } from "lucide-react";
-import Link from "next/link";
 import {ResourcePage,useResourcePage} from "./resource-page";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -137,9 +136,10 @@ function DashboardSection({ page, locale }: { page: AdminViewKey; locale: Locale
   if (page === "admin/keywords") return <KeywordsWorkspace />;
   if (page === "admin/social") return <SocialWorkspace />;
   if (page === "admin/harbors") return <HarbourWorkspace locale={locale} />;
+  // Translation controls live on this page itself: language choice, per-language status, revisions and a per-language editor link.
   if (page === "admin/translations") return account.capabilities.includes("pages.view")
-    ? <Link href="/admin/content">{translate(locale, { nl: "Vertalingen beheren in Inhoud", en: "Manage translations in Content", de: "Übersetzungen unter Inhalte verwalten" })}</Link>
-    : <AdminEmpty>{translate(locale, { nl: "Geen toegang tot inhoud in deze context.", en: "No content access in this context.", de: "Kein Zugriff auf Inhalte in diesem Kontext." })}</AdminEmpty>;
+    ? <CmsLanguageWorkspace />
+    : <AdminEmpty>{translate(locale, { nl: "Geen toegang tot inhoud in deze context.", en: "No content access in this context.", de: "Kein Zugriff auf Inhalte in diesem Kontext.", fr: "Pas d’accès au contenu dans ce contexte." })}</AdminEmpty>;
   if (page === "admin/legal-pages") return <CmsLanguageWorkspace legal />;
   if (list) return <DashboardList key={page} page={page} list={list} locale={locale} />;
   return null;
