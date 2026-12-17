@@ -95,15 +95,15 @@ export async function SkHome({ locale }: { locale: Locale }) {
               <h1 id="sk-home-title" className="sk-display"><InlineText name="hero.title" label="Paginakop" fallback={binding.fields["hero.title"]} /></h1>
               <p className="sk-hero-lead"><InlineText name="hero.description" label="Introductie" fallback={binding.fields["hero.description"]} /></p>
               <div className="sk-actions">
-                <Link className="sk-btn sk-btn-light" href={local("/yachts")}>{c.browse}<ArrowUpRight size={16} aria-hidden="true" /></Link>
-                <Link className="sk-btn sk-btn-glass" href={local("/boot-verkopen/verkoop-uw-boot")}>{c.sell}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+                <Link prefetch={false} className="sk-btn sk-btn-light" href={local("/yachts")}>{c.browse}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+                <Link prefetch={false} className="sk-btn sk-btn-glass" href={local("/boot-verkopen/verkoop-uw-boot")}>{c.sell}<ArrowUpRight size={16} aria-hidden="true" /></Link>
               </div>
             </div>
             <nav className="sk-hero-wedo" aria-label={c.weDo}>
               <span>{c.weDo} /</span>
-              {[skNav.buy, skNav.sell].map(group => <Link key={group.key} href={local(group.href)}>{tr(locale, group.label)}<i aria-hidden="true" /></Link>)}
-              <Link href={local("/taxatie")}>{tr(locale, { nl: "Taxatie", en: "Valuation", de: "Wertgutachten", fr: "Estimation" })}<i aria-hidden="true" /></Link>
-              <Link href={local("/vestigingen")}>{tr(locale, { nl: "Verkoophavens", en: "Sales harbours", de: "Verkaufshäfen", fr: "Ports de vente" })}<i aria-hidden="true" /></Link>
+              {[skNav.buy, skNav.sell].map(group => <Link prefetch={false} key={group.key} href={local(group.href)}>{tr(locale, group.label)}<i aria-hidden="true" /></Link>)}
+              <Link prefetch={false} href={local("/taxatie")}>{tr(locale, { nl: "Taxatie", en: "Valuation", de: "Wertgutachten", fr: "Estimation" })}<i aria-hidden="true" /></Link>
+              <Link prefetch={false} href={local("/vestigingen")}>{tr(locale, { nl: "Verkoophavens", en: "Sales harbours", de: "Verkaufshäfen", fr: "Ports de vente" })}<i aria-hidden="true" /></Link>
             </nav>
           </div>
           <div className="sk-search">
@@ -129,7 +129,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
             <SkPart section={block.about} part="body" className="sk-about-text" />
             <ul className="sk-slash-stats">
               {["35+", "12.000+", "7"].map(value => { const item = fact(value); return item && <li key={value}><strong>{locale === "en" ? item.value_en : item.value}</strong><span>{t(locale, item.label)}</span></li>; })}
-              <li className="sk-slash-go"><Link className="sk-round" href={local("/vestigingen/vereniging-schepenkring")} aria-label={tr(locale, { nl: "Over de vereniging", en: "About the association", de: "Über den Verbund", fr: "À propos de l’association" })}><ArrowUpRight size={18} aria-hidden="true" /></Link></li>
+              <li className="sk-slash-go"><Link prefetch={false} className="sk-round" href={local("/vestigingen/vereniging-schepenkring")} aria-label={tr(locale, { nl: "Over de vereniging", en: "About the association", de: "Über den Verbund", fr: "À propos de l’association" })}><ArrowUpRight size={18} aria-hidden="true" /></Link></li>
             </ul>
           </div>
         </div>
@@ -138,7 +138,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
       <section className="sk-section sk-tint" aria-labelledby="sk-latest">
         <div className="sk-wrap">
           <header className="sk-head"><div><p className="sk-label">{c.browse}</p><h2 id="sk-latest" className="sk-h2"><SkPart section={block.latest} part="title" /></h2><SkPart section={block.latest} part="body" className="sk-lead" /></div>
-            <Link className="sk-btn sk-btn-navy" href={local("/yachts")}>{c.all} {total ? `(${number.format(total)})` : ""}<ArrowUpRight size={16} aria-hidden="true" /></Link></header>
+            <Link prefetch={false} className="sk-btn sk-btn-navy" href={local("/yachts")}>{c.all} {total ? `(${number.format(total)})` : ""}<ArrowUpRight size={16} aria-hidden="true" /></Link></header>
           {listings.length ? <div className="sk-yachts">{listings.map((listing, index) => {
             const image = listing.hero_image ? imageProps(listing.hero_image, listing.title, locale) : undefined;
             const price = listing.status === "sold" ? c.soldBadge : money(listing.asking_price_minor, listing.currency, locale) ?? c.onRequest;
@@ -147,7 +147,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
               <div className="sk-yacht-media">{badge && <span className={`sk-badge ${badge[1]}`}>{badge[0]}</span>}
                 {image?.src ? <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 720px) 84vw, (max-width: 1180px) 33vw, 320px" alt={image.alt} loading="lazy" fetchPriority="low" decoding="async" /> : <span className="sk-yacht-placeholder"><Anchor size={30} aria-hidden="true" /></span>}</div>
               <div className="sk-yacht-body">
-                <h3><Link href={listingPath(locale, listing.slug)}>{listing.title}</Link></h3>
+                <h3><Link prefetch={false} href={listingPath(locale, listing.slug)}>{listing.title}</Link></h3>
                 <p className="sk-yacht-facts">{[listing.build_year, metres(listing.loa_cm, locale), vesselName(listing.vessel_type, locale)].filter(Boolean).join(" · ")}</p>
                 <div className="sk-yacht-foot"><span className="sk-yacht-price">{price}</span>{listing.location && <span className="sk-yacht-place"><MapPin size={13} aria-hidden="true" />{listing.location}</span>}</div>
               </div>
@@ -159,7 +159,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
       <section className="sk-section" aria-labelledby="sk-cats">
         <div className="sk-wrap">
           <header className="sk-head"><div><h2 id="sk-cats" className="sk-h2"><SkPart section={block.cats} part="title" /></h2></div></header>
-          <div className="sk-cats">{categories.map(item => <Link key={item.label} className="sk-cat" href={local(item.href)}>
+          <div className="sk-cats">{categories.map(item => <Link prefetch={false} key={item.label} className="sk-cat" href={local(item.href)}>
             <img src={item.image} srcSet={photoSrcSet(item.image)} sizes="(max-width: 720px) 50vw, 25vw" alt="" loading="lazy" fetchPriority="low" decoding="async" /><span className="sk-cat-go sk-round" aria-hidden="true"><ArrowUpRight size={18} /></span>
             <strong>{item.label}</strong><span>{item.n ? `${number.format(item.n)} ${c.boats}` : c.view}</span>
           </Link>)}</div>
@@ -191,7 +191,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
             <SkPart section={block.sell} part="body" className="sk-lead sk-sell-text" />
             <div className="sk-actions">
               <SkPartButton section={block.sell} className="sk-btn sk-btn-navy" />
-              <Link className="sk-btn sk-btn-outline" href={local("/taxatie")}>{c.valuation}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <Link prefetch={false} className="sk-btn sk-btn-outline" href={local("/taxatie")}>{c.valuation}<ArrowUpRight size={16} aria-hidden="true" /></Link>
             </div>
           </div>
         </div>
@@ -212,7 +212,7 @@ export async function SkHome({ locale }: { locale: Locale }) {
       <section className="sk-section" aria-labelledby="sk-locs">
         <div className="sk-wrap">
           <header className="sk-head"><div><p className="sk-label">{c.locKicker}</p><h2 id="sk-locs" className="sk-h2"><SkPart section={block.locations} part="title" suffix={<> <em>{c.locTitle2}</em></>} /></h2><SkPart section={block.locations} part="body" className="sk-lead" /></div>
-            <Link className="sk-btn sk-btn-outline" href={local("/vestigingen")}>{skLocations.length} {c.locKicker.toLowerCase()}<ArrowUpRight size={16} aria-hidden="true" /></Link></header>
+            <Link prefetch={false} className="sk-btn sk-btn-outline" href={local("/vestigingen")}>{skLocations.length} {c.locKicker.toLowerCase()}<ArrowUpRight size={16} aria-hidden="true" /></Link></header>
           <SkLocator items={locatorItems(locale)} labels={{ map: c.map, route: c.route, details: c.details }} />
         </div>
       </section>

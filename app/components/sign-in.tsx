@@ -117,12 +117,12 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
     }
   }
 
-  if (loading) return <div className="auth-loading" role="status"><span className="auth-spinner" aria-hidden="true" />{t({ nl: "Sessie controleren…", en: "Checking your session…", de: "Sitzung wird geprüft…", fr: "Vérification de la session…" })}</div>;
+  if (loading && ready) return <div className="auth-loading" role="status"><span className="auth-spinner" aria-hidden="true" />{t({ nl: "Sessie controleren…", en: "Checking your session…", de: "Sitzung wird geprüft…", fr: "Vérification de la session…" })}</div>;
   if (account) return <>
     <AuthHeading kicker={account.email} title={t({ nl: "Je bent al ingelogd.", en: "You are already signed in.", de: "Sie sind bereits angemeldet.", fr: "Vous êtes déjà connecté." })}>
       {t({ nl: "Ga verder waar je gebleven was.", en: "Pick up where you left off.", de: "Machen Sie dort weiter, wo Sie aufgehört haben.", fr: "Reprenez là où vous vous étiez arrêté." })}
     </AuthHeading>
-    <Link className="auth-primary" href={`/${locale}/dashboard`}>{t({ nl: "Naar mijn dashboard", en: "Go to my dashboard", de: "Zu meinem Dashboard", fr: "Vers mon tableau de bord" })}</Link>
+    <Link prefetch={false} className="auth-primary" href={`/${locale}/dashboard`}>{t({ nl: "Naar mijn dashboard", en: "Go to my dashboard", de: "Zu meinem Dashboard", fr: "Vers mon tableau de bord" })}</Link>
   </>;
 
   if (method === "code" && sent) return <CheckEmail locale={locale} email={email} onBack={() => { setSent(false); setError(""); }}>
@@ -150,24 +150,24 @@ export function SignIn({ locale = "nl" }: { locale?: Locale }) {
         <input id="login-email" name="email" type="email" autoComplete="username" maxLength={255} required value={email} onChange={event => setEmail(event.target.value)} aria-describedby="login-email-hint" />
       </AuthField>
       {error && <AuthAlert>{error}</AuthAlert>}
-      <button className="auth-primary" type="submit" disabled={pending || !ready}>{pending ? t({ nl: "Versturen…", en: "Sending…", de: "Wird gesendet…", fr: "Envoi…" }) : t({ nl: "Stuur mij een inlogcode", en: "Email me a sign-in code", de: "Anmeldecode senden", fr: "M’envoyer un code de connexion" })}</button>
+      <button className="auth-primary" type="submit" disabled={pending || loading || !ready}>{pending ? t({ nl: "Versturen…", en: "Sending…", de: "Wird gesendet…", fr: "Envoi…" }) : t({ nl: "Stuur mij een inlogcode", en: "Email me a sign-in code", de: "Anmeldecode senden", fr: "M’envoyer un code de connexion" })}</button>
     </form> : <form className="auth-form" method="post" onSubmit={signIn} aria-busy={pending}>
       <AuthField id="login-email" label={t({ nl: "E-mailadres", en: "Email address", de: "E-Mail-Adresse", fr: "Adresse e-mail" })} icon={<Mail size={17} />}>
         <input id="login-email" name="email" type="email" autoComplete="username" maxLength={255} required value={email} onChange={event => setEmail(event.target.value)} />
       </AuthField>
       <AuthField id="login-password" label={t({ nl: "Wachtwoord", en: "Password", de: "Passwort", fr: "Mot de passe" })} icon={<LockKeyhole size={17} />}
-        aside={<Link href={`/${locale}/forgot-password`} className="auth-inline-link">{t({ nl: "Wachtwoord vergeten?", en: "Forgot password?", de: "Passwort vergessen?", fr: "Mot de passe oublié ?" })}</Link>}
+        aside={<Link prefetch={false} href={`/${locale}/forgot-password`} className="auth-inline-link">{t({ nl: "Wachtwoord vergeten?", en: "Forgot password?", de: "Passwort vergessen?", fr: "Mot de passe oublié ?" })}</Link>}
         trailing={<button type="button" className="auth-reveal" aria-label={visible ? t({ nl: "Wachtwoord verbergen", en: "Hide password", de: "Passwort verbergen", fr: "Masquer le mot de passe" }) : t({ nl: "Wachtwoord tonen", en: "Show password", de: "Passwort anzeigen", fr: "Afficher le mot de passe" })} aria-controls="login-password" onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button>}>
         <input id="login-password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" maxLength={1024} required />
       </AuthField>
       {error && <AuthAlert>{error}</AuthAlert>}
-      <button className="auth-primary" type="submit" disabled={pending || !ready}>{pending ? t({ nl: "Inloggen…", en: "Signing in…", de: "Anmeldung läuft…", fr: "Connexion…" }) : t({ nl: "Inloggen", en: "Sign in", de: "Anmelden", fr: "Se connecter" })}</button>
+      <button className="auth-primary" type="submit" disabled={pending || loading || !ready}>{pending ? t({ nl: "Inloggen…", en: "Signing in…", de: "Anmeldung läuft…", fr: "Connexion…" }) : t({ nl: "Inloggen", en: "Sign in", de: "Anmelden", fr: "Se connecter" })}</button>
     </form>}
 
     <div className="auth-divider"><span>{t({ nl: "Nieuw bij Schepenkring?", en: "New to Schepenkring?", de: "Neu bei Schepenkring?", fr: "Nouveau sur Schepenkring ?" })}</span></div>
     <div className="auth-choice-row">
-      <Link href={`/${locale}/signup/buyer`} className="auth-secondary">{t({ nl: "Account als koper", en: "Buyer account", de: "Käuferkonto", fr: "Compte acheteur" })}</Link>
-      <Link href={`/${locale}/signup/seller`} className="auth-secondary">{t({ nl: "Mijn jacht verkopen", en: "Sell my yacht", de: "Meine Yacht verkaufen", fr: "Vendre mon yacht" })}</Link>
+      <Link prefetch={false} href={`/${locale}/signup/buyer`} className="auth-secondary">{t({ nl: "Account als koper", en: "Buyer account", de: "Käuferkonto", fr: "Compte acheteur" })}</Link>
+      <Link prefetch={false} href={`/${locale}/signup/seller`} className="auth-secondary">{t({ nl: "Mijn jacht verkopen", en: "Sell my yacht", de: "Meine Yacht verkaufen", fr: "Vendre mon yacht" })}</Link>
     </div>
   </section>;
 }

@@ -10,7 +10,7 @@ const api = "http://127.0.0.1:4432";
 const lelystadId = "01JSK7E1Y5TAD0000000000000";
 type Sent = { path: string; body: Record<string, unknown> };
 
-async function contactApi(page: Page, reply: (body: Record<string, unknown>) => { status: number; json: unknown } = () => ({ status: 201, json: { data: { conversation_id: "c1", status: "received" } } })) {
+async function contactApi(page: Page, reply: (body: Record<string, unknown>) => { status: number; json: unknown } = body => ({ status: 201, json: { data: { conversation_id: "c1", status: "received", delivery: body.location_id ? "office" : "general", routed_office: body.location_id ? { location_id: body.location_id } : null } } })) {
   const sent: Sent[] = [];
   await page.context().addCookies([{ name: "XSRF-TOKEN", value: "sk-site", url: test.info().project.use.baseURL! }]);
   await page.route("**/api/v1/**", async route => {
@@ -50,8 +50,16 @@ test.describe("SK-1 office contact routing", () => {
     await form.getByRole("button", { name: "Verstuur bericht" }).click();
     await expect(page.locator(".sk-receipt")).toContainText("Uw bericht staat in ons systeem klaar voor Schepenkring Lelystad.");
     expect(sent).toHaveLength(1);
-    expect(sent[0].body).toMatchObject({ location_id: lelystadId, send_confirmation: true });
+    expect(sent[0].body).toMatchObject({ location_id: lelystadId, office: lelystadId, send_confirmation: true });
     expect(String(sent[0].body.subject)).toContain("Schepenkring Lelystad");
+  });
+
+  test("a successful general receipt never confirms direct delivery", async ({ page }) => {
+    await contactApi(page, () => ({ status: 201, json: { data: { delivery: "general", routed_office: null } } }));
+    await page.goto("/nl/vestigingen/jachtmakelaardij-lelystad#contact");
+    const form = await fillContact(page);
+    await form.getByRole("button", { name: "Verstuur bericht" }).click();
+    await expect(page.locator(".sk-receipt")).toContainText("niet rechtstreeks bij Schepenkring Lelystad");
   });
 
   test("office without a public profile: says up front and in the receipt that the central team forwards it", async ({ page }) => {

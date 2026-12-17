@@ -98,6 +98,9 @@ const config: NextConfig = {
         ],
       },
       { source: "/pwa-version.js", headers: [{ key: "Cache-Control", value: "no-store" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
+      { source: "/:locale(en|nl|de|fr)/login", headers: [
+        { key: "Link", value: '</brand/dashboard-yacht-720.webp>; rel=preload; as=image; media="(max-width: 820px)"; fetchpriority=high' },
+      ] },
       { source: "/admin/:path*", headers: privatePage },
       ...["/login/:path*", "/account/security/:path*"].map(source => ({ source, headers: [...privatePage, { key: "Referrer-Policy", value: "no-referrer" }] })),
       { source: "/payments/:path*", headers: privatePage },

@@ -5,7 +5,7 @@
  * password recovery, MFA). One layout: editorial photo panel + calm form panel.
  */
 import Link from "next/link";
-import { useRef, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { MailCheck, ShieldCheck } from "lucide-react";
 import { LanguagePicker } from "./language-picker";
 import { pwaBrand } from "../pwa-brand";
@@ -15,7 +15,7 @@ import "../template-auth.css";
 
 /** The photo panel is a 150 px band on phones: there it uses the 720 px rendition generated next to each photo. */
 const mobileImage = (image: string) => image.replace(/\.webp$/, "-720.webp");
-type VisualStyle = CSSProperties & Record<"--auth-image" | "--auth-image-mobile", string>;
+
 
 export type AuthVisual = "login" | "buyer" | "seller" | "security" | "account";
 
@@ -63,8 +63,12 @@ export function AuthLayout({ locale, visual = "login", children }: { locale: Loc
   const t = (text: Translation) => translate(locale, text);
   const story = visuals[visual];
   return <main className="auth-shell" id="inhoud" lang={locale}>
-    <aside className="auth-visual" style={{ "--auth-image": `url(${story.image})`, "--auth-image-mobile": `url(${mobileImage(story.image)})` } as VisualStyle}>
-      <Link className="auth-brand" href={`/${locale}`} aria-label={pwaBrand.name}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className="auth-brand-logo" src="/sk/logo-light-240.webp" srcSet="/sk/logo-light-240.webp 240w, /sk/logo-light-466.webp 466w" sizes="110px" alt={pwaBrand.name} width={233} height={110} /></Link>
+    <aside className="auth-visual">
+      <picture className="auth-photo">
+        <source media="(max-width: 820px)" srcSet={mobileImage(story.image)} />
+        <img src={story.image} fetchPriority="high" alt="" />
+      </picture>
+      <Link prefetch={false} className="auth-brand" href={`/${locale}`} aria-label={pwaBrand.name}>{/* eslint-disable-next-line @next/next/no-img-element */}<img className="auth-brand-logo" src="/sk/logo-light-240.webp" srcSet="/sk/logo-light-240.webp 240w, /sk/logo-light-466.webp 466w" sizes="110px" alt={pwaBrand.name} width={233} height={110} /></Link>
       <div className="auth-story">
         <p className="auth-kicker">{t(story.kicker)}</p>
         <h2 className="auth-display">{t(story.title[0])} <AccentLast text={t(story.title[1])} /></h2>
@@ -73,9 +77,9 @@ export function AuthLayout({ locale, visual = "login", children }: { locale: Loc
       </div>
     </aside>
     <section className="auth-panel">
-      <div className="auth-topbar"><Link href={`/${locale}`} className="auth-home">← {navigationCopy[locale].home}</Link><LanguagePicker /></div>
+      <div className="auth-topbar"><Link prefetch={false} href={`/${locale}`} className="auth-home">← {navigationCopy[locale].home}</Link><LanguagePicker /></div>
       <div className="auth-card">{children}</div>
-      <p className="auth-legal"><Link href={`/${locale}/legal/privacy-policy`}>{navigationCopy[locale].privacy}</Link><span aria-hidden="true">·</span><Link href={`/${locale}/legal/terms-of-service`}>{navigationCopy[locale].terms}</Link></p>
+      <p className="auth-legal"><Link prefetch={false} href={`/${locale}/legal/privacy-policy`}>{navigationCopy[locale].privacy}</Link><span aria-hidden="true">·</span><Link prefetch={false} href={`/${locale}/legal/terms-of-service`}>{navigationCopy[locale].terms}</Link></p>
     </section>
   </main>;
 }

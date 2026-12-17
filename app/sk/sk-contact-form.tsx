@@ -29,7 +29,7 @@ const routable = (office?: FormOffice): office is FormOffice & { id: string } =>
 /**
  * General and office-specific enquiry → POST /public/contact (guest session + CSRF + Idempotency-Key). `location_id` routes
  * the thread to the office's inbox when the office has a public profile (id); the API rejects an unknown or inactive office
- * (422), so an accepted request with `location_id` is the only case that confirms office delivery. Without a valid id the
+ * (422), and the response must confirm the same office. Without a valid id the
  * form says up front, and in the receipt, that the central team receives and forwards the message; the office then only
  * travels in the subject, first message line and page_url for triage. `send_confirmation` queues the API's fixed receipt e-mail.
  */
@@ -41,7 +41,7 @@ export function SkContactForm({ locale, office, offices = skLocations }: { local
   const [sent, setSent] = useState<{ email: string; office?: string; routed: boolean }>();
   const fixedRoutable = routable(fixed);
   const fieldText = (field: string) => ({ email: f.email, phone: undefined, message: f.message, name: f.invalid, branch: c.officeUnavailable } as Record<string, string | undefined>)[field];
-  const { busy, errors, setErrors, problem, setProblem, send } = useSkSubmit("contact:" + (office ?? "general"), locale, fieldText, { location_id: "branch" });
+  const { busy, errors, setErrors, problem, setProblem, send } = useSkSubmit("contact:" + (office ?? "general"), locale, fieldText, { location_id: "branch", office: "branch" });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,19 +55,18 @@ export function SkContactForm({ locale, office, offices = skLocations }: { local
     const message = [branch ? `${c.officeLine}: ${branch.name}` : "", text("message")].filter(Boolean).join("\n\n").slice(0, 4000);
     const path = window.location.pathname + (branch && !fixed ? `?vestiging=${branch.slug}` : "");
     const routed = routable(branch);
-    const data = await send("/public/contact", {
+    const data = await send<{ delivery?: string; routed_office?: { location_id: string } | null }>("/public/contact", {
       name: text("name"), email: text("email"), phone: e164(text("phone"), locale), message, locale, website: text("website"),
       subject: [topic, branch?.name].filter(Boolean).join(" · ").slice(0, 200), page_url: path.slice(0, 500),
-      ...(routed ? { location_id: branch.id } : {}), send_confirmation: true,
+      ...(routed ? { location_id: branch.id, office: branch.id } : {}), send_confirmation: true,
     }, { cta: routed ? "office_contact_form" : "contact_form" });
-    if (data) setSent({ email: text("email").toLowerCase(), office: branch?.name, routed });
+    if (data) setSent({ email: text("email").toLowerCase(), office: branch?.name, routed: routed && data.delivery === "office" && data.routed_office?.location_id === branch.id });
   }
 
   if (sent) return <Receipt title={c.sentTitle}>
     <p>{sent.routed && sent.office ? c.sent.replace("{to}", sent.office).replace("{email}", sent.email)
       : sent.office ? c.unboundSent.replace("{office}", sent.office).replace("{email}", sent.email)
       : c.sent.replace("{to}", c.team).replace("{email}", sent.email)}</p>
-    <p className="sk-muted">{c.queued.replace("{email}", sent.email)}</p>
   </Receipt>;
   return <form ref={form} className="sk-form" onSubmit={submit} noValidate aria-busy={busy}>
     <h2 className="sk-h3">{fixedRoutable ? c.officeTitle.replace("{office}", fixed.name) : c.title}</h2>
