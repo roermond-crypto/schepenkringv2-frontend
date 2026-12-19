@@ -27,15 +27,17 @@ export type DialogProps = {
   side?: "center" | "right" | "bottom";
   hideClose?: boolean;
   className?: string;
+  /** Element to render into (defaults to document.body); lets a dialog inherit its workspace styles. */
+  container?: HTMLElement | null;
 };
 
-export function Dialog({ open, onOpenChange, trigger, title, description, children, footer, size = "md", side = "center", hideClose, className }: DialogProps) {
+export function Dialog({ open, onOpenChange, trigger, title, description, children, footer, size = "md", side = "center", hideClose, className, container }: DialogProps) {
   const text = useLocaleText();
   return <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
     {trigger && <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>}
-    <RadixDialog.Portal>
+    <RadixDialog.Portal container={container ?? undefined}>
       <RadixDialog.Overlay className="ui-dialog-overlay" />
-      <RadixDialog.Content className={`ui-dialog ui-dialog-${side} ui-dialog-${size} ${className ?? ""}`.trim()}>
+      <RadixDialog.Content aria-modal="true" className={`ui-dialog ui-dialog-${side} ui-dialog-${size} ${className ?? ""}`.trim()}>
         <header className="ui-dialog-head">
           <div>
             <RadixDialog.Title className="ui-dialog-title">{title}</RadixDialog.Title>

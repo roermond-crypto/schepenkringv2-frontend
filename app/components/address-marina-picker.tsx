@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "./ui-select";
+import { ModalAction } from "./modal-action";
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage, mutation } from "../api-client";
 import "../location-picker.css";
@@ -276,7 +277,7 @@ export function AddressMarinaPicker(props: PickerProps) {
         </li>)}</ul>
         <small className="location-google-credit" translate="no">Google Maps</small>
       </div>}
-      {(props.allowSuggestions || props.onDescription) && <details><summary>{text("Other / enter a marina manually", "Anders / haven handmatig invoeren", "Andere / Hafen manuell eingeben")}</summary>
+      {(props.allowSuggestions || props.onDescription) && <ModalAction label={text("Other / enter a marina manually", "Anders / haven handmatig invoeren", "Andere / Hafen manuell eingeben")}>
         <p>{t.clarify}</p>
         {(["name", "city", "country_iso2", "note"] as const).filter(key => key !== "note" || props.allowSuggestions).map((key, index) => <label key={key}>{text(["Marina name", "City", "Country code", "Note"][index], ["Havennaam", "Plaats", "Landcode", "Toelichting"][index], ["Hafenname", "Ort", "Ländercode", "Anmerkung"][index])}
           <input value={manual[key]} maxLength={key === "country_iso2" ? 2 : key === "note" ? 500 : 191} onChange={event => { setManualSent(false); setManual({ ...manual, [key]: key === "country_iso2" ? event.target.value.toUpperCase() : event.target.value }); }} />
@@ -284,7 +285,8 @@ export function AddressMarinaPicker(props: PickerProps) {
         {props.onDescription && <button type="button" disabled={manual.name.trim().length < 2 || (!!manual.country_iso2 && !/^[A-Z]{2}$/.test(manual.country_iso2))} onClick={() => { props.onConfirm(""); props.onDescription?.([manual.name.trim(), manual.city.trim(), manual.country_iso2].filter(Boolean).join(" · ")); }}>{text("Confirm place description", "Plaatsomschrijving bevestigen", "Ortsbeschreibung bestätigen")}</button>}
         {props.allowSuggestions && <button type="button" disabled={suggesting || manualSent || manual.name.trim().length < 2 || (!!manual.country_iso2 && !/^[A-Z]{2}$/.test(manual.country_iso2))} onClick={() => void requestManual()}>{t.candidate}</button>}
         {manualSent && <p role="status">{t.submitted}</p>}
-      </details>}
+        {suggestionError && <p role="alert">{suggestionError}</p>}
+      </ModalAction>}
       {suggestionError && <p role="alert">{suggestionError}</p>}
     </>}
   </fieldset>;

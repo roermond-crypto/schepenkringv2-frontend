@@ -17,6 +17,7 @@ import "../responsive-layout.css";
 import "../workspace-shell.css";
 import "../workspace-design.css";
 import "../header-r3.css";
+import "../inner-pages.css";
 import { LegacyPageBreadcrumbs } from "./workspace-page-heading";
 import { mainModules, adminGroups, permitted, adminDescription, adminHref, navLabel } from "../navigation";
 import { translator } from "../i18n";

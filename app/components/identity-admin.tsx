@@ -1,5 +1,6 @@
 "use client";
 
+import { ModalAction } from "./modal-action";
 import { Select } from "./ui-select";
 import {FilterPanel} from "./filter-panel";
 import Link from "next/link";
@@ -281,14 +282,13 @@ function Roles({ selected, select, openMatrix }: { selected: string; select: (va
         {route.editing && role.key !== "super_admin" && can("roles.update") && <details open><summary>{t("Edit role and restrictions", "Rol en beperkingen bewerken", "Rolle und Einschränkungen bearbeiten", "Modifier le rôle et ses restrictions")}</summary>
           <RoleEditForm key={role.id + ":" + role.version} role={role} />
         </details>}
-        {route.editing && role.key !== "super_admin" && can("roles.create") && <details><summary>{t("Clone role", "Rol klonen", "Rolle klonen", "Dupliquer le rôle")}</summary><RoleForm key={role.id} source={role} select={select} /></details>}
-        {route.editing && role.key !== "super_admin" && can(role.status === "active" ? "roles.deactivate" : "roles.update") && <details>
-          <summary>{role.status === "active" ? t("Archive role", "Rol archiveren", "Rolle archivieren", "Archiver le rôle") : t("Restore role", "Rol herstellen", "Rolle wiederherstellen", "Restaurer le rôle")}</summary>
+        {route.editing && role.key !== "super_admin" && can("roles.create") && <ModalAction size="lg" label={t("Clone role", "Rol klonen", "Rolle klonen", "Dupliquer le rôle")}><RoleForm key={role.id} source={role} select={select} /></ModalAction>}
+        {route.editing && role.key !== "super_admin" && can(role.status === "active" ? "roles.deactivate" : "roles.update") && <ModalAction tone={role.status === "active" ? "danger" : "default"} label={role.status === "active" ? t("Archive role", "Rol archiveren", "Rolle archivieren", "Archiver le rôle") : t("Restore role", "Rol herstellen", "Rolle wiederherstellen", "Restaurer le rôle")}>
           {role.status === "active" && <p>{t("Archiving removes this role from effective access.", "Archiveren haalt deze rol uit de geldende toegang.", "Durch das Archivieren wird diese Rolle aus dem wirksamen Zugriff entfernt.", "L’archivage retire ce rôle de l’accès effectif.")}</p>}
           <Action key={role.id} confirm={role.status === "active" ? t("Archive this role and remove its effective access?", "Deze rol archiveren en de geldende toegang intrekken?", "Diese Rolle archivieren und ihren wirksamen Zugriff entfernen?", "Archiver ce rôle et retirer son accès effectif ?") : undefined} label={role.status === "active" ? t("Archive role", "Rol archiveren", "Rolle archivieren", "Archiver le rôle") : t("Restore role", "Rol herstellen", "Rolle wiederherstellen", "Restaurer le rôle")} perform={async (form, send) =>
             (await send<IdentityChange>("/roles/" + id(role.id) + (role.status === "active" ? "/deactivate" : "/restore"),
               "POST", { reason: field(form, "reason") }, role.version)).data} />
-        </details>}
+        </ModalAction>}
       </div>}</ApiState>
     </section>}
   </>;
@@ -533,22 +533,22 @@ function Assignments() {
             <span className={`ag-tile-icon ui-chip-${roleTones[assignment.role_key] ?? "amber"}`} aria-hidden="true"><Icon size={18} /></span>
             <span style={{ flex: 1, minWidth: 0 }}><strong>{humanize(assignment.role_key)}</strong><br /><span className="ag-muted">{humanize(named(scopeNames, assignment.scope_type, locale))}{assignment.scope_id ? <> · <ScopeLabel type={assignment.scope_type} id={assignment.scope_id} /></> : null}{assignment.expires_at && <> · {t("Expires", "Verloopt", "Läuft ab", "Expire le")} {new Date(assignment.expires_at).toLocaleString(intlLocale[locale])}</>}</span></span>
             <StatusBadge tone={assignment.revoked_at || expired ? "danger" : "success"}>{assignment.revoked_at ? t("Revoked", "Ingetrokken", "Widerrufen", "Révoqué") : expired ? t("Expired", "Verlopen", "Abgelaufen", "Expiré") : t("Active", "Actief", "Aktiv", "Actif")}</StatusBadge>
-            {route.editing && canGrant && !assignment.revoked_at && <details><summary>{t("Revoke assignment", "Toewijzing intrekken", "Zuweisung widerrufen", "Révoquer l’attribution")}</summary>
+            {route.editing && canGrant && !assignment.revoked_at && <ModalAction size="sm" tone="danger" label={t("Revoke assignment", "Toewijzing intrekken", "Zuweisung widerrufen", "Révoquer l’attribution")}>
               <Action label={t("Revoke", "Intrekken", "Widerrufen", "Révoquer")} confirm={t("Revoke this assignment?", "Deze toewijzing intrekken?", "Diese Zuweisung widerrufen?", "Révoquer cette attribution ?")} perform={async (form, send) => (await send<IdentityChange>("/role-assignments/" + id(assignment.id) + "/revoke", "POST",
                 { reason: field(form, "reason") })).data} />
-            </details>}
+            </ModalAction>}
           </div>;
         })}</div> : <EmptyState icon={<ShieldCheck size={22} />} title={t("No role assignments.", "Geen roltoewijzingen.", "Keine Rollenzuweisungen.", "Aucune attribution de rôle.")} />)}
       </ApiState>
     </section>}
     {route.creating && (canGrant || canInvite) && <section className="workspace-panel"><h3>{t("Choose a role to grant or invite", "Kies een rol om toe te kennen of voor uit te nodigen", "Rolle zum Zuweisen oder Einladen wählen", "Choisissez un rôle à attribuer ou pour lequel inviter")}</h3>
       <RoleDirectory selected={role} select={setRole} activeOnly />
-      {role && <ApiState error={roleState.error} retry={roleState.reload}>{currentRole && <div key={currentRole.id}>
+      {role && <ApiState error={roleState.error} retry={roleState.reload}>{currentRole && <div key={currentRole.id} className="ns-selected-role">
         <h3>{roleName(locale,currentRole.name)}</h3>
         {inviteOnly && <p>{t("This role requires a verified invitation.", "Voor deze rol is een geverifieerde uitnodiging nodig.", "Für diese Rolle ist eine bestätigte Einladung erforderlich.", "Ce rôle exige une invitation vérifiée.")}</p>}
         {!hasContexts && <p role="alert">{t("This role has no allowed assignment contexts. Review its restrictions before granting or inviting.", "Deze rol heeft geen toegestane toewijzingscontexten. Controleer de beperkingen voordat je toekent of uitnodigt.", "Diese Rolle hat keine zulässigen Zuweisungskontexte. Prüfen Sie die Einschränkungen, bevor Sie zuweisen oder einladen.", "Ce rôle n’a aucun contexte d’attribution autorisé. Vérifiez ses restrictions avant d’attribuer ou d’inviter.")}</p>}
         {currentRole.key === "super_admin" && <p>{t("Super Admin access requires an independent approval and fresh MFA.", "Super Admin-toegang vereist onafhankelijke goedkeuring en een nieuwe MFA-bevestiging.", "Super-Admin-Zugriff erfordert eine unabhängige Freigabe und eine erneute MFA-Bestätigung.", "L’accès Super Admin exige une approbation indépendante et une nouvelle confirmation MFA.")}</p>}
-        {hasContexts && canGrant && user && !inviteOnly && <details key={"grant:"+user.id}><summary>{t(`Grant to ${user.name}`, `Toekennen aan ${user.name}`, `${user.name} zuweisen`)}</summary>
+        {hasContexts && canGrant && user && !inviteOnly && <ModalAction key={"grant:"+user.id} tone="primary" label={t(`Grant to ${user.name}`, `Toekennen aan ${user.name}`, `${user.name} zuweisen`)}>
           <Action label={t("Grant role", "Rol toekennen", "Rolle zuweisen", "Attribuer le rôle")} perform={async (form, send) => {
             const expiry = field(form, "expiry");
             return (await send<IdentityChange>("/users/" + id(user.id) + "/role-assignments", "POST", {
@@ -559,14 +559,14 @@ function Assignments() {
             <ScopeFields types={types} />
             {currentRole.key !== "super_admin" && <label>{t("Expires at (local time)", "Verloopt op (lokale tijd)", "Läuft ab am (Ortszeit)", "Expire le (heure locale)")}<input type="datetime-local" name="expiry" /></label>}
           </Action>
-        </details>}
-        {hasContexts && canInvite && <details key={"invite:"+(user?.id ?? "new")}><summary>{t("Invite by email", "Uitnodigen per e-mail", "Per E-Mail einladen", "Inviter par e-mail")}</summary>
+        </ModalAction>}
+        {hasContexts && canInvite && <ModalAction key={"invite:"+(user?.id ?? "new")} label={t("Invite by email", "Uitnodigen per e-mail", "Per E-Mail einladen", "Inviter par e-mail")}>
           <Action reloadSession={false} label={t("Create invitation", "Uitnodiging aanmaken", "Einladung erstellen", "Créer l’invitation")} done={t("Invitation queued for delivery.", "Uitnodiging staat klaar voor verzending.", "Einladung zur Zustellung eingeplant.", "Invitation mise en file d’envoi.")} perform={async (form, send) =>
             (await send<IdentityChange>("/invitations", "POST", { role_id: role, scope_type: field(form, "scope_type"),
               scope_id: field(form, "scope_id") || null, email: field(form, "email"), reason: field(form, "reason") })).data}>
             <label>{t("Email", "E-mail", "E-Mail", "E-mail")}<input type="email" name="email" defaultValue={user?.email} required maxLength={255} /></label><ScopeFields types={types} />
           </Action>
-        </details>}
+        </ModalAction>}
       </div>}</ApiState>}
     </section>}
   </>;
@@ -650,13 +650,13 @@ function Approvals() {
         <p>{t("Request", "Verzoek", "Anfrage", "Demande")} <code>{entry.id}</code> · {t("Expires", "Verloopt", "Läuft ab", "Expire")} {entry.expires_at}</p>
         {String(entry.requester_id) === account.id || String(entry.target_user_id) === account.id
           ? <p>{t("Another administrator must decide this request.", "Een andere beheerder moet over dit verzoek beslissen.", "Ein anderer Administrator muss über diese Anfrage entscheiden.", "Un autre administrateur doit trancher cette demande.")}</p>
-          : <details><summary>{t("Review request", "Verzoek beoordelen", "Anfrage prüfen", "Examiner la demande")}</summary>
+          : <ModalAction label={t("Review request", "Verzoek beoordelen", "Anfrage prüfen", "Examiner la demande")}>
             <p>{t("Use the request ID to verify the proposed changes with the requester before approving.", "Controleer de voorgestelde wijzigingen met de aanvrager aan de hand van het verzoek-ID voordat je goedkeurt.", "Prüfen Sie die vorgeschlagenen Änderungen anhand der Anfrage-ID mit dem Antragsteller, bevor Sie freigeben.", "Utilisez l’ID de la demande pour vérifier les modifications proposées avec le demandeur avant d’approuver.")}</p>
             <Action label={t("Record decision", "Besluit vastleggen", "Entscheidung erfassen", "Enregistrer la décision")} perform={async (form, send) => (await send<IdentityChange>(
               "/permission-change-requests/" + id(entry.id) + "/decide", "POST", { approve: field(form, "decision") === "approve", reason: field(form, "reason") })).data}>
               <label>{t("Decision", "Besluit", "Entscheidung", "Décision")}<Select name="decision" required defaultValue=""><option value="">{t("Choose a decision", "Kies een besluit", "Entscheidung wählen", "Choisir une décision")}</option><option value="approve">{t("Approve", "Goedkeuren", "Freigeben", "Approuver")}</option><option value="reject">{t("Reject", "Afwijzen", "Ablehnen", "Rejeter")}</option></Select></label>
             </Action>
-          </details>}
+          </ModalAction>}
       </li>)}</ul> : <p>{t("No pending changes.", "Geen openstaande wijzigingen.", "Keine ausstehenden Änderungen.", "Aucune modification en attente.")}</p>)}</ApiState>
   </section>;
 }
