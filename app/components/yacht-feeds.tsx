@@ -14,6 +14,7 @@ import { CursorButtons, pretty, useYachtAction, YachtActionState, type Locale } 
 import { FeedBuildInspector, FeedErrorWorkspace, FeedEvidenceWorkspace } from "./feed-operations";
 import { ConnectionDelivery } from "./feed-delivery";
 import { FeedMediaControls } from "./feed-media";
+import { ModalAction } from "./modal-action";
 import "../feeds.css";
 import { translate, type Locale as UiLocale } from "../i18n";
 
@@ -271,7 +272,7 @@ function FeedOffices({connectionId, locale}: {connectionId: string; locale: Loca
       {office.can_approve && <button type="button" disabled={action.busy} onClick={() => void action.run(async () => {await mutation(feedPath(connectionId) + "/offices/" + encodeURIComponent(office.id) + "/approve", "POST", {});setNote(tx(locale, "Kantoor goedgekeurd.", "Office approved.", "Büro freigegeben.", "Bureau approuvé."));offices.reload();})}>{tx(locale, "Kantoor goedkeuren", "Approve office", "Büro freigeben", "Approuver le bureau")}</button>}
     </li>)}</ul> : <p>{tx(locale, "Nog geen feedkantoor. Zonder goedgekeurd kantoor kan geen jacht worden geëxporteerd.", "No feed office yet. Without an approved office no yacht can be exported.", "Noch kein Feed-Büro. Ohne freigegebenes Büro kann keine Yacht exportiert werden.", "Aucun bureau de flux. Sans bureau approuvé, aucun yacht ne peut être exporté.")}</p>)}</ApiState>
     {note && <p role="status" className="feed-saved">✓ {note}</p>}
-    {!adding ? <button type="button" onClick={() => setAdding(true)}>{tx(locale, "Kantoor toevoegen", "Add office", "Büro hinzufügen", "Ajouter un bureau")}</button> : <form onSubmit={submit}><fieldset className="workspace-form" disabled={action.busy}>
+    <ModalAction open={adding} onOpenChange={setAdding} label={tx(locale, "Kantoor toevoegen", "Add office", "Büro hinzufügen", "Ajouter un bureau")}><form onSubmit={submit}><fieldset className="workspace-form" disabled={action.busy}>
       <label>{tx(locale, "Haven", "Harbour", "Hafen", "Port")}<Select name="location_id" defaultValue=""><option value="">{tx(locale, "Standaardkantoor", "Default office", "Standardbüro", "Bureau par défaut")}</option>{locations.result?.data.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}</Select></label>
       <label>{tx(locale, "Kantoor-ID bij de partner", "Office ID at the partner", "Büro-ID beim Partner", "ID du bureau chez le partenaire")}<input name="office_ref" required pattern="[A-Za-z0-9_-]+" maxLength={64}/></label>
       <label>{tx(locale, "Naam", "Name", "Name", "Nom")}<input name="office_name" required maxLength={200}/></label>
@@ -281,7 +282,7 @@ function FeedOffices({connectionId, locale}: {connectionId: string; locale: Loca
       <label>{tx(locale, "Land (code)", "Country (code)", "Land (Code)", "Pays (code)")}<input name="country" required pattern="[A-Z]{2}" defaultValue="NL" maxLength={2}/></label>
       <label>{tx(locale, "E-mail", "E-mail", "E-Mail", "E-mail")}<input name="email" type="email" required maxLength={254}/></label>
       <label>{tx(locale, "Telefoon", "Phone", "Telefon", "Téléphone")}<input name="phone" required maxLength={40}/></label>
-      <button>{tx(locale, "Kantoor opslaan", "Save office", "Büro speichern", "Enregistrer le bureau")}</button></fieldset></form>}
+      <button>{tx(locale, "Kantoor opslaan", "Save office", "Büro speichern", "Enregistrer le bureau")}</button></fieldset></form><YachtActionState action={action} locale={locale} quiet/></ModalAction>
     <YachtActionState action={action} locale={locale} reload={offices.reload}/>
   </section>;
 }

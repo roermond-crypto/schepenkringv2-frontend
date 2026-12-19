@@ -69,7 +69,7 @@ test("booking search separates directory results and submits manual requests", a
   await page.getByText("Anders / haven handmatig invoeren", { exact: true }).click();
   await page.getByLabel("Havennaam", { exact: true }).fill("New manual marina");
   await page.getByLabel("Landcode", { exact: true }).fill("NL");
-  await page.locator("details").filter({ has: page.getByLabel("Havennaam", { exact: true }) }).getByRole("button", { name: "Ter beoordeling voorstellen" }).click();
+  await page.getByRole("dialog", { name: "Anders / haven handmatig invoeren" }).getByRole("button", { name: "Ter beoordeling voorstellen" }).click();
   await expect(page.getByText("Voorstel ingediend ter beoordeling.", { exact: true })).toBeVisible();
   expect(writes.find(item => item.path === "/marinas/suggestions")?.body).toEqual({ name: "New manual marina", country_iso2: "NL" });
   expect(writes.some(item => item.path === "/appointments")).toBe(false);

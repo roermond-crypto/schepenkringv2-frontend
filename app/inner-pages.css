@@ -1,0 +1,315 @@
+/*
+ * Inner-page polish layer.
+ *
+ * The top-level dashboard pages (Overview, Yachts, Sales, Planning, Administration) already share one
+ * visual language: a page header with the primary action on the right, white 16px-radius cards,
+ * pill segmented controls (.ag-seg) and compact filter toolbars. The inner pages (record details,
+ * editors, admin sub-sections) were built on older layers and drifted from that. These rules bring
+ * them back in line using the same tokens. Loaded last by the admin shell; the :root:root:root
+ * prefix matches the specificity of the existing dashboard layers so these rules win without
+ * per-page hacks.
+ */
+
+/* 1. Record/detail header (ResourcePage): title left, "Back to list" / "Edit" right, on one row.
+      Previously the buttons sat on their own bordered strip with ~50px of empty space above it and
+      the title floated underneath, detached from its card. */
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; row-gap: 16px;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page > * { grid-column: 1 / -1; min-width: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page > .ns-form-actions {
+  grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page > h2 {
+  grid-column: 1; grid-row: 1; margin: 0; font: 600 20px/1.3 var(--ui-font); letter-spacing: -.01em; color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  :root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  :root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page > h2 { grid-row: 1; font-size: 18px; }
+  :root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page > .ns-form-actions { grid-column: 1; grid-row: 2; justify-content: stretch; }
+}
+
+/* 2. Card headings use the dashboard font (some layers forced Inter). */
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel > h2 { font-family: var(--ui-font); letter-spacing: -.005em; }
+
+/* 3. A card nested directly in a card reads as one card with sections: separate them with a rule
+      instead of letting the second heading run into the previous content (Account, Harbours…). */
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel > .workspace-panel:not(:first-child) {
+  margin: 22px 0 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--ui-line); border-radius: 0; box-shadow: none; background: transparent;
+}
+
+/* 4. Selects. (a) .ag-select was written for a native <select>; on the custom select it painted a
+      second, wider box around the real trigger ("All statuses ▾ [  ]"). (b) Some older layers turn
+      every button inline-block, which pushed the select chevron onto its own line. */
+:root:root:root .admin-shell.ns-template span.ui-select.ag-select {
+  padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; height: auto !important; min-height: 0 !important;
+}
+:root:root:root .admin-shell.ns-template span.ui-select.ag-select > .ui-select-trigger { min-height: 38px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-select-trigger { display: flex; align-items: center; justify-content: space-between; text-align: start; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-select-inline > .ui-select-trigger { display: inline-flex; }
+
+/* 5. Readable form widths. Single-column editors (AI routing and budgets, harbour planner, passkey
+      requests…) stretched every input to 1300px. Multi-column field grids keep their columns. */
+:root:root:root .admin-shell.ns-template .admin-workspace .office-area .office-fields > label:not(.office-check),
+:root:root:root .admin-shell.ns-template .admin-workspace .office-area .office-fields > .office-columns { max-width: 44rem; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page :is(.office-fields, .workspace-fields):not(:has(> label + label + label)) { max-width: 44rem; }
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel > label:has(> :is(input:not([type=checkbox]):not([type=radio]), select, textarea, .ui-select)) { max-width: 44rem; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset.address-marina-picker { max-width: 48rem; }
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.workspace-panel, .ui-card, .flow-studio) > p:not([class]) { max-width: 78ch; }
+
+/* 6. Inline "Office language" / "Interface language" pickers: keep the label on one line. */
+:root:root:root .admin-shell.ns-template .office-language { width: max-content !important; max-width: 100%; white-space: nowrap; }
+:root:root:root .admin-shell.ns-template .office-language > .ui-select { width: 180px; flex: none; }
+
+/* 7. Workflow editor: the journey diagram widened the whole editor grid, so on phones every field
+      ran off the right edge of the card. The diagram scrolls inside its own row instead. */
+:root:root:root .admin-shell.ns-template .admin-workspace .flow-studio { grid-template-columns: minmax(0, 1fr); }
+:root:root:root .admin-shell.ns-template .admin-workspace .flow-studio .ui-card { min-width: 0; }
+
+/* 8. Section switches inside Finance and Contract Studio use the same pill segmented control as the
+      top-level pages (Yachts, Forms, Inbox) instead of a row of loose bordered buttons. */
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.finance-tabs, .contract-tabs) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: fit-content; max-width: 100%; min-width: 0; justify-self: start;
+  margin: 0 0 22px; padding: 4px; border: 1px solid var(--ui-line); border-radius: 999px; background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgba(15, 29, 44, .04);
+}
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.finance-tabs, .contract-tabs):has(> :nth-child(5)) { border-radius: 20px; }
+@media (min-width: 900px) { :root:root:root .admin-shell.ns-template .admin-workspace :is(.finance-tabs, .contract-tabs):has(> :nth-child(5)) { border-radius: 999px; } }
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.finance-tabs, .contract-tabs) > button {
+  flex: none; min-height: 32px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+  color: var(--ui-text-2); font: 500 13.5px/1 var(--ui-font); white-space: nowrap;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.finance-tabs, .contract-tabs) > button:hover:not([aria-pressed=true]):not([aria-current]) { background: #f1f4f8; color: var(--ui-text); }
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.finance-tabs, .contract-tabs) > button:is([aria-pressed=true], [aria-current]) {
+  background: var(--ui-navy-900); color: #fff; box-shadow: 0 1px 3px rgba(11, 31, 51, .25);
+}
+:root:root:root .admin-shell.ns-template[data-theme=dark] .admin-workspace :is(.finance-tabs, .contract-tabs) { background: transparent; border-color: rgba(255, 255, 255, .14); }
+
+/* 9. Spacing between a card's leading action and the filter panel under it (Invoices: the
+      "Prepare invoice" button sat glued to the filters). */
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel > :is(a, button).ns-button:first-child { margin: 0 0 16px; }
+
+/* 10. Filter forms laid out as an even grid with the submit button aligned to the fields, instead
+       of a flex row where the payer lookup broke the line and the button drifted. */
+:root:root:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); align-items: end; gap: 14px 16px;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions > fieldset { margin: 0; align-self: stretch; }
+@media (min-width: 900px) {
+  :root:root:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions > fieldset { grid-column: span 2; grid-row: span 2; }
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.workspace-actions > :is(button, [type=submit]) { justify-self: start; width: auto; }
+/* Search buttons at the end of filter grids keep their natural width (Media Studio "Search"). */
+:root:root:root .admin-shell.ns-template .admin-workspace .filter-panel-body > form.cms-actions > button { justify-self: start; align-self: end; width: auto; min-width: 120px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .cms-card .cms-stack > button { justify-self: start; width: auto; }
+
+/* 11. Role switcher for people with more than one role: a compact right-aligned control instead of
+       a large form field floating above the page title. */
+:root:root:root .admin-shell.ns-template .admin-workspace > .workspace-actions:first-child:has(> label > .ui-select) { justify-content: flex-end; margin: 0 0 8px; }
+:root:root:root .admin-shell.ns-template .admin-workspace > .workspace-actions:first-child > label:has(> .ui-select) {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 10px; width: auto; font: 500 13px var(--ui-font); color: var(--ui-text-2); white-space: nowrap;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace > .workspace-actions:first-child > label > .ui-select { width: 190px; }
+:root:root:root .admin-shell.ns-template .admin-workspace > .workspace-actions:first-child > label > .ui-select .ui-select-trigger { min-height: 34px; }
+
+/* 12. Inbox folders wrap instead of hiding "Open" / "Closed" behind an invisible scrollbar. */
+:root:root:root .admin-shell .inbox-app .inbox-folders { flex-wrap: wrap; row-gap: 4px; overflow: visible; }
+
+/* 13. Account pages: the profile card spread two short facts 650px apart; keep it at reading width
+       and give the security page the same card as every other page. */
+:root:root:root .admin-shell.ns-template .admin-workspace .reference-account .reference-content { max-width: 920px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .reference-account .ns-detail { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 32px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-parent-section > .workspace-panel:has(> h2:first-child + p + a:last-child) {
+  max-width: 920px; padding: 24px; border: 1px solid var(--ui-line); border-radius: var(--ui-radius-lg); background: var(--ui-surface);
+  box-shadow: 0 1px 2px rgba(15, 29, 44, .04), 0 4px 14px rgba(15, 29, 44, .05);
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-parent-section > .workspace-panel:has(> h2:first-child + p + a:last-child) > h2 { margin-top: 0; }
+
+/* 14. Secondary actions in modals (ModalAction): the trigger is a regular secondary button, the
+       dialog uses the workspace form styles (it renders inside .admin-workspace) with tidy spacing. */
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-modal-trigger { align-self: flex-start; justify-self: start; width: auto; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-modal-trigger.ns-modal-trigger-danger { color: var(--ui-danger); border-color: color-mix(in srgb, var(--ui-danger) 35%, var(--ui-line-strong)); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-modal-trigger.ns-modal-trigger-danger:hover { background: var(--ui-danger-bg); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action { margin: 0; padding: 0; text-align: start; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body { display: grid; gap: 14px; align-content: start; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > p { margin: 0; color: var(--ui-text-2); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body :is(form, .workspace-fields) { max-width: none; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > label { display: grid; gap: 6px; max-width: none; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > button { justify-self: start; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-close { width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action.ui-dialog-center { width: calc(100vw - 32px); max-width: 560px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action.ui-dialog-sm { max-width: 440px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action.ui-dialog-lg { max-width: 760px; }
+@media (max-width: 640px) {
+  :root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action.ui-dialog-center { width: 100vw; max-width: none; }
+}
+/* Forms inside a modal: one column in small/medium dialogs, the submit button last, right-aligned
+   and styled as the dialog's primary action (red for destructive dialogs). */
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action:is(.ui-dialog-sm, .ui-dialog-md) .ui-dialog-body :is(form.workspace-fields, form > fieldset.identity-fields) { grid-template-columns: minmax(0, 1fr); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body form > button:not([type=button]):last-child,
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body form > fieldset > button:not([type=button]):last-child {
+  grid-column: 1 / -1; justify-self: end; width: auto; margin-top: 4px; background: var(--ui-teal-600); border-color: var(--ui-teal-600); color: #fff;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body form > button:not([type=button]):last-child:hover:not(:disabled),
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body form > fieldset > button:not([type=button]):last-child:hover:not(:disabled) { background: var(--ui-teal-700); border-color: var(--ui-teal-700); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action.ns-modal-danger .ui-dialog-body form > button:not([type=button]):last-child,
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action.ns-modal-danger .ui-dialog-body form > fieldset > button:not([type=button]):last-child { background: var(--ui-danger); border-color: var(--ui-danger); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > button:last-of-type { justify-self: end; }
+
+/* 15. Yacht dossier hero on phones: the 16:8 photo with a 220px minimum height forced itself to
+       440px wide and was cut off on the right (anchor icon off-centre). */
+@media (max-width: 1100px) { :root:root:root .admin-shell.ns-template .admin-workspace .yd-hero > .yd-photo { min-width: 0; aspect-ratio: auto; } }
+
+/* 16. Status filter of the passkey recovery queue (Users) kept to field width. */
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-card-body.ag-stack > label:first-child:has(> .ui-select) { max-width: 22rem; }
+
+/* 17. Yacht feeds / OpenMarine XML pages (Yacht Feed Management, feed connection detail, the yacht
+       "Feeds" tab). They were the most cramped screens: boxes nested three deep, the
+       "Add connection" button stretched across the page and the yacht feed table squeezing seven
+       columns of mixed text.
+       Same card, heading, table and button patterns as the top-level pages. */
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace { gap: 18px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace :is(h3, h4) { font-family: var(--ui-font); font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--ui-text, inherit); margin: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace > p,
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace :is(.feed-detail, .feed-offices) > p { color: var(--ui-text-2); max-width: 78ch; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace > label { max-width: 26rem; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace > a.ns-button { justify-self: start; width: auto; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace small { font-size: 12px; line-height: 1.45; color: var(--ui-text-2); }
+
+/* Company connections as cards (same chrome as the Yachts / documents cards). */
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-connections { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-connections button:not(.admin-row-link) {
+  gap: 4px; padding: 16px 18px !important; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface, #fff); box-shadow: none; transition: border-color .15s, box-shadow .15s;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-connections button:not(.admin-row-link):hover { border-color: var(--ui-teal-600); box-shadow: 0 4px 14px rgba(15, 39, 64, .08); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-connections button strong { font-size: 15px; font-weight: 600; color: var(--ui-text, inherit); margin-bottom: 2px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-connections button span { font-size: 13px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-connections button span:last-child { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--ui-line); width: 100%; }
+
+/* Tables (yacht feed destinations): header row like the list pages, readable
+   cells, secondary lines on their own line in small muted text, compact status chips. */
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll { border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface, #fff); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table { margin: 0; border-collapse: collapse; background: transparent; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table > thead th {
+  padding: 11px 14px; background: var(--ui-canvas); border-bottom: 1px solid var(--ui-line); font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--ui-text-2); text-transform: none; white-space: nowrap; vertical-align: bottom;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table > tbody > tr > :is(th, td) {
+  padding: 16px 14px; border-bottom: 1px solid var(--ui-line); vertical-align: top; text-align: left; font-size: 14px; line-height: 1.45; background: transparent;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table > tbody > tr:last-child > :is(th, td) { border-bottom: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table > tbody > tr > th[scope=row] { font-weight: 600; color: var(--ui-text, inherit); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table > tbody > tr > :is(th, td) small { display: block; max-width: none; margin-top: 3px; font-weight: 400; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table > tbody > tr > :is(th, td) small code { font-size: 11.5px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .ops-chip { display: inline-block; width: fit-content; max-width: 100%; padding: 3px 10px; font-size: 12px; line-height: 1.35; white-space: normal; border-radius: 999px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll button:not([role=switch]),
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll .ns-modal-trigger {
+  min-height: 32px; height: auto; padding: 5px 12px; font-size: 13px; line-height: 1.3; white-space: normal; text-align: center; width: auto; margin: 0;
+}
+
+
+/* Connection detail: the record card already frames the page, so the inner fieldset and the first
+   detail section lose their own borders; the sub-sections (profile, categories, offices, errors,
+   evidence, delivery, photos) become evenly spaced cards. */
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page > fieldset:has(> .feed-detail),
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-resource-page fieldset:has(> .feed-detail) { border: 0; padding: 0; margin: 0; min-width: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset:has(> .feed-detail) > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset > .feed-detail { padding: 0; border: 0; border-radius: 0; gap: 18px; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset > .feed-detail > h3 { font-size: 18px; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset > .feed-detail > p { margin: 0; color: var(--ui-text-2); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > :is(.feed-detail, .feed-offices),
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form,
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > details:not(.feed-error) {
+  display: grid; gap: 14px; margin: 0; padding: 20px 22px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface, #fff); min-width: 0;
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > :is(.feed-detail, .feed-offices) > :is(h3, h4) { font-size: 16px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form { grid-template-columns: minmax(0, 1fr); max-width: none; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form > legend { float: left; width: 100%; margin: 0 0 2px; padding: 0; font-size: 16px; font-weight: 600; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form > :is(label, small) { max-width: 36rem; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form > small { margin-top: -8px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form > button { justify-self: start; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > details:not(.feed-error) { display: block; padding-block: 16px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > details:not(.feed-error) > summary { font-weight: 600; font-size: 15px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > details:not(.feed-error)[open] > summary { margin-bottom: 14px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-offices ul { gap: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-offices li { display: block; padding: 12px 0; border-bottom: 1px solid var(--ui-line); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-offices li > small { display: block; margin-top: 3px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-offices li > button { display: block; margin-top: 8px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-offices li:first-child { padding-top: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-offices li .ops-chip { margin-top: 8px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail .feed-error { padding: 12px 0; margin: 0; border: 0; border-bottom: 1px solid var(--ui-line); border-radius: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail .feed-error > summary { font-size: 14px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > label:has(> .ui-select) { max-width: 22rem; }
+
+/* Yacht "Feeds" tab: the destinations fieldset is a heading, not a third nested box, and the
+   seven-column table gets sized columns, a compact publication ladder and full-width row actions. */
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset.feed-edit-fields { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; min-width: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset.feed-edit-fields > legend { float: left; width: 100%; padding: 0; margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset.feed-edit-fields > .feed-workspace { clear: both; gap: 14px; }
+:root:root:root .admin-shell.ns-template .admin-workspace fieldset.feed-edit-fields > .feed-workspace > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table { min-width: 960px; table-layout: fixed; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-workspace .feed-table-scroll > table.feed-table > thead th { white-space: normal; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table .ui-select { display: block; width: 100%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(1) { width: 14%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(2) { width: 12%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(3) { width: 16%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(4) { width: 15%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(5) { width: 20%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(6) { width: 10%; white-space: normal; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table > thead th:nth-child(7) { width: 13%; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table td > strong { display: block; font-size: 14px; font-weight: 600; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table td > a { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 600; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table td:last-child > button { display: block; width: 100%; margin: 0 0 4px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table td:last-child > small + button { margin-top: 10px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table .ui-select-trigger { width: 100%; min-height: 34px; font-size: 13px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table details { min-width: 0; padding: 10px 0 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table details > summary { font-size: 13px; font-weight: 600; color: var(--ui-teal-700); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder { min-width: 0; gap: 8px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder ol { gap: 5px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder ol > li { grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; row-gap: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder ol > li > span { width: 20px; height: 20px; font-size: 11px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder ol > li strong { font-size: 13px; font-weight: 600; line-height: 1.3; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder ol > li small { margin: 0; font-size: 11.5px; line-height: 1.3; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder :is(.feed-ladder-errors, .feed-ladder-blockers) { font-size: 12px; line-height: 1.45; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-ladder :is(.feed-ladder-errors, .feed-ladder-blockers) ul { padding-left: 16px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table tr > td[colspan] { padding: 18px; background: var(--ui-canvas); }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table tr > td[colspan] > * + * { margin-top: 14px; }
+:root:root:root .admin-shell.ns-template .admin-workspace .feed-table tr > td[colspan] > .feed-detail { background: var(--ui-surface, #fff); }
+@media (max-width: 720px) {
+  :root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > :is(.feed-detail, .feed-offices),
+  :root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > form > fieldset.workspace-form,
+  :root:root:root .admin-shell.ns-template .admin-workspace .feed-detail > details { padding: 16px; }
+  :root:root:root .admin-shell.ns-template .admin-workspace .feed-connections { grid-template-columns: minmax(0, 1fr); }
+}
+/* Feed forms inside a modal (add office, record failure / partner proof): two columns in the
+   wide dialog, one on phones; the explanatory paragraph spans the row. */
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form { display: grid; gap: 14px; margin: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form > label { display: grid; gap: 6px; max-width: none; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form > fieldset.workspace-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; padding: 0; border: 0; max-width: none; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form > fieldset.workspace-form > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form > fieldset.workspace-form > label { display: grid; gap: 6px; max-width: none; min-width: 0; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form > fieldset.workspace-form > p { grid-column: 1 / -1; margin: 0; color: var(--ui-text-2); font-size: 13px; }
+@media (max-width: 640px) {
+  :root:root:root .admin-shell.ns-template .admin-workspace .ui-dialog.ns-modal-action .ui-dialog-body > form > fieldset.workspace-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 18. Section spacing after card grids, tables and panels. Text, headings and button rows that came
+       straight after a card grid or table had no gap (e.g. the selected role under the role grid
+       when granting/inviting). They now get the 24px section gap used on the top-level pages. */
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-selected-role {
+  display: grid; gap: 12px; justify-items: start; margin: 24px 0 0; padding: 20px 22px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface, #fff);
+}
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-selected-role > h3 { margin: 0; font-family: var(--ui-font); font-size: 16px; font-weight: 600; }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-selected-role > p { margin: 0; color: var(--ui-text-2); }
+:root:root:root .admin-shell.ns-template .admin-workspace .ns-selected-role > .ns-modal-trigger + .ns-modal-trigger { margin-top: -4px; }
+/* A sub-heading that follows a form, disclosure, list or block inside a panel starts a new section. */
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel :is(details, form, ul, ol, fieldset, table, .feed-table-scroll) + :is(h2, h3, h4) { margin-top: 24px; }
+/* A button row directly above a boxed form/card (harbour requests, media upload "Cancel"). */
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel > button + fieldset.workspace-fields,
+:root:root:root .admin-shell.ns-template .admin-workspace :is(a, button).ns-button + :is(form.cms-card, .cms-card, .ns-card, .workspace-panel) { margin-top: 16px; }
+/* Segmented control above an empty state or list (Social attribution). */
+:root:root:root .admin-shell.ns-template .admin-workspace div.admin-segments + .admin-empty { margin-top: 16px; }
+/* Text, headings and button rows right after a card grid, table or boxed panel. */
+:root:root:root .admin-shell.ns-template .admin-workspace :is(.feed-connections, .feed-table-scroll, .ag-grid, .ag-tiles) + :is(h2, h3, h4, p, .workspace-actions, a.ns-button, button) { margin-top: 24px; }
+/* A disclosure ("▸ Attach private document") right under a button row. */
+:root:root:root .admin-shell.ns-template .admin-workspace .workspace-panel :is(button, a.ns-button) + details { margin-top: 12px; }
